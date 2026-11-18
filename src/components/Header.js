@@ -167,6 +167,12 @@ const Icons = {
       <path d="M17 12.5A7 7 0 0 1 7.5 3a7 7 0 1 0 9.5 9.5z" />
     </svg>
   ),
+  download: (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 2v10m0 0l-4-4m4 4l4-4" />
+      <path d="M3 15.5V18h14v-2.5" />
+    </svg>
+  ),
 };
 
 // ─── Mega-menu panel ──────────────────────────────────────────────────────────
@@ -295,6 +301,16 @@ export default function Header() {
               {isRtl ? 'بنیان‌گذار' : 'Founder'}
             </span>
           </Link>
+
+          <a
+            href="/Mohsen_Dirbaz_CV.pdf"
+            download="Mohsen_Dirbaz_CV.pdf"
+            className="header__cv-download"
+            aria-label="Download My CV"
+          >
+            <span className="header__cv-download-icon">{Icons.download}</span>
+            <span className="header__cv-download-label">Download My CV</span>
+          </a>
 
           {/* Search trigger */}
           <button
