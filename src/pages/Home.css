@@ -20,10 +20,10 @@
 .hm-hero { padding-block: clamp(3rem, 6vh, 4.5rem) 1rem; }
 .hm-eyebrow {
   font-family: var(--hm-mono);
-  font-size: 0.6875rem;
+  font-size: 1.375rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--hm-mut);
+  color: #000;
   margin: 0 0 1.1rem;
 }
 .dark-theme .hm .hm-eyebrow { color: #fff; }
