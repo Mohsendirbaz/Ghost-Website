@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Optical Bench Apparatus &amp; Relativistic Spacetime Channel Simulator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js Core & OrbitControls from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #04070f;
+      color: #e2e8f0;
+      user-select: none;
+    }
+    #bench-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    input[type="range"] {
+      accent-color: #22d3ee;
+      cursor: pointer;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden bg-[#04070f] font-sans">
+
+  <!-- FULL-VIEWPORT 3D WEBGL APPARATUS CANVAS -->
+  <div id="canvas-wrapper" class="absolute inset-0 w-full h-full z-0">
+    <canvas id="bench-canvas"></canvas>
+  </div>
+
+  <!-- FLOATING HOVER TOOLTIP FOR 3D RAYCASTING -->
+  <div id="raycast-tooltip" class="pointer-events-none fixed z-40 hidden px-3.5 py-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-cyan-400/70 shadow-[0_0_24px_rgba(34,211,238,0.4)] text-xs font-mono">
+    <div id="tooltip-title" class="font-bold text-cyan-300">Component</div>
+    <div id="tooltip-hint" class="text-[11px] text-slate-300 mt-0.5">Click to inspect &amp; focus</div>
+  </div>
+
+  <!-- PROMINENT INTERACTIVE CAPTION BANNER (TOP OVERLAY) -->
+  <header class="fixed top-3 left-3 right-3 z-20 pointer-events-none flex justify-center">
+    <div class="pointer-events-auto w-full max-w-[1580px] rounded-2xl border-2 border-cyan-400/55 bg-gradient-to-r from-[#071326]/92 via-[#0c162c]/92 to-[#190e2e]/92 backdrop-blur-xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_14px_50px_rgba(0,0,0,0.75)]">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <!-- Bold User-Inviting Banner Text -->
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-400/45 text-cyan-200 text-[11px] font-mono font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              3D Relativistic Optical Bench &bull; WebGL PBR
+            </span>
+            <span id="badge-inspected" class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/45 text-amber-200 text-[11px] font-mono font-semibold">
+              Inspecting: Full Optical Rail Overview
+            </span>
+          </div>
+          <h1 class="text-sm sm:text-base lg:text-lg font-black tracking-tight text-white">
+            INTERACT WITH THE 3D APPARATUS:
+            <span class="text-cyan-300 font-semibold">Drag to Orbit &bull; Scroll to Zoom &bull; Right-Drag to Pan &bull; Click Any Component on the Rail to Inspect</span>
+          </h1>
+        </div>
+
+        <!-- Quick-Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-autofocus" class="px-3.5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 active:scale-95 border border-amber-300/70 text-amber-100 font-mono text-xs font-bold transition shadow-lg">
+            🎯 Auto-Focus Lens to Sensor
+          </button>
+          <button id="btn-mass-warp" class="px-3.5 py-2 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 active:scale-95 border border-violet-300/70 text-violet-100 font-mono text-xs font-bold transition shadow-lg">
+            🌌 Inject Mass Anomaly / Metric Warp
+          </button>
+          <button id="btn-fog-toggle" class="px-3.5 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 active:scale-95 border border-rose-300/70 text-rose-100 font-mono text-xs font-bold transition shadow-lg">
+            🌫️ Toggle Dense Fog Occlusion
+          </button>
+          <button id="btn-reset-cam" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-500/70 text-slate-100 font-mono text-xs font-semibold transition">
+            🎥 Reset 3D View
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BOTTOM-LEFT COMPONENT INSPECTOR BAR -->
+  <section class="fixed bottom-3 left-3 z-20 flex flex-col gap-2 max-w-[calc(100vw-1.5rem)] lg:max-w-[calc(100vw-415px)]">
+    <!-- Component Equation & Physical State Inspector Card -->
+    <div id="inspector-card" class="rounded-2xl border border-cyan-500/40 bg-[#070d1b]/92 backdrop-blur-xl px-4 py-3 shadow-[0_10px_35px_rgba(0,0,0,0.75)]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <span id="insp-title" class="font-mono text-xs sm:text-sm font-bold text-cyan-300">
+          0. Full Relativistic Optical Breadboard &amp; Dovetail Rail
+        </span>
+        <span id="insp-eq" class="font-mono text-[11px] px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300">
+          ds&sup2; = -(1 + 2&Phi;/c&sup2;)c&sup2;dt&sup2; + (1 - 2&Phi;/c&sup2;)d&mathbf;x&sup2;
+        </span>
+      </div>
+      <p id="insp-desc" class="text-xs text-slate-300 leading-relaxed">
+        Click any component along the optical rail (Laser Emitter, Spacetime Channel, Mass Anomaly, Biconvex Lens, 4-Clock Gradiometer Ring, or CMOS Sensor) to inspect its physics and focus the camera.
+      </p>
+    </div>
+
+    <!-- Quick-Select Rail Component Pills -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button data-part="overview" class="rail-pill px-2.5 py-1.5 rounded-xl bg-cyan-950/90 border border-cyan-400/60 text-cyan-200 font-mono text-[11px] font-bold backdrop-blur-md transition">
+        0. Overview
+      </button>
+      <button data-part="emitter" class="rail-pill px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-semibold backdrop-blur-md transition">
+        1. Laser Emitter
+      </button>
+      <button data-part="channel" class="rail-pill px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-semibold backdrop-blur-md transition">
+        2. Spacetime Channel
+      </button>
+      <button data-part="anomaly" class="rail-pill px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-semibold backdrop-blur-md transition">
+        3. Mass Anomaly
+      </button>
+      <button data-part="lens" class="rail-pill px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-semibold backdrop-blur-md transition">
+        4. Biconvex Lens
+      </button>
+      <button data-part="clocks" class="rail-pill px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-semibold backdrop-blur-md transition">
+        5. 4-Clock Ring
+      </button>
+      <button data-part="sensor" class="rail-pill px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-semibold backdrop-blur-md transition">
+        6. CMOS Sensor
+      </button>
+    </div>
+  </section>
+
+  <!-- COLLAPSIBLE RIGHT-SIDE CONTROL & TELEMETRY HUD -->
+  <aside id="hud-panel" class="fixed top-28 sm:top-24 right-3 bottom-3 z-20 w-[345px] sm:w-[380px] max-w-[calc(100vw-1.5rem)] flex flex-col rounded-2xl border border-slate-700/85 bg-[#070d1b]/92 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.8)] transition-transform duration-300">
+    <!-- HUD Header -->
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 shrink-0">
+      <div>
+        <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-400">Apparatus Control &amp; Telemetry</span>
+        <h2 class="text-sm font-bold text-white">Optics, Metric &amp; Law 5 Governance</h2>
+      </div>
+      <button id="btn-collapse-hud" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-mono text-slate-200 transition">
+        Hide HUD
+      </button>
+    </div>
+
+    <!-- Scrollable Controls & Readouts -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3.5 text-xs">
+
+      <!-- 1. Apparatus Parameter Sliders -->
+      <div class="rounded-xl border border-amber-500/30 bg-slate-950/80 p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-bold text-amber-300 uppercase tracking-wider text-[11px]">Biconvex Lens &amp; Rail</span>
+          <label class="inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-200 cursor-pointer">
+            <input id="chk-autofocus" type="checkbox" checked />
+            <span>Auto-Focus</span>
+          </label>
+        </div>
+
+        <div>
+          <div class="flex justify-between font-mono mb-1">
+            <span class="text-slate-300">Lens Rail Position (z_L)</span>
+            <span id="val-zl" class="text-amber-300 font-bold">+20 mm</span>
+          </div>
+          <input id="slider-zl" type="range" min="-140" max="210" step="2" value="20" class="w-full" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-mono mb-1">
+            <span class="text-slate-300">Focal Length (f)</span>
+            <span id="val-f" class="text-amber-300 font-bold">174.8 mm</span>
+          </div>
+          <input id="slider-f" type="range" min="85" max="380" step="1" value="175" class="w-full" />
+        </div>
+      </div>
+
+      <!-- 2. Spacetime Channel & Gravitational Potential Sliders -->
+      <div class="rounded-xl border border-sky-500/30 bg-slate-950/80 p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-bold text-sky-300 uppercase tracking-wider text-[11px]">Spacetime Channel &amp; Metric</span>
+          <label class="inline-flex items-center gap-1.5 font-mono text-[11px] text-cyan-200 cursor-pointer">
+            <input id="chk-laser" type="checkbox" checked />
+            <span>Laser ON</span>
+          </label>
+        </div>
+
+        <div>
+          <div class="flex justify-between font-mono mb-1">
+            <span class="text-slate-300">Channel Fog / Occlusion (%)</span>
+            <span id="val-fog" class="text-rose-300 font-bold">10%</span>
+          </div>
+          <input id="slider-fog" type="range" min="0" max="100" step="1" value="10" class="w-full" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-mono mb-1">
+            <span class="text-slate-300">Grav. Potential / Mass (&Phi;/c&sup2;)</span>
+            <span id="val-phi" class="text-violet-300 font-bold">-2.5e-9 (25t)</span>
+          </div>
+          <input id="slider-phi" type="range" min="0" max="100" step="1" value="25" class="w-full" />
+        </div>
+      </div>
+
+      <!-- 3. Thin-Lens Optical Telemetry -->
+      <div class="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-3 space-y-2 font-mono">
+        <div class="text-[11px] font-bold text-cyan-300 uppercase tracking-wider">Thin-Lens Raytrace (1/s_o + 1/s_i = 1/f)</div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <div class="text-slate-400">Object s_o</div>
+            <div id="tel-so" class="text-cyan-200 font-bold mt-0.5">360 mm</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <div class="text-slate-400">Image s_i</div>
+            <div id="tel-si" class="text-amber-200 font-bold mt-0.5">340 mm</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <div class="text-slate-400">Spot PSF</div>
+            <div id="tel-psf" class="text-emerald-300 font-bold mt-0.5">1.3 px</div>
+          </div>
+        </div>
+        <div class="flex justify-between text-[11px] pt-1 border-t border-slate-800/80">
+          <span class="text-slate-400">Optical Photon Flux:</span>
+          <span id="tel-flux" class="text-cyan-300 font-bold">84.1%</span>
+        </div>
+      </div>
+
+      <!-- 4. Relativistic 4-Clock Proper-Time Gradiometer -->
+      <div class="rounded-xl border border-violet-500/30 bg-slate-950/80 p-3 space-y-2 font-mono">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-violet-300 uppercase tracking-wider">4-Clock Gradiometer (&Delta;&tau;_k)</span>
+          <span id="tel-eotvos" class="text-[11px] text-amber-300 font-bold">H_&Phi; = 22.5 E</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-center">
+            <div class="text-slate-400">CLK 1</div>
+            <div id="clk-0" class="text-cyan-300 font-bold">-0.48fs</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-center">
+            <div class="text-slate-400">CLK 2</div>
+            <div id="clk-1" class="text-cyan-300 font-bold">+0.41fs</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-center">
+            <div class="text-slate-400">CLK 3</div>
+            <div id="clk-2" class="text-violet-300 font-bold">-0.94fs</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-center">
+            <div class="text-slate-400">CLK 4</div>
+            <div id="clk-3" class="text-violet-300 font-bold">+0.89fs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Bilinear Precursor & Law 5 Fisher Distinguishability -->
+      <div class="rounded-xl border border-emerald-500/30 bg-slate-950/80 p-3 space-y-2 font-mono">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Bilinear Jump &amp; Law 5</span>
+          <label class="inline-flex items-center gap-1 text-[11px] text-rose-300 cursor-pointer">
+            <input id="chk-thermal-guard" type="checkbox" />
+            <span>Thermal &gt; &sigma;_max</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <div class="text-slate-400">Precursor b_GR(t)</div>
+            <div id="tel-bgr" class="text-cyan-300 font-bold mt-0.5">0.46</div>
+          </div>
+          <div id="box-zgr" class="bg-slate-900 border border-emerald-500/40 rounded-lg p-2">
+            <div class="text-slate-400">Hysteresis z_GR</div>
+            <div id="tel-zgr" class="text-emerald-300 font-bold mt-0.5">0 (NOMINAL)</div>
+          </div>
+        </div>
+
+        <!-- Law 5 Fisher Distinguishability Bar -->
+        <div class="space-y-1 pt-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="text-slate-300">Law 5 Fisher d_&sigma;^R:</span>
+            <span id="tel-law5" class="text-amber-300 font-bold">1.38 &gt; 0 (LOCKED)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden flex border border-slate-800">
+            <div id="bar-fisher-opt" class="h-full bg-cyan-400 transition-all duration-150" style="width: 65%"></div>
+            <div id="bar-fisher-gr" class="h-full bg-violet-500 transition-all duration-150" style="width: 35%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span><span class="text-cyan-300">&#9632;</span> Optical Fisher</span>
+            <span><span class="text-violet-400">&#9632;</span> Relativistic GR Fisher</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RE-OPEN HUD PILL BUTTON -->
+  <button id="btn-open-hud" class="hidden fixed top-24 right-4 z-20 px-4 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/70 text-cyan-100 font-mono text-xs font-bold backdrop-blur-md shadow-xl">
+    ⚙️ Show Controls &amp; Telemetry
+  </button>
+
+  <script>
+    // =========================================================================
+    // 1. SIMULATION STATE & PHYSICAL CONSTANTS
+    // =========================================================================
+    // Bench coordinate convention: 1 Three.js world unit = 100 mm along optical Z-axis
+    const Z_EMITTER = -3.40;  // Emitter aperture at -340 mm
+    const Z_CHANNEL_IN = -2.85;
+    const Z_CHANNEL_OUT = -0.85;
+    const Z_CLOCKS = -0.82;
+    const Z_SENSOR = 3.60;    // CMOS Sensor plane at +360 mm
+    const MM_PER_UNIT = 100.0;
+    const OPTICAL_Y = 1.18;   // Beam height above breadboard
+
+    const state = {
+      t: 0,
+      laserOn: true,
+      autoFocus: true,
+      zLensMm: 20.0,         // -140 to +210 mm
+      focalLengthMm: 174.8,  // 85 to 380 mm
+      fogPct: 10,            // 0 to 100%
+      phiPct: 25,            // 0 to 100% (maps to Phi/c^2 and Mass Anomaly)
+      thermalExceed: false,  // Forces z_GR = bottom (unsupported)
+
+      // Derived optical & relativistic observables
+      sObjectMm: 360.0,
+      sImageMm: 340.0,
+      imageWorldZ: 3.60,
+      focusErrorMm: 0.0,
+      psfRadiusPx: 1.3,
+      photonFlux: 0.84,
+      eotvos: 22.5,
+      clockDeltasFs: [-0.48, 0.41, -0.94, 0.89],
+      bilinearPrecursor: 0.46,
+      zGR: '0',              // '1' | '0' | 'BOT'
+      fisherOpt: 0.84,
+      fisherGR: 0.54,
+      law5Total: 1.00,
+      inspectedPart: 'overview',
+    };
+
+    const PART_METADATA = {
+      overview: {
+        title: '0. Full Relativistic Optical Breadboard & Dovetail Rail',
+        badge: 'Full Optical Rail Overview',
+        eq: 'ds² = -(1 + 2Φ/c²)c²dt² + (1 - 2Φ/c²)d𝐱²',
+        desc: 'Anodized aluminum optical table with M6 tapped grid and precision dovetail rail carrying coherent laser source, relativistic spacetime channel, tunable biconvex lens, 4-clock gradiometer ring, and CMOS detector.',
+        camPos: new THREE.Vector3(6.2, 4.3, 5.4),
+        camTarget: new THREE.Vector3(0.0, 1.05, 0.1),
+      },
+      emitter: {
+        title: '1. Coherent Laser Emitter Assembly (632.8 nm He-Ne)',
+        badge: '1. Laser Emitter Assembly',
+        eq: 'E(z,t) = E₀ exp[i(k·z - ωt + Δφ_GR)]',
+        desc: 'Post-mounted anodized laser housing with machined cooling fins, brass aperture bezel, glowing cyan core, and rear power feed. Click the emitter in 3D to toggle the laser beam ON/OFF.',
+        camPos: new THREE.Vector3(2.4, 2.2, -2.1),
+        camTarget: new THREE.Vector3(0.0, OPTICAL_Y, -3.75),
+      },
+      channel: {
+        title: '2. Relativistic Spacetime Channel Chamber',
+        badge: '2. Spacetime Channel Chamber',
+        eq: 'n_eff(r) ≈ 1 - 2Φ(r)/c² + n_aerosol(fog)',
+        desc: 'Transparent quartz waveguide cell with machined flanges, dynamic metric-curvature wireframe grid that pinches under gravitational potential Φ/c², and animated aerosol scattering fog.',
+        camPos: new THREE.Vector3(3.1, 2.4, -0.4),
+        camTarget: new THREE.Vector3(0.0, OPTICAL_Y, -1.85),
+      },
+      anomaly: {
+        title: '3. Gravitational Mass Anomaly & Tidal Field Source',
+        badge: '3. Gravitational Mass Anomaly',
+        eq: '(H_Φ)_ij = ∂²Φ/∂xⁱ∂xʲ = -c² R⁰_{i0j}',
+        desc: 'Dense relativistic mass concentration positioned adjacent to the spacetime channel, generating local tidal curvature (in Eötvös) and gravitational potential shift Φ/c² that warps the channel metric and bends rays.',
+        camPos: new THREE.Vector3(3.6, 2.5, -0.5),
+        camTarget: new THREE.Vector3(1.55, OPTICAL_Y, -1.85),
+      },
+      lens: {
+        title: '4. Tunable Biconvex Optical Lens & Micrometer Carriage',
+        badge: '4. Tunable Biconvex Lens',
+        eq: '1/s_o + 1/s_i = 1/f = (n_g - 1)(1/R₁ - 1/R₂)',
+        desc: 'Sliding rail carriage with vernier micrometer knob and translucent biconvex glass lens whose surface curvature and thickness dynamically morph as focal length f is tuned.',
+        camPos: new THREE.Vector3(2.5, 2.1, 1.4),
+        camTarget: new THREE.Vector3(0.0, OPTICAL_Y, 0.2),
+      },
+      clocks: {
+        title: '5. Relativistic 4-Clock Gradiometer Ring (SL(2,ℂ) Carrier)',
+        badge: '5. 4-Clock Gradiometer Ring',
+        eq: 'Δ_k = (dτ_k - dτ₀)/dτ₀ ≈ ∇Φ·Δ𝐱_k / c²',
+        desc: 'Four post/ring-mounted chip-scale atomic resonator modules encircling the optical axis, linked by glowing phase-sync optical fiber loops to measure differential proper-time shifts Δτ_k through full optical whiteout.',
+        camPos: new THREE.Vector3(2.3, 2.2, 0.6),
+        camTarget: new THREE.Vector3(0.0, OPTICAL_Y, Z_CLOCKS),
+      },
+      sensor: {
+        title: '6. CMOS Sensor & Live PSF / Airy Disk Detector Screen',
+        badge: '6. CMOS Sensor & PSF Detector',
+        eq: 'd(d_σ^R)²/dσ = I_opt(PSF) + I_GR(Δτ) > 0',
+        desc: 'Post-mounted detector housing with a real-time dynamic HTML5 canvas screen mapped onto the 3D sensor face, displaying the Airy disk spot, defocus blur, optical flux, and Law 5 Fisher lock.',
+        camPos: new THREE.Vector3(-2.3, 2.1, 2.0),
+        camTarget: new THREE.Vector3(0.0, OPTICAL_Y, Z_SENSOR),
+      },
+    };
+
+    // =========================================================================
+    // 2. DOM REFERENCES
+    // =========================================================================
+    const dom = {
+      wrapper: document.getElementById('canvas-wrapper'),
+      canvas: document.getElementById('bench-canvas'),
+      tooltip: document.getElementById('raycast-tooltip'),
+      tooltipTitle: document.getElementById('tooltip-title'),
+      tooltipHint: document.getElementById('tooltip-hint'),
+      badgeInspected: document.getElementById('badge-inspected'),
+
+      inspTitle: document.getElementById('insp-title'),
+      inspEq: document.getElementById('insp-eq'),
+      inspDesc: document.getElementById('insp-desc'),
+
+      btnAutofocus: document.getElementById('btn-autofocus'),
+      btnMassWarp: document.getElementById('btn-mass-warp'),
+      btnFogToggle: document.getElementById('btn-fog-toggle'),
+      btnResetCam: document.getElementById('btn-reset-cam'),
+      btnCollapseHud: document.getElementById('btn-collapse-hud'),
+      btnOpenHud: document.getElementById('btn-open-hud'),
+      hudPanel: document.getElementById('hud-panel'),
+
+      chkAutofocus: document.getElementById('chk-autofocus'),
+      chkLaser: document.getElementById('chk-laser'),
+      chkThermalGuard: document.getElementById('chk-thermal-guard'),
+
+      sliderZl: document.getElementById('slider-zl'),
+      sliderF: document.getElementById('slider-f'),
+      sliderFog: document.getElementById('slider-fog'),
+      sliderPhi: document.getElementById('slider-phi'),
+
+      valZl: document.getElementById('val-zl'),
+      valF: document.getElementById('val-f'),
+      valFog: document.getElementById('val-fog'),
+      valPhi: document.getElementById('val-phi'),
+
+      telSo: document.getElementById('tel-so'),
+      telSi: document.getElementById('tel-si'),
+      telPsf: document.getElementById('tel-psf'),
+      telFlux: document.getElementById('tel-flux'),
+      telEotvos: document.getElementById('tel-eotvos'),
+      telBgr: document.getElementById('tel-bgr'),
+      telZgr: document.getElementById('tel-zgr'),
+      boxZgr: document.getElementById('box-zgr'),
+      telLaw5: document.getElementById('tel-law5'),
+      barFisherOpt: document.getElementById('bar-fisher-opt'),
+      barFisherGr: document.getElementById('bar-fisher-gr'),
+
+      clkEls: [
+        document.getElementById('clk-0'),
+        document.getElementById('clk-1'),
+        document.getElementById('clk-2'),
+        document.getElementById('clk-3'),
+      ],
+    };
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, PBR MATERIALS, SHADOWS & ORBITCONTROLS
+    // =========================================================================
+    let scene, camera, renderer, controls;
+    let lensCarriage, biconvexLensMesh, channelMetricWire, fogParticleSystem;
+    let massAnomalyGroup, tidalHaloRings = [], emitterCoreMesh;
+    let clockModuleMeshes = [], rayBundleLines = [];
+    let sensorCanvas2D, sensorCtx2D, sensorScreenTex;
+    let raycastMeshes = [];
+    let hoveredObject = null;
+
+    // Camera smooth transition target
+    const camTransition = {
+      active: false,
+      goalPos: new THREE.Vector3(6.2, 4.3, 5.4),
+      goalTarget: new THREE.Vector3(0.0, 1.05, 0.1),
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+
+    function createAnodizedBreadboardTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Dark anodized aluminum base
+      ctx.fillStyle = '#121826';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle brushed metallic horizontal grain
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < 512; y += 2) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(512, y);
+        ctx.stroke();
+      }
+
+      // M6 tapped mounting hole matrix
+      const spacing = 32;
+      for (let x = 16; x < 512; x += spacing) {
+        for (let y = 16; y < 512; y += spacing) {
+          // Machined chamfer rim
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(x, y, 5.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Threaded inner bore
+          ctx.fillStyle = '#03060c';
+          ctx.beginPath();
+          ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 5);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createBiconvexLensGeometry(radius, centerThickness) {
+      // Generates a true revolved biconvex spherical-cap lens profile via LatheGeometry
+      const halfT = Math.max(0.04, centerThickness * 0.5);
+      const edgeT = 0.025;
+      const bulge = Math.max(0.01, halfT - edgeT);
+      const R_sphere = (radius * radius + bulge * bulge) / (2 * bulge);
+      const maxTheta = Math.asin(Math.min(0.999, radius / R_sphere));
+
+      const pts = [];
+      const steps = 18;
+      // Front convex surface (+Z) from center (0, +halfT) to rim (radius, +edgeT)
+      for (let i = 0; i <= steps; i++) {
+        const theta = (i / steps) * maxTheta;
+        const r = R_sphere * Math.sin(theta);
+        const z = edgeT + (R_sphere * Math.cos(theta) - (R_sphere - bulge));
+        pts.push(new THREE.Vector2(r, z));
+      }
+      // Back convex surface (-Z) from rim (radius, -edgeT) to center (0, -halfT)
+      for (let i = steps; i >= 0; i--) {
+        const theta = (i / steps) * maxTheta;
+        const r = R_sphere * Math.sin(theta);
+        const z = -(edgeT + (R_sphere * Math.cos(theta) - (R_sphere - bulge)));
+        pts.push(new THREE.Vector2(r, z));
+      }
+
+      const geo = new THREE.LatheGeometry(pts, 48);
+      // Lathe revolves around Y axis; rotate X by +90 deg so optical axis aligns with Z
+      geo.rotateX(Math.PI / 2);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function initSensorScreenCanvas() {
+      sensorCanvas2D = document.createElement('canvas');
+      sensorCanvas2D.width = 256;
+      sensorCanvas2D.height = 256;
+      sensorCtx2D = sensorCanvas2D.getContext('2d');
+      sensorScreenTex = new THREE.CanvasTexture(sensorCanvas2D);
+    }
+
+    function renderSensorScreenCanvas() {
+      if (!sensorCtx2D || !sensorScreenTex) return;
+      const w = 256;
+      const h = 256;
+      sensorCtx2D.fillStyle = '#030712';
+      sensorCtx2D.fillRect(0, 0, w, h);
+
+      // CMOS pixel grid lines
+      sensorCtx2D.strokeStyle = 'rgba(56, 189, 248, 0.20)';
+      sensorCtx2D.lineWidth = 1;
+      for (let i = 32; i < 256; i += 32) {
+        sensorCtx2D.beginPath();
+        sensorCtx2D.moveTo(i, 0);
+        sensorCtx2D.lineTo(i, h);
+        sensorCtx2D.stroke();
+        sensorCtx2D.beginPath();
+        sensorCtx2D.moveTo(0, i);
+        sensorCtx2D.lineTo(w, i);
+        sensorCtx2D.stroke();
+      }
+
+      // Optical center crosshairs
+      sensorCtx2D.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      sensorCtx2D.beginPath();
+      sensorCtx2D.moveTo(128, 10);
+      sensorCtx2D.lineTo(128, 246);
+      sensorCtx2D.moveTo(10, 128);
+      sensorCtx2D.lineTo(246, 128);
+      sensorCtx2D.stroke();
+
+      // Gravitational lensing / tidal micro-deflection of spot centroid
+      const gravShiftX = (state.phiPct / 100.0) * 14.0;
+      const cx = 128 + gravShiftX;
+      const cy = 128;
+
+      // Airy disk & defocus PSF spot
+      if (state.laserOn && state.photonFlux > 0.02) {
+        const radiusPx = Math.max(6, Math.min(106, state.psfRadiusPx * 5.8));
+        const alpha = Math.max(0.16, state.photonFlux);
+        const grad = sensorCtx2D.createRadialGradient(cx, cy, 1, cx, cy, radiusPx);
+        grad.addColorStop(0, `rgba(224, 242, 254, ${Math.min(1, alpha + 0.15)})`);
+        grad.addColorStop(0.28, `rgba(34, 211, 238, ${alpha})`);
+        grad.addColorStop(0.68, `rgba(14, 165, 233, ${alpha * 0.4})`);
+        grad.addColorStop(1, 'rgba(3, 7, 18, 0)');
+        sensorCtx2D.fillStyle = grad;
+        sensorCtx2D.beginPath();
+        sensorCtx2D.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+        sensorCtx2D.fill();
+
+        if (state.psfRadiusPx < 2.8) {
+          sensorCtx2D.strokeStyle = `rgba(103, 232, 249, ${alpha * 0.65})`;
+          sensorCtx2D.lineWidth = 1.5;
+          sensorCtx2D.beginPath();
+          sensorCtx2D.arc(cx, cy, radiusPx * 1.48, 0, Math.PI * 2);
+          sensorCtx2D.stroke();
+        }
+      }
+
+      // Relativistic Gradiometer Overlay Ring on Sensor HUD
+      sensorCtx2D.strokeStyle = state.zGR === 'BOT' ? '#f43f5e' : '#a78bfa';
+      sensorCtx2D.lineWidth = 2;
+      sensorCtx2D.beginPath();
+      sensorCtx2D.arc(128, 128, 96, 0, Math.PI * 2);
+      sensorCtx2D.stroke();
+
+      // Live OSD Readout
+      sensorCtx2D.fillStyle = '#38bdf8';
+      sensorCtx2D.font = 'bold 13px monospace';
+      sensorCtx2D.fillText(`PSF: ${state.psfRadiusPx.toFixed(1)}px`, 12, 22);
+      sensorCtx2D.fillStyle = '#a78bfa';
+      sensorCtx2D.fillText(`z_GR: ${state.zGR === 'BOT' ? '⊥' : state.zGR}`, 176, 22);
+      sensorCtx2D.fillStyle = '#fbbf24';
+      sensorCtx2D.fillText(`FLUX: ${(state.photonFlux * 100).toFixed(0)}%`, 12, 242);
+      sensorCtx2D.fillStyle = '#34d399';
+      sensorCtx2D.fillText(`d'_σ: ${state.law5Total.toFixed(2)}`, 164, 242);
+
+      sensorScreenTex.needsUpdate = true;
+    }
+
+    function makeInteractive(mesh, partKey, label, hint) {
+      mesh.userData.partKey = partKey;
+      mesh.userData.label = label;
+      mesh.userData.hint = hint;
+      raycastMeshes.push(mesh);
+    }
+
+    function buildOpticalPost(x, z, topY) {
+      const grp = new THREE.Group();
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.28, 0.12, 24),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 })
+      );
+      base.position.set(x, 0.18, z);
+      base.castShadow = true;
+      base.receiveShadow = true;
+      grp.add(base);
+
+      const postHeight = Math.max(0.2, topY - 0.24);
+      const rod = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.065, postHeight, 20),
+        new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.92, roughness: 0.16 })
+      );
+      rod.position.set(x, 0.24 + postHeight * 0.5, z);
+      rod.castShadow = true;
+      grp.add(rod);
+
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.28, 20),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.28 })
+      );
+      collar.position.set(x, 0.38, z);
+      collar.castShadow = true;
+      grp.add(collar);
+
+      return grp;
+    }
+
+    function initThreeApparatus() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x04070f);
+      scene.fog = new THREE.FogExp2(0x04070f, 0.024);
+
+      const w = dom.wrapper.clientWidth || window.innerWidth;
+      const h = dom.wrapper.clientHeight || window.innerHeight;
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 140);
+      camera.position.copy(PART_METADATA.overview.camPos);
+
+      renderer = new THREE.WebGLRenderer({
+        canvas: dom.canvas,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+
+      // OrbitControls from CDN
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.copy(PART_METADATA.overview.camTarget);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 2.0;
+      controls.maxDistance = 20.0;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.addEventListener('start', () => {
+        camTransition.active = false;
+      });
+      controls.update();
+
+      // Realistic Studio & Lab Lighting with Shadows
+      const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.85);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      keyLight.position.set(6, 11, 7);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 2048;
+      keyLight.shadow.mapSize.height = 2048;
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 30;
+      const d = 6.5;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const coolRim = new THREE.DirectionalLight(0x38bdf8, 0.9);
+      coolRim.position.set(-7, 6, -6);
+      scene.add(coolRim);
+
+      const cyanFill = new THREE.PointLight(0x22d3ee, 1.5, 14);
+      cyanFill.position.set(-2.2, 2.5, 1.8);
+      scene.add(cyanFill);
+
+      const amberFill = new THREE.PointLight(0xfbbf24, 1.35, 14);
+      amberFill.position.set(2.4, 2.5, -1.8);
+      scene.add(amberFill);
+
+      // Laboratory Reference Grid Floor
+      const floorGrid = new THREE.GridHelper(34, 42, 0x1e293b, 0x0a101d);
+      floorGrid.position.y = -0.34;
+      scene.add(floorGrid);
+
+      const bench = new THREE.Group();
+      scene.add(bench);
+
+      // -----------------------------------------------------------------------
+      // A. ANODIZED ALUMINUM BREADBOARD & PRECISION DOVETAIL OPTICAL RAIL
+      // -----------------------------------------------------------------------
+      const breadboardTex = createAnodizedBreadboardTexture();
+      const breadboard = new THREE.Mesh(
+        new THREE.BoxGeometry(5.2, 0.28, 9.8),
+        new THREE.MeshStandardMaterial({
+          map: breadboardTex,
+          metalness: 0.74,
+          roughness: 0.34,
+        })
+      );
+      breadboard.position.set(0, -0.14, 0.1);
+      breadboard.receiveShadow = true;
+      bench.add(breadboard);
+
+      // Brushed Aluminum Side Rails
+      const sideTrimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.88, roughness: 0.22 });
+      [-2.62, 2.62].forEach((sx) => {
+        const side = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 9.84), sideTrimMat);
+        side.position.set(sx, -0.14, 0.1);
+        side.receiveShadow = true;
+        bench.add(side);
+      });
+
+      // Dual Machined Dovetail Optical Rail Tracks along Z (-4.2 to +4.2)
+      const dovetailMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.18 });
+      [-0.48, 0.48].forEach((rx) => {
+        const track = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.14, 8.5), dovetailMat);
+        track.position.set(rx, 0.07, 0.1);
+        track.castShadow = true;
+        track.receiveShadow = true;
+        bench.add(track);
+
+        const laserIndexStrip = new THREE.Mesh(
+          new THREE.BoxGeometry(0.05, 0.025, 8.52),
+          new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+        );
+        laserIndexStrip.position.set(rx, 0.145, 0.1);
+        bench.add(laserIndexStrip);
+      });
+
+      // -----------------------------------------------------------------------
+      // 1. COHERENT LASER EMITTER ASSEMBLY (Z = -3.75)
+      // -----------------------------------------------------------------------
+      bench.add(buildOpticalPost(0, -3.75, OPTICAL_Y));
+
+      const laserHousing = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.28, 1.08, 32),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.84, roughness: 0.25 })
+      );
+      laserHousing.rotation.x = Math.PI / 2;
+      laserHousing.position.set(0, OPTICAL_Y, -3.88);
+      laserHousing.castShadow = true;
+      makeInteractive(laserHousing, 'emitter', '1. Coherent Laser Emitter', 'Click to toggle beam ON/OFF or inspect');
+      bench.add(laserHousing);
+
+      // Radial Cooling Fins
+      for (let i = 0; i < 6; i++) {
+        const fin = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.33, 0.33, 0.036, 32),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.86, roughness: 0.2 })
+        );
+        fin.rotation.x = Math.PI / 2;
+        fin.position.set(0, OPTICAL_Y, -4.22 + i * 0.11);
+        fin.castShadow = true;
+        bench.add(fin);
+      }
+
+      // Brass Aperture Bezel & Glowing Cyan Core
+      const brassBezel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.27, 0.14, 28),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.88, roughness: 0.2 })
+      );
+      brassBezel.rotation.x = Math.PI / 2;
+      brassBezel.position.set(0, OPTICAL_Y, -3.34);
+      bench.add(brassBezel);
+
+      emitterCoreMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(0.14, 24),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      );
+      emitterCoreMesh.position.set(0, OPTICAL_Y, -3.268);
+      bench.add(emitterCoreMesh);
+
+      // Rear Optical Fiber & Power Feed Cable
+      const feedCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, OPTICAL_Y, -4.42),
+        new THREE.Vector3(0.22, 0.72, -4.64),
+        new THREE.Vector3(0.55, 0.14, -4.55),
+        new THREE.Vector3(1.10, 0.04, -4.35),
+      ]);
+      const feedCable = new THREE.Mesh(
+        new THREE.TubeGeometry(feedCurve, 22, 0.032, 10, false),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 })
+      );
+      bench.add(feedCable);
+
+      // -----------------------------------------------------------------------
+      // 2. RELATIVISTIC SPACETIME CHANNEL CHAMBER (Z = -2.85 to -0.85)
+      // -----------------------------------------------------------------------
+      bench.add(buildOpticalPost(0, -2.55, OPTICAL_Y - 0.54));
+      bench.add(buildOpticalPost(0, -1.15, OPTICAL_Y - 0.54));
+
+      const cellLen = Z_CHANNEL_OUT - Z_CHANNEL_IN;
+      const cellMidZ = (Z_CHANNEL_IN + Z_CHANNEL_OUT) * 0.5;
+
+      const quartzCell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.66, 0.66, cellLen, 36, 1, true),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x7dd3fc,
+          transparent: true,
+          opacity: 0.22,
+          roughness: 0.08,
+          metalness: 0.05,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      quartzCell.rotation.x = Math.PI / 2;
+      quartzCell.position.set(0, OPTICAL_Y, cellMidZ);
+      makeInteractive(quartzCell, 'channel', '2. Spacetime Channel Chamber', 'Click to inspect metric warp & aerosol scattering');
+      bench.add(quartzCell);
+
+      // Machined End Flanges
+      [-cellLen * 0.5, cellLen * 0.5].forEach((dz) => {
+        const flange = new THREE.Mesh(
+          new THREE.TorusGeometry(0.67, 0.055, 16, 36),
+          new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.88, roughness: 0.22 })
+        );
+        flange.position.set(0, OPTICAL_Y, cellMidZ + dz);
+        flange.castShadow = true;
+        bench.add(flange);
+      });
+
+      // Internal Metric-Curvature Wireframe Grid (pinches dynamically with Phi/c^2)
+      const metricGeo = new THREE.CylinderGeometry(0.56, 0.56, cellLen - 0.06, 26, 16, true);
+      metricGeo.rotateX(Math.PI / 2);
+      metricGeo.userData.origPos = Float32Array.from(metricGeo.attributes.position.array);
+      channelMetricWire = new THREE.Mesh(
+        metricGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.32,
+        })
+      );
+      channelMetricWire.position.set(0, OPTICAL_Y, cellMidZ);
+      bench.add(channelMetricWire);
+
+      // Animated Scattering Fog / Aerosol Particles inside Channel
+      const fogCount = 380;
+      const fogCoords = new Float32Array(fogCount * 3);
+      for (let i = 0; i < fogCount; i++) {
+        const r = Math.sqrt(Math.random()) * 0.58;
+        const theta = Math.random() * Math.PI * 2;
+        fogCoords[i * 3] = Math.cos(theta) * r;
+        fogCoords[i * 3 + 1] = OPTICAL_Y + Math.sin(theta) * r;
+        fogCoords[i * 3 + 2] = cellMidZ + (Math.random() - 0.5) * (cellLen - 0.1);
+      }
+      const fogGeo = new THREE.BufferGeometry();
+      fogGeo.setAttribute('position', new THREE.BufferAttribute(fogCoords, 3));
+      fogParticleSystem = new THREE.Points(
+        fogGeo,
+        new THREE.PointsMaterial({
+          color: 0xe2e8f0,
+          size: 0.045,
+          transparent: true,
+          opacity: 0.22,
+        })
+      );
+      bench.add(fogParticleSystem);
+
+      // -----------------------------------------------------------------------
+      // 3. GRAVITATIONAL MASS ANOMALY SPHERE (ADJACENT TO CHANNEL)
+      // -----------------------------------------------------------------------
+      massAnomalyGroup = new THREE.Group();
+      massAnomalyGroup.position.set(1.55, OPTICAL_Y, cellMidZ);
+      bench.add(massAnomalyGroup);
+
+      const anomalyCore = new THREE.Mesh(
+        new THREE.SphereGeometry(0.38, 32, 32),
+        new THREE.MeshStandardMaterial({
+          color: 0xa855f7,
+          emissive: 0x6b21a8,
+          emissiveIntensity: 0.85,
+          metalness: 0.88,
+          roughness: 0.18,
+        })
+      );
+      anomalyCore.castShadow = true;
+      makeInteractive(anomalyCore, 'anomaly', '3. Gravitational Mass Anomaly', 'Click to inspect tidal gradient H_Φ & potential warp');
+      massAnomalyGroup.add(anomalyCore);
+
+      for (let h = 0; h < 2; h++) {
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.56 + h * 0.18, 0.018, 12, 40),
+          new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.55 })
+        );
+        halo.rotation.x = Math.PI / 2 + h * 0.35;
+        massAnomalyGroup.add(halo);
+        tidalHaloRings.push(halo);
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. TUNABLE BICONVEX OPTICAL LENS & MICROMETER CARRIAGE
+      // -----------------------------------------------------------------------
+      lensCarriage = new THREE.Group();
+      lensCarriage.position.set(0, 0, state.zLensMm / MM_PER_UNIT);
+      bench.add(lensCarriage);
+
+      // Sliding Dovetail Carriage Saddle
+      const carriageBlock = new THREE.Mesh(
+        new THREE.BoxGeometry(1.24, 0.16, 0.58),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.86, roughness: 0.24 })
+      );
+      carriageBlock.position.set(0, 0.20, 0);
+      carriageBlock.castShadow = true;
+      carriageBlock.receiveShadow = true;
+      lensCarriage.add(carriageBlock);
+
+      // Vernier Micrometer Knob
+      const vernierKnob = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.28, 22),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.18 })
+      );
+      vernierKnob.rotation.z = Math.PI / 2;
+      vernierKnob.position.set(0.73, 0.22, 0);
+      lensCarriage.add(vernierKnob);
+
+      // Lens Mount Optical Post
+      const lensRod = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.065, OPTICAL_Y - 0.28, 20),
+        new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.92, roughness: 0.16 })
+      );
+      lensRod.position.set(0, 0.28 + (OPTICAL_Y - 0.28) * 0.5, 0);
+      lensRod.castShadow = true;
+      lensCarriage.add(lensRod);
+
+      // Brass/Anodized Lens Retaining Ring
+      const lensHolderRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.67, 0.062, 20, 48),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.88, roughness: 0.2 })
+      );
+      lensHolderRing.position.set(0, OPTICAL_Y, 0);
+      lensHolderRing.castShadow = true;
+      makeInteractive(lensHolderRing, 'lens', '4. Tunable Biconvex Lens', 'Click to inspect thin-lens geometry & focal length f');
+      lensCarriage.add(lensHolderRing);
+
+      // True Revolved Biconvex Glass Lens Mesh
+      const initLensGeo = createBiconvexLensGeometry(0.64, 0.24);
+      biconvexLensMesh = new THREE.Mesh(
+        initLensGeo,
+        new THREE.MeshPhysicalMaterial({
+          color: 0xfef08a,
+          transparent: true,
+          opacity: 0.44,
+          roughness: 0.06,
+          metalness: 0.05,
+          transmission: 0.65,
+        })
+      );
+      biconvexLensMesh.position.set(0, OPTICAL_Y, 0);
+      makeInteractive(biconvexLensMesh, 'lens', '4. Biconvex Glass Element', 'Curvature morphs dynamically with focal length f');
+      lensCarriage.add(biconvexLensMesh);
+
+      // -----------------------------------------------------------------------
+      // 5. RELATIVISTIC 4-CLOCK GRADIOMETER RING (Z = -0.82)
+      // -----------------------------------------------------------------------
+      const ringMount = new THREE.Mesh(
+        new THREE.TorusGeometry(0.96, 0.036, 14, 48),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.86, roughness: 0.24 })
+      );
+      ringMount.position.set(0, OPTICAL_Y, Z_CLOCKS);
+      bench.add(ringMount);
+
+      const clkAngles = [Math.PI * 0.25, Math.PI * 0.75, -Math.PI * 0.75, -Math.PI * 0.25];
+      clkAngles.forEach((ang, idx) => {
+        const cx = Math.cos(ang) * 0.96;
+        const cy = OPTICAL_Y + Math.sin(ang) * 0.96;
+        const cz = Z_CLOCKS;
+
+        const clkModule = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.24, 0.28),
+          new THREE.MeshStandardMaterial({
+            color: 0xfbbf24,
+            emissive: 0x581c87,
+            emissiveIntensity: 0.6,
+            metalness: 0.85,
+            roughness: 0.2,
+          })
+        );
+        clkModule.position.set(cx, cy, cz);
+        clkModule.rotation.z = ang;
+        clkModule.castShadow = true;
+        makeInteractive(clkModule, 'clocks', `5. Atomic Clock Node #${idx + 1}`, 'Click to inspect differential proper-time Δτ_k');
+        bench.add(clkModule);
+        clockModuleMeshes.push(clkModule);
+
+        const resonatorDot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.065, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+        );
+        resonatorDot.position.set(cx, cy, cz + 0.145);
+        bench.add(resonatorDot);
+      });
+
+      // Glowing Phase-Sync Optical Fiber Loop
+      const syncCurve = new THREE.CatmullRomCurve3(
+        clkAngles.map((ang) => new THREE.Vector3(Math.cos(ang) * 0.96, OPTICAL_Y + Math.sin(ang) * 0.96, Z_CLOCKS - 0.14)),
+        true
+      );
+      const syncFiber = new THREE.Mesh(
+        new THREE.TubeGeometry(syncCurve, 48, 0.016, 8, true),
+        new THREE.MeshBasicMaterial({ color: 0xa78bfa })
+      );
+      bench.add(syncFiber);
+
+      // -----------------------------------------------------------------------
+      // 6. CMOS SENSOR & PSF DETECTOR SCREEN (Z = +3.60)
+      // -----------------------------------------------------------------------
+      bench.add(buildOpticalPost(0, Z_SENSOR + 0.14, OPTICAL_Y));
+
+      const sensorHousing = new THREE.Mesh(
+        new THREE.BoxGeometry(1.56, 1.56, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.84, roughness: 0.25 })
+      );
+      sensorHousing.position.set(0, OPTICAL_Y, Z_SENSOR + 0.11);
+      sensorHousing.castShadow = true;
+      makeInteractive(sensorHousing, 'sensor', '6. CMOS Sensor Housing', 'Click to inspect live Airy disk PSF & Law 5 lock');
+      bench.add(sensorHousing);
+
+      initSensorScreenCanvas();
+      renderSensorScreenCanvas();
+      const sensorFaceMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.38, 1.38),
+        new THREE.MeshBasicMaterial({ map: sensorScreenTex })
+      );
+      sensorFaceMesh.rotation.y = Math.PI;
+      sensorFaceMesh.position.set(0, OPTICAL_Y, Z_SENSOR - 0.005);
+      makeInteractive(sensorFaceMesh, 'sensor', '6. Live CMOS Detector Screen', 'Real-time Airy disk spot & relativistic gradiometer overlay');
+      bench.add(sensorFaceMesh);
+
+      // -----------------------------------------------------------------------
+      // 7. 13-RAY VOLUMETRIC BEAM BUNDLE (EMITTER -> CHANNEL -> LENS -> SENSOR)
+      // -----------------------------------------------------------------------
+      // 5 vertices per ray:
+      // 0: Emitter aperture (Z_EMITTER)
+      // 1: Channel midpoint (metric gravitational attraction/lensing bend)
+      // 2: Channel exit (Z_CHANNEL_OUT)
+      // 3: Biconvex lens principal plane (Z_LENS)
+      // 4: CMOS Sensor plane (Z_SENSOR)
+      const rayDefs = [
+        { rx: 0, ry: 0, color: 0xfbbf24 }, // Chief optical axis ray (amber)
+        ...[0, 1, 2, 3, 4, 5].map((k) => ({
+          rx: Math.cos((k * Math.PI) / 3) * 0.48,
+          ry: Math.sin((k * Math.PI) / 3) * 0.48,
+          color: 0x22d3ee,
+        })),
+        ...[0, 1, 2, 3, 4, 5].map((k) => ({
+          rx: Math.cos((k * Math.PI) / 3 + Math.PI / 6) * 0.92,
+          ry: Math.sin((k * Math.PI) / 3 + Math.PI / 6) * 0.92,
+          color: 0x38bdf8,
+        })),
+      ];
+
+      rayDefs.forEach((def) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(5 * 3), 3));
+        const mat = new THREE.LineBasicMaterial({
+          color: def.color,
+          transparent: true,
+          opacity: 0.92,
+        });
+        const line = new THREE.Line(g, mat);
+        line.userData.rx = def.rx;
+        line.userData.ry = def.ry;
+        bench.add(line);
+        rayBundleLines.push(line);
+      });
+    }
+
+    // =========================================================================
+    // 4. PHYSICS ENGINE (THIN-LENS + RELATIVISTIC METRIC + LAW 5 GOVERNANCE)
+    // =========================================================================
+    let lastLensThickness = 0.24;
+
+    function stepPhysics(dt) {
+      state.t += dt;
+
+      const lensZ = state.zLensMm / MM_PER_UNIT;
+      state.sObjectMm = Math.max(80.0, (lensZ - Z_EMITTER) * MM_PER_UNIT);
+      const distSensorMm = Math.max(80.0, (Z_SENSOR - lensZ) * MM_PER_UNIT);
+
+      const phiNorm = state.phiPct / 100.0;
+      const metricOpticalShiftMm = phiNorm * 32.0;
+      const effectiveSoMm = state.sObjectMm + metricOpticalShiftMm;
+
+      if (state.autoFocus) {
+        const targetF = (effectiveSoMm * distSensorMm) / (effectiveSoMm + distSensorMm);
+        const clampedF = Math.max(85, Math.min(380, targetF));
+        state.focalLengthMm += (clampedF - state.focalLengthMm) * 0.2;
+        dom.sliderF.value = Math.round(state.focalLengthMm);
+      }
+
+      // Thin-lens formula: 1/s_i = 1/f - 1/s_o_eff
+      const invSi = (1.0 / state.focalLengthMm) - (1.0 / effectiveSoMm);
+      state.sImageMm = Math.abs(invSi) > 1e-5 ? (1.0 / invSi) : 4500.0;
+      state.imageWorldZ = lensZ + (state.sImageMm / MM_PER_UNIT);
+      state.focusErrorMm = Math.abs(state.sImageMm - distSensorMm);
+
+      // Optical PSF & Photon Flux
+      const fogNorm = state.fogPct / 100.0;
+      state.photonFlux = state.laserOn ? Math.max(0.0, Math.pow(1.0 - fogNorm, 1.7)) : 0.0;
+      const defocusPx = Math.min(18.0, state.focusErrorMm * 0.068);
+      const fogScatterPx = fogNorm * 11.0;
+      state.psfRadiusPx = state.laserOn ? Math.max(1.2, 1.2 + defocusPx + fogScatterPx) : 0.0;
+
+      // Relativistic Gradiometer & Eötvös Gradient
+      state.eotvos = 4.0 + phiNorm * 96.0;
+      const baseFs = -(0.35 + phiNorm * 4.2);
+      const noiseFs = state.thermalExceed ? 2.1 : 0.06;
+      state.clockDeltasFs = [
+        baseFs - 0.32 + noiseFs * Math.sin(state.t * 8.5),
+        baseFs + 0.28 + noiseFs * Math.cos(state.t * 7.2),
+        baseFs * 1.4 - 0.45 - noiseFs * Math.sin(state.t * 10.1),
+        baseFs * 1.4 + 0.40 + noiseFs * Math.cos(state.t * 9.0),
+      ];
+
+      // Bilinear Precursor b_GR(t) & Hysteresis State z_GR in {1, 0, BOT}
+      state.bilinearPrecursor = Math.min(1.0, Math.max(0.0, 0.22 + phiNorm * 0.72 + 0.03 * Math.sin(state.t * 2.4)));
+      if (state.thermalExceed) {
+        state.zGR = 'BOT';
+      } else if (state.bilinearPrecursor >= 0.65) {
+        state.zGR = '1';
+      } else if (state.bilinearPrecursor <= 0.35) {
+        state.zGR = '0';
+      }
+
+      // Law 5 Fisher Distinguishability: orthogonal sum of optical + relativistic information
+      state.fisherOpt = state.photonFlux * (1.0 / (1.0 + defocusPx * 0.14));
+      state.fisherGR = state.thermalExceed ? 0.05 : (0.38 + phiNorm * 1.15);
+      state.law5Total = Math.sqrt(state.fisherOpt * state.fisherOpt + state.fisherGR * state.fisherGR);
+
+      // Update 3D Apparatus Meshes
+      if (lensCarriage && biconvexLensMesh) {
+        lensCarriage.position.z = lensZ;
+        const desiredThickness = Math.max(0.11, Math.min(0.42, 42.0 / state.focalLengthMm));
+        if (Math.abs(desiredThickness - lastLensThickness) > 0.004) {
+          lastLensThickness = desiredThickness;
+          biconvexLensMesh.geometry.dispose();
+          biconvexLensMesh.geometry = createBiconvexLensGeometry(0.64, desiredThickness);
+        }
+      }
+
+      if (emitterCoreMesh) {
+        emitterCoreMesh.material.color.setHex(state.laserOn ? 0x22d3ee : 0x1e293b);
+      }
+
+      // Warp internal Spacetime Channel wireframe grid toward adjacent Mass Anomaly (+X) and pinch radially
+      if (channelMetricWire) {
+        const pos = channelMetricWire.geometry.attributes.position;
+        const orig = channelMetricWire.geometry.userData.origPos;
+        const cellLen = Z_CHANNEL_OUT - Z_CHANNEL_IN;
+        const warpStrength = 0.05 + phiNorm * 0.30;
+        for (let i = 0; i < pos.count; i++) {
+          const ox = orig[i * 3];
+          const oy = orig[i * 3 + 1];
+          const oz = orig[i * 3 + 2];
+          const envelope = Math.cos((oz / (cellLen * 0.52)) * Math.PI * 0.5);
+          const radialPinch = 1.0 - warpStrength * envelope * (0.88 + 0.12 * Math.sin(state.t * 3.0 + oz * 4.5));
+          const tidalPullX = phiNorm * 0.14 * envelope;
+          pos.setXYZ(i, ox * radialPinch + tidalPullX, oy * radialPinch, oz);
+        }
+        pos.needsUpdate = true;
+      }
+
+      // Update aerosol fog particle visibility & gentle swirl
+      if (fogParticleSystem) {
+        fogParticleSystem.material.opacity = 0.05 + fogNorm * 0.85;
+        fogParticleSystem.rotation.z = state.t * 0.16;
+      }
+
+      // Mass anomaly scale & halo rotation
+      if (massAnomalyGroup) {
+        const scale = 0.35 + phiNorm * 1.05;
+        massAnomalyGroup.scale.setScalar(scale);
+        massAnomalyGroup.position.x = 1.65 - phiNorm * 0.32;
+        tidalHaloRings.forEach((ring, idx) => {
+          ring.rotation.z = state.t * (1.2 + idx * 0.5);
+        });
+      }
+
+      // 4-Clock module pulse
+      clockModuleMeshes.forEach((clk, idx) => {
+        const pulse = 1.0 + 0.07 * Math.sin(state.t * 6.0 + idx * 1.5);
+        clk.scale.setScalar(pulse);
+        clk.material.emissive.setHex(state.thermalExceed ? 0x9f1239 : 0x581c87);
+      });
+
+      // Trace 13 volumetric rays through channel, biconvex lens & onto CMOS detector
+      const cellMidZ = (Z_CHANNEL_IN + Z_CHANNEL_OUT) * 0.5;
+      const lensAperture = 0.54;
+      const gravBendX = phiNorm * 0.085; // Gravitational light deflection toward +X mass anomaly
+
+      rayBundleLines.forEach((line) => {
+        line.visible = state.laserOn;
+        if (!state.laserOn) return;
+
+        const rx = line.userData.rx;
+        const ry = line.userData.ry;
+
+        // P0: Emitter aperture
+        const p0x = rx * 0.07;
+        const p0y = OPTICAL_Y + ry * 0.07;
+        const p0z = Z_EMITTER + 0.14;
+
+        // P1: Channel midpoint (gravitational deflection + beam expansion)
+        const p1x = rx * 0.34 + gravBendX * 0.65;
+        const p1y = OPTICAL_Y + ry * 0.34;
+        const p1z = cellMidZ;
+
+        // P2: Channel exit
+        const p2x = rx * 0.50 + gravBendX;
+        const p2y = OPTICAL_Y + ry * 0.50;
+        const p2z = Z_CHANNEL_OUT;
+
+        // P3: Biconvex lens principal plane (clamped inside lens aperture)
+        const dzToLens = Math.max(0.05, lensZ - Z_CHANNEL_OUT);
+        const slopeX = (p2x - p1x) / (p2z - p1z);
+        const slopeY = (p2y - p1y) / (p2z - p1z);
+        const rawP3x = p2x + slopeX * dzToLens;
+        const rawP3y = (p2y - OPTICAL_Y) + slopeY * dzToLens;
+        const p3x = Math.max(-lensAperture, Math.min(lensAperture, rawP3x));
+        const p3y = OPTICAL_Y + Math.max(-lensAperture, Math.min(lensAperture, rawP3y));
+        const p3z = lensZ;
+
+        // P4: Sensor plane at Z_SENSOR (converges to focal spot when imageWorldZ == Z_SENSOR)
+        const dzLensToSensor = Z_SENSOR - lensZ;
+        const dzLensToImage = state.imageWorldZ - lensZ;
+        let p4x, p4y;
+        if (Math.abs(dzLensToImage) > 0.05) {
+          const ratio = 1.0 - (dzLensToSensor / dzLensToImage);
+          p4x = (p3x - gravBendX) * ratio + gravBendX;
+          p4y = OPTICAL_Y + (p3y - OPTICAL_Y) * ratio;
+        } else {
+          p4x = p3x;
+          p4y = p3y;
+        }
+
+        const attr = line.geometry.attributes.position;
+        attr.setXYZ(0, p0x, p0y, p0z);
+        attr.setXYZ(1, p1x, p1y, p1z);
+        attr.setXYZ(2, p2x, p2y, p2z);
+        attr.setXYZ(3, p3x, p3y, p3z);
+        attr.setXYZ(4, p4x, p4y, Z_SENSOR - 0.006);
+        attr.needsUpdate = true;
+
+        line.material.opacity = Math.max(0.14, state.photonFlux * 0.94);
+      });
+
+      renderSensorScreenCanvas();
+    }
+
+    function updateHUD() {
+      dom.valZl.textContent = `${state.zLensMm >= 0 ? '+' : ''}${state.zLensMm.toFixed(0)} mm`;
+      dom.valF.textContent = `${state.focalLengthMm.toFixed(1)} mm`;
+      dom.valFog.textContent = `${state.fogPct}%`;
+      const massT = Math.round(state.phiPct * 0.95);
+      dom.valPhi.textContent = `-${(state.phiPct * 0.1).toFixed(1)}e-9 (${massT}t)`;
+
+      dom.telSo.textContent = `${state.sObjectMm.toFixed(0)} mm`;
+      dom.telSi.textContent = `${state.sImageMm.toFixed(0)} mm`;
+      dom.telPsf.textContent = state.laserOn ? `${state.psfRadiusPx.toFixed(1)} px` : 'OFF';
+      dom.telFlux.textContent = `${(state.photonFlux * 100).toFixed(1)}%`;
+      dom.telEotvos.textContent = `H_Φ = ${state.eotvos.toFixed(1)} E`;
+
+      state.clockDeltasFs.forEach((v, i) => {
+        dom.clkEls[i].textContent = `${v >= 0 ? '+' : ''}${v.toFixed(2)}fs`;
+      });
+
+      dom.telBgr.textContent = state.bilinearPrecursor.toFixed(2);
+      if (state.zGR === 'BOT') {
+        dom.telZgr.textContent = '⊥ (GUARDED)';
+        dom.telZgr.className = 'text-rose-400 font-bold mt-0.5';
+        dom.boxZgr.className = 'bg-slate-900 border border-rose-500/50 rounded-lg p-2';
+      } else if (state.zGR === '1') {
+        dom.telZgr.textContent = '1 (ANOMALY)';
+        dom.telZgr.className = 'text-amber-300 font-bold mt-0.5';
+        dom.boxZgr.className = 'bg-slate-900 border border-amber-500/50 rounded-lg p-2';
+      } else {
+        dom.telZgr.textContent = '0 (NOMINAL)';
+        dom.telZgr.className = 'text-emerald-300 font-bold mt-0.5';
+        dom.boxZgr.className = 'bg-slate-900 border border-emerald-500/40 rounded-lg p-2';
+      }
+
+      dom.telLaw5.textContent = `${state.law5Total.toFixed(2)} > 0 (LOCKED)`;
+      const totalF = Math.max(0.01, state.fisherOpt + state.fisherGR);
+      dom.barFisherOpt.style.width = `${(state.fisherOpt / totalF) * 100}%`;
+      dom.barFisherGr.style.width = `${(state.fisherGR / totalF) * 100}%`;
+    }
+
+    // =========================================================================
+    // 5. COMPONENT SELECTION, RAYCASTING & UI EVENT HANDLERS
+    // =========================================================================
+    function selectPart(partKey) {
+      const meta = PART_METADATA[partKey] || PART_METADATA.overview;
+      state.inspectedPart = partKey;
+
+      dom.badgeInspected.textContent = `Inspecting: ${meta.badge}`;
+      dom.inspTitle.textContent = meta.title;
+      dom.inspEq.textContent = meta.eq;
+      dom.inspDesc.textContent = meta.desc;
+
+      // Update active rail pill styling
+      document.querySelectorAll('.rail-pill').forEach((btn) => {
+        if (btn.dataset.part === partKey) {
+          btn.className = 'rail-pill px-2.5 py-1.5 rounded-xl bg-cyan-950/90 border border-cyan-400/70 text-cyan-200 font-mono text-[11px] font-bold backdrop-blur-md transition shadow-md';
+        } else {
+          btn.className = 'rail-pill px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-semibold backdrop-blur-md transition';
+        }
+      });
+
+      // Smoothly transition OrbitControls camera to inspect the selected part
+      camTransition.goalPos.copy(meta.camPos);
+      camTransition.goalTarget.copy(meta.camTarget);
+      if (partKey === 'lens') {
+        const currentLensZ = state.zLensMm / MM_PER_UNIT;
+        camTransition.goalTarget.z = currentLensZ;
+        camTransition.goalPos.z = currentLensZ + 1.25;
+      }
+      camTransition.active = true;
+    }
+
+    function bindInteractions() {
+      const canvas = dom.canvas;
+
+      const updateMouse = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      };
+
+      const clearHover = () => {
+        if (hoveredObject && hoveredObject.material && hoveredObject.material.emissive) {
+          hoveredObject.material.emissiveIntensity = hoveredObject.userData.savedEmissive ?? 0.4;
+        }
+        hoveredObject = null;
+        dom.tooltip.classList.add('hidden');
+        canvas.style.cursor = 'grab';
+      };
+
+      let downX = 0;
+      let downY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        downX = e.clientX;
+        downY = e.clientY;
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.buttons !== 0) {
+          clearHover();
+          return;
+        }
+        updateMouse(e);
+        raycaster.setFromCamera(mouseNDC, camera);
+        const hits = raycaster.intersectObjects(raycastMeshes, false);
+        if (hits.length > 0) {
+          const hit = hits[0].object;
+          if (hoveredObject !== hit) {
+            clearHover();
+            hoveredObject = hit;
+            if (hit.material && hit.material.emissive) {
+              hit.userData.savedEmissive = hit.material.emissiveIntensity || 0.4;
+              hit.material.emissiveIntensity = 1.45;
+            }
+          }
+          canvas.style.cursor = 'pointer';
+          dom.tooltipTitle.textContent = hit.userData.label;
+          dom.tooltipHint.textContent = hit.userData.hint;
+          dom.tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+          dom.tooltip.style.top = `${Math.min(window.innerHeight - 75, e.clientY + 14)}px`;
+          dom.tooltip.classList.remove('hidden');
+        } else {
+          clearHover();
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (dist < 5 && hoveredObject) {
+          const key = hoveredObject.userData.partKey;
+          if (key === 'emitter') {
+            state.laserOn = !state.laserOn;
+            dom.chkLaser.checked = state.laserOn;
+          }
+          selectPart(key);
+        }
+      });
+
+      // Quick-action buttons
+      dom.btnAutofocus.addEventListener('click', () => {
+        state.autoFocus = true;
+        dom.chkAutofocus.checked = true;
+        selectPart('lens');
+      });
+
+      dom.btnMassWarp.addEventListener('click', () => {
+        state.phiPct = state.phiPct >= 75 ? 20 : 88;
+        dom.sliderPhi.value = state.phiPct;
+        selectPart('anomaly');
+      });
+
+      dom.btnFogToggle.addEventListener('click', () => {
+        state.fogPct = state.fogPct >= 70 ? 10 : 94;
+        dom.sliderFog.value = state.fogPct;
+        selectPart('channel');
+      });
+
+      dom.btnResetCam.addEventListener('click', () => {
+        selectPart('overview');
+      });
+
+      // HUD collapse / expand
+      dom.btnCollapseHud.addEventListener('click', () => {
+        dom.hudPanel.classList.add('translate-x-[115%]');
+        dom.btnOpenHud.classList.remove('hidden');
+      });
+      dom.btnOpenHud.addEventListener('click', () => {
+        dom.hudPanel.classList.remove('translate-x-[115%]');
+        dom.btnOpenHud.classList.add('hidden');
+      });
+
+      // Rail component pills
+      document.querySelectorAll('.rail-pill').forEach((btn) => {
+        btn.addEventListener('click', () => selectPart(btn.dataset.part));
+      });
+
+      // Sliders & checkboxes
+      dom.chkAutofocus.addEventListener('change', (e) => {
+        state.autoFocus = e.target.checked;
+      });
+      dom.chkLaser.addEventListener('change', (e) => {
+        state.laserOn = e.target.checked;
+      });
+      dom.chkThermalGuard.addEventListener('change', (e) => {
+        state.thermalExceed = e.target.checked;
+      });
+
+      dom.sliderZl.addEventListener('input', (e) => {
+        state.zLensMm = parseFloat(e.target.value);
+      });
+      dom.sliderF.addEventListener('input', (e) => {
+        state.autoFocus = false;
+        dom.chkAutofocus.checked = false;
+        state.focalLengthMm = parseFloat(e.target.value);
+      });
+      dom.sliderFog.addEventListener('input', (e) => {
+        state.fogPct = parseInt(e.target.value, 10);
+      });
+      dom.sliderPhi.addEventListener('input', (e) => {
+        state.phiPct = parseInt(e.target.value, 10);
+      });
+
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        const w = dom.wrapper.clientWidth || window.innerWidth;
+        const h = dom.wrapper.clientHeight || window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      });
+    }
+
+    // =========================================================================
+    // 6. MAIN ANIMATION LOOP & WINDOW ONLOAD BOOTSTRAP
+    // =========================================================================
+    let prevTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - prevTime) / 1000.0);
+      prevTime = now;
+
+      if (camTransition.active) {
+        camera.position.lerp(camTransition.goalPos, 0.08);
+        controls.target.lerp(camTransition.goalTarget, 0.08);
+        if (
+          camera.position.distanceTo(camTransition.goalPos) < 0.03 &&
+          controls.target.distanceTo(camTransition.goalTarget) < 0.03
+        ) {
+          camTransition.active = false;
+        }
+      }
+
+      controls.update();
+      stepPhysics(dt);
+      updateHUD();
+      renderer.render(scene, camera);
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      if (typeof THREE === 'undefined') {
+        console.error('Three.js failed to load from CDN.');
+        return;
+      }
+      initThreeApparatus();
+      bindInteractions();
+      selectPart('overview');
+      stepPhysics(0.016);
+      updateHUD();
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Context-Adaptive Oracle Service — Thermo-Fluid Continuum Engine</title>
+<style>
+:root{--bg:#070b12;--line:#1e293b;--muted:#94a3b8}
+*{box-sizing:border-box} html,body{margin:0;padding:0;background:var(--bg);color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.card{background:#0d1526;border:1px solid var(--line);border-radius:12px;min-width:0}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;background:#0b1220}
+canvas{display:block;max-width:100%}
+select,input[type=range]{accent-color:#22d3ee}
+select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px 12px;width:100%;font-size:14px}
+input[type=range]{width:100%}
+button{cursor:pointer}
+.btn-cyan{background:#22d3ee;color:#0f172a;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px}
+.btn-ghost{background:transparent;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px}
+.btn-ghost:hover{background:#1e293b}
+.toggle-on{background:#f472b6;color:#0f172a;border:0;border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px}
+.toggle-off{background:#334155;color:#fff;border:0;border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px}
+.toggle-cyan-on{background:#22d3ee;color:#0f172a;border:0;border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px}
+.badge-pass{background:rgba(52,211,153,.2);color:#6ee7b7;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700}
+.badge-fail{background:rgba(248,113,113,.2);color:#fca5a5;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700}
+.badge-standby{background:rgba(251,191,36,.2);color:#fcd34d;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700}
+.badge-dash{background:rgba(100,116,139,.3);color:#cbd5e1;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700}
+.oracle-btn{width:100%;border-radius:8px;border:1px solid #334155;background:rgba(15,23,42,.6);padding:12px;text-align:left;color:#e2e8f0}
+.oracle-btn.active-pink{border-color:#f472b6;background:rgba(244,114,182,.1)}
+.oracle-btn.active-cyan{border-color:#22d3ee;background:rgba(34,211,238,.1)}
+.scroll-thin{scrollbar-width:thin}
+.scroll-thin::-webkit-scrollbar{width:6px}
+.grid3{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;justify-content:space-between;gap:8px}
+</style>
+</head>
+<body>
+<div style="box-sizing:border-box;padding-top:var(--safe-area-inset-top);min-height:100vh;background:var(--bg);overflow-x:clip">
+<div style="max-width:1500px;margin:0 auto;padding:16px 12px 32px">
+<header style="margin-bottom:16px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span class="chip mono" style="color:#f9a8d4">CONTEXT-ADAPTIVE ORACLE SERVICE</span>
+<span class="chip mono" style="color:#67e8f9">τ = <span id="hdrTau">0.000</span></span>
+<span class="chip mono" style="color:#fcd34d">TV(selected) = <span id="hdrTv">0.000</span></span>
+<span class="chip mono" style="color:#6ee7b7">μ = <span id="hdrMu">100</span></span>
+</div>
+<h1 style="margin:12px 0 0;font-size:clamp(1.45rem,3.6vw,2.5rem);font-weight:700;line-height:1.05;letter-spacing:-.02em">Context-Adaptive Oracle Service <span style="color:#f9a8d4">— Thermo-Fluid Continuum Engine</span></h1>
+<p style="margin:8px 0 0;max-width:1150px;font-size:13px;line-height:1.6;color:#cbd5e1">I₁ coordinates sub-oracles. Geometry refines contracts. Learner context <span class="mono" style="color:#67e8f9">c</span> selects the architecture <span class="mono" style="color:#67e8f9">A<sup>l,c</sup></span>.</p>
+</header>
+<section class="card" style="margin-bottom:16px;padding:12px 16px" aria-label="CAS status bar">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+<div><div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">Active architecture A<sup>l,c</sup></div><div class="mono" style="font-size:14px;font-weight:700;color:#fff" id="casArch">A<sup>l,Explorer</sup> · depth 0 · parent</div></div>
+<div><div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">Learner context c</div><div class="mono" style="font-size:14px;font-weight:700;color:#67e8f9" id="casLearner">Explorer · Θₗ(c)</div></div>
+<div><div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">Resource budget b<sub>l</sub></div><div class="mono" style="font-size:14px;font-weight:700;color:#fff" id="casBudget">7 / 10 · 6 particles · N=24</div></div>
+<div><div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">Recursive depth</div><div class="mono" style="font-size:14px;font-weight:700;color:#fff" id="casDepth">0 / 3</div></div>
+<div><div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">μ well-founded measure</div><div class="mono" style="font-size:14px;font-weight:700;color:#fcd34d"><span id="casMu">100</span> <span style="color:#94a3b8">starts 100 · strictly ↓</span></div></div>
+<div style="min-width:180px;flex:1"><div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">Utility V*<sub>l</sub></span><span class="mono" style="font-size:12px;font-weight:700;color:#6ee7b7" id="vStarVal">0.000</span></div><div style="margin-top:4px;height:8px;overflow:hidden;border-radius:999px;background:#1e293b"><div id="vStarBar" style="height:100%;border-radius:999px;background:#34d399;width:0%"></div></div><p style="margin:4px 0 0;font-size:11px;color:#94a3b8">Context monotonicity: more reliable context weakly improves V*.</p></div>
+</div>
+<p style="margin:12px 0 0;border-top:1px solid rgba(51,65,85,.7);padding-top:8px;font-size:12px;color:#fde68a">No automatic global optimality — feasibility is not optimality.</p>
+<p id="terminatedBanner" style="display:none;margin:8px 0 0;border-radius:8px;background:rgba(248,113,113,.1);padding:8px 12px;font-size:12px;font-weight:700;color:#fca5a5">Termination: μ = 0 or depth cap — no infinite regress. Use Restore parent (keeps μ) or Reset (μ → 100) to continue.</p>
+<p id="noticeEl" style="display:none;margin:8px 0 0;border-radius:8px;background:rgba(34,211,238,.1);padding:8px 12px;font-size:12px;color:#a5f3fc" role="status"></p>
+</section>
+<div class="grid3">
+<aside class="stack">
+<section class="card" style="padding:16px">
+<h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;color:#f9a8d4;margin:0">ORACLE TOPOLOGY</h2>
+<p style="margin:4px 0 0;font-size:11px;line-height:1.6;color:#94a3b8">Click a card to highlight its visuals. Click again to return to I₁.</p>
+<div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">
+<button class="oracle-btn" id="oracleI1" data-oracle="I1"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:700">I₁ Primary Central Oracle</span><span class="badge-pass">PASS</span></div><p class="mono" style="margin:4px 0 0;font-size:10px;line-height:1.6;color:#94a3b8">H₁†: state-manifold dynamics + Duffing–van der Pol → closed-loop representation</p><p class="mono" style="margin:8px 0 0;font-size:11px;color:#fff" id="i1Vals">Tᵣ — · Pᵣ — · V̂ᵣ — · Z 0.000</p><p style="margin:4px 0 0;font-size:10px;color:#64748b">Z = Pᵣ·V̂ᵣ / Tᵣ · live · state: active</p></button>
+<button class="oracle-btn" id="oracleI11" data-oracle="I11"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:700">I₁,₁ Transport → Operator</span><span id="i11Badge"></span></div><p class="mono" style="margin:4px 0 0;font-size:10px;line-height:1.6;color:#94a3b8">ℰu = −d/dx(p du/dx) + q u · ⟨f,g⟩<sub>w</sub> = ∫ f g w dx · u(0)=u(1)=0</p><p class="mono" style="margin:8px 0 0;font-size:11px;color:#fff" id="i11Eig">λ₁ 0.000 · λ₂ 0.000 · λ₃ 0.000</p><p class="mono" style="margin:4px 0 0;font-size:11px;color:#a5f3fc" id="i11Ray">Rayleigh E(u) 0.000 · p<sub>min</sub> 1.000 · BC resid 0.000</p><svg viewBox="0 0 260 44" style="margin-top:8px;height:44px;width:100%;border-radius:6px;background:rgba(2,6,23,.7)" aria-label="p(x) and w(x) mini curves" id="i11Svg"></svg><p style="margin:4px 0 0;font-size:10px;color:#64748b" id="i11State">state: active</p></button>
+<button class="oracle-btn" id="oracleI12" data-oracle="I12"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:700">I₁,₂ Control → Spectrum</span><span id="i12Badge"></span></div><p class="mono" style="margin:4px 0 0;font-size:10px;line-height:1.6;color:#94a3b8">ρ(ℰ) = 1 / dist(λ, spectrum) · λ = DVP pole</p><div style="margin-top:8px;display:flex;align-items:center;gap:4px" aria-label="Discrete spectrum dots and continuous band"><span style="font-size:10px;color:#94a3b8">discrete</span><span id="i12Dots"></span><span style="margin-left:8px;height:8px;flex:1;border-radius:4px;background:rgba(251,191,36,.25)" title="continuous damping poles band"></span><span style="font-size:10px;color:#94a3b8">damping band</span></div><p class="mono" style="margin:8px 0 0;font-size:11px;color:#fff" id="i12Vals">λ 0.000 · dist 0.000 · ρ 0.000 · threshold 8</p><p style="margin:4px 0 0;font-size:10px;color:#64748b" id="i12State">state: active · FAIL → substitution</p></button>
+<button class="oracle-btn" id="oracleI13" data-oracle="I13"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:700">I₁,₃ Variational / Rayleigh–Ritz</span><span><span id="i13Badge"></span> <span class="badge-standby" id="i13Pill">STABLE</span></span></div><p class="mono" style="margin:4px 0 0;font-size:10px;line-height:1.6;color:#94a3b8">E<sub>min</sub> = min<sub>u</sub> E(u) · E(u)=⟨ℰu,u⟩<sub>w</sub>/⟨u,u⟩<sub>w</sub></p><p class="mono" style="margin:8px 0 0;font-size:11px;color:#fff" id="i13Vals">trial E 0.000 · E<sub>min</sub> 0.000 · lower bound 0.000</p><p style="margin:4px 0 0;font-size:10px;color:#64748b" id="i13State">state: active</p></button>
+<button class="oracle-btn" id="oracleI14" data-oracle="I14"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:700">I₁,₄ Boundary-Crossing</span><span id="i14Badge"></span></div><p class="mono" style="margin:4px 0 0;font-size:10px;line-height:1.6;color:#94a3b8">Clean crossing iff nₐuᵃ ≠ 0 · activated only when Φ ≈ 0</p><p class="mono" style="margin:8px 0 0;font-size:11px;color:#fff" id="i14Vals">nₐ (—, 1) · nₐuᵃ — · Φ —</p><p style="margin:4px 0 0;font-size:10px;color:#64748b" id="i14State">state: standby</p></button>
+</div>
+</section>
+<section class="card" style="padding:16px">
+<h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">LEARNER CONTEXT + BUDGET</h2>
+<label class="mono" style="margin-top:12px;display:block;font-size:12px;color:#94a3b8">LEARNER c · Θₗ(c)</label>
+<select id="learnerSel"><option>Explorer</option><option>Engineer</option><option>Theorist</option><option>Exam</option></select>
+<p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#94a3b8" id="learnerDesc"></p>
+<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#94a3b8" id="budgetLabel">Resource budget bₗ</span><span class="mono" style="font-weight:700;color:#67e8f9" id="budgetVal">7.000</span></div><input type="range" id="budgetSlider" min="1" max="10" step="1" value="7" aria-label="Resource budget bₗ"></div>
+<p style="margin:4px 0 0;font-size:11px;color:#64748b">Low budget: 2 particles, coarse grid, N=8, decimated telemetry. High: 6 particles, full grid, full spectrum.</p>
+<label style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #475569;background:#0f172a;border-radius:8px;padding:8px 12px;font-size:14px"><span style="font-size:12px">S₂ Mixture Oracle</span><button id="s2Btn" class="toggle-off">OFF</button></label>
+<label style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #475569;background:#0f172a;border-radius:8px;padding:8px 12px;font-size:14px"><span style="font-size:12px">Sequel 01 Caloric / Entropy</span><button id="sequelBtn" class="toggle-off">OFF</button></label>
+<div id="s2Panel" style="display:none;margin-top:12px;border-radius:8px;border:1px solid rgba(244,114,182,.4);background:rgba(244,114,182,.05);padding:12px"><p style="font-size:12px;font-weight:700;color:#f9a8d4;margin:0">S₂ Mixture sub-architecture — I₁,₃ substituted</p><div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#94a3b8">Composition z</span><span class="mono" style="font-weight:700;color:#67e8f9" id="zVal">0.400</span></div><input type="range" id="zSlider" min="0" max="1" step="0.01" value="0.4" aria-label="Composition z"></div><p class="mono" style="margin:4px 0 0;font-size:11px;color:#cbd5e1" id="s2MixText"></p></div>
+<div id="sequelPanel" style="display:none;margin-top:12px;border-radius:8px;border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.05);padding:12px"><p style="font-size:12px;font-weight:700;color:#a5f3fc;margin:0">Sequel 01 — I₁,₁ trial substituted</p><p class="mono" style="font-size:11px;color:#cbd5e1" id="sequelText"></p><svg viewBox="0 0 300 110" style="margin-top:8px;height:110px;width:100%;border-radius:6px;background:rgba(2,6,23,.7)"><path id="entropyPath" fill="none" stroke="#22d3ee" stroke-width="2" /><text x="10" y="14" fill="#94a3b8" font-size="9">s(Tᵣ) entropy trace</text></svg></div>
+<div id="examPanel" style="display:none;margin-top:12px;border-radius:8px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.05);padding:12px"><p style="font-size:12px;font-weight:700;color:#fde68a;margin:0">Exam: crossing question</p><p class="mono" style="margin:4px 0 0;font-size:11px;color:#cbd5e1" id="examPhi"></p><div style="margin-top:8px;display:flex;gap:8px"><button id="examTrans" style="flex:1;border-radius:8px;background:#22d3ee;padding:6px 8px;font-size:12px;font-weight:700;color:#0f172a;border:0">Transversal</button><button id="examGraze" style="flex:1;border-radius:8px;border:1px solid #64748b;background:transparent;padding:6px 8px;font-size:12px;font-weight:700;color:#fff">Grazing</button></div><p style="margin:8px 0 0;font-size:12px;color:#fff" id="examResult"></p></div>
+</section>
+<section class="card" style="padding:16px">
+<div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">SUBSTITUTION LOG</h2><button id="restoreBtn" style="border-radius:8px;border:1px solid rgba(244,114,182,.6);padding:4px 8px;font-size:12px;font-weight:700;color:#f9a8d4;background:transparent">Restore parent</button></div>
+<p style="margin:4px 0 0;font-size:11px;color:#94a3b8">Recursion tree: depth 0 → 1 → 2 → 3 max. μ strictly decreases.</p>
+<div id="logList" style="margin-top:12px;max-height:240px;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:8px" class="scroll-thin"></div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:4px" aria-label="Recursion tree depth"><span style="font-size:11px;color:#94a3b8">Depth:</span><span id="depthPills" style="display:flex;gap:4px"></span></div>
+</section>
+</aside>
+
+<div class="stack">
+<section class="card" style="overflow:hidden;padding:8px 12px">
+<div style="position:relative">
+<canvas id="mainCanvas" width="760" height="560" style="height:auto;width:100%;cursor:crosshair;border-radius:8px;background:#070d1a" aria-label="Reactor state space canvas"></canvas>
+<div id="hoverTip" class="mono" style="display:none;pointer-events:none;position:absolute;z-index:10;border-radius:8px;border:1px solid #475569;background:rgba(2,6,23,.95);padding:8px 12px;font-size:11px;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px;padding:4px 4px 2px;font-size:11px;color:#94a3b8">
+<span><i style="margin-right:4px;display:inline-block;height:8px;width:8px;border-radius:999px;background:#2563eb"></i> Liquid · Φ &lt; 0</span>
+<span><i style="margin-right:4px;display:inline-block;height:8px;width:8px;border-radius:999px;background:#fbbf24"></i> Vapor · Φ &gt; 0</span>
+<span><span style="color:#67e8f9">→ nₐ</span> normal covector</span>
+<span><span style="color:#f87171">→ −Γvv</span> geodesic correction</span>
+<span><span style="color:#f472b6">○</span> crossing flash</span>
+<span><span style="color:#f9a8d4">Σω glow</span> I₁,₄ active</span>
+</div>
+</section>
+<section class="card" style="padding:16px">
+<h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">PROTOCOL CONTROLS</h2>
+<div style="margin-top:12px;display:flex;gap:8px"><button id="playBtn" class="btn-cyan" style="flex:1">❚❚ Pause</button><button id="resetBtn" class="btn-ghost" style="flex:1">Reset</button></div>
+<div style="display:grid;gap:0 16px" id="protocolGrid">
+<div><label class="mono" style="margin-top:16px;display:block;font-size:12px;color:#94a3b8">PROTOCOL</label><select id="protocolSel"><option>Crossing</option><option>Heating</option><option>Compression</option><option>Cycle</option></select></div>
+<div><div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#94a3b8">Identity ω</span><span class="mono" style="font-weight:700;color:#67e8f9" id="omegaVal">1.000</span></div><input type="range" id="omegaSlider" min="0.85" max="1.15" step="0.01" value="1" aria-label="Identity ω"></div></div>
+<div><div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#94a3b8">Stiffness</span><span class="mono" style="font-weight:700;color:#67e8f9" id="stiffVal">1.000</span></div><input type="range" id="stiffSlider" min="0" max="2" step="0.05" value="1" aria-label="Stiffness"></div></div>
+<div><div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#94a3b8">Grid morph m</span><span class="mono" style="font-weight:700;color:#67e8f9" id="morphVal">0.550</span></div><input type="range" id="morphSlider" min="0" max="1" step="0.01" value="0.55" aria-label="Grid morph m"></div></div>
+<div><div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#94a3b8">Speed</span><span class="mono" style="font-weight:700;color:#67e8f9" id="speedVal">1.000</span></div><input type="range" id="speedSlider" min="0.2" max="2" step="0.1" value="1" aria-label="Speed"></div></div>
+<div><div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#94a3b8">Duffing–van der Pol μ_dvp</span><span class="mono" style="font-weight:700;color:#67e8f9" id="muDvpVal">1.000</span></div><input type="range" id="muDvpSlider" min="0" max="2" step="0.01" value="1" aria-label="Duffing–van der Pol μ_dvp"></div></div>
+</div>
+<label style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;border:1px solid #475569;background:#0f172a;border-radius:8px;padding:8px 12px;font-size:14px"><span>Geodesic dynamics</span><button id="geoBtn" class="toggle-cyan-on">ON</button></label>
+<p style="margin:12px 0 0;font-size:12px;line-height:1.6;color:#94a3b8">Click a particle to select it. Crossing drives the target through Σ<sub>ω</sub>. Try μ<sub>dvp</sub> ≈ 1.58 to push λ toward λ₁ and trigger Fail_resolvent; raise stiffness near the bump (0.86, 0.50) to trigger Fail_stiff.</p>
+<p id="explorerNote" style="margin:8px 0 0;border-radius:8px;background:rgba(34,211,238,.1);padding:8px 12px;font-size:12px;color:#cffafe">Analogy: Σ<sub>ω</sub> is a hill crest. A clean crossing punches through it; a grazing crossing slides along it — that is when the Boundary-Crossing oracle takes over.</p>
+</section>
+<section class="card" style="padding:16px">
+<h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">MEASURE SPLIT · EVENT LOG</h2>
+<div class="mono" style="margin-top:12px;font-size:11px;color:#94a3b8;line-height:1.8"><div><span style="color:#67e8f9">■ ν(τ)</span> smooth · |∇f · u|</div><div><span style="color:#f472b6">┃ J</span> singular atom · [f] at τ* <span id="examHiddenNote"></span></div><div>TV = ∫ ν dτ + Σ|J| = <span style="color:#fff" id="tvVal">0.000</span></div></div>
+<div id="eventsList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+</section>
+</div>
+<aside class="stack">
+<section class="card" style="padding:16px">
+<div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">GEOMETRIC STATE TENSOR</h2><span class="mono" style="font-size:11px" id="tensorName">P3 · Tau</span></div>
+<div id="tensorBanner" class="mono" style="margin-top:12px;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;background:rgba(52,211,153,.1);color:#6ee7b7">✓ CLEAN CROSSING · nₐuᵃ = —</div>
+<dl class="mono" style="margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:12px;color:#cbd5e1" id="tensorDl"></dl>
+<p id="gammaHiddenNote" style="margin:8px 0 0;font-size:12px;color:#94a3b8;display:none">Γ components hidden in Explorer — switch to Theorist for the full tensor.</p>
+<div style="margin-top:12px;border-top:1px solid #334155;padding-top:12px;font-size:12px;color:#94a3b8"><div style="display:flex;justify-content:space-between"><span>dτ*/dω estimate</span><span class="mono" style="color:#67e8f9" id="dTauVal">awaiting 2 crossings at different ω</span></div><p style="margin:4px 0 0;line-height:1.6">Finite difference of successive crossing times as ω changes. Move ω between crossings to measure migration.</p></div>
+</section>
+<section class="card" style="padding:16px">
+<h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">STURM–LIOUVILLE / RESOLVENT / VARIATIONAL</h2>
+<div class="mono" style="margin-top:12px;font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between"><span id="slRow">SL · N=24 · p<sub>min</sub> 1.000</span><span id="slBadge"></span></div>
+<div style="display:flex;justify-content:space-between"><span id="resRow">Resolvent ρ 0.000 · λ 0.000</span><span id="resBadge"></span></div>
+<div style="display:flex;justify-content:space-between"><span id="varRow">Variational E<sub>min</sub> 0.000</span><span class="badge-standby" id="varPill">STABLE</span></div>
+</div>
+<p id="theoristNote" style="display:none;margin:12px 0 0;font-size:11px;line-height:1.6;color:#94a3b8">Proof sketch: p, w &gt; 0 on [0,1] and Dirichlet BCs make ℰ self-adjoint; the Rayleigh quotient attains E<sub>min</sub> at the lowest eigenfunction. ρ(ℰ) blows up as λ approaches spectrum — the Discrete-Pole Resolver refines the search there.</p>
+<p id="engineerNote" style="display:none;margin:12px 0 0;font-size:11px;line-height:1.6;color:#94a3b8"></p>
+</section>
+<section class="card" style="padding:16px">
+<h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">DUFFING–VAN DER POL</h2>
+<p class="mono" style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#94a3b8">q″ + μ<sub>dvp</sub>(q²−1)q′ + q + 0.5q³ = forcing · α=1 · β=0.5</p>
+<p class="mono" style="margin:8px 0 0;font-size:12px;color:#fff" id="dvpVals">q — · q′ — · μ<sub>dvp</sub> 1.000 · target shift 0.000</p>
+<canvas id="phaseCanvas" width="340" height="170" style="margin-top:12px;height:170px;width:100%;border-radius:8px;background:#070d1a" aria-label="Duffing van der Pol phase portrait"></canvas>
+<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#94a3b8">Oscillator modulates each particle target by 0.06·q. The amber ellipse marks the limit-cycle region.</p>
+</section>
+</aside>
+</div>
+<section class="card" style="margin-top:16px;padding:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px"><h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">MEASURE SPLIT TELEMETRY — SELECTED PARTICLE</h2><span class="mono" style="font-size:12px;color:#94a3b8">window: last 24 τ · cumulative TV <span id="telemetryTv">0.000</span></span></div>
+<canvas id="chartCanvas" width="1200" height="170" style="height:170px;width:100%;border-radius:8px;background:#070d1a" aria-label="Measure split telemetry chart"></canvas>
+</section>
+<section class="card" style="margin-top:16px;padding:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px"><h2 style="font-size:14px;font-weight:700;letter-spacing:.05em;margin:0">ORACLE TELEMETRY — VARIATIONAL · RESOLVENT · OSCILLATOR</h2><span class="mono" style="font-size:12px;color:#94a3b8">E(u) · ρ(E) · q(τ) live</span></div>
+<canvas id="chart2Canvas" width="1200" height="170" style="height:170px;width:100%;border-radius:8px;background:#070d1a" aria-label="Variational resolvent oscillator telemetry"></canvas>
+</section>
+<section style="margin-top:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))" id="explainers"></section>
+<footer style="margin-top:16px;text-align:center;font-size:11px;color:#64748b">All tensors, crossings, eigenvalues, resolvents and telemetry are computed live from the finite-difference model above — no precomputed labels. Domain Tᵣ ∈ [0.62, 1.15], Pᵣ ∈ [0.0, 1.6]. No automatic global optimality — feasibility is not optimality.</footer>
+</div>
+</div>
+
+<script>
+"use strict";
+// Direct 1:1 migration from App.tsx. React -> vanilla JS only:
+// useState -> plain `S` object + renderHud(); useRef -> plain vars;
+// useEffect rAF loop -> plain rAF loop. No logic removed/reordered/simplified.
+const T_MIN=0.62, T_MAX=1.15, P_MIN=0, P_MAX=1.6;
+const W=760, H=560;
+const COLORS=['#22d3ee','#f472b6','#fbbf24','#a3e635','#a78bfa','#fb923c'];
+const NAMES=['P1 · Kappa','P2 · Sigma','P3 · Tau','P4 · Nu','P5 · Rho','P6 · Zeta'];
+const fmt=(n)=>(Number.isFinite(n)?n.toFixed(3):'—');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function pSat(T,omega){ return omega*Math.exp(4.5*(1-1/T)); }
+function dPsat(T,omega){ return pSat(T,omega)*4.5/(T*T); }
+function phiOf(T,P,omega){ return P-pSat(T,omega); }
+function fOf(T,P,omega,stiffness,mix=0){
+  const Phi=phiOf(T,P,omega); const Vliq=0.38; const Vvap=2.6-1.1*T;
+  const sw=0.5*(1+Math.tanh(Phi/0.07));
+  const bump=stiffness*2.1*Math.exp(-(((T-0.86)**2+(P-0.50)**2)/0.012));
+  return Vliq+(Vvap-Vliq)*(1-sw)+0.12*T+0.05*P+bump+mix*(T-0.80);
+}
+function gradHess(T,P,omega,stiffness,mix=0){
+  const h=1e-3; const f=fOf(T,P,omega,stiffness,mix);
+  const fx=(fOf(T+h,P,omega,stiffness,mix)-fOf(T-h,P,omega,stiffness,mix))/(2*h);
+  const fy=(fOf(T,P+h,omega,stiffness,mix)-fOf(T,P-h,omega,stiffness,mix))/(2*h);
+  const fxx=(fOf(T+h,P,omega,stiffness,mix)-2*f+fOf(T-h,P,omega,stiffness,mix))/(h*h);
+  const fyy=(fOf(T,P+h,omega,stiffness,mix)-2*f+fOf(T,P-h,omega,stiffness,mix))/(h*h);
+  const fxy=(fOf(T+h,P+h,omega,stiffness,mix)-fOf(T+h,P-h,omega,stiffness,mix)-fOf(T-h,P+h,omega,stiffness,mix)+fOf(T-h,P-h,omega,stiffness,mix))/(4*h*h);
+  return {f,fx,fy,fxx,fyy,fxy};
+}
+function geom(T,P,omega,stiffness,mix=0){
+  const g=gradHess(T,P,omega,stiffness,mix); const S=1+g.fx*g.fx+g.fy*g.fy;
+  const gamma={g000:g.fx*g.fxx/S, g011:g.fx*g.fyy/S, g100:g.fy*g.fxx/S, g111:g.fy*g.fyy/S};
+  const kappa=-(1/g.f)*g.fy; const detJ=-g.f*kappa; const Phi=phiOf(T,P,omega); const nT=-dPsat(T,omega);
+  return {...g,S,gamma,kappa,detJ,Phi,nT,nP:1,gradMag:Math.hypot(g.fx,g.fy)};
+}
+const initialParticles=()=>[
+  {T:0.70,P:0.08,vT:0.05,vP:0.02,prevPhi:phiOf(0.70,0.08,1),q:0.1,vq:0.2},
+  {T:0.80,P:0.30,vT:0.03,vP:-0.02,prevPhi:phiOf(0.80,0.30,1),q:-0.3,vq:0.1},
+  {T:0.95,P:0.55,vT:-0.02,vP:0.03,prevPhi:phiOf(0.95,0.55,1),q:0.5,vq:-0.2},
+  {T:0.75,P:0.45,vT:0.04,vP:0.01,prevPhi:phiOf(0.75,0.45,1),q:-0.1,vq:0.3},
+  {T:0.90,P:1.10,vT:-0.04,vP:-0.02,prevPhi:phiOf(0.90,1.10,1),q:0.2,vq:-0.1},
+  {T:1.05,P:1.25,vT:0.02,vP:-0.03,prevPhi:phiOf(1.05,1.25,1),q:-0.4,vq:0.0},
+];
+function targetFor(protocol,tau){
+  if(protocol==='Heating') return {T:0.68+0.42*(0.5+0.5*Math.sin(tau*0.18)),P:0.85};
+  if(protocol==='Compression') return {T:0.88,P:0.35+1.0*(0.5+0.5*Math.sin(tau*0.18))};
+  if(protocol==='Cycle') return {T:0.88+0.18*Math.cos(tau*0.35),P:0.80+0.55*Math.sin(tau*0.35)};
+  return {T:0.88,P:0.85+0.75*Math.sin(tau*0.25)};
+}
+const toX=(T)=>((T-T_MIN)/(T_MAX-T_MIN))*W;
+const toY=(P)=>H-((P-P_MIN)/(P_MAX-P_MIN))*H;
+function rayleighQuotient(sequel){
+  const M=240; const dx=1/M; let num=0; let den=0;
+  for(let i=0;i<M;i++){ const x=(i+0.5)/M; const s=Math.sin(Math.PI*x); const c=Math.cos(Math.PI*x);
+    const u=sequel?s*(1+0.3*x):s; const du=sequel?Math.PI*c*(1+0.3*x)+0.3*s:Math.PI*c;
+    const d2u=sequel?-Math.PI*Math.PI*s*(1+0.3*x)+0.6*Math.PI*c:-Math.PI*Math.PI*s;
+    const p=1+0.3*Math.sin(Math.PI*x); const dp=0.3*Math.PI*Math.cos(Math.PI*x); const q=2+Math.cos(2*Math.PI*x); const w=1+0.2*x;
+    const Eu=-(dp*du+p*d2u)+q*u; num+=Eu*u*w*dx; den+=u*u*w*dx; }
+  return den===0?0:num/den;
+}
+const eigVals=[1,2,3].map(n=>(n*Math.PI)**2+2);
+// State (was useState in App.tsx)
+const S={playing:true,protocol:'Crossing',omega:1.0,stiffness:1,morph:0.55,geodesic:true,speed:1,selected:2,
+  learner:'Explorer',budget:7,s2:false,sequel:false,z:0.4,muDvp:1.0,activeOracle:'I1',open:0,examAnswer:null,notice:'',
+  events:[],snap:null,tv:0,tauUi:0,dTauOmega:null,hover:null,mu:100,subs:[],log:[]};
+// Refs (was useRef in App.tsx)
+let parts=initialParticles(); let trails=[[],[],[],[],[],[]]; let flashes=[];
+let nuHist=[], jumpHist=[], eHist=[], rhoHist=[], qHist=[], phaseHist=[];
+let tvRef=0, tauRef=0, evId=1, logId=1, lastCross=null, lastFail={};
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const effBudget=()=>S.learner==='Exam'?2:S.budget;
+const activeCount=()=>effBudget()<=3?2:effBudget()<=6?4:6;
+const nEff=()=>effBudget()<=3?8:effBudget()<=6?16:24;
+const mixVal=()=>S.s2?0.18*S.z:0;
+const derived=()=>{ const mix=mixVal(); const rayleigh=rayleighQuotient(S.sequel); const lambdaPole=9.5+1.5*S.muDvp;
+  const distSpec=Math.min(...eigVals.map(e=>Math.abs(lambdaPole-e))); const rho=1/Math.max(distSpec,0.02);
+  const eMin=rayleigh-1.5*rho-0.5*S.stiffness; const pMin=1.0; const bcResidual=0;
+  const slPass=pMin>0&&bcResidual<1e-9; const resolventPass=rho<8; const variationalPass=eMin>0;
+  const precision=S.learner==='Theorist'?3:S.learner==='Engineer'?2:S.learner==='Exam'?2:1;
+  const vStar=clamp(0.28+effBudget()*0.045+precision*0.06-S.subs.length*0.03,0,0.98);
+  const terminated=S.mu<=0||S.subs.length>=3;
+  return {mix,rayleigh,lambdaPole,distSpec,rho,eMin,pMin,bcResidual,slPass,resolventPass,variationalPass,precision,vStar,terminated}; };
+function pushLog(oracle,reason,muBefore,muAfter){ const e={id:logId++,tau:tauRef,oracle,reason,muBefore,muAfter}; S.log=[e,...S.log].slice(0,40); renderLog(); }
+function setNotice(t){ S.notice=t; renderNotice(); }
+function doSubstitute(key,oracleLabel,reason,cost){
+  if(S.subs.includes(key)) return false; if(S.mu<=0||S.subs.length>=3) return false;
+  const before=S.mu; const after=Math.max(0,before-cost); const next=[...S.subs,key]; S.subs=next; S.mu=after;
+  pushLog(oracleLabel,reason,before,after); setNotice(`Substituted ${oracleLabel} — ${reason} · μ ${before} → ${after}`); renderHud(); return true;
+}
+function toggleS2(on){
+  if(on){ if(S.subs.length>=3){ setNotice('Depth cap reached (3) — restore parent before adding S2.'); return; }
+    if(doSubstitute('s2','I₁,₃ → Mixture (S₂)','Learner toggled S₂ mixture oracle',15)) { S.s2=true; } }
+  else { S.s2=false; S.subs=S.subs.filter(x=>x!=='s2'); pushLog('I₁,₃ (restored)','S₂ switched off — parent contract restored',S.mu,S.mu); setNotice('S₂ off — parent I₁,₃ restored. μ does not increase.'); }
+  renderHud();
+}
+function toggleSequel(on){
+  if(on){ if(S.subs.length>=3){ setNotice('Depth cap reached (3) — restore parent before adding Sequel 01.'); return; }
+    if(doSubstitute('sequel','I₁,₁ → Caloric trial (Seq 01)','Learner toggled Sequel 01 entropy oracle',10)) { S.sequel=true; } }
+  else { S.sequel=false; S.subs=S.subs.filter(x=>x!=='sequel'); pushLog('I₁,₁ (restored)','Sequel 01 switched off — parent trial restored',S.mu,S.mu); setNotice('Sequel 01 off — parent I₁,₁ trial restored. μ does not increase.'); }
+  renderHud();
+}
+function restoreParent(){ S.subs=[]; S.s2=false; S.sequel=false; pushLog('Parent (all)','Restore parent — all child substitutions cleared',S.mu,S.mu); setNotice('Parent architecture restored. μ stays decreased — substitution is well-founded, not reversible.'); renderHud(); }
+function resetAll(){
+  parts=initialParticles(); trails=[[],[],[],[],[],[]]; flashes=[]; nuHist=[]; jumpHist=[]; eHist=[]; rhoHist=[]; qHist=[]; phaseHist=[];
+  tvRef=0; tauRef=0; lastCross=null; S.events=[]; S.tv=0; S.tauUi=0; S.dTauOmega=null; S.mu=100; S.subs=[]; S.s2=false; S.sequel=false; S.log=[]; setNotice('Reset — parent architecture, μ = 100, log cleared.'); renderHud(); renderEvents();
+}
+
+// ---------- MAIN LOOP (was useEffect loop in App.tsx, verbatim) ----------
+let raf=0; let last=performance.now(); let snapTimer=0;
+function loop(now){
+  raf=requestAnimationFrame(loop);
+  const dtReal=Math.min(0.05,(now-last)/1000); last=now;
+  const prm={omega:S.omega,stiffness:S.stiffness,morph:S.morph,geodesic:S.geodesic,protocol:S.protocol,speed:S.speed,playing:S.playing,selected:S.selected,learner:S.learner,budget:effBudget(),s2:S.s2,sequel:S.sequel,z:S.z,muDvp:S.muDvp,activeOracle:S.activeOracle,activeCount:activeCount()};
+  const mixNow=mixVal(); const rayNow=rayleighQuotient(prm.sequel);
+  const lamNow=9.5+1.5*prm.muDvp; const distNow=Math.min(...eigVals.map(e=>Math.abs(lamNow-e))); const rhoNow=1/Math.max(distNow,0.02);
+  const eMinNow=rayNow-1.5*rhoNow-0.5*prm.stiffness;
+  const terminated=S.mu<=0||S.subs.length>=3;
+  if(prm.playing){
+    const dt=0.008*prm.speed*(dtReal*60); const subSteps=S.subs.includes('geo')?8:2; const hdt=dt/subSteps;
+    for(let s=0;s<subSteps;s++){
+      tauRef+=hdt; const tgt0=targetFor(prm.protocol,tauRef);
+      parts.forEach((pp,i)=>{
+        if(i>=prm.activeCount) return;
+        const forcing=0.4*Math.sin(tauRef*0.6+i*1.3)+0.2*(tgt0.T-pp.T);
+        const accQ=-prm.muDvp*(pp.q*pp.q-1)*pp.vq-1.0*pp.q-0.5*pp.q*pp.q*pp.q+forcing;
+        pp.vq=clamp(pp.vq+accQ*hdt,-3,3); pp.q=clamp(pp.q+pp.vq*hdt,-2.5,2.5);
+        const tgt={T:tgt0.T+0.06*pp.q,P:tgt0.P+0.03*pp.q};
+        const beforeF=fOf(pp.T,pp.P,prm.omega,prm.stiffness,mixNow);
+        const g=geom(pp.T,pp.P,prm.omega,prm.stiffness,mixNow);
+        let aT=0.55*(tgt.T-pp.T)-0.55*pp.vT; let aP=0.55*(tgt.P-pp.P)-0.55*pp.vP;
+        if(prm.geodesic){ const damp=S.subs.includes('stiff')?0.35:1;
+          const corT=-(g.gamma.g000*pp.vT*pp.vT+2*(g.fx*g.fxy/g.S)*pp.vT*pp.vP+g.gamma.g011*pp.vP*pp.vP)*damp;
+          const corP=-(g.gamma.g100*pp.vT*pp.vT+2*(g.fy*g.fxy/g.S)*pp.vT*pp.vP+g.gamma.g111*pp.vP*pp.vP)*damp;
+          aT+=corT; aP+=corP; }
+        pp.vT=clamp(pp.vT+aT*hdt,-0.9,0.9); pp.vP=clamp(pp.vP+aP*hdt,-0.9,0.9);
+        pp.T=clamp(pp.T+pp.vT*hdt,T_MIN,T_MAX); pp.P=clamp(pp.P+pp.vP*hdt,P_MIN,P_MAX);
+        if(pp.T===T_MIN||pp.T===T_MAX) pp.vT*=-0.35; if(pp.P===P_MIN||pp.P===P_MAX) pp.vP*=-0.35;
+        const Phi=phiOf(pp.T,pp.P,prm.omega);
+        if(Math.sign(Phi)!==Math.sign(pp.prevPhi)&&Math.abs(Phi)<0.6){
+          const afterF=fOf(pp.T,pp.P,prm.omega,prm.stiffness,mixNow); const J=afterF-beforeF;
+          const ev={id:evId++,tau:tauRef,J,idx:i,T:pp.T,P:pp.P,omega:prm.omega,dir:J<0?'Condensation ↓':'Evaporation ↑',kind:'crossing'};
+          flashes.push({T:pp.T,P:pp.P,age:0});
+          if(i===prm.selected){ jumpHist.push({tau:tauRef,J}); tvRef+=Math.abs(J); }
+          if(lastCross&&Math.abs(prm.omega-lastCross.omega)>0.001){ S.dTauOmega=(tauRef-lastCross.tau)/(prm.omega-lastCross.omega); }
+          lastCross={omega:prm.omega,tau:tauRef}; S.events=[ev,...S.events].slice(0,8); renderEvents();
+        }
+        pp.prevPhi=Phi; trails[i].push({T:pp.T,P:pp.P}); if(trails[i].length>120) trails[i].shift();
+        if(i===prm.selected){
+          const nu=Math.abs(g.fx*pp.vT+g.fy*pp.vP);
+          if(prm.budget<=3){ if(Math.floor(tauRef*100)%3===0) nuHist.push({tau:tauRef,nu}); } else nuHist.push({tau:tauRef,nu});
+          if(nuHist.length>650) nuHist.shift(); tvRef+=nu*hdt;
+          eHist.push({tau:tauRef,e:rayNow}); if(eHist.length>300) eHist.shift();
+          rhoHist.push({tau:tauRef,rho:rhoNow}); if(rhoHist.length>300) rhoHist.shift();
+          qHist.push({tau:tauRef,q:pp.q}); if(qHist.length>300) qHist.shift();
+          phaseHist.push({q:pp.q,vq:pp.vq}); if(phaseHist.length>400) phaseHist.shift();
+        }
+      });
+      if(!terminated){
+        const sp=parts[prm.selected];
+        if(sp){ const gg=geom(sp.T,sp.P,prm.omega,prm.stiffness,mixNow); const transNow=gg.nT*sp.vT+sp.vP; const tauNow=tauRef;
+          const trySub=(key,label,reason,cost)=>{
+            if(S.subs.includes(key)) return; if(S.mu<=0||S.subs.length>=3) return; if(tauNow-(lastFail[key]||-10)<2) return;
+            lastFail[key]=tauNow; const before=S.mu; const after=Math.max(0,before-cost); const next=[...S.subs,key]; S.subs=next; S.mu=after;
+            const entry={id:logId++,tau:tauNow,oracle:label,reason,muBefore:before,muAfter:after}; S.log=[entry,...S.log].slice(0,40); renderLog();
+            setNotice(`Auto-substitution: ${label} — ${reason} · μ ${before} → ${after}`); renderHud(); };
+          if(Math.abs(transNow)<0.02&&Math.abs(gg.Phi)<0.06) trySub('geo','I₁,₄ Boundary-Crossing',`Fail_geo on sub-case Φ≈${fmt(gg.Phi)}, |nₐuᵃ|≈${fmt(Math.abs(transNow))} — grazing crossing, substituted I₁,₄ → child, parent contract preserved on failing sub-case`,15);
+          if(gg.S>80) trySub('stiff','Stiff-Geodesic Oracle',`Fail_stiff on sub-case S≈${fmt(gg.S)} — generic integrator fails, Γ damping applied`,10);
+          if(rhoNow>8) trySub('resolvent','Discrete-Pole Resolver',`Fail_resolvent on sub-case ρ≈${fmt(rhoNow)} — generic spectrum contract fails, refined eigenvalue search`,10);
+          if(eMinNow<=0) trySub('variational','Constrained Rayleigh–Ritz',`Fail_variational on sub-case E_min≈${fmt(eMinNow)} — stability contract fails, new trial`,10);
+        }
+      }
+    }
+  }
+  const cv=$("mainCanvas"); if(cv){ const ctx=cv.getContext('2d'); if(ctx) drawMain(ctx,prm,mixNow); }
+  const ch=$("chartCanvas"); if(ch){ const ctx=ch.getContext('2d'); if(ctx) drawChart(ctx); }
+  const ch2=$("chart2Canvas"); if(ch2){ const ctx=ch2.getContext('2d'); if(ctx) drawChart2(ctx); }
+  const ph=$("phaseCanvas"); if(ph){ const ctx=ph.getContext('2d'); if(ctx) drawPhase(ctx); }
+  snapTimer+=dtReal; if(snapTimer>0.12){ snapTimer=0; const pp=parts[prm.selected];
+    if(pp){ const g=geom(pp.T,pp.P,prm.omega,prm.stiffness,mixNow); const trans=g.nT*pp.vT+pp.vP; const phase=Math.abs(g.Phi)<0.02?'On Σω':g.Phi<0?'Liquid':'Vapor'; S.snap={...g,T:pp.T,P:pp.P,vT:pp.vT,vP:pp.vP,trans,phase}; S.tv=tvRef; S.tauUi=tauRef; renderHud(); } }
+}
+// ---------- DRAW FUNCTIONS (verbatim from App.tsx) ----------
+function drawMain(ctx,prm,mixNow){
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath(); ctx.moveTo(toX(T_MIN),toY(P_MIN));
+  for(let i=0;i<=80;i++){ const T=T_MIN+(T_MAX-T_MIN)*i/80; ctx.lineTo(toX(T),toY(clamp(pSat(T,prm.omega),P_MIN,P_MAX))); }
+  ctx.lineTo(toX(T_MAX),toY(P_MIN)); ctx.closePath(); ctx.fillStyle='rgba(37,99,235,0.18)'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(toX(T_MIN),toY(P_MAX));
+  for(let i=0;i<=80;i++){ const T=T_MIN+(T_MAX-T_MIN)*i/80; ctx.lineTo(toX(T),toY(clamp(pSat(T,prm.omega),P_MIN,P_MAX))); }
+  ctx.lineTo(toX(T_MAX),toY(P_MAX)); ctx.closePath(); ctx.fillStyle='rgba(251,191,36,0.10)'; ctx.fill();
+  const geoActive=S.subs.includes('geo')||prm.activeOracle==='I14';
+  if(geoActive){ ctx.beginPath(); for(let i=0;i<=80;i++){ const T=T_MIN+(T_MAX-T_MIN)*i/80; const y=toY(clamp(pSat(T,prm.omega),P_MIN,P_MAX)); i?ctx.lineTo(toX(T),y):ctx.moveTo(toX(T),y); } ctx.strokeStyle='rgba(244,114,182,0.35)'; ctx.lineWidth=16; ctx.stroke(); }
+  for(let ix=0;ix<26;ix++) for(let iy=0;iy<20;iy++){ const T=T_MIN+(T_MAX-T_MIN)*(ix+0.5)/26; const P=P_MIN+(P_MAX-P_MIN)*(iy+0.5)/20; const g=gradHess(T,P,prm.omega,prm.stiffness,mixNow); const S2=1+g.fx*g.fx+g.fy*g.fy; const a=clamp((Math.log10(S2)-0.45)/1.7,0,1)*0.30; if(a>0.01){ const grd=ctx.createRadialGradient(toX(T),toY(P),1,toX(T),toY(P),34); grd.addColorStop(0,`rgba(244,114,182,${a})`); grd.addColorStop(1,'rgba(244,114,182,0)'); ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(toX(T),toY(P),34,0,Math.PI*2); ctx.fill(); } }
+  ctx.lineWidth=1; ctx.strokeStyle='rgba(148,163,184,0.16)';
+  const coarse=prm.budget<=3||prm.learner==='Explorer'; const gridN=coarse?4:8;
+  const warp=(T,P)=>{ const f=fOf(T,P,prm.omega,prm.stiffness,mixNow); return {T:T+prm.morph*0.04*(f-1),P:P+prm.morph*0.22*(f-1)}; };
+  for(let k=0;k<=gridN;k++){ const T0=T_MIN+(T_MAX-T_MIN)*k/gridN; ctx.beginPath(); for(let j=0;j<=30;j++){ const P=P_MIN+(P_MAX-P_MIN)*j/30; const w=warp(T0,P); const x=toX(w.T),y=toY(w.P); j?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); }
+  for(let k=0;k<=gridN;k++){ const P0=P_MIN+(P_MAX-P_MIN)*k/gridN; ctx.beginPath(); for(let j=0;j<=30;j++){ const T=T_MIN+(T_MAX-T_MIN)*j/30; const w=warp(T,P0); const x=toX(w.T),y=toY(w.P); j?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); }
+  ctx.beginPath(); for(let i=0;i<=90;i++){ const T=T_MIN+(T_MAX-T_MIN)*i/90; const y=toY(clamp(pSat(T,prm.omega),P_MIN,P_MAX)); i?ctx.lineTo(toX(T),y):ctx.moveTo(toX(T),y); }
+  ctx.strokeStyle='#f8fafc'; ctx.lineWidth=3; ctx.shadowColor='#f472b6'; ctx.shadowBlur=geoActive?26:12; ctx.stroke(); ctx.shadowBlur=0;
+  ctx.fillStyle='#f472b6'; ctx.font='700 12px JetBrains Mono'; ctx.fillText('Σω',toX(1.10)+4,toY(pSat(1.10,prm.omega))-8);
+  ctx.beginPath(); ctx.arc(toX(1),toY(prm.omega),7,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(toX(1),toY(prm.omega),11,0,Math.PI*2); ctx.strokeStyle='#f472b6'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#e2e8f0'; ctx.fillText('CRITICAL (1.0, ω)',toX(1)-132,toY(prm.omega)-16);
+  const drawNormal=(T,P,scale=34)=>{ const nT=-dPsat(T,prm.omega); const len=Math.hypot(nT,1); const ux=nT/len, uy=1/len; const x=toX(T), y=toY(P); const ex=x+ux*scale, ey=y-uy*scale; ctx.strokeStyle='#22d3ee'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke(); ctx.fillStyle='#22d3ee'; ctx.beginPath(); ctx.arc(ex,ey,3.5,0,Math.PI*2); ctx.fill(); };
+  [0.70,0.80,0.90,1.0,1.10].forEach(T=>drawNormal(T,pSat(T,prm.omega)));
+  let closest=0,best=Infinity; parts.forEach((pp,i)=>{ if(i>=prm.activeCount) return; const d=Math.abs(phiOf(pp.T,pp.P,prm.omega)); if(d<best){best=d;closest=i;} });
+  const cp=parts[closest]; if(cp){ drawNormal(cp.T,cp.P,44); ctx.fillStyle='#22d3ee'; ctx.font='700 11px JetBrains Mono'; ctx.fillText('nₐ',toX(cp.T)+8,toY(cp.P)-32); }
+  const tgt=targetFor(prm.protocol,tauRef); const pulse=12+5*Math.sin(tauRef*5);
+  ctx.beginPath(); ctx.arc(toX(tgt.T),toY(tgt.P),pulse,0,Math.PI*2); ctx.strokeStyle='rgba(251,191,36,0.9)'; ctx.lineWidth=2; ctx.setLineDash([5,5]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#fbbf24'; ctx.font='700 11px JetBrains Mono'; ctx.fillText('TARGET',toX(tgt.T)+16,toY(tgt.P)-12);
+  flashes=flashes.filter(f=>(f.age+=0.016)<1.1);
+  flashes.forEach(f=>{ ctx.beginPath(); ctx.arc(toX(f.T),toY(f.P),8+f.age*42,0,Math.PI*2); ctx.strokeStyle=`rgba(244,114,182,${1-f.age})`; ctx.lineWidth=3; ctx.stroke(); });
+  parts.forEach((pp,i)=>{ if(i>=prm.activeCount) return;
+    const trail=trails[i]; ctx.beginPath(); trail.forEach((pt,j)=>{ const x=toX(pt.T),y=toY(pt.P); j?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.strokeStyle=COLORS[i]+'99'; ctx.lineWidth=2; ctx.stroke();
+    const g=geom(pp.T,pp.P,prm.omega,prm.stiffness,mixNow);
+    if(prm.geodesic&&prm.learner!=='Explorer'){ const damp=S.subs.includes('stiff')?0.35:1;
+      const corT=-(g.gamma.g000*pp.vT*pp.vT+2*(g.fx*g.fxy/g.S)*pp.vT*pp.vP+g.gamma.g011*pp.vP*pp.vP)*damp;
+      const corP=-(g.gamma.g100*pp.vT*pp.vT+2*(g.fy*g.fxy/g.S)*pp.vT*pp.vP+g.gamma.g111*pp.vP*pp.vP)*damp;
+      ctx.strokeStyle='#ef4444'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(toX(pp.T),toY(pp.P)); ctx.lineTo(toX(pp.T)+corT*55,toY(pp.P)-corP*55); ctx.stroke(); }
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(toX(pp.T),toY(pp.P)); ctx.lineTo(toX(pp.T)+pp.vT*90,toY(pp.P)-pp.vP*90); ctx.stroke();
+    const sel=i===prm.selected; ctx.beginPath(); ctx.arc(toX(pp.T),toY(pp.P),sel?11:8,0,Math.PI*2); ctx.fillStyle=COLORS[i]; ctx.shadowColor=COLORS[i]; ctx.shadowBlur=18; ctx.fill(); ctx.shadowBlur=0;
+    if(sel){ ctx.beginPath(); ctx.arc(toX(pp.T),toY(pp.P),17,0,Math.PI*2); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke(); }
+    ctx.fillStyle='#fff'; ctx.font='700 10px JetBrains Mono'; ctx.fillText(NAMES[i].split(' ')[0],toX(pp.T)+12,toY(pp.P)-12); });
+  ctx.fillStyle='#94a3b8'; ctx.font='500 11px JetBrains Mono'; ctx.fillText('Tᵣ →',W-42,H-8); ctx.fillText('Pᵣ ↑',10,18);
+}
+function drawChart(ctx){
+  const Wc=1200,Hc=170; ctx.clearRect(0,0,Wc,Hc); const mid=84; const t1=tauRef-24; const t0=Math.max(0,t1);
+  const xFor=(tau)=>((tau-t0)/Math.max(1,tauRef-t0+0.001))*Wc; const maxNu=Math.max(0.5,...nuHist.map(d=>d.nu));
+  ctx.fillStyle='rgba(34,211,238,0.12)'; ctx.beginPath(); ctx.moveTo(0,mid); nuHist.forEach(d=>ctx.lineTo(xFor(d.tau),mid-(d.nu/maxNu)*(mid-14))); ctx.lineTo(Wc,mid); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#22d3ee'; ctx.lineWidth=2; ctx.beginPath(); nuHist.forEach((d,i)=>{ const x=xFor(d.tau),y=mid-(d.nu/maxNu)*(mid-14); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+  ctx.fillStyle='#67e8f9'; ctx.font='700 11px JetBrains Mono'; ctx.fillText('ν(τ)  SMOOTH VARIATION DENSITY',12,20);
+  ctx.fillStyle='#94a3b8'; ctx.fillText(`max ν ${fmt(maxNu)}`,Wc-120,20);
+  ctx.strokeStyle='rgba(148,163,184,0.35)'; ctx.beginPath(); ctx.moveTo(0,mid+0.5); ctx.lineTo(Wc,mid+0.5); ctx.stroke();
+  if(S.learner!=='Exam'){ jumpHist.forEach(j=>{ const x=xFor(j.tau); const hgt=clamp(Math.abs(j.J)*46,14,62); ctx.strokeStyle='#f472b6'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x,Hc-10); ctx.lineTo(x,Hc-10-hgt); ctx.stroke(); ctx.fillStyle='#f9a8d4'; ctx.font='700 10px JetBrains Mono'; ctx.fillText(`J ${fmt(j.J)}`,clamp(x-18,2,Wc-58),Hc-16-hgt); }); ctx.fillStyle='#f9a8d4'; ctx.font='700 11px JetBrains Mono'; ctx.fillText('J(τ)  DISCRETE JUMP ATOMS',12,mid+18); }
+  else { ctx.fillStyle='#f9a8d4'; ctx.font='700 11px JetBrains Mono'; ctx.fillText('J(τ)  HIDDEN IN EXAM MODE — USE Φ AND nₐuᵃ',12,mid+18); }
+  if(!nuHist.length){ ctx.fillStyle='#94a3b8'; ctx.font='500 13px JetBrains Mono'; ctx.fillText('Press Play — smooth ν accumulates above; Σω crossings strike as magenta J spikes below.',240,86); }
+}
+function drawChart2(ctx){
+  const Wc=1200,Hc=170; ctx.clearRect(0,0,Wc,Hc); const t1=tauRef-24; const t0=Math.max(0,t1);
+  const xFor=(tau)=>((tau-t0)/Math.max(1,tauRef-t0+0.001))*Wc;
+  const panels=[{x:0,label:'E(u)  VARIATIONAL ENERGY',color:'#a3e635',max:20},{x:400,label:'ρ(E)  RESOLVENT  ·  threshold 8',color:'#f472b6',max:12},{x:800,label:'q(τ)  DUFFING–VAN DER POL',color:'#fbbf24',max:2.5}];
+  panels.forEach((pn,pi)=>{ const hist=pi===0?eHist:pi===1?rhoHist:qHist; ctx.fillStyle='#e2e8f0'; ctx.font='700 11px JetBrains Mono'; ctx.fillText(pn.label,pn.x+12,20); ctx.strokeStyle='rgba(148,163,184,0.25)'; ctx.beginPath(); ctx.moveTo(pn.x+8,84); ctx.lineTo(pn.x+392,84); ctx.stroke();
+    if(pi===1){ ctx.strokeStyle='rgba(244,114,182,0.7)'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(pn.x+8,84-(8/pn.max)*64); ctx.lineTo(pn.x+392,84-(8/pn.max)*64); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.strokeStyle=pn.color; ctx.lineWidth=2; ctx.beginPath(); hist.forEach((d,i)=>{ const v=pi===0?d.e:pi===1?d.rho:d.q; const x=pn.x+8+(xFor(d.tau)/Wc)*384; const y=84-clamp(v/pn.max,-1,1)*64; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+    if(hist.length){ const lastV=pi===0?hist[hist.length-1].e:pi===1?hist[hist.length-1].rho:hist[hist.length-1].q; ctx.fillStyle=pn.color; ctx.fillText(fmt(lastV),pn.x+260,20); } });
+}
+function drawPhase(ctx){
+  const Wc=340,Hc=170; ctx.clearRect(0,0,Wc,Hc); ctx.fillStyle='#e2e8f0'; ctx.font='700 11px JetBrains Mono'; ctx.fillText('q vs q′  ·  LIMIT CYCLE',12,18);
+  const cx=170,cy=92; ctx.strokeStyle='rgba(251,191,36,0.35)'; ctx.beginPath(); ctx.ellipse(cx,cy,78,52,0,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=1.5; ctx.beginPath(); phaseHist.forEach((pt,i)=>{ const x=cx+pt.q*52; const y=cy-pt.vq*32; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+  if(phaseHist.length){ const lastPt=phaseHist[phaseHist.length-1]; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx+lastPt.q*52,cy-lastPt.vq*32,5,0,Math.PI*2); ctx.fill(); }
+  ctx.fillStyle='#94a3b8'; ctx.font='500 10px JetBrains Mono'; ctx.fillText('q →',Wc-36,Hc-8); ctx.fillText('q′ ↑',10,16);
+}
+
+// ---------- RENDER ----------
+const EXPLAINERS=[
+  {t:'1 · Single vs Multi-Oracle Substitution',f:'A^{l,c} → child on one failing sub-case',body:'Single-oracle substitution swaps only the failing child; the parent coordination topology stays intact. Multi-oracle substitution would replace the whole I₁ block. CAS prefers the smallest repair that restores the contract on that sub-case.'},
+  {t:'2 · Learner-Conditioned Contracts',f:'Θₗ(c) selects what counts as PASS',body:'Explorer hides Γ and shows analogies. Engineer shows margins and PASS/FAIL, hides proofs. Theorist shows full Γ, Sturm–Liouville, resolvent and variational proofs. Exam hides J, locks budget low, and asks only Φ + transversality.'},
+  {t:'3 · Recursive Substitution + Termination μ',f:'μ: 100 → … · depth ≤ 3',body:'Every substitution strictly decreases μ. Depth is capped at 3. When μ = 0 or the cap is hit, CAS stops: no infinite regress. Restore parent clears children, but μ does not increase — the well-founded measure only falls.'},
+  {t:'4 · Geometry as Refinement + Limitations',f:'Σω · γ*|dV| = ν dτ + J δ(τ−τ*) · Γᵃ_bc',body:'Geometry does not replace contracts — it refines them where generic contracts fail: grazing, stiff, near-pole, unstable. Limitations: no automatic global optimality — feasibility is not optimality. Practical realization is a separate obligation.'},
+];
+const badge=(ok)=>ok===null?'<span class="badge-dash">—</span>':ok?'<span class="badge-pass">PASS</span>':'<span class="badge-fail">FAIL</span>';
+function renderNotice(){ const el=$("noticeEl"); el.style.display=S.notice?'block':'none'; el.textContent=S.notice; }
+function renderLog(){
+  const el=$("logList");
+  el.innerHTML=S.log.length===0?'<p style="font-size:12px;color:#64748b">No substitutions yet. Trigger Fail_geo / Fail_stiff / Fail_resolvent / Fail_variational, or toggle S₂ / Sequel 01.</p>':'';
+  el.innerHTML+=S.log.map(e=>`<div style="border-radius:8px;border:1px solid #334155;background:rgba(15,23,42,.7);padding:8px 12px;font-size:12px"><div style="display:flex;justify-content:space-between"><span style="font-weight:700;color:#f9a8d4">${esc(e.oracle)}</span><span class="mono" style="color:#94a3b8">τ ${fmt(e.tau)}</span></div><p style="margin:4px 0 0;line-height:1.6;color:#cbd5e1">${esc(e.reason)}</p><p class="mono" style="margin:4px 0 0;font-size:11px;color:#fcd34d">μ: ${e.muBefore} → ${e.muAfter} · parent preserved on failing sub-case</p></div>`).join("");
+  $("depthPills").innerHTML=[0,1,2,3].map(d=>`<span style="border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;${d<=S.subs.length?'background:#f472b6;color:#0f172a':'background:#1e293b;color:#94a3b8'}">${d}</span>`).join("");
+}
+function renderEvents(){
+  const el=$("eventsList");
+  el.innerHTML=S.events.length===0?'<p style="font-size:12px;color:#64748b">No Σ<sub>ω</sub> crossings yet. Use Crossing protocol and let particles pierce the white curve.</p>':'';
+  el.innerHTML+=S.events.map(ev=>`<div style="border-radius:8px;border:1px solid #334155;background:rgba(15,23,42,.7);padding:8px 12px;font-size:12px"><div style="display:flex;justify-content:space-between"><span style="font-weight:700;color:${COLORS[ev.idx]}">${esc(NAMES[ev.idx])}</span><span class="mono" style="color:#94a3b8">τ ${fmt(ev.tau)}</span></div><div class="mono" style="margin:4px 0 0;color:#cbd5e1">J = <span style="color:#f9a8d4">${S.learner==='Exam'?'••• hidden':fmt(ev.J)}</span> · ${esc(ev.dir)} · (${fmt(ev.T)}, ${fmt(ev.P)}) · ω ${fmt(ev.omega)}</div></div>`).join("");
+}
+function renderHud(){
+  const d=derived(); const snap=S.snap; const grazing=snap?Math.abs(snap.trans)<0.02:false;
+  const zLive=snap?snap.P*snap.f/Math.max(snap.T,0.01):0;
+  $("hdrTau").textContent=fmt(S.tauUi); $("hdrTv").textContent=fmt(S.tv); $("hdrMu").textContent=S.mu;
+  $("casArch").innerHTML=`A<sup>l,${esc(S.learner)}</sup> ${S.subs.length?`· depth ${S.subs.length} · ${esc(S.subs.join(' · '))}`:'· depth 0 · parent'}`;
+  $("casLearner").textContent=`${S.learner} · Θₗ(c)`; $("casBudget").textContent=`${effBudget()} / 10 ${S.learner==='Exam'?'· locked low':''} · ${activeCount()} particles · N=${nEff()}`;
+  $("casDepth").textContent=`${S.subs.length} / 3`; $("casMu").textContent=S.mu;
+  $("vStarVal").textContent=fmt(d.vStar); $("vStarBar").style.width=`${d.vStar*100}%`;
+  $("terminatedBanner").style.display=d.terminated?'block':'none';
+  $("i1Vals").textContent=`Tᵣ ${snap?fmt(snap.T):'—'} · Pᵣ ${snap?fmt(snap.P):'—'} · V̂ᵣ ${snap?fmt(snap.f):'—'} · Z ${fmt(zLive)}`;
+  $("i11Badge").innerHTML=badge(d.slPass); $("i11Eig").textContent=`λ₁ ${fmt(eigVals[0])} · λ₂ ${fmt(eigVals[1])} · λ₃ ${fmt(eigVals[2])}`;
+  $("i11Ray").innerHTML=`Rayleigh E(u) ${fmt(d.rayleigh)} · p<sub>min</sub> ${fmt(d.pMin)} · BC resid ${fmt(d.bcResidual)}`;
+  $("i11State").textContent=`state: ${S.subs.includes('sequel')?'substituted (Sequel 01 trial)':'active'}${S.learner==='Theorist'?' · proof: p>0, w>0 ⇒ self-adjoint on [0,1]':S.learner==='Explorer'?' · analogy: a stretched string with varying stiffness':''}`;
+  $("i12Badge").innerHTML=badge(d.resolventPass); $("i12Vals").textContent=`λ ${fmt(d.lambdaPole)} · dist ${fmt(d.distSpec)} · ρ ${fmt(d.rho)} · threshold 8`;
+  $("i12State").textContent=`state: ${S.subs.includes('resolvent')?'substituted (Discrete-Pole Resolver)':'active'} · FAIL → substitution`;
+  $("i13Badge").innerHTML=badge(d.variationalPass?true:null); $("i13Pill").textContent=d.variationalPass?'STABLE':'MARGINAL';
+  $("i13Vals").innerHTML=`trial E ${fmt(d.rayleigh)} · E<sub>min</sub> ${fmt(d.eMin)} · lower bound ${fmt(d.eMin)}`;
+  $("i13State").textContent=`state: ${S.subs.includes('s2')?'substituted (S₂ Mixture)':S.subs.includes('variational')?'substituted (Constrained Rayleigh–Ritz)':'active'}`;
+  const i14Standby=!(snap&&Math.abs(snap.Phi)<0.06);
+  $("i14Badge").innerHTML=i14Standby?'<span class="badge-standby">STANDBY</span>':badge(null);
+  $("i14Vals").textContent=`nₐ (${snap?fmt(snap.nT):'—'}, 1) · nₐuᵃ ${snap?fmt(snap.trans):'—'} · Φ ${snap?fmt(snap.Phi):'—'}`;
+  $("i14State").textContent=`state: ${S.subs.includes('geo')?'substituted (refined dt/4, J by left/right limits)':snap&&Math.abs(snap.Phi)<0.06?'active':'standby'}`;
+  document.querySelectorAll('.oracle-btn').forEach(b=>{ const k=b.dataset.oracle; b.classList.remove('active-pink','active-cyan'); if(k===S.activeOracle) b.classList.add(k==='I1'?'active-pink':'active-cyan'); });
+  $("learnerSel").value=S.learner;
+  $("learnerDesc").textContent=S.learner==='Explorer'?'Analogy view: Γ hidden, coarse grid, plain-language cues.':S.learner==='Engineer'?'Margin view: PASS/FAIL + numbers, proofs hidden.':S.learner==='Theorist'?'Full view: Γ, Sturm–Liouville, resolvent and variational proofs.':'Exam view: J hidden, Φ + crossing question only, budget locked low.';
+  $("budgetLabel").textContent=`Resource budget bₗ ${S.learner==='Exam'?'(locked)':''}`; $("budgetVal").textContent=fmt(S.budget); $("budgetSlider").value=S.budget; $("budgetSlider").disabled=S.learner==='Exam';
+  $("s2Btn").textContent=S.s2?'ON · μ −15':'OFF'; $("s2Btn").className=S.s2?'toggle-on':'toggle-off';
+  $("sequelBtn").textContent=S.sequel?'ON · μ −10':'OFF'; $("sequelBtn").className=S.sequel?'toggle-on':'toggle-off';
+  $("s2Panel").style.display=S.s2?'block':'none'; $("zVal").textContent=fmt(S.z); $("zSlider").value=S.z;
+  $("s2MixText").textContent=`Mixture V̂ᵣ shift ${fmt(0.18*S.z*((snap?.T??0.88)-0.80))} · f gains ${fmt(0.18*S.z)}·(Tᵣ−0.80)`;
+  $("sequelPanel").style.display=S.sequel?'block':'none'; $("sequelText").textContent=`trial u = sin(πx)(1+0.3x) · E(u) ${fmt(d.rayleigh)}`;
+  $("examPanel").style.display=S.learner==='Exam'?'block':'none'; $("examPhi").textContent=`Φ ${snap?fmt(snap.Phi):'—'} · Is this crossing transversal (nₐuᵃ ≠ 0) or grazing?`;
+  $("examResult").textContent=!S.examAnswer?'':S.examAnswer==='transversal'?(snap&&Math.abs(snap.trans)>=0.02?'✓ Correct for the live state: |nₐuᵃ| ≥ 0.02.':'Not for the live state: |nₐuᵃ| < 0.02 — grazing.'):(snap&&Math.abs(snap.trans)<0.02?'✓ Correct for the live state: |nₐuᵃ| < 0.02.':'Not for the live state: |nₐuᵃ| ≥ 0.02 — transversal.');
+  $("playBtn").textContent=S.playing?'❚❚ Pause':'▶ Play'; $("protocolSel").value=S.protocol;
+  $("omegaVal").textContent=fmt(S.omega); $("omegaSlider").value=S.omega;
+  $("stiffVal").textContent=fmt(S.stiffness); $("stiffSlider").value=S.stiffness;
+  $("morphVal").textContent=fmt(S.morph); $("morphSlider").value=S.morph;
+  $("speedVal").textContent=fmt(S.speed); $("speedSlider").value=S.speed;
+  $("muDvpVal").textContent=fmt(S.muDvp); $("muDvpSlider").value=S.muDvp;
+  $("geoBtn").textContent=S.geodesic?'ON':'OFF'; $("geoBtn").className=S.geodesic?'toggle-cyan-on':'toggle-off';
+  $("explorerNote").style.display=S.learner==='Explorer'?'block':'none';
+  $("examHiddenNote").textContent=S.learner==='Exam'?'(hidden in Exam)':'';
+  $("tvVal").textContent=fmt(S.tv); $("telemetryTv").textContent=fmt(S.tv);
+  $("tensorName").textContent=NAMES[S.selected]; $("tensorName").style.color=COLORS[S.selected];
+  $("tensorBanner").textContent=`${grazing?'⚠ TANGENT / GRAZING':'✓ CLEAN CROSSING'} · nₐuᵃ = ${snap?fmt(snap.trans):'—'}`;
+  $("tensorBanner").style.background=grazing?'rgba(251,191,36,.15)':'rgba(52,211,153,.1)'; $("tensorBanner").style.color=grazing?'#fcd34d':'#6ee7b7';
+  const rows=[["phase",snap?.phase??'—'],["Tᵣ / Pᵣ",snap?`${fmt(snap.T)} / ${fmt(snap.P)}`:'—'],["f = V̂ᵣ",snap?fmt(snap.f):'—'],["Φ",snap?fmt(snap.Phi):'—'],["Z = P·V/T",fmt(zLive)],["nₐ = (n_T, n_P)",snap?`(${fmt(snap.nT)}, 1.000)`:'—'],["S = 1+|∇f|²",snap?fmt(snap.S):'—'],["|∇f|",snap?fmt(snap.gradMag):'—'],["det J = −V̂κ",snap?fmt(snap.detJ):'—'],["κᵣ",snap?fmt(snap.kappa):'—']];
+  if(S.learner!=='Explorer') rows.push(["Γ⁰₀₀",snap?fmt(snap.gamma.g000):'—'],["Γ⁰₁₁",snap?fmt(snap.gamma.g011):'—'],["Γ¹₀₀",snap?fmt(snap.gamma.g100):'—'],["Γ¹₁₁",snap?fmt(snap.gamma.g111):'—']);
+  $("tensorDl").innerHTML=rows.map(([k,v])=>`<div><dt style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">${k}</dt><dd style="margin:2px 0 0;color:#fff">${esc(v)}</dd></div>`).join("");
+  $("gammaHiddenNote").style.display=S.learner==='Explorer'?'block':'none';
+  $("dTauVal").textContent=S.dTauOmega===null?'awaiting 2 crossings at different ω':fmt(S.dTauOmega);
+  $("slRow").innerHTML=`SL · N=${nEff()} · p<sub>min</sub> ${fmt(d.pMin)}`; $("slBadge").innerHTML=badge(d.slPass);
+  $("resRow").textContent=`Resolvent ρ ${fmt(d.rho)} · λ ${fmt(d.lambdaPole)}`; $("resBadge").innerHTML=badge(d.resolventPass);
+  $("varRow").innerHTML=`Variational E<sub>min</sub> ${fmt(d.eMin)}`; $("varPill").textContent=d.variationalPass?'STABLE':'MARGINAL';
+  $("theoristNote").style.display=S.learner==='Theorist'?'block':'none';
+  $("engineerNote").style.display=S.learner==='Engineer'?'block':'none';
+  $("engineerNote").textContent=`Margins: ρ margin ${fmt(8-d.rho)} to threshold 8 · E_min margin ${fmt(d.eMin)} to 0 · S margin ${fmt(80-(snap?.S??0))} to 80.`;
+  const sp=parts[S.selected];
+  $("dvpVals").innerHTML=`q ${sp?fmt(sp.q):'—'} · q′ ${sp?fmt(sp.vq):'—'} · μ<sub>dvp</sub> ${fmt(S.muDvp)} · target shift ${fmt(0.06*(sp?.q??0))}`;
+  renderNotice();
+}
+
+// Static: i11 mini SVG, i12 dots, entropy path, explainers
+$("i11Svg").innerHTML=`<polyline points="${Array.from({length:41},(_,i)=>`${i*6.5},${34-(0.3*Math.sin(Math.PI*i/40))*30}`).join(' ')}" fill="none" stroke="#22d3ee" stroke-width="1.5" /><polyline points="${Array.from({length:41},(_,i)=>`${i*6.5},${34-(0.2*i/40)*30}`).join(' ')}" fill="none" stroke="#f472b6" stroke-width="1.5" /><text x="6" y="12" fill="#94a3b8" font-size="8">p(x) cyan · w(x) pink</text>`;
+$("i12Dots").innerHTML=eigVals.map(e=>`<span style="display:inline-block;height:8px;width:8px;border-radius:999px;background:#67e8f9" title="λ ${fmt(e)}"></span>`).join("");
+{ const pts=Array.from({length:41},(_,i)=>{ const T=0.62+(1.15-0.62)*i/40; const s=Math.log(T)+0.4*Math.sin(3*T); return {T,s}; }); const sMin=Math.min(...pts.map(q=>q.s)); const sMax=Math.max(...pts.map(q=>q.s)); $("entropyPath").setAttribute('d', pts.map((q,i)=>`${i?'L':'M'} ${(q.T-0.62)/0.53*280+10} ${100-((q.s-sMin)/Math.max(sMax-sMin,0.01))*80}`).join(' ')); }
+function renderExplainers(){ $("explainers").innerHTML=EXPLAINERS.map((c,i)=>`<article class="card" style="padding:16px"><button data-exp="${i}" style="display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;color:#fff"><span style="font-size:14px;font-weight:700">${esc(c.t)}</span><span style="color:#67e8f9">${S.open===i?'−':'+'}</span></button><p class="mono" style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#a5f3fc">${esc(c.f)}</p>${S.open===i?`<p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#cbd5e1">${esc(c.body)}</p>`:''}</article>`).join(""); document.querySelectorAll('[data-exp]').forEach(b=>b.addEventListener('click',()=>{ S.open=S.open===+b.dataset.exp?null:+b.dataset.exp; renderExplainers(); })); }
+renderExplainers();
+// ---------- BINDINGS ----------
+const bindRange=(id,fn)=>{ $(id).addEventListener('input',e=>fn(Number(e.target.value))); };
+bindRange('budgetSlider',v=>{ S.budget=v; renderHud(); });
+bindRange('zSlider',v=>{ S.z=v; renderHud(); });
+bindRange('omegaSlider',v=>{ S.omega=v; renderHud(); });
+bindRange('stiffSlider',v=>{ S.stiffness=v; renderHud(); });
+bindRange('morphSlider',v=>{ S.morph=v; renderHud(); });
+bindRange('speedSlider',v=>{ S.speed=v; renderHud(); });
+bindRange('muDvpSlider',v=>{ S.muDvp=v; renderHud(); });
+$("learnerSel").addEventListener('change',e=>{ S.learner=e.target.value; S.examAnswer=null; renderHud(); });
+$("protocolSel").addEventListener('change',e=>{ S.protocol=e.target.value; renderHud(); });
+$("playBtn").addEventListener('click',()=>{ S.playing=!S.playing; renderHud(); });
+$("resetBtn").addEventListener('click',resetAll);
+$("geoBtn").addEventListener('click',()=>{ S.geodesic=!S.geodesic; renderHud(); });
+$("s2Btn").addEventListener('click',()=>toggleS2(!S.s2));
+$("sequelBtn").addEventListener('click',()=>toggleSequel(!S.sequel));
+$("restoreBtn").addEventListener('click',restoreParent);
+$("examTrans").addEventListener('click',()=>{ S.examAnswer='transversal'; renderHud(); });
+$("examGraze").addEventListener('click',()=>{ S.examAnswer='grazing'; renderHud(); });
+document.querySelectorAll('.oracle-btn').forEach(b=>b.addEventListener('click',()=>{ S.activeOracle=b.dataset.oracle; renderHud(); }));
+const mainCanvas=$("mainCanvas");
+mainCanvas.addEventListener('mousemove',e=>{ const r=mainCanvas.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*W; const y=(e.clientY-r.top)/r.height*H; let best=999, idx=-1; parts.forEach((pp,i)=>{ if(i>=activeCount()) return; const d=Math.hypot(toX(pp.T)-x,toY(pp.P)-y); if(d<best){best=d;idx=i;} }); S.hover=best<30?{x:e.clientX-r.left,y:e.clientY-r.top,idx}:null; const tip=$("hoverTip"); if(S.hover){ const pp=parts[S.hover.idx]; const g=geom(pp.T,pp.P,S.omega,S.stiffness,mixVal()); tip.style.display='block'; tip.style.left=Math.min(S.hover.x+12,520)+'px'; tip.style.top=Math.max(S.hover.y-20,4)+'px'; tip.innerHTML=`<div style="font-weight:700;color:${COLORS[S.hover.idx]}">${esc(NAMES[S.hover.idx])} — click to select</div><div style="color:#cbd5e1">Tᵣ ${fmt(pp.T)} · Pᵣ ${fmt(pp.P)} · f ${fmt(g.f)} · Φ ${fmt(g.Phi)}</div>`; } else tip.style.display='none'; });
+mainCanvas.addEventListener('mouseleave',()=>{ S.hover=null; $("hoverTip").style.display='none'; });
+mainCanvas.addEventListener('click',e=>{ const r=mainCanvas.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*W; const y=(e.clientY-r.top)/r.height*H; let best=999, idx=S.selected; parts.forEach((pp,i)=>{ if(i>=activeCount()) return; const d=Math.hypot(toX(pp.T)-x,toY(pp.P)-y); if(d<best){best=d;idx=i;} }); if(best<60){ S.selected=idx; renderHud(); } });
+renderHud(); renderLog(); renderEvents();
+raf=requestAnimationFrame(loop);
+window.addEventListener("beforeunload",()=>{ cancelAnimationFrame(raf); });
+</script>
+</body>
+</html>

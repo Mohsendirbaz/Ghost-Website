@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FOGA × MAS-SIM V2 Triplet &amp; Photon Calculus Oracle</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #051329;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="simCanvas"></canvas>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * ============================================================================
+       * FOGA (Fully Fledged Object Generator Algorithm) + MAS-SIM V2 Triplet
+       * + Photon Calculus + Multi-Resolution Harmonic / ASRAC Oracle
+       * Single-Canvas, Single-Loop, Zero-Side-Panel Architecture
+       * ============================================================================
+       */
+
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // Aesthetic Palette Invariants (Dark Blue / Light Blue / Pale Blue)
+      const PALETTE = {
+        DARK_BLUE: "#0B2C5A",
+        DEEP_NAVY: "#061936",
+        LIGHT_BLUE: "#3A7BD5",
+        PALE_BLUE: "#D9EAF3",
+        MIST_BLUE: "rgba(217, 234, 243, 0.14)",
+        GRID_LINE: "rgba(58, 123, 213, 0.28)",
+        AMBER_WARN: "#F59E0B",
+        ALERT_CRIT: "#FF3B5C",
+        MINT_OK: "#2DD4BF"
+      };
+
+      // Strictly specified CFD blue-to-red thermal spectrum:
+      // R = 20 + 235 * T^1.15, G <= 20, B = 255 - 225 * T^1.15
+      function thermalColor(tRaw, alpha = 1.0) {
+        const t = Math.max(0, Math.min(1, tRaw));
+        const p = Math.pow(t, 1.15);
+        const r = Math.round(20 + 235 * p);
+        const g = Math.round(6 + 14 * Math.sin(Math.PI * t)); // Strictly <= 20
+        const b = Math.round(255 - 225 * p);
+        return alpha < 1.0 ? `rgba(${r},${g},${b},${alpha.toFixed(3)})` : `rgb(${r},${g},${b})`;
+      }
+
+      // Deterministic FNV-1a Hash for Merkle Lineage Chain: h_{t+1} = hash(h_t || key || region || t)
+      function fnv1aHash(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(8, "0");
+      }
+
+      // Viewport metrics & resize handler
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+      let C_SIM = 10000; // canvas diagonal / 0.12s
+
+      function resizeCanvas() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        const diag = Math.hypot(W, H);
+        C_SIM = diag / 0.12; // Strict invariant: c_sim = canvas diagonal / 0.12s
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // ============================================================================
+      // 1. CYCLIC FALSIFIABILITY SCENARIO CONTROLLER
+      // ============================================================================
+      const SCENARIOS = [
+        {
+          id: 0,
+          code: "SCEN-1: NOMINAL & CROSSWALK YIELD",
+          desc: "Allen CROSSING interval gates right-lane yield; S=0 solid hulls",
+          duration: 11.0,
+          ambientLux: 0.92,
+          glareIntensity: 0.05,
+          rainScatter: 0.04,
+          stewardTarget: "CDT"
+        },
+        {
+          id: 1,
+          code: "SCEN-2: OCCLUSION (>3s) & SHEAF FORK",
+          desc: "Pedestrian occluded behind van -> HOLD ghost -> sheaf disagreement forks IDOF",
+          duration: 12.0,
+          ambientLux: 0.85,
+          glareIntensity: 0.10,
+          rainScatter: 0.08,
+          stewardTarget: "GFT"
+        },
+        {
+          id: 2,
+          code: "SCEN-3: SENSOR CONFLICT / 3-WAY FORK",
+          desc: "Camera (PED) vs LiDAR (VEH) vs Radar in cell -> causal order selects winner",
+          duration: 11.0,
+          ambientLux: 0.80,
+          glareIntensity: 0.15,
+          rainScatter: 0.12,
+          stewardTarget: "GFT"
+        },
+        {
+          id: 3,
+          code: "SCEN-4: PHOTON STRESS (GLARE & RAIN)",
+          desc: "PSF overlap & sensor saturation -> LOD drop & HOLD/ESCALATE (⊥ ≠ 0)",
+          duration: 11.0,
+          ambientLux: 0.24,
+          glareIntensity: 0.92,
+          rainScatter: 0.78,
+          stewardTarget: "MERA"
+        },
+        {
+          id: 4,
+          code: "SCEN-5: THERMODYNAMIC JUMP / TAMPER",
+          desc: "Zero-cost teleport & hash mutation caught by L[γ] & Merkle audit -> FRAGILE",
+          duration: 11.0,
+          ambientLux: 0.78,
+          glareIntensity: 0.18,
+          rainScatter: 0.15,
+          stewardTarget: "GFT"
+        }
+      ];
+
+      const SIM = {
+        time: 0,
+        simTime: 0, // 8x accelerated simulation time
+        frame: 0,
+        scenarioIndex: 0,
+        scenarioTimer: 0,
+        stewardMode: "CDT", // GFT | MERA | CDT
+        stewardTransition: 1.0,
+        activeStage: 0,
+        selectedObjId: null,
+        pointerX: -1000,
+        pointerY: -1000,
+        // Relational thermal field C_bar (3 depth slices x 4 lateral slots)
+        thermalField: new Float32Array(12).fill(0.18),
+        thermalMicro: new Float32Array(12).fill(0.18),
+        // Light-speed communication pulses (<= 6 pulses per event)
+        pulses: [],
+        // Incoming sensor stream dots for Aerial Relational Grid
+        sensorDots: [],
+        // Structural plasticity: dynamic topology (edges grow/prune, nodes rearrange)
+        plasticityEdges: [],
+        plasticityLog: [],
+        plasticityTick: 0,
+        plasticitySnapshot: null,
+        plasticityPolicy: 'CRUISE',
+        plasticitySpectral: 0.42,
+        plasticityThermo: 0,
+        plasticityMetabolic: 0,
+        plasticityVeto: '',
+        plasticityGhost: null,
+        // 2D FR + 3D FR substrates (App.tsx, one world, one clock, same road event)
+        fr2d: [], fr3d: [], fr2dK: 0, fr2dTeff: 0, fr2dPnr: 0, fr2dWnr: 0, fr2dStrain: 0, fr2dLinks: 0, fr2dComp: 1, fr2dHeated: 0, fr2dMeanT: 0.16,
+        fr3dK: 0, fr3dTeff: 0, fr3dPnr: 0, fr3dWnr: 0, fr3dStrain: 0, fr3dLinks: 0, fr3dComp: 1, fr3dHeated: 0, fr3dMeanT: 0.12,
+        frStep: 0, gasPreset: 0,
+        // Spin network substrate tiles (4x4)
+        spinTiles: [],
+        // Master entity store
+        entities: [],
+        nextIdof: 101,
+        // Global ASRAC & Photon budget metrics
+        photonFlux: 0.92,
+        asracStatus: "ADEQUATE",
+        correspondenceDelta: 0.002,
+        crosswalkAllenActive: false,
+        tamperInjected: false,
+        forkSpawned: false,
+        conflictSpawned: false
+      };
+
+      // ============================================================================
+      // 2. RELATIONAL SPIN-NETWORK SUBSTRATE CHIP (4x4 Tetrads + SU(2))
+      // ============================================================================
+      function initSpinSubstrate() {
+        SIM.spinTiles = [];
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            SIM.spinTiles.push({
+              r,
+              c,
+              // Dynamic layout position in chip 0..1 - spring physics rearranges this
+              px: (c + 0.5) / 4,
+              py: (r + 0.5) / 4,
+              vx: 0, vy: 0,
+              homeX: (c + 0.5) / 4,
+              homeY: (r + 0.5) / 4,
+              isGhost: false,
+              // Local tetrad e^a_mu basis distortion & orientation
+              theta: (r * 0.15 - c * 0.12),
+              scaleX: 1.0,
+              scaleY: 1.0,
+              emBiasAngle: Math.PI * 0.25 + (r + c) * 0.2,
+              emBiasMag: 0.35,
+              spinJ: ((r + c) % 3 === 0) ? "1" : "1/2",
+              holonomyOmega: 0.0,
+              intertwinerVal: 0.5,
+              energyC: 0.2
+            });
+          }
+        }
+      }
+      initSpinSubstrate();
+      // --- STRUCTURAL PLASTICITY: initial topology = grid right/down neighbours ---
+      function initPlasticityEdges(){
+        SIM.plasticityEdges = [];
+        const idx = (r,c)=> r*4+c;
+        for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+          if(c<3) SIM.plasticityEdges.push({a:idx(r,c), b:idx(r,c+1), w:0.72, e:0.5, age:0, lowTicks:0, growing:0, pruning:0});
+          if(r<3) SIM.plasticityEdges.push({a:idx(r,c), b:idx(r+1,c), w:0.72, e:0.5, age:0, lowTicks:0, growing:0, pruning:0});
+        }
+      }
+      initPlasticityEdges();
+      function plasticityLog(msg){
+        SIM.plasticityLog.unshift(msg);
+        if(SIM.plasticityLog.length>4) SIM.plasticityLog.pop();
+      }
+      plasticityLog('INIT: 24 edges, ring topology, POLICY CRUISE');
+
+
+      // ============================================================================
+      // 3. LIGHT-SPEED COMMUNICATION PULSES (Max 6 pulses per event)
+      // ============================================================================
+      function emitCausalPulses(x0, y0, targets, color = PALETTE.LIGHT_BLUE) {
+        const capped = targets.slice(0, 6); // Strict invariant: <= 6 pulses per event
+        for (let i = 0; i < capped.length; i++) {
+          const dist = Math.hypot(capped[i].x - x0, capped[i].y - y0);
+          if (dist < 2) continue;
+          SIM.pulses.push({
+            x0,
+            y0,
+            x1: capped[i].x,
+            y1: capped[i].y,
+            progress: 0,
+            duration: Math.max(0.03, dist / C_SIM),
+            color
+          });
+        }
+        if (SIM.pulses.length > 36) {
+          SIM.pulses.splice(0, SIM.pulses.length - 36);
+        }
+      }
+
+      // ============================================================================
+      // 4. PROOF-CARRYING OBJECT TUPLE O = (Gamma, T, G, E, K, M, D)
+      // ============================================================================
+      function createEntity(opts) {
+        const idof = opts.idof || SIM.nextIdof++;
+        const type = opts.type || "CAR"; // CAR | PEDESTRIAN | CYCLIST | CONE | TREE | GHOST_FORK
+        const kMap = { CAR: 0.35, PEDESTRIAN: 0.92, CYCLIST: 0.60, CONE: 0.22, TREE: 0.15, GHOST_FORK: 0.85 };
+        const dimMap = {
+          CAR: { w: 1.85, h: 1.42, l: 4.5 },
+          PEDESTRIAN: { w: 0.58, h: 1.70, l: 0.50 },
+          CYCLIST: { w: 0.68, h: 1.62, l: 1.75 },
+          CONE: { w: 0.36, h: 0.72, l: 0.36 },
+          TREE: { w: 1.40, h: 3.80, l: 1.40 },
+          GHOST_FORK: { w: 0.62, h: 1.68, l: 0.55 }
+        };
+        const d = dimMap[type] || dimMap.CAR;
+        const initHash = fnv1aHash(`GEN:${idof}:${type}:0`);
+
+        return {
+          idof,
+          semanticKey: opts.semanticKey || type,
+          altKey: opts.altKey || null,
+          type,
+          // Spatial coordinates in meters relative to Ego Vehicle (X: lateral, Y: height, Z: forward depth)
+          x: opts.x ?? 0,
+          y: opts.y ?? 0,
+          z: opts.z ?? 25,
+          vx: opts.vx ?? 0,
+          vy: opts.vy ?? 0,
+          vz: opts.vz ?? 0,
+          prevX: opts.x ?? 0,
+          prevZ: opts.z ?? 25,
+          w: d.w,
+          h: d.h,
+          l: d.l,
+          // Curvature / articulation invariant k
+          k: kMap[type] ?? 0.5,
+          gaitPhase: opts.gaitPhase ?? Math.random() * Math.PI * 2,
+          wheelAngle: 0,
+          // FOGA 10-Stage Proof State
+          stageReached: 9,
+          admitted: true,
+          // Topological Squarity S = 1[n_z != n_p] (binary) & continuous log-ratio xi = ln(Lambda_S / Lambda_G)
+          S: 0,
+          xi: 0.88,
+          epsilon: 0.04,
+          sheafGlued: true,
+          forkChildIdof: null,
+          parentIdof: opts.parentIdof || null,
+          // Geometric path cost L[gamma]
+          geodesicCost: 0.12,
+          tampered: false,
+          // Photon Calculus & Receptor PSF state
+          photonEnergy: 0.90,
+          psfRadiusPx: 3.5,
+          psfOverlap: false,
+          glareSaturated: false,
+          lodLevel: 2, // 2 = full grammar, 1 = simplified, 0 = hull/ghost only
+          // Intuitionistic 3-valued logic states z_i in {1, 0, '⊥'} with hysteresis
+          truthAuth: 1,
+          truthTopo: 1,
+          truthGeom: 1,
+          truthPhot: 1,
+          // Governance Disposition: PERMIT | FRAGILE | HOLD | REFUSE | ESCALATE
+          disposition: "PERMIT",
+          hysteresisScore: 0.85,
+          // Scaffold Gamma: part graph, plastic. PED: head-torso-2x(upper+lower+foot)+2x(upper+lower arm)
+          // CAR: body-roof-windshield-4xwheel-2xwindow. LOD collapse merges upper/lower.
+          scaffoldNodes: [],
+          scaffoldEdges: [],
+          scaffoldCost: 0,
+          sheafFork: false,
+          // Bicameral 4-quadrant unity circle weights (y1..y4)
+          quadrants: [0.85, 0.88, 0.82, 0.90],
+          // Merkle lineage hash chain
+          merkleHash: initHash,
+          merkleTicks: [initHash.slice(0, 4), initHash.slice(4, 8)],
+          // Occlusion timer & ghost prediction
+          occludedTime: 0,
+          predX: opts.x ?? 0,
+          predZ: opts.z ?? 25,
+          // Thermal collective scalar C_bar
+          thermalC: 0.25,
+          // Projected screen anchors for correspondence check & hit-testing
+          screenPOV: { x: 0, y: 0, w: 0, h: 0, visible: false },
+          screenAerial: { x: 0, y: 0 },
+          screenChip: { x: 0, y: 0 },
+          ttl: opts.ttl ?? Infinity,
+          isStatic: opts.isStatic ?? false
+        };
+      }
+
+      // --- SCAFFOLD PLASTICITY: build Gamma per production rule, then let it rewire ---
+      function buildScaffold(ent){
+        const parts = ent.type==='PEDESTRIAN'||ent.type==='GHOST_FORK'
+          ? ['HEAD','TORSO','LEG_L_UP','LEG_L_LO','LEG_R_UP','LEG_R_LO','ARM_L_UP','ARM_L_LO','ARM_R_UP','ARM_R_LO']
+          : ent.type==='CAR'
+          ? ['BODY','ROOF','WINDSHIELD','WHEEL_FL','WHEEL_FR','WHEEL_RL','WHEEL_RR','WINDOW_L','WINDOW_R']
+          : ent.type==='CYCLIST'
+          ? ['RIDER_HEAD','RIDER_TORSO','BIKE_FRAME','WHEEL_F','WHEEL_R','CONTACT']
+          : ['BASE','TIP'];
+        ent.scaffoldNodes = parts.map((k,i)=>({k, x: (i%3-1)*0.32, y: -0.4 + Math.floor(i/3)*0.32, alive:true}));
+        const joints = ent.type==='PEDESTRIAN'||ent.type==='GHOST_FORK'
+          ? [[0,1],[1,2],[2,3],[1,4],[4,5],[1,6],[6,7],[1,8],[8,9]]
+          : ent.type==='CAR'
+          ? [[0,1],[1,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8]]
+          : ent.type==='CYCLIST' ? [[0,1],[1,2],[2,3],[2,4],[1,5]] : [[0,1]];
+        ent.scaffoldEdges = joints.map(([a,b])=>({a,b,w:0.85,glued:true,age:0}));
+        ent.scaffoldCost=0;
+      }
+      function stepScaffoldPlasticity(ent, scen, dt){
+        if(!ent.scaffoldNodes || !ent.scaffoldNodes.length) buildScaffold(ent);
+        // LOD collapse: low LOD merges upper/lower -> edge glued=false, node collapsed (PDF Stage 1)
+        const wantCollapse = ent.lodLevel===0;
+        const isFork = ent.S===1 || ent.disposition==='FRAGILE';
+        const isOccl = ent.occludedTime>1.0;
+        for(const ed of ent.scaffoldEdges){
+          // SHEAF: AGREE -> GLUE, DISAGREE -> FORK (Fig 3). Disagreement = S=1 or conflict or tamper
+          if(isFork || ent.tampered){
+            if(ed.glued && Math.random()<dt*1.2){ ed.glued=false; ent.sheafFork=true; ent.scaffoldCost+=0.9; }
+          } else if(ent.sheafGlued && !isOccl){
+            if(!ed.glued && Math.random()<dt*0.9){ ed.glued=true; ent.sheafFork=false; ent.scaffoldCost+=0.25; }
+          }
+          // LOD collapse: upper/lower joints weaken
+          if(wantCollapse && (ed.a===2||ed.a===4||ed.a===6||ed.a===8)) ed.w=Math.max(0.15, ed.w-dt*0.6);
+          else if(!wantCollapse) ed.w=Math.min(0.95, ed.w+dt*0.3);
+          ed.age+=dt;
+        }
+        // Tier-2 rewiring: delta C = Cmicro - Cbar large -> ghost/split, not shimmer (PDF Stage 7)
+        const dC = Math.abs(ent.thermalC - 0.3);
+        if(dC>0.45 && ent.scaffoldEdges.length>0 && Math.random()<dt*0.8){
+          // rewire one weak edge to a new partner - topology rearranges, cost charged
+          const weak = ent.scaffoldEdges.reduce((m,e)=> e.w<m.w?e:m, ent.scaffoldEdges[0]);
+          const newB = (weak.b+2)%ent.scaffoldNodes.length;
+          if(newB!==weak.a){ weak.b=newB; weak.glued=false; ent.scaffoldCost+=1.2; }
+        }
+        // Thermodynamic cost: L[gamma] charged for every rewiring, never zero for jump (PDF Fig 6)
+        if(ent.tampered) ent.scaffoldCost+=9.99;
+        // S=1 non-compensatory: even if xi high, disposition stays FRAGILE/HOLD
+        if(ent.S===1 && (ent.disposition==='PERMIT')) ent.disposition='FRAGILE';
+      }
+      // Initialize realistic roadway environment entities
+      function resetWorldEntities() {
+        SIM.entities = [];
+        SIM.nextIdof = 101;
+        SIM.tamperInjected = false;
+        SIM.forkSpawned = false;
+        SIM.conflictSpawned = false;
+
+        // 1. Lead Vehicle in Right Lane (same direction, X = +1.85m)
+        SIM.entities.push(
+          createEntity({
+            idof: 101,
+            type: "CAR",
+            semanticKey: "VEH_LEAD",
+            x: 1.85,
+            z: 26,
+            vz: 4.5
+          })
+        );
+
+        // 2. Oncoming Vehicle in Left Lane (X = -1.85m)
+        SIM.entities.push(
+          createEntity({
+            idof: 102,
+            type: "CAR",
+            semanticKey: "VEH_ONCOMING",
+            x: -1.85,
+            z: 46,
+            vz: -7.5
+          })
+        );
+
+        // 3. Crosswalk Pedestrian (Right sidewalk -> crossing left at Z = 17m)
+        SIM.entities.push(
+          createEntity({
+            idof: 103,
+            type: "PEDESTRIAN",
+            semanticKey: "PED_CROSS",
+            x: 3.4,
+            z: 17.5,
+            vx: -1.15,
+            vz: 0.0
+          })
+        );
+
+        // 4. Cyclist in Right Bike Buffer (X = 2.85m)
+        SIM.entities.push(
+          createEntity({
+            idof: 104,
+            type: "CYCLIST",
+            semanticKey: "CYC_LANE",
+            x: 2.85,
+            z: 21,
+            vz: 3.2
+          })
+        );
+
+        // 5. Left Sidewalk Pedestrian (X = -3.6m)
+        SIM.entities.push(
+          createEntity({
+            idof: 105,
+            type: "PEDESTRIAN",
+            semanticKey: "PED_WALK",
+            x: -3.6,
+            z: 31,
+            vz: -1.1
+          })
+        );
+
+        // 6. Traffic Cones marking work-zone edge
+        [13, 19, 25].forEach((cz, idx) => {
+          SIM.entities.push(
+            createEntity({
+              idof: 201 + idx,
+              type: "CONE",
+              semanticKey: "CONE_DELIN",
+              x: 3.35,
+              z: cz,
+              vz: 0,
+              isStatic: true
+            })
+          );
+        });
+
+        // 7. Roadside Trees (Left & Right boulevards)
+        [-5.4, 5.4].forEach((tx, sideIdx) => {
+          [16, 32, 48].forEach((tz, dIdx) => {
+            SIM.entities.push(
+              createEntity({
+                idof: 301 + sideIdx * 10 + dIdx,
+                type: "TREE",
+                semanticKey: "TREE_BOULEVARD",
+                x: tx,
+                z: tz,
+                vz: 0,
+                isStatic: true
+              })
+            );
+          });
+        });
+
+        // Seed initial sensor stream dots
+        SIM.sensorDots = [];
+        for (let i = 0; i < 42; i++) {
+          SIM.sensorDots.push({
+            x: (Math.random() - 0.5) * 9.0,
+            z: 6 + Math.random() * 48,
+            vx: 0,
+            vz: 0,
+            modality: i % 3 === 0 ? "CAM" : i % 3 === 1 ? "LIDAR" : "RADAR",
+            admitted: true,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+      resetWorldEntities();
+      SIM.entities.forEach(e=>buildScaffold(e));
+
+      // ============================================================================
+      // 5. FOGA 10-STAGE PIPELINE (STAGES 0 -> 9) & PHOTON CALCULUS ENGINE
+      // ============================================================================
+      function stepSimulation(dtReal) {
+        const dt = Math.min(dtReal, 0.05) * 8.0; // Strict invariant: accelerated 8x motion
+        SIM.time += dtReal;
+        SIM.simTime += dt;
+        SIM.frame++;
+
+        const scen = SCENARIOS[SIM.scenarioIndex];
+        SIM.scenarioTimer += dtReal;
+        if (SIM.scenarioTimer >= scen.duration) {
+          SIM.scenarioTimer = 0;
+          SIM.scenarioIndex = (SIM.scenarioIndex + 1) % SCENARIOS.length;
+          // Clean up temporary scenario forks/conflicts on cycle boundary
+          SIM.entities = SIM.entities.filter((e) => !e.parentIdof && e.idof < 500);
+          SIM.tamperInjected = false;
+          SIM.forkSpawned = false;
+          SIM.conflictSpawned = false;
+          // Reset lead & crossing entities cleanly
+          const lead = SIM.entities.find((e) => e.idof === 101);
+          if (lead) {
+            lead.x = 1.85;
+            lead.z = 26;
+            lead.vz = 4.2;
+            lead.tampered = false;
+          }
+          const ped = SIM.entities.find((e) => e.idof === 103);
+          if (ped) {
+            ped.x = 3.5;
+            ped.z = 17.5;
+            ped.vx = -1.2;
+            ped.S = 0;
+            ped.sheafGlued = true;
+            ped.forkChildIdof = null;
+          }
+        }
+
+        // Dynamic Steward scaffolding mode transitions (CDT / MERA / GFT)
+        if (SIM.stewardMode !== scen.stewardTarget) {
+          SIM.stewardMode = scen.stewardTarget;
+          SIM.stewardTransition = 0;
+        }
+        SIM.stewardTransition = Math.min(1, SIM.stewardTransition + dtReal * 2.5);
+
+        // Scenario-specific falsifiability triggers
+        triggerScenarioDynamics(scen, dt);
+
+        // Reset micro thermal accumulator
+        SIM.thermalMicro.fill(0.12);
+
+        // Allen interval check: is any pedestrian in or approaching the crosswalk zone [Z: 14..21, X: -2.8..3.3]?
+        const crossPed = SIM.entities.find((e) => e.idof === 103);
+        SIM.crosswalkAllenActive = !!(
+          crossPed &&
+          crossPed.z > 13 &&
+          crossPed.z < 22 &&
+          crossPed.x > -2.9 &&
+          crossPed.x < 3.4
+        );
+
+        // Execute FOGA Stages 0 -> 9 per entity
+        for (let i = SIM.entities.length - 1; i >= 0; i--) {
+          const ent = SIM.entities[i];
+          if (ent.ttl !== Infinity) {
+            ent.ttl -= dt;
+            if (ent.ttl <= 0) {
+              SIM.entities.splice(i, 1);
+              continue;
+            }
+          }
+
+          executeFogaStages0to8(ent, scen, dt);
+        }
+
+        // Smooth relational thermal field C_micro -> C_bar over tau_smooth = 0.7s
+        const tauSmooth = 0.7;
+        const alphaSmooth = 1 - Math.exp(-dt / tauSmooth);
+        for (let k = 0; k < 12; k++) {
+          SIM.thermalField[k] += (SIM.thermalMicro[k] - SIM.thermalField[k]) * alphaSmooth;
+        }
+
+        // ROAD PIPELINE: single measurement, all substrates read SIM.road only after this
+        roadPipeline();
+        // Update Aerial Sensor Stream Dots & Vacancy Slot Attractors H_delta(v)
+        updateSensorStreamDots(scen, dt);
+
+        // Update 4x4 Relational Spin-Network Substrate Chip
+        updateSpinSubstrate(scen, dt);
+        // Structural plasticity: topology rearranges from road demand
+        stepPlasticity(scen, dtReal);
+        stepFR(scen, dtReal);
+
+        // Update light-speed causal pulses
+        for (let i = SIM.pulses.length - 1; i >= 0; i--) {
+          const p = SIM.pulses[i];
+          p.progress += dtReal / p.duration;
+          if (p.progress >= 1) SIM.pulses.splice(i, 1);
+        }
+
+        // Global Photon Flux & ASRAC Adequacy status
+        SIM.photonFlux = Math.max(
+          0.12,
+          scen.ambientLux * (1 - 0.35 * scen.rainScatter) + 0.04 * Math.sin(SIM.time * 3.1)
+        );
+        const anyEscalate = SIM.entities.some((e) => e.disposition === "ESCALATE");
+        const anyFragile = SIM.entities.some((e) => e.disposition === "FRAGILE" || e.disposition === "HOLD");
+        SIM.asracStatus = anyEscalate
+          ? "ESCALATE / PSF SAT"
+          : anyFragile
+          ? "BOUNDED / FORK-GUARD"
+          : "ADEQUATE (S=0)";
+      }
+
+      function triggerScenarioDynamics(scen, dt) {
+        const lead = SIM.entities.find((e) => e.idof === 101);
+        const oncoming = SIM.entities.find((e) => e.idof === 102);
+        const ped = SIM.entities.find((e) => e.idof === 103);
+
+        // Scenario 2: Sustained Occlusion (>3s simTime) & Sheaf Re-Gluing / Fork
+        if (scen.id === 1 && ped && lead) {
+          // Place lead van stationary near crosswalk so pedestrian passes behind it
+          lead.z += (19.5 - lead.z) * Math.min(1, dt * 1.5);
+          lead.vz = 0;
+          lead.x = 1.65;
+          if (ped.x < 1.1 && !SIM.forkSpawned) {
+            SIM.forkSpawned = true;
+            ped.S = 1;
+            ped.sheafGlued = false;
+            ped.forkChildIdof = 501;
+            const forkGhost = createEntity({
+              idof: 501,
+              parentIdof: ped.idof,
+              type: "GHOST_FORK",
+              semanticKey: "PED_FORK_B",
+              x: ped.x - 0.55,
+              z: ped.z + 1.4,
+              vx: -1.35,
+              vz: 0.25,
+              ttl: 7.5
+            });
+            forkGhost.S = 1;
+            forkGhost.disposition = "FRAGILE";
+            buildScaffold(forkGhost); SIM.entities.push(forkGhost);
+            emitCausalPulses(
+              W * 0.35,
+              H * 0.55,
+              [
+                { x: W * 0.82, y: H * 0.24 },
+                { x: W * 0.82, y: H * 0.74 }
+              ],
+              PALETTE.ALERT_CRIT
+            );
+          }
+        }
+
+        // Scenario 3: Sensor Key Conflict / 3-Way Fork (Camera PEDESTRIAN vs LiDAR VEHICLE)
+        if (scen.id === 2 && !SIM.conflictSpawned && SIM.scenarioTimer > 1.2) {
+          SIM.conflictSpawned = true;
+          const conflictA = createEntity({
+            idof: 510,
+            type: "PEDESTRIAN",
+            semanticKey: "CAM:PEDESTRIAN",
+            altKey: "LIDAR:VEHICLE",
+            x: -0.6,
+            z: 24.0,
+            vx: 0.2,
+            vz: -1.5,
+            ttl: 9.0
+          });
+          conflictA.S = 1;
+          conflictA.disposition = "FRAGILE";
+
+          const conflictB = createEntity({
+            idof: 511,
+            parentIdof: 510,
+            type: "CAR",
+            semanticKey: "LIDAR:VEHICLE",
+            x: -0.45,
+            z: 24.6,
+            vx: 0.1,
+            vz: -1.6,
+            ttl: 9.0
+          });
+          conflictB.S = 1;
+          conflictB.xi = 0.94; // Stronger geometric proof
+          buildScaffold(conflictA); buildScaffold(conflictB); SIM.entities.push(conflictA, conflictB);
+        }
+
+        // Scenario 5: Thermodynamic Jump / Tamper Injection
+        if (scen.id === 4 && !SIM.tamperInjected && SIM.scenarioTimer > 2.2 && lead) {
+          SIM.tamperInjected = true;
+          // Inject zero-cost teleport jump + hash mutation
+          lead.predX = lead.x; lead.predZ = lead.z; lead.x -= 2.35;
+          lead.z += 5.5;
+          lead.tampered = true;
+          lead.merkleHash = "deadbeef";
+          emitCausalPulses(
+            W * 0.34,
+            H * 0.52,
+            [
+              { x: W * 0.80, y: H * 0.25 },
+              { x: W * 0.80, y: H * 0.76 }
+            ],
+            PALETTE.ALERT_CRIT
+          );
+        }
+
+        // Keep oncoming traffic recycling smoothly
+        if (oncoming && oncoming.z < 5) {
+          oncoming.z = 56;
+          oncoming.x = -1.85;
+        }
+      }
+
+      function executeFogaStages0to8(ent, scen, dt) {
+        ent.prevX = ent.x;
+        ent.prevZ = ent.z;
+
+        // --- STAGE 0: ADMIT (PreFilter = T_Cl ^ Auth ^ (x >=_ev tau) ^ Suff) ---
+        const inFrustum = ent.z > 3.5 && ent.z < 64 && Math.abs(ent.x) < 9.5;
+        ent.admitted = inFrustum;
+        if (!ent.admitted) {
+          ent.disposition = "REFUSE";
+          ent.stageReached = 0;
+          return;
+        }
+
+        // --- STAGE 1 & 2: SCAFFOLD & TOPOLOGIZE (Coequalizers B_A ~ B_B, Sheaf Gluing) ---
+        // Check occlusion behind another closer solid object
+        let occluded = false;
+        if (ent.type === "PEDESTRIAN" || ent.type === "CYCLIST" || ent.type === "GHOST_FORK") {
+          for (let j = 0; j < SIM.entities.length; j++) {
+            const other = SIM.entities[j];
+            if (other.idof === ent.idof || other.type !== "CAR") continue;
+            if (other.z < ent.z && Math.abs(other.x - ent.x) < (other.w * 0.55 + 0.35)) {
+              occluded = true;
+              break;
+            }
+          }
+        }
+        if (occluded) {
+          ent.occludedTime += dt;
+        } else {
+          ent.occludedTime = Math.max(0, ent.occludedTime - dt * 1.8);
+        }
+
+        // --- STAGE 6: KINEMATISE (Allen intervals CROSSING precondition, gait counter-phase, no penetration) ---
+        if (!ent.isStatic) {
+          if (ent.type === "CAR" && ent.idof === 101 && scen.id !== 1) {
+            // Nominal yield before crosswalk when Allen CROSSING interval is active
+            if (SIM.crosswalkAllenActive && ent.z > 19.5 && ent.z < 34) {
+              ent.vz = Math.max(0.4, ent.vz - 4.5 * dt);
+            } else {
+              const targetVz = 3.6 + 1.4 * Math.sin(SIM.simTime * 0.25);
+              ent.vz += (targetVz - ent.vz) * Math.min(1, dt * 0.8);
+            }
+            if (ent.z > 48) ent.z = 16;
+            if (ent.z < 12) ent.z = 38;
+          }
+
+          if (ent.type === "PEDESTRIAN" && ent.idof === 103) {
+            ent.x += ent.vx * dt;
+            if (ent.x < -3.8) {
+              ent.x = -3.8;
+              ent.vx = Math.abs(ent.vx);
+              ent.S = 0; // Sheaf resolves on clear sidewalk
+              ent.sheafGlued = true;
+            } else if (ent.x > 3.8) {
+              ent.x = 3.8;
+              ent.vx = -Math.abs(ent.vx);
+              ent.S = 0;
+              ent.sheafGlued = true;
+            }
+          } else {
+            ent.x += ent.vx * dt;
+            ent.z += ent.vz * dt;
+          }
+
+          if (ent.type === "PEDESTRIAN" && ent.idof === 105) {
+            if (ent.z < 8) ent.z = 46;
+          }
+          if (ent.type === "CYCLIST") {
+            if (ent.z > 48) ent.z = 11;
+          }
+
+          const speed = Math.hypot(ent.vx, ent.vz);
+          ent.gaitPhase += speed * dt * 3.4;
+          ent.wheelAngle += speed * dt * 2.8;
+        }
+
+        // 0.5s Geodesic Prediction Ghost position
+        ent.predX = ent.x + ent.vx * 0.5;
+        ent.predZ = ent.z + ent.vz * 0.5;
+
+        // --- STAGE 3: GEOMETRISE (Transform cost L[gamma] = int sqrt(theta_dot^T g theta_dot) dt) ---
+        const stepDist = Math.hypot(ent.x - ent.prevX, ent.z - ent.prevZ);
+        const maxPhysicalStep = 28.0 * dt + 0.35;
+        if (stepDist > maxPhysicalStep || ent.tampered) {
+          ent.geodesicCost = 9.99; // Violation: zero-cost jump / teleport rejected
+          ent.truthGeom = 0;
+          ent.S = 1;
+        } else {
+          ent.geodesicCost = 0.08 + stepDist * 0.14;
+          ent.truthGeom = 1;
+        }
+
+        // --- STAGE 4 & 5: EVIDENCE & RECEPTOR (Photon Packet & Lens PSF Overlap Check) ---
+        // Photon energy falls off with 1/z^2, rain scattering, and low ambient lux
+        const distFactor = Math.max(0.18, 18.0 / (ent.z + 6.0));
+        ent.photonEnergy = Math.max(
+          0.08,
+          Math.min(1.0, scen.ambientLux * distFactor * (1 - 0.45 * scen.rainScatter))
+        );
+
+        // Lens PSF radius widens with distance, rain scatter, and oncoming headlight glare
+        const nearOncomingGlare =
+          scen.glareIntensity > 0.5 && ent.x < 0.8 && ent.z > 14 && ent.z < 44;
+        ent.psfRadiusPx =
+          2.2 + (ent.z * 0.14) + scen.rainScatter * 7.5 + (nearOncomingGlare ? 11.0 : 0);
+        ent.glareSaturated = nearOncomingGlare && scen.glareIntensity > 0.75;
+        ent.psfOverlap = ent.psfRadiusPx > 10.5 || ent.z > 43;
+
+        // Intuitionistic 3-valued truth {1, 0, '⊥'}: unsupported photon state stays '⊥' rather than false 0
+        if (ent.glareSaturated) {
+          ent.truthPhot = "⊥";
+        } else if (ent.photonEnergy < 0.28) {
+          ent.truthPhot = "⊥";
+        } else {
+          ent.truthPhot = 1;
+        }
+
+        // Stage 5 Receptor LOD rule: drop LOD instead of hallucinating high-frequency detail
+        if (ent.glareSaturated || ent.occludedTime > 1.2) {
+          ent.lodLevel = 0;
+        } else if (ent.psfOverlap || ent.photonEnergy < 0.45) {
+          ent.lodLevel = 1;
+        } else {
+          ent.lodLevel = 2;
+        }
+
+        // Scenario 3 causal conflict resolution over time
+        if (ent.idof === 510 && SIM.scenarioTimer > 6.5) {
+          // LiDAR geometry proof wins causal order over Camera pedestrian mislabel
+          ent.disposition = "REFUSE";
+          ent.ttl = 0.2;
+        }
+        if (ent.idof === 511 && SIM.scenarioTimer > 6.5) {
+          ent.S = 0;
+          ent.semanticKey = "CAUSAL:VEHICLE";
+        }
+
+        // --- STAGE 7: SMOOTH (C_micro -> C_bar thermal deposition in relational cell) ---
+        const speedNorm = Math.min(1.0, Math.hypot(ent.vx, ent.vz) / 10.0);
+        const localHeat = Math.min(
+          1.0,
+          0.18 + speedNorm * 0.58 + (ent.S === 1 ? 0.25 : 0) + (ent.glareSaturated ? 0.2 : 0)
+        );
+        ent.thermalC += (localHeat - ent.thermalC) * Math.min(1, dt * 1.4);
+
+        const sliceIdx = ent.z < 20 ? 0 : ent.z < 36 ? 1 : 2; // 0: Near, 1: Mid, 2: Far
+        const slotIdx = ent.x < -2.4 ? 0 : ent.x < 0 ? 1 : ent.x < 2.4 ? 2 : 3;
+        const cellIdx = sliceIdx * 4 + slotIdx;
+        if (cellIdx >= 0 && cellIdx < 12) {
+          SIM.thermalMicro[cellIdx] = Math.max(SIM.thermalMicro[cellIdx], ent.thermalC);
+        }
+
+        // --- STAGE 8: GOVERN (Steward 12 obligations, Non-Compensatory GDPO, Merkle Chain, Hysteresis) ---
+        // Update continuous log-ratio xi = ln(Lambda_S / Lambda_G)
+        ent.xi = Math.max(
+          0.1,
+          Math.min(
+            0.99,
+            0.92 * ent.photonEnergy * (ent.truthGeom === 1 ? 1.0 : 0.35) - (ent.psfOverlap ? 0.14 : 0)
+          )
+        );
+        ent.epsilon = Math.max(0.01, 1.0 - ent.xi);
+
+        // Merkle Lineage Chain: h_{t+1} = hash(h_t || key || region || t)
+        if (SIM.frame % 12 === 0 && !ent.tampered) {
+          const regionTag = `${sliceIdx}:${slotIdx}`;
+          const nextH = fnv1aHash(`${ent.merkleHash}|${ent.semanticKey}|${regionTag}|${SIM.frame}`);
+          ent.merkleHash = nextH;
+          ent.merkleTicks.push(nextH.slice(0, 4));
+          if (ent.merkleTicks.length > 6) ent.merkleTicks.shift();
+        }
+        const hashValid = ent.merkleHash !== "deadbeef";
+        ent.truthAuth = hashValid ? 1 : 0;
+        ent.truthTopo = ent.S === 0 ? 1 : 0;
+
+        // Update 4-quadrant unity circle measures (y1: Auth/Merkle, y2: Topo S, y3: Geom L[gamma], y4: Photon/PSF)
+        ent.quadrants[0] = ent.truthAuth === 1 ? 0.92 : 0.15;
+        ent.quadrants[1] = ent.S === 0 ? 0.94 : 0.22;
+        ent.quadrants[2] = ent.truthGeom === 1 ? 0.90 : 0.18;
+        ent.quadrants[3] = ent.truthPhot === 1 ? ent.photonEnergy : ent.truthPhot === "⊥" ? 0.45 : 0.12;
+
+        // Non-Compensatory GDPO Gate + Hysteresis (tau^- = 0.42 < tau^+ = 0.62)
+        const targetScore =
+          (ent.quadrants[0] + ent.quadrants[1] + ent.quadrants[2] + ent.quadrants[3]) * 0.25;
+        ent.hysteresisScore += (targetScore - ent.hysteresisScore) * Math.min(1, dt * 3.0);
+
+        if (ent.glareSaturated) {
+          ent.disposition = "ESCALATE";
+        } else if (ent.occludedTime > 1.5 || ent.truthPhot === "⊥") {
+          ent.disposition = "HOLD";
+        } else if (ent.S === 1 || !hashValid || ent.truthGeom === 0) {
+          // Strict Invariant: Binary topological Squarity S=1 CANNOT be compensated by high continuous xi
+          ent.disposition = "FRAGILE";
+        } else if (ent.hysteresisScore >= 0.62) {
+          ent.disposition = "PERMIT";
+        } else if (ent.hysteresisScore < 0.42) {
+          ent.disposition = "HOLD";
+        }
+
+        // Structural plasticity: scaffold Gamma rewires from road (sheaf + LOD + Tier-2)
+        stepScaffoldPlasticity(ent, scen, dt);
+        ent.stageReached = 9;
+      }
+
+
+
+
+      // ============================================================================
+      // ROAD PIPELINE - SINGLE SOURCE OF TRUTH. No substrate reads SCENARIOS, no
+      // hardcoded waypoints, no hardcoded glare/conflict/tamper constants outside this.
+      // Input: SIM.entities + SIM.thermalField + SIM.photonFlux + SIM.time
+      // Output: SIM.road - every substrate (POV, aerial, spin, 2D FR, 3D FR) reads ONLY this.
+      // Coordinate maps are shared: road (x in -5.2..5.2, z in 4..58) -> FR2D (0..100, 0..70),
+      // FR3D (-18..18, -14..14, -12..12), chip (0..1, 0..1), aerial (same as chip).
+      // ============================================================================
+      function roadPipeline(){
+        const ents = SIM.entities;
+        const ego = ents.find(e=>e.idof===101) || {x:0,z:18,vx:0,vz:0,speed:0};
+        const lead = ents.find(e=>e.idof===101) || ego;
+        const ped = ents.find(e=>e.idof===103) || {x:0,z:30,occludedTime:0,vx:0,vz:0};
+        const van = ents.find(e=>e.type==='CAR'&&e.idof!==101) || lead;
+        const thermalMean = SIM.thermalField.reduce((a,b)=>a+b,0)/12;
+        const thermalMax = Math.max(...SIM.thermalField);
+        const photon = SIM.photonFlux || 0.5;
+        // glare / rain are NOT read from SCENARIOS here - they are derived from photon flux + thermal
+        // SCENARIOS only drives the road world (entities + photonFlux); pipeline measures it.
+        const glareIntensity = Math.max(0, Math.min(1, photon*0.55 + thermalMax*0.35));
+        const rainScatter = Math.max(0, Math.min(1, thermalMean*0.9));
+        const glareFactor = 1 + glareIntensity*0.5;
+        const rangeFactor = 1 - glareIntensity*0.28 - Math.min(0.15, (ped.occludedTime||0)*0.05);
+        const alignFactor = 1 - glareIntensity*0.5;
+        const noiseFactor = 1 + glareIntensity*0.6;
+        const occl = ped.occludedTime || 0;
+        const crossActive = !!SIM.crosswalkAllenActive;
+        const crossCenter = {x: 0, z: 28};
+        const conflictEnts = ents.filter(e=>e.idof===510||e.idof===511);
+        const conflictCount = conflictEnts.length;
+        const conflictDelta = conflictCount>1 ? Math.abs(conflictEnts[0].x-conflictEnts[1].x) : 0;
+        const tamperEnts = ents.filter(e=>e.tampered);
+        const tamperCount = tamperEnts.length;
+        const tamperJump = tamperCount>0 ? {dx: tamperEnts[0].x-(tamperEnts[0].predX||tamperEnts[0].x), dz: tamperEnts[0].z-(tamperEnts[0].predZ||tamperEnts[0].z)} : {dx:0,dz:0};
+        const tamperMag = Math.hypot(tamperJump.dx, tamperJump.dz);
+        const gap = Math.max(0.5, (ped.z||30) - (ego.z||18));
+        const ttc = gap / Math.max(0.5, Math.abs(ego.vz||5));
+        // Waypoints DERIVED from road, not hardcoded: target = crosswalk centre if Allen active,
+        // else pedestrian if occluded (hold), else lead car position, else forward
+        let targetRoad;
+        if(crossActive) targetRoad = crossCenter;
+        else if(occl>0.8) targetRoad = {x: ped.x, z: ped.z};
+        else targetRoad = {x: lead.x, z: lead.z + 6};
+        const roadToFR2D = (x,z)=>({x: (x+5.2)/10.4*100, y: (z-4)/54*70});
+        const roadToFR3D = (x,z)=>({x: x/5.2*18, y: (z-31)/27*14, z: 0});
+        const roadToChip = (x,z)=>({x: (x+5.2)/10.4, y: 1-(z-4)/54});
+        const wp2 = roadToFR2D(targetRoad.x, targetRoad.z);
+        const wp3 = roadToFR3D(targetRoad.x, targetRoad.z);
+        const heatBoost = occl>0.8 ? 0.9 : (glareIntensity>0.6 ? 0.6 : 0);
+        SIM.road = {
+          ego, lead, ped, van, crossCenter, crossActive, occl, glareIntensity, rainScatter,
+          glareFactor, rangeFactor, alignFactor, noiseFactor, conflictCount, conflictDelta,
+          tamperCount, tamperJump, tamperMag, thermalMean, thermalMax, photon,
+          gap, ttc, targetRoad, wp2, wp3, heatBoost,
+          roadToFR2D, roadToFR3D, roadToChip
+        };
+        return SIM.road;
+      }
+
+      // 2D FR + 3D FR - App.tsx, compact port, SAME road event drives all three substrates
+      const GAS_AXES=[0.85,0.72,0.91,0.65,0.78,0.80,0.88,0.95,0.75,0.82,0.70,0.90];
+      function mulberry(seed){ return function(){ seed|=0; seed=(seed+0x6D2B79F5)|0; let t=Math.imul(seed^(seed>>>15),1|seed); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+      function gaussRng(rng){ let u=0,v=0; while(u===0) u=rng(); while(v===0) v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+      function infernoColor(t){ const c=[[0,0,4],[40,11,87],[101,21,110],[187,55,84],[249,142,72],[252,255,164]]; const x=Math.max(0,Math.min(1,t))*(c.length-1); const i=Math.floor(x); const f=x-i; const a=c[Math.min(i,c.length-1)], b=c[Math.min(i+1,c.length-1)]; return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`; }
+      function plasmaColor(t){ const c=[[13,8,135],[92,22,143],[183,54,121],[248,131,82],[240,249,33]]; const x=Math.max(0,Math.min(1,t))*(c.length-1); const i=Math.floor(x); const f=x-i; const a=c[Math.min(i,c.length-1)], b=c[Math.min(i+1,c.length-1)]; return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`; }
+      function initFR(){
+        const rng=mulberry(17); const G=[]; G.push({x:12,y:35,vx:0,vy:0,theta:0,role:'LEADER',parent:-1,Ti:0.16,stress:0,heated:false});
+        const rel=[]; for(let r=0;r<4;r++){ const ang=(2*Math.PI*r/4)+Math.PI/4+gaussRng(rng)*0.55; const x=12+8.5*Math.cos(ang), y=35+8.5*Math.sin(ang); rel.push({x,y}); G.push({x,y,vx:0,vy:0,theta:ang,role:'RELAY',parent:0,Ti:0.16,stress:0,heated:false}); }
+        for(let q=0;q<25;q++){ const rp=rel[q%4]; const rad=2.2+rng()*2.8; const ang=2*Math.PI*Math.floor(q/4)/7+gaussRng(rng)*0.5; G.push({x:rp.x+rad*Math.cos(ang),y:rp.y+rad*Math.sin(ang),vx:0,vy:0,theta:ang,role:'SCOUT',parent:1+(q%4),Ti:0.16,stress:0,heated:false}); }
+        SIM.fr2d=G;
+        const rng3=mulberry(11); const A=[]; const mkH=()=>{ const gx=gaussRng(rng3),gy=gaussRng(rng3),gz=gaussRng(rng3); const n=Math.hypot(gx,gy,gz)||1; return [gx/n,gy/n,gz/n]; };
+        const h0=mkH(); A.push({x:-11.5,y:-8,z:-3,vx:0,vy:0,vz:0,hx:h0[0],hy:h0[1],hz:h0[2],role:'LEADER',parent:-1,Ti:0.12,stress:0,heated:false});
+        const r3=[]; for(let r=0;r<5;r++){ const ang=2*Math.PI*r/5; const x=-11.5+2.8*Math.cos(ang), y=-8+2.8*Math.sin(ang), z=-3+Math.sin(2*ang); r3.push({x,y,z}); const h=mkH(); A.push({x,y,z,vx:0,vy:0,vz:0,hx:h[0],hy:h[1],hz:h[2],role:'RELAY',parent:0,Ti:0.12,stress:0,heated:false}); }
+        for(let q=0;q<29;q++){ const rp=r3[q%5]; const h=mkH(); A.push({x:rp.x+gaussRng(rng3)*1.35,y:rp.y+gaussRng(rng3)*1.35,z:rp.z+gaussRng(rng3)*1.35,vx:0,vy:0,vz:0,hx:h[0],hy:h[1],hz:h[2],role:'SCOUT',parent:1+(q%5),Ti:0.12,stress:0,heated:false}); }
+        SIM.fr3d=A;
+      }
+      initFR();
+      function stepFR(scen, dtReal){
+        const DT=0.01; const R = SIM.road || roadPipeline();
+        const ped=R.ped; const occl=R.occl;
+        const glare=R.glareIntensity, conflict=R.conflictCount>0, tampered=R.tamperCount>0, cross=R.crossActive;
+        const gammaScale=0.7+0.6*GAS_AXES[4], rangeScale=0.8+0.4*GAS_AXES[1], kScale=0.8+0.4*GAS_AXES[2], alignScale=0.6+0.8*GAS_AXES[3];
+        const rewireEvery=Math.max(1,Math.round(4*0.70/GAS_AXES[10]));
+        const GAMMA2=2.2*gammaScale*R.glareFactor, GAMMA3=2.4*gammaScale*R.glareFactor;
+        const RANGE2=19.0*rangeScale*R.rangeFactor, RANGE3=9.0*rangeScale*R.rangeFactor;
+        const FRK2=6.5*kScale, K3=0.42*Math.cbrt(36*28*24/35)*kScale;
+        const ALIGN2=0.28*alignScale*R.alignFactor, ALIGN3=0.45*alignScale*R.alignFactor;
+        const heatBoost=R.heatBoost; const tempNoise=R.noiseFactor;
+        SIM.gasPreset = R.conflictCount>0 ? 1 : (R.tamperCount>0 ? 3 : (R.crossActive ? 2 : (R.glareIntensity>0.6 ? 0 : Math.floor(SIM.time/20)%4))); SIM.frStep++;
+        for(let sub=0; sub<4; sub++){
+          const t=SIM.simTime;
+          const wp2=[R.wp2.x + 3*Math.sin(0.11*t)*(R.crossActive?0:1), R.wp2.y + 2*Math.sin(0.055*t+0.25)*(R.crossActive?0:1)];
+          const wp3=[R.wp3.x, R.wp3.y, R.wp3.z];
+          const rng2=mulberry(17+SIM.frStep*131+sub*7), rng3=mulberry(11+SIM.frStep*173+sub*11);
+          const G=SIM.fr2d, N2=G.length;
+          if(SIM.frStep%rewireEvery===0){
+            for(let i=1;i<=4;i++){ const d=Math.hypot(G[i].x-G[0].x,G[i].y-G[0].y); if(d>RANGE2){ let best=-1,bd=1e9; for(let j=1;j<=4;j++){ if(j===i) continue; const dd=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(dd<bd){bd=dd;best=j;} } G[i].parent=best; } else G[i].parent=0; }
+            for(let i=5;i<N2;i++){ const p=G[i].parent; const d=p>=0?Math.hypot(G[i].x-G[p].x,G[i].y-G[p].y):1e9; if(d>RANGE2){ let best=-1,bd=1e9; for(let j=1;j<=4;j++){ const dd=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(dd<RANGE2&&dd<bd){bd=dd;best=j;} } if(best>=0) G[i].parent=best; } }
+            if(conflict) for(let i=5;i<N2;i+=2) G[i].parent=(G[i].parent+1)%5;
+            if(tampered){ const tj=R.roadToFR2D(R.tamperJump.dx, 31+R.tamperJump.dz*2); G[2].x=G[0].x+tj.x-50; G[2].y=G[0].y+tj.y-35; }
+          }
+          let links2=0; const adj2=Array.from({length:N2},()=>Array(N2).fill(false));
+          for(let i=0;i<N2;i++) for(let j=i+1;j<N2;j++){ const d=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(d<RANGE2){ adj2[i][j]=adj2[j][i]=true; links2++; } }
+          SIM.fr2dLinks=links2; { const seen=new Array(N2).fill(false); let comp=0; for(let s=0;s<N2;s++){ if(seen[s]) continue; comp++; const q=[s]; seen[s]=true; while(q.length){ const u=q.pop(); for(let v=0;v<N2;v++) if(adj2[u][v]&&!seen[v]){seen[v]=true;q.push(v);} } } SIM.fr2dComp=comp; }
+          const W2=(s,tg)=>{ if(s===0&&tg>=1&&tg<=4) return 1.55; if(s>=1&&s<=4&&tg===0) return 0.12; if(s>=1&&s<=4&&tg>=5&&G[tg].parent===s) return 1.35; if(s>=5&&tg>=1&&tg<=4&&G[s].parent===tg) return 0.07; if(s>=1&&s<=4&&tg>=1&&tg<=4&&s!==tg) return 0.20; return 0.10; };
+          for(let i=0;i<N2;i++){ let nCrowd=0, extSum=0, extN=0; for(let j=0;j<N2;j++){ if(j===i) continue; const d=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(d<4.6) nCrowd++; if(d<RANGE2&&d>7.0){ extSum+=(d-7.0)/7.0; extN++; } } const tension=extN?extSum/extN:0; const crowdExcess=Math.max(0,nCrowd-3); const stress=0.55*tension+0.45*crowdExcess/3; G[i].stress=stress; G[i].Ti=Math.max(0.16,Math.min(3.0,0.16+5.0*Math.pow(Math.max(stress-0.30,0),2)+heatBoost*0.35+(cross?0.12:0))); G[i].heated=stress>0.30; }
+          let pnr2=0, strainSum2=0, strainN2=0; const newV2=[];
+          for(let i=0;i<N2;i++){ const me=G[i]; let Fx=0,Fy=0,Fnx=0,Fny=0; for(let j=0;j<N2;j++){ if(j===i) continue; const dx=G[j].x-me.x, dy=G[j].y-me.y; const d2=dx*dx+dy*dy; const d=Math.sqrt(d2)+1e-9; if(d>RANGE2) continue; const repK=(FRK2*FRK2)/(d2+0.35); Fx+=-repK*dx; Fy+=-repK*dy; const w=W2(j,i); const attMag=(d2/FRK2)*w; Fx+=attMag*dx/d; Fy+=attMag*dy/d; const wAnti=0.5*(W2(j,i)-W2(i,j)); const nrMag=(d2/FRK2)*wAnti; Fnx+=nrMag*dx/d; Fny+=nrMag*dy/d; strainSum2+=Math.abs(d-7.0)/7.0; strainN2++; } Fx+=Fnx; Fy+=Fny; const gx=wp2[0]-me.x, gy=wp2[1]-me.y; const gd=Math.hypot(gx,gy)+1e-9; const gMag=Math.min(9.0,1.05*gd)*(cross&&me.role==='LEADER'?0.15:1); Fx+=gMag*gx/gd; Fy+=gMag*gy/gd; const v0=me.role==='LEADER'?0.55:me.role==='RELAY'?0.85:1.35; Fx+=GAMMA2*v0*Math.cos(me.theta); Fy+=GAMMA2*v0*Math.sin(me.theta); Fx+=0.75*Math.sin(0.055*me.y+0.35*t); Fy+=0.49*Math.cos(0.045*me.x-0.22*t); const fMag=Math.hypot(Fx,Fy); const sc=fMag>65?65/fMag:1; Fx*=sc; Fy*=sc; Fnx*=sc; Fny*=sc; const noiseAmp=Math.sqrt(2*GAMMA2*me.Ti*DT)*tempNoise; const dvx=(Fx-GAMMA2*me.vx)*DT+noiseAmp*gaussRng(rng2); const dvy=(Fy-GAMMA2*me.vy)*DT+noiseAmp*gaussRng(rng2); pnr2+=Fnx*(me.vx+0.5*dvx)+Fny*(me.vy+0.5*dvy); let nvx=me.vx+dvx, nvy=me.vy+dvy; const sp=Math.hypot(nvx,nvy); if(sp>12){ nvx*=12/sp; nvy*=12/sp; } newV2.push({vx:nvx,vy:nvy}); }
+          for(let i=0;i<N2;i++){ G[i].vx=newV2[i].vx; G[i].vy=newV2[i].vy; G[i].x+=G[i].vx*DT; G[i].y+=G[i].vy*DT; G[i].x=Math.max(0,Math.min(100,G[i].x)); G[i].y=Math.max(0,Math.min(70,G[i].y)); const spd=Math.hypot(G[i].vx,G[i].vy); const velAng=spd>0.2?Math.atan2(G[i].vy,G[i].vx):G[i].theta; let err=velAng-G[i].theta; while(err>Math.PI) err-=Math.PI*2; while(err<-Math.PI) err+=Math.PI*2; G[i].theta+=ALIGN2*Math.sin(err)*DT+Math.sqrt(2*0.10*DT)*gaussRng(rng2)*tempNoise; }
+          SIM.fr2dPnr=pnr2; SIM.fr2dWnr+=pnr2*DT; const mVx=G.reduce((a,g)=>a+g.vx,0)/N2, mVy=G.reduce((a,g)=>a+g.vy,0)/N2; let k2=0,kpec2=0; for(const g of G){ k2+=0.5*(g.vx*g.vx+g.vy*g.vy); kpec2+=0.5*((g.vx-mVx)**2+(g.vy-mVy)**2); } SIM.fr2dK=k2; SIM.fr2dTeff=kpec2/((N2-1)); SIM.fr2dStrain=strainN2?strainSum2/strainN2:0; SIM.fr2dMeanT=G.reduce((a,g)=>a+g.Ti,0)/N2; SIM.fr2dHeated=G.filter(g=>g.heated).length;
+          const A=SIM.fr3d, N3=A.length;
+          if(SIM.frStep%rewireEvery===0){
+            for(let i=1;i<=5;i++){ let best=-1,bd=1e9; const cands=[0,...Array.from({length:i-1},(_,k)=>k+1)]; for(const c of cands){ const d=Math.hypot(A[i].x-A[c].x,A[i].y-A[c].y,A[i].z-A[c].z); if(d<RANGE3&&d<bd){bd=d;best=c;} } A[i].parent=best; }
+            for(let i=6;i<N3;i++){ const p=A[i].parent; const d=p>=0?Math.hypot(A[i].x-A[p].x,A[i].y-A[p].y,A[i].z-A[p].z):1e9; if(d>RANGE3){ let best=-1,bd=1e9; for(let j=1;j<=5;j++){ const dd=Math.hypot(A[i].x-A[j].x,A[i].y-A[j].y,A[i].z-A[j].z); if(dd<RANGE3&&dd<bd){bd=dd;best=j;} } if(best>=0) A[i].parent=best; } }
+            if(conflict) for(let i=6;i<N3;i+=2) A[i].parent=(A[i].parent+1)%6;
+            if(tampered){ const tj3=R.roadToFR3D(R.tamperJump.dx, 31+R.tamperJump.dz*2); A[2].x=A[0].x+tj3.x; A[2].y=A[0].y+tj3.y; }
+          }
+          let links3=0; const adj3=Array.from({length:N3},()=>Array(N3).fill(false));
+          for(let i=0;i<N3;i++) for(let j=i+1;j<N3;j++){ const d=Math.hypot(A[i].x-A[j].x,A[i].y-A[j].y,A[i].z-A[j].z); if(d<RANGE3){ adj3[i][j]=adj3[j][i]=true; links3++; } }
+          SIM.fr3dLinks=links3; { const seen=new Array(N3).fill(false); let comp=0; for(let s=0;s<N3;s++){ if(seen[s]) continue; comp++; const q=[s]; seen[s]=true; while(q.length){ const u=q.pop(); for(let v=0;v<N3;v++) if(adj3[u][v]&&!seen[v]){seen[v]=true;q.push(v);} } } SIM.fr3dComp=comp; }
+          const W3=(s,tg)=>{ if(A[s].parent===tg) return 2.2; if(A[tg].parent===s) return 0.35; return 0.10; };
+          for(let i=0;i<N3;i++){ let nCrowd=0, extSum=0, extN=0; for(let j=0;j<N3;j++){ if(j===i) continue; const d=Math.hypot(A[i].x-A[j].x,A[i].y-A[j].y,A[i].z-A[j].z); if(d<0.62*K3) nCrowd++; if(d<RANGE3&&d>K3){ extSum+=(d-K3)/K3; extN++; } } const tension=extN?extSum/extN:0; const crowdExcess=Math.max(0,nCrowd-2); const stress=0.70*tension+0.30*crowdExcess/2; A[i].stress=stress; A[i].Ti=(stress>0.72?1.6:0.12)+heatBoost*0.4+(cross?0.08:0); if(A[i].Ti>1.6&&heatBoost===0) A[i].Ti=1.6; A[i].heated=stress>0.72; }
+          let pnr3=0, strainSum3=0, strainN3=0; const newV3=[];
+          for(let i=0;i<N3;i++){ const me=A[i]; let Fx=0,Fy=0,Fz=0,Fnx=0,Fny=0,Fnz=0; for(let j=0;j<N3;j++){ if(j===i) continue; const dx=A[j].x-me.x, dy=A[j].y-me.y, dz=A[j].z-me.z; const d2=dx*dx+dy*dy+dz*dz; const d=Math.sqrt(d2)+1e-9; if(d>RANGE3) continue; const repMag=(K3*K3)/Math.max(Math.sqrt(d2+1e-3),1e-3); Fx+=-repMag*dx/d; Fy+=-repMag*dy/d; Fz+=-repMag*dz/d; const w=W3(j,i); const attMag=(d2/K3)*w; Fx+=attMag*dx/d; Fy+=attMag*dy/d; Fz+=attMag*dz/d; const wAnti=0.5*(W3(j,i)-W3(i,j)); const nrMag=(d2/K3)*wAnti; if(d<0.25){ const ph=(i+1)*(j+3); const fb=[Math.cos(ph),Math.sin(ph),Math.cos(0.7*ph+0.3)]; const fn=Math.hypot(...fb)||1; Fnx+=nrMag*fb[0]/fn; Fny+=nrMag*fb[1]/fn; Fnz+=nrMag*fb[2]/fn; } else { Fnx+=nrMag*dx/d; Fny+=nrMag*dy/d; Fnz+=nrMag*dz/d; } strainSum3+=Math.abs(d-K3)/K3; strainN3++; } Fx+=Fnx; Fy+=Fny; Fz+=Fnz; const mult=me.role==='LEADER'?1.0:me.role==='RELAY'?0.82:0.58; Fx+=0.78*mult*(wp3[0]-me.x)*(cross&&me.role==='LEADER'?0.15:1); Fy+=0.78*mult*(wp3[1]-me.y)*(cross&&me.role==='LEADER'?0.15:1); Fz+=0.78*mult*(wp3[2]-me.z); Fx+=GAMMA3*1.35*me.hx; Fy+=GAMMA3*1.35*me.hy; Fz+=GAMMA3*1.35*me.hz; const fMag=Math.hypot(Fx,Fy,Fz); const sc=fMag>48?48/fMag:1; Fx*=sc; Fy*=sc; Fz*=sc; Fnx*=sc; Fny*=sc; Fnz*=sc; const noiseAmp=Math.sqrt(2*GAMMA3*me.Ti*DT)*tempNoise; const dvx=(Fx-GAMMA3*me.vx)*DT+noiseAmp*gaussRng(rng3); const dvy=(Fy-GAMMA3*me.vy)*DT+noiseAmp*gaussRng(rng3); const dvz=(Fz-GAMMA3*me.vz)*DT+noiseAmp*gaussRng(rng3); pnr3+=Fnx*(me.vx+0.5*dvx)+Fny*(me.vy+0.5*dvy)+Fnz*(me.vz+0.5*dvz); let nvx=me.vx+dvx, nvy=me.vy+dvy, nvz=me.vz+dvz; const sp=Math.hypot(nvx,nvy,nvz); if(sp>7){ nvx*=7/sp; nvy*=7/sp; nvz*=7/sp; } newV3.push({vx:nvx,vy:nvy,vz:nvz}); }
+          for(let i=0;i<N3;i++){ const me=A[i]; me.vx=newV3[i].vx; me.vy=newV3[i].vy; me.vz=newV3[i].vz; me.x+=me.vx*DT; me.y+=me.vy*DT; me.z+=me.vz*DT; if(me.x<-18){me.x=-18;me.vx=Math.abs(me.vx)*0.60;} if(me.x>18){me.x=18;me.vx=-Math.abs(me.vx)*0.60;} if(me.y<-14){me.y=-14;me.vy=Math.abs(me.vy)*0.60;} if(me.y>14){me.y=14;me.vy=-Math.abs(me.vy)*0.60;} if(me.z<-12){me.z=-12;me.vz=Math.abs(me.vz)*0.60;} if(me.z>12){me.z=12;me.vz=-Math.abs(me.vz)*0.60;} const spd=Math.hypot(me.vx,me.vy,me.vz); const dx=spd>0.2?me.vx/spd:me.hx, dy=spd>0.2?me.vy/spd:me.hy, dz=spd>0.2?me.vz/spd:me.hz; const dot=dx*me.hx+dy*me.hy+dz*me.hz; const tx=dx-dot*me.hx, ty=dy-dot*me.hy, tz=dz-dot*me.hz; const gx2=gaussRng(rng3), gy2=gaussRng(rng3), gz2=gaussRng(rng3); const gd2=gx2*me.hx+gy2*me.hy+gz2*me.hz; const rx=gx2-gd2*me.hx, ry=gy2-gd2*me.hy, rz=gz2-gd2*me.hz; const nAmp=Math.sqrt(2*0.16*DT)*tempNoise; let nhx=me.hx+ALIGN3*tx*DT+nAmp*rx; let nhy=me.hy+ALIGN3*ty*DT+nAmp*ry; let nhz=me.hz+ALIGN3*tz*DT+nAmp*rz; const nn=Math.hypot(nhx,nhy,nhz)||1; me.hx=nhx/nn; me.hy=nhy/nn; me.hz=nhz/nn; }
+          SIM.fr3dPnr=pnr3; SIM.fr3dWnr+=pnr3*DT; const mVx3=A.reduce((a,g)=>a+g.vx,0)/N3, mVy3=A.reduce((a,g)=>a+g.vy,0)/N3, mVz3=A.reduce((a,g)=>a+g.vz,0)/N3; let k3=0,kpec3=0; for(const g of A){ k3+=0.5*(g.vx*g.vx+g.vy*g.vy+g.vz*g.vz); kpec3+=0.5*((g.vx-mVx3)**2+(g.vy-mVy3)**2+(g.vz-mVz3)**2); } SIM.fr3dK=k3; SIM.fr3dTeff=2*kpec3/(3*(N3-1)); SIM.fr3dStrain=strainN3?strainSum3/strainN3:0; SIM.fr3dMeanT=A.reduce((a,g)=>a+g.Ti,0)/N3; SIM.fr3dHeated=A.filter(g=>g.heated).length;
+        }
+      }
+
+      // ============================================================================
+      // STRUCTURAL PLASTICITY - topology rearranges from road demand, every tick
+      // Road -> thermalField + occlusion + glare + conflict + tamper -> edges -> policy
+      // ============================================================================
+      function stepPlasticity(scen, dtReal){
+        const tiles = SIM.spinTiles;
+        // --- continuous spring layout: edges pull, all pairs repel, home anchors weakly ---
+        for(let i=0;i<tiles.length;i++){ tiles[i].vx*=0.86; tiles[i].vy*=0.86; }
+        for(const ed of SIM.plasticityEdges){
+          const A=tiles[ed.a], B=tiles[ed.b]; if(!A||!B) continue;
+          const dx=B.px-A.px, dy=B.py-A.py;
+          const dist=Math.max(0.02, Math.hypot(dx,dy));
+          const rest=0.22+0.14*(1-ed.w);
+          const f=(dist-rest)*0.9*ed.w;
+          const fx=f*dx/dist, fy=f*dy/dist;
+          A.vx+=fx*dtReal*2.2; A.vy+=fy*dtReal*2.2; B.vx-=fx*dtReal*2.2; B.vy-=fy*dtReal*2.2;
+          ed.age+=dtReal;
+          if(ed.growing>0) ed.growing=Math.max(0, ed.growing-dtReal);
+          if(ed.pruning>0) ed.pruning=Math.max(0, ed.pruning-dtReal);
+        }
+        for(let i=0;i<tiles.length;i++) for(let j=i+1;j<tiles.length;j++){
+          const A=tiles[i], B=tiles[j];
+          const dx=B.px-A.px, dy=B.py-A.py;
+          const d2=Math.max(0.001, dx*dx+dy*dy);
+          const f=Math.min(0.012, 0.0012/d2);
+          const dist=Math.sqrt(d2)||0.01;
+          A.vx-=f*dx/dist*dtReal*2.0; A.vy-=f*dy/dist*dtReal*2.0;
+          B.vx+=f*dx/dist*dtReal*2.0; B.vy+=f*dy/dist*dtReal*2.0;
+        }
+        for(const t of tiles){
+          // weak home anchor keeps chip readable, but topology dominates
+          t.vx+=(t.homeX-t.px)*0.35*dtReal; t.vy+=(t.homeY-t.py)*0.35*dtReal;
+          t.px=Math.max(0.06, Math.min(0.94, t.px+t.vx*dtReal*1.4));
+          t.py=Math.max(0.08, Math.min(0.92, t.py+t.vy*dtReal*1.4));
+        }
+        // --- structural tick every 0.5s real ---
+        SIM.plasticityTick+=dtReal;
+        if(SIM.plasticityTick<0.5) return;
+        SIM.plasticityTick=0;
+        const R = SIM.road || roadPipeline();
+        const occluded = R.occl;
+        const glare = R.glareIntensity, rain = R.rainScatter;
+        const conflict = R.conflictCount>0;
+        const tampered = R.tamperCount>0;
+        // eligibility from thermal co-firing: tile k maps to thermal cell slice*4 + c
+        const cellOf = (t)=> SIM.thermalField[Math.min(2,Math.floor((t.r/4)*3))*4 + t.c] || 0.2;
+        for(const ed of SIM.plasticityEdges){
+          const co = cellOf(tiles[ed.a])*cellOf(tiles[ed.b]);
+          ed.e = 0.82*ed.e + 0.18*co;
+          if(ed.e>0.38) ed.lowTicks=0; else ed.lowTicks++;
+          if(ed.e>0.62 && ed.w<0.98){ ed.w=Math.min(0.98, ed.w+0.07); SIM.plasticityThermo+=0.02; }
+          else if(ed.e<0.30){ ed.w=Math.max(0.08, ed.w-0.06); }
+        }
+        SIM.plasticityMetabolic = SIM.plasticityEdges.reduce((s,e)=>s+e.w,0)*0.02;
+        SIM.plasticityThermo = Math.max(0, SIM.plasticityThermo-0.05);
+        // spectral gap proxy: denser + balanced = higher
+        SIM.plasticitySpectral = Math.max(0.08, Math.min(0.62, 0.18 + SIM.plasticityEdges.length*0.012 - Math.abs(24-SIM.plasticityEdges.length)*0.004));
+        SIM.plasticityVeto='';
+        // --- SCEN-2 OCCLUSION: GHOST tile birth + ghost edges grow ---
+        if(occluded>0.8){ // ROAD: occlusion measured, not scenario id
+          if(!SIM.plasticityGhost){
+            const g={r:1,c:2,px:0.62,py:0.38,vx:0,vy:0,homeX:0.62,homeY:0.38,isGhost:true,theta:0,scaleX:1,scaleY:1,emBiasAngle:0.8,emBiasMag:0.9,spinJ:'1/2',holonomyOmega:0.6,intertwinerVal:0.9,energyC:0.85};
+            SIM.spinTiles.push(g); SIM.plasticityGhost=g;
+            SIM.plasticityEdges.push({a:16,b:6,w:0.5,e:0.85,age:0,lowTicks:0,growing:1.2,pruning:0});
+            SIM.plasticityEdges.push({a:16,b:10,w:0.5,e:0.85,age:0,lowTicks:0,growing:1.2,pruning:0});
+            plasticityLog('GROW GHOST: occlusion>0.8s -> ghost tile + 2 edges');
+            SIM.plasticityThermo+=1.8;
+          } else {
+            // strengthen ghost edges while occluded
+            for(const ed of SIM.plasticityEdges) if(ed.a===16||ed.b===16) ed.w=Math.min(0.92, ed.w+0.05);
+          }
+          SIM.plasticityPolicy='HOLD / CREEP';
+        } else if(occluded<=0.8 && SIM.plasticityGhost){
+          // recovery: ghost edges weaken then ghost dies
+          let still=false;
+          for(const ed of SIM.plasticityEdges) if(ed.a===16||ed.b===16){ ed.w-=0.12; if(ed.w>0.15) still=true; }
+          if(!still){
+            SIM.plasticityEdges=SIM.plasticityEdges.filter(ed=>ed.a!==16&&ed.b!==16);
+            SIM.spinTiles=SIM.spinTiles.filter(t=>!t.isGhost);
+            SIM.plasticityGhost=null;
+            plasticityLog('PRUNE GHOST: pedestrian visible -> ghost dies, topology returns');
+          }
+        }
+        // --- SCEN-1 CROSSWALK: strengthen MEMORY-PREDICT corridor (tiles row 1-2) ---
+        if(R.crossActive){ // ROAD: Allen active measured
+          for(const ed of SIM.plasticityEdges){
+            const A=tiles[ed.a], B=tiles[ed.b];
+            if(A&&B&&(A.r===1||A.r===2)&&(B.r===1||B.r===2)) ed.w=Math.min(0.95, ed.w+0.04);
+          }
+          if(SIM.plasticityPolicy==='CRUISE') SIM.plasticityPolicy='YIELD';
+        }
+        // --- STEWARD EMERGENCE (PDF §24.8): GFT forks, MERA coarse-grains, CDT smooths ---
+        if(SIM.stewardMode==='GFT'){
+          // GFT: sharp holonomy, fork edges - already handled, keep at least 1 diagonal
+        } else if(SIM.stewardMode==='MERA'){
+          // MERA: paired 2x2 blocks - prune diagonals, strengthen intra-block
+          for(const ed of SIM.plasticityEdges){
+            const A=tiles[ed.a], B=tiles[ed.b];
+            if(A&&B&&Math.abs(A.r-B.r)+Math.abs(A.c-B.c)>1) ed.w=Math.max(0.1, ed.w-0.05);
+          }
+        } else { // CDT
+          for(const ed of SIM.plasticityEdges){
+            const A=tiles[ed.a], B=tiles[ed.b];
+            if(A&&B&&Math.abs(A.r-B.r)+Math.abs(A.c-B.c)>1) ed.w=Math.max(0.1, ed.w-0.03);
+          }
+        }
+        // --- SCEN-3 CONFLICT: fork - grow diagonal, split ---
+        if(conflict){ // ROAD: conflict count measured
+          const exists=SIM.plasticityEdges.some(ed=>(ed.a===5&&ed.b===10)||(ed.a===10&&ed.b===5));
+          if(!exists && glare<0.7){
+            SIM.plasticityEdges.push({a:5,b:10,w:0.42,e:0.8,age:0,lowTicks:0,growing:1.2,pruning:0});
+            plasticityLog('GROW FORK: CAM vs LIDAR -> diagonal fork edge 5-10');
+            SIM.plasticityThermo+=1.2;
+          }
+          SIM.plasticityPolicy='FORK-GUARD / SLOW';
+        }
+        // --- SCEN-4 PHOTON STORM: veto grow, prune SENSE edges (top row = SENSE) ---
+        if(glare>0.6){ // ROAD: photon storm measured via glare, not scenario id
+          if(glare>0.7){ SIM.plasticityVeto='VETO Photon: GROW blocked, glare '+glare.toFixed(2); }
+          // prune top-row edges
+          for(const ed of SIM.plasticityEdges){
+            const A=tiles[ed.a], B=tiles[ed.b];
+            if(A&&B&&(A.r===0||B.r===0)){ ed.w-=0.08; if(ed.w<0.12 && !ed.pruning) ed.pruning=0.8; }
+          }
+          // actually remove very weak top edges if spectral allows
+          if(SIM.plasticityEdges.length>11){
+            const before=SIM.plasticityEdges.length;
+            SIM.plasticityEdges=SIM.plasticityEdges.filter(ed=>!(ed.w<0.12 && tiles[ed.a]&&(tiles[ed.a].r===0) && ed.lowTicks>1));
+            if(SIM.plasticityEdges.length<before) plasticityLog('PRUNE SENSE: glare -> top-row edges pruned, SENSE isolated');
+          }
+          SIM.plasticityPolicy='DEGRADED / SAFE HOLD';
+        }
+        // --- SCEN-5 TAMPER: freeze + rollback ---
+        if(tampered){ // ROAD: tamper measured
+          if(!SIM.plasticitySnapshot) SIM.plasticitySnapshot=JSON.parse(JSON.stringify(SIM.plasticityEdges.map(e=>({a:e.a,b:e.b,w:e.w}))));
+          SIM.plasticityVeto='VETO Tamper: FREEZE + ROLLBACK, IDOF unchanged';
+          SIM.plasticityPolicy='REFUSE / ESCALATE';
+        } else if(!tampered){
+          SIM.plasticitySnapshot=null;
+        }
+        // --- generic prune of persistently weak edges (if spectral allows) ---
+        if(glare<=0.6 && !tampered){
+          const before=SIM.plasticityEdges.length;
+          if(SIM.plasticityEdges.length>11){
+            SIM.plasticityEdges=SIM.plasticityEdges.filter(ed=>!(ed.w<0.12 && ed.lowTicks>3 && ed.a!==16 && ed.b!==16));
+            if(SIM.plasticityEdges.length<before) plasticityLog('PRUNE: weak edge removed, cost saved');
+          }
+        }
+        // --- generic grow: high co-fire non-neighbours, only if not vetoed ---
+        if(glare<=0.6 && !tampered && SIM.plasticityEdges.length<30){
+          // try one diagonal grow per tick if two high-thermal tiles unconnected
+          let best=null, bestCo=0;
+          for(let i=0;i<16;i++) for(let j=i+1;j<16;j++){
+            const connected=SIM.plasticityEdges.some(ed=>(ed.a===i&&ed.b===j)||(ed.a===j&&ed.b===i));
+            if(connected) continue;
+            const co=cellOf(tiles[i])*cellOf(tiles[j]);
+            if(co>bestCo){bestCo=co; best=[i,j];}
+          }
+          if(best && bestCo>0.55){
+            SIM.plasticityEdges.push({a:best[0],b:best[1],w:0.35,e:bestCo,age:0,lowTicks:0,growing:1.2,pruning:0});
+            plasticityLog('GROW: co-fire '+bestCo.toFixed(2)+' -> edge '+best[0]+'-'+best[1]);
+            SIM.plasticityThermo+=1.2;
+          }
+        }
+        // --- policy from topology if not already set by scenario ---
+        if(!R.crossActive && occluded<=0.8 && !conflict && !tampered && glare<=0.6) SIM.plasticityPolicy='CRUISE';
+        if(R.crossActive) SIM.plasticityPolicy='YIELD';
+        if(occluded>0.3 && occluded<=0.8) SIM.plasticityPolicy='YIELD';
+      }
+
+      function updateSensorStreamDots(scen, dt) {
+        for (let i = 0; i < SIM.sensorDots.length; i++) {
+          const dot = SIM.sensorDots[i];
+          dot.phase += dt * 2.5;
+          // Find nearest admitted entity to act as vacancy slot attractor H_delta(v)
+          let bestEnt = null;
+          let bestDist = Infinity;
+          for (let j = 0; j < SIM.entities.length; j++) {
+            const e = SIM.entities[j];
+            if (e.isStatic || !e.admitted) continue;
+            const d = Math.hypot(e.x - dot.x, e.z - dot.z);
+            if (d < bestDist) {
+              bestDist = d;
+              bestEnt = e;
+            }
+          }
+          if (bestEnt && bestDist < 16) {
+            dot.vx += (bestEnt.x - dot.x) * 1.8 * dt;
+            dot.vz += (bestEnt.z - dot.z) * 1.8 * dt;
+          } else {
+            dot.vz -= 4.5 * dt;
+          }
+          dot.vx *= 0.92;
+          dot.vz *= 0.92;
+          dot.x += dot.vx * dt;
+          dot.z += dot.vz * dt;
+          dot.admitted = !((SIM.road?SIM.road.rainScatter:scen.rainScatter) > 0.65 && i % 4 === 0);
+
+          if (dot.z < 5 || dot.z > 56 || Math.abs(dot.x) > 6.5) {
+            dot.x = (Math.random() - 0.5) * 8.5;
+            dot.z = 44 + Math.random() * 12;
+            dot.vx = 0;
+            dot.vz = -2;
+          }
+        }
+      }
+
+      function updateSpinSubstrate(scen, dt) {
+        for (let idx = 0; idx < SIM.spinTiles.length; idx++) {
+          const tile = SIM.spinTiles[idx];
+          const r = tile.r;
+          const c = tile.c;
+          // Map 4x4 substrate tiles onto the 3x4 relational thermal grid
+          const slice = Math.min(2, Math.floor((r / 4) * 3));
+          const cellVal = SIM.thermalField[slice * 4 + c] || 0.2;
+          tile.energyC = cellVal;
+
+          // Steward mode modulates substrate geometry
+          if (SIM.stewardMode === "GFT") {
+            // Topology/fork mode: sharp holonomy phase rotations & edge re-weighting
+            tile.holonomyOmega = Math.sin(SIM.simTime * 1.4 + r * 1.1 - c * 0.9) * 0.85;
+            tile.spinJ = (r + c) % 2 === 0 ? "3/2" : "1/2";
+          } else if (SIM.stewardMode === "MERA") {
+            // Coarse-graining smoothing mode: paired renormalization blocks
+            tile.holonomyOmega *= 0.9;
+            tile.spinJ = "1";
+          } else {
+            // CDT smooth macroscopic emergence
+            tile.holonomyOmega = Math.sin(SIM.simTime * 0.5 + c * 0.4) * 0.22;
+            tile.spinJ = "1/2";
+          }
+          tile.emBiasAngle = Math.PI * 0.15 + cellVal * 1.4 + tile.holonomyOmega * 0.4;
+          tile.emBiasMag = 0.25 + cellVal * 0.75;
+        }
+      }
+
+      // ============================================================================
+      // 6. VIEWPORT LAYOUT & CAMERA PINHOLE PROJECTION
+      // ============================================================================
+      function getLayoutRects() {
+        const topBarH = 38;
+        const pad = 8;
+        const mainW = Math.floor(W * 0.64);
+        const sideW = W - mainW - pad * 3;
+        const availH = H - topBarH - pad * 2;
+        const topH = Math.floor(availH * 0.58);
+        const botH = availH - topH - pad;
+        const botW = Math.floor((W - pad * 4) / 3);
+        const botW3 = W - pad - (pad * 3 + botW * 2);
+        return {
+          topBar: { x: 0, y: 0, w: W, h: topBarH },
+          pov: { x: pad, y: topBarH + pad, w: mainW, h: topH },
+          aerial: { x: mainW + pad * 2, y: topBarH + pad, w: sideW, h: topH },
+          sub2d: { x: pad, y: topBarH + pad + topH + pad, w: botW, h: botH },
+          sub3d: { x: pad * 2 + botW, y: topBarH + pad + topH + pad, w: botW, h: botH },
+          chip: { x: pad * 3 + botW * 2, y: topBarH + pad + topH + pad, w: botW3, h: botH }
+        };
+      }
+
+      // Pinhole Camera Projection:
+      // Camera at 1.2m height, horizon at 42%, vanishing point center, FOV ~70 deg (f ~ 620 at 1000px)
+      function projectPOV(X, Y, Z, rect) {
+        const zSafe = Math.max(0.5, Z);
+        const cx = rect.x + rect.w * 0.5;
+        const horizon = rect.y + rect.h * 0.42;
+        const f = 620 * (rect.w / 1000);
+        const sx = cx + (f * X) / zSafe;
+        const sy = horizon - (f * (Y - 1.2)) / zSafe;
+        return { x: sx, y: sy, scale: f / zSafe };
+      }
+
+      // ============================================================================
+      // 7. RENDERING PIPELINE (SINGLE CANVAS, THREE COUPLED PROJECTIONS + IN-FIELD HUD)
+      // ============================================================================
+
+      function renderFR2D(rect, scen){
+const R = SIM.road || roadPipeline();
+ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+ctx.fillStyle='#0f1b2d'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+const s2=Math.min((rect.w-8)/100, (rect.h-28)/70); const ox2=rect.x+(rect.w-100*s2)/2, oy2=rect.y+18+(rect.h-28-70*s2)/2;
+const X=x=>ox2+x*s2, Y=y=>oy2+70*s2-y*s2;
+ctx.strokeStyle='rgba(148,163,184,.12)'; for(let gx=0;gx<=100;gx+=10){ctx.beginPath();ctx.moveTo(X(gx),oy2);ctx.lineTo(X(gx),oy2+70*s2);ctx.stroke();} for(let gy=0;gy<=70;gy+=10){ctx.beginPath();ctx.moveTo(ox2,Y(gy));ctx.lineTo(ox2+100*s2,Y(gy));ctx.stroke();}
+const cross2=R.roadToFR2D(R.crossCenter.x, R.crossCenter.z);
+ctx.strokeStyle=R.crossActive?'rgba(250,204,21,.9)':'rgba(250,204,21,.35)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X(0),Y(cross2.y)); ctx.lineTo(X(100),Y(cross2.y)); ctx.stroke(); ctx.fillStyle='#facc15'; ctx.font='7px monospace'; ctx.fillText('XWALK', X(2), Y(cross2.y)-3);
+const ped2=R.roadToFR2D(R.ped.x, R.ped.z); const ego2=R.roadToFR2D(R.ego.x, R.ego.z); const lead2=R.roadToFR2D(R.lead.x, R.lead.z);
+ctx.fillStyle='#F59E0B'; ctx.beginPath(); ctx.arc(X(ped2.x),Y(ped2.y),4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText('PED',X(ped2.x)+5,Y(ped2.y)+3);
+ctx.fillStyle='#2DD4BF'; ctx.beginPath(); ctx.arc(X(ego2.x),Y(ego2.y),4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText('EGO',X(ego2.x)+5,Y(ego2.y)+3);
+ctx.fillStyle='#38BDF8'; ctx.beginPath(); ctx.arc(X(lead2.x),Y(lead2.y),4,0,Math.PI*2); ctx.fill();
+const RANGE2=19.0*(0.8+0.4*GAS_AXES[1])*(SIM.road?SIM.road.rangeFactor:1);
+ctx.strokeStyle='rgba(56,189,248,.30)'; for(let i=0;i<SIM.fr2d.length;i++) for(let j=i+1;j<SIM.fr2d.length;j++){ const d=Math.hypot(SIM.fr2d[i].x-SIM.fr2d[j].x,SIM.fr2d[i].y-SIM.fr2d[j].y); if(d<RANGE2){ ctx.beginPath();ctx.moveTo(X(SIM.fr2d[i].x),Y(SIM.fr2d[i].y));ctx.lineTo(X(SIM.fr2d[j].x),Y(SIM.fr2d[j].y));ctx.stroke(); } }
+ctx.strokeStyle='rgba(45,212,191,.65)'; for(let i=1;i<SIM.fr2d.length;i++){ const p=SIM.fr2d[i].parent; if(p>=0){ ctx.beginPath();ctx.moveTo(X(SIM.fr2d[i].x),Y(SIM.fr2d[i].y));ctx.lineTo(X(SIM.fr2d[p].x),Y(SIM.fr2d[p].y));ctx.stroke(); } }
+SIM.fr2d.forEach((g,i)=>{ const col=infernoColor(Math.max(0,Math.min(1,(g.stress-0.15)/0.9))); const px=X(g.x), py=Y(g.y); ctx.fillStyle=col; ctx.strokeStyle='#fff'; ctx.lineWidth=1; if(i===0){ ctx.font='bold 13px monospace'; ctx.fillText('★',px-6,py+5); } else if(g.role==='RELAY'){ ctx.save();ctx.translate(px,py);ctx.rotate(-g.theta);ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(4,0);ctx.lineTo(0,5);ctx.lineTo(-4,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore(); } else { ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();ctx.stroke(); } });
+ctx.fillStyle='#fff'; ctx.font='8px monospace'; ctx.fillText(`2D K=${SIM.fr2dK.toFixed(1)} Teff=${SIM.fr2dTeff.toFixed(3)} Pnr=${SIM.fr2dPnr.toFixed(2)} links=${SIM.fr2dLinks} comp=${SIM.fr2dComp} heated=${SIM.fr2dHeated} T=${SIM.fr2dMeanT.toFixed(2)} GAP=${R.gap.toFixed(1)} TTC=${R.ttc.toFixed(1)}`, rect.x+5, rect.y+rect.h-5);
+drawPanelFrame(rect, 'VIEW 4 // SUBSTRATE 2 - 2D FR (30 GROUND)', `SAME EVENT ${scen.code.slice(0,14)}`); ctx.restore(); }
+      function renderFR3D(rect, scen){
+const R = SIM.road || roadPipeline();
+ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+ctx.fillStyle='#0b1220'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+const s3=Math.min((rect.w-8)/36, (rect.h-28)/28); const cx=rect.x+rect.w/2, cy=rect.y+18+(rect.h-28)/2+4; const s=s3; const az=SIM.time*0.18*Math.PI/180;
+const proj=(x,y,z)=>{ const ca=Math.cos(az), sa=Math.sin(az); const rx=x*ca-y*sa; const ry=x*sa+y*ca; return {x:cx+rx*s*0.95+z*s*0.35, y:cy+ry*s*0.55-z*s*0.85}; };
+ctx.strokeStyle='rgba(148,163,184,.18)'; for(let gx=-18;gx<=18;gx+=6){ const a=proj(gx,-14,-12), b=proj(gx,14,-12); ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); }
+const cross3=R.roadToFR3D(R.crossCenter.x, R.crossCenter.z); const ped3=R.roadToFR3D(R.ped.x, R.ped.z); const ego3=R.roadToFR3D(R.ego.x, R.ego.z);
+ctx.strokeStyle=R.crossActive?'rgba(250,204,21,.9)':'rgba(250,204,21,.35)'; ctx.beginPath(); ctx.moveTo(proj(-18,cross3.y,0).x, proj(-18,cross3.y,0).y); ctx.lineTo(proj(18,cross3.y,0).x, proj(18,cross3.y,0).y); ctx.stroke();
+const pp=proj(ped3.x, ped3.y, 0); ctx.fillStyle='#F59E0B'; ctx.beginPath(); ctx.arc(pp.x,pp.y,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='7px monospace'; ctx.fillText('PED',pp.x+5,pp.y+3);
+const ep=proj(ego3.x, ego3.y, 0); ctx.fillStyle='#2DD4BF'; ctx.beginPath(); ctx.arc(ep.x,ep.y,4,0,Math.PI*2); ctx.fill();
+const RANGE3=9.0*(0.8+0.4*GAS_AXES[1])*(SIM.road?SIM.road.rangeFactor:1);
+ctx.strokeStyle='rgba(167,139,250,.35)'; for(let i=0;i<SIM.fr3d.length;i++) for(let j=i+1;j<SIM.fr3d.length;j++){ const d=Math.hypot(SIM.fr3d[i].x-SIM.fr3d[j].x,SIM.fr3d[i].y-SIM.fr3d[j].y,SIM.fr3d[i].z-SIM.fr3d[j].z); if(d<RANGE3){ const a=proj(SIM.fr3d[i].x,SIM.fr3d[i].y,SIM.fr3d[i].z), b=proj(SIM.fr3d[j].x,SIM.fr3d[j].y,SIM.fr3d[j].z); ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); } }
+SIM.fr3d.forEach((g,i)=>{ const p=proj(g.x,g.y,g.z); ctx.fillStyle=plasmaColor(Math.max(0,Math.min(1,g.stress))); ctx.strokeStyle='#fff'; if(i===0){ ctx.font='bold 13px monospace'; ctx.fillText('◆',p.x-6,p.y+5); } else { ctx.beginPath();ctx.arc(p.x,p.y,g.role==='RELAY'?3.5:2.5,0,Math.PI*2);ctx.fill();ctx.stroke(); } });
+ctx.fillStyle='#fff'; ctx.font='8px monospace'; ctx.fillText(`3D K=${SIM.fr3dK.toFixed(1)} Teff=${SIM.fr3dTeff.toFixed(3)} Pnr=${SIM.fr3dPnr.toFixed(2)} links=${SIM.fr3dLinks} comp=${SIM.fr3dComp} heated=${SIM.fr3dHeated} T=${SIM.fr3dMeanT.toFixed(2)} GAP=${R.gap.toFixed(1)}`, rect.x+5, rect.y+rect.h-5);
+drawPanelFrame(rect, 'VIEW 5 // SUBSTRATE 3 - 3D FR (35 AERIAL)', `SAME EVENT ${scen.code.slice(0,14)}`); ctx.restore(); }
+
+      function render() {
+        const rects = getLayoutRects();
+        const scen = SCENARIOS[SIM.scenarioIndex];
+
+        // Clear root background
+        ctx.fillStyle = PALETTE.DEEP_NAVY;
+        ctx.fillRect(0, 0, W, H);
+
+        // 1. Render Driver-Seat POV Studio (Main Left/Center Viewport)
+        renderDriverPOV(rects.pov, scen);
+
+        // 2. Render Aerial Relational Grid Studio (Top-Right Sub-Viewport)
+        renderAerialGrid(rects.aerial, scen);
+
+        // 3. Render Relational Spin-Network Substrate Chip (Bottom-Right Sub-Viewport)
+        renderFR2D(rects.sub2d, scen);
+        renderFR3D(rects.sub3d, scen);
+        renderSpinChip(rects.chip, scen);
+
+        // 4. Render Triplet Correspondence Threads & Light-Speed Causal Pulses across viewports
+        renderTripletThreadsAndPulses(rects);
+
+        // 5. Render Compact Top Border FOGA 10-Stage Flow, Photon Budget & ASRAC Oracle Bar
+        renderTopStageBar(rects.topBar, scen);
+      }
+
+      // ----------------------------------------------------------------------------
+      // 7A. DRIVER-SEAT POV STUDIO
+      // ----------------------------------------------------------------------------
+      function renderDriverPOV(rect, scen) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rect.x, rect.y, rect.w, rect.h);
+        ctx.clip();
+
+        const horizonY = rect.y + rect.h * 0.42;
+        const cx = rect.x + rect.w * 0.5;
+
+        // Sky gradient modulated by ambientLux
+        const skyGrad = ctx.createLinearGradient(0, rect.y, 0, horizonY);
+        const luxFactor = scen.ambientLux;
+        skyGrad.addColorStop(0, luxFactor > 0.5 ? "#09234A" : "#040E21");
+        skyGrad.addColorStop(1, luxFactor > 0.5 ? "#1E4E8C" : "#0B2C5A");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(rect.x, rect.y, rect.w, horizonY - rect.y);
+
+        // Distant horizon harmonic wave signature (Multi-Resolution Harmonic Oracle)
+        ctx.strokeStyle = "rgba(217, 234, 243, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let px = rect.x; px <= rect.x + rect.w; px += 8) {
+          const norm = (px - rect.x) / rect.w;
+          const hVal =
+            Math.sin(norm * Math.PI * 6 + SIM.simTime * 0.4) * 4 +
+            Math.cos(norm * Math.PI * 14 - SIM.simTime * 0.7) * 2;
+          const py = horizonY - 12 + hVal;
+          if (px === rect.x) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Ground base
+        ctx.fillStyle = "#071A36";
+        ctx.fillRect(rect.x, horizonY, rect.w, rect.y + rect.h - horizonY);
+
+        // Render Smoothed Relational Thermal Field C_bar on Road & Sidewalks (3 depth slices x 4 lateral slots)
+        const depthSlices = [
+          { z0: 4, z1: 20 },
+          { z0: 20, z1: 36 },
+          { z0: 36, z1: 58 }
+        ];
+        const lateralSlots = [
+          { x0: -5.2, x1: -2.6 }, // Left sidewalk
+          { x0: -2.6, x1: 0.0 },  // Left lane (oncoming)
+          { x0: 0.0, x1: 2.6 },   // Right lane (same-dir)
+          { x0: 2.6, x1: 5.2 }    // Right sidewalk
+        ];
+
+        for (let s = 2; s >= 0; s--) {
+          const dz = depthSlices[s];
+          for (let l = 0; l < 4; l++) {
+            const lx = lateralSlots[l];
+            const cVal = SIM.thermalField[s * 4 + l];
+            const p00 = projectPOV(lx.x0, 0, dz.z0, rect);
+            const p10 = projectPOV(lx.x1, 0, dz.z0, rect);
+            const p11 = projectPOV(lx.x1, 0, dz.z1, rect);
+            const p01 = projectPOV(lx.x0, 0, dz.z1, rect);
+
+            ctx.fillStyle = thermalColor(cVal, 0.34);
+            ctx.beginPath();
+            ctx.moveTo(p00.x, p00.y);
+            ctx.lineTo(p10.x, p10.y);
+            ctx.lineTo(p11.x, p11.y);
+            ctx.lineTo(p01.x, p01.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(58, 123, 213, 0.25)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        // Roadway curb & lane markings
+        const roadLeftNear = projectPOV(-2.6, 0, 4, rect);
+        const roadLeftFar = projectPOV(-2.6, 0, 62, rect);
+        const roadRightNear = projectPOV(2.6, 0, 4, rect);
+        const roadRightFar = projectPOV(2.6, 0, 62, rect);
+        ctx.strokeStyle = PALETTE.PALE_BLUE;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(roadLeftNear.x, roadLeftNear.y);
+        ctx.lineTo(roadLeftFar.x, roadLeftFar.y);
+        ctx.moveTo(roadRightNear.x, roadRightNear.y);
+        ctx.lineTo(roadRightFar.x, roadRightFar.y);
+        ctx.stroke();
+
+        // Dashed center divider
+        ctx.strokeStyle = PALETTE.LIGHT_BLUE;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([12, 14]);
+        const cNear = projectPOV(0, 0, 4, rect);
+        const cFar = projectPOV(0, 0, 62, rect);
+        ctx.beginPath();
+        ctx.moveTo(cNear.x, cNear.y);
+        ctx.lineTo(cFar.x, cFar.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Crosswalk Zebra Stripes (Z = 15.5m .. 19.0m) + Allen Interval Indicator
+        for (let wx = -2.2; wx <= 2.2; wx += 0.72) {
+          const cw0 = projectPOV(wx - 0.2, 0.01, 15.6, rect);
+          const cw1 = projectPOV(wx + 0.2, 0.01, 15.6, rect);
+          const cw2 = projectPOV(wx + 0.2, 0.01, 18.8, rect);
+          const cw3 = projectPOV(wx - 0.2, 0.01, 18.8, rect);
+          ctx.fillStyle = SIM.crosswalkAllenActive
+            ? "rgba(45, 212, 191, 0.35)"
+            : "rgba(217, 234, 243, 0.20)";
+          ctx.beginPath();
+          ctx.moveTo(cw0.x, cw0.y);
+          ctx.lineTo(cw1.x, cw1.y);
+          ctx.lineTo(cw2.x, cw2.y);
+          ctx.lineTo(cw3.x, cw3.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Depth-sort entities back-to-front (painter's algorithm)
+        const sorted = [...SIM.entities]
+          .filter((e) => e.disposition !== "REFUSE")
+          .sort((a, b) => b.z - a.z);
+
+        for (let i = 0; i < sorted.length; i++) {
+          renderEntityPOV(sorted[i], rect, scen);
+        }
+
+        // Rain scattering streaks if rainScatter > 0.3
+        if ((SIM.road?SIM.road.rainScatter:scen.rainScatter) > 0.3) {
+          ctx.strokeStyle = `rgba(217, 234, 243, ${(SIM.road?SIM.road.rainScatter:scen.rainScatter) * 0.28})`;
+          ctx.lineWidth = 1;
+          for (let r = 0; r < 45; r++) {
+            const rx = rect.x + ((r * 97 + SIM.frame * 13) % rect.w);
+            const ry = rect.y + ((r * 61 + SIM.frame * 29) % rect.h);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 4, ry + 14);
+            ctx.stroke();
+          }
+        }
+
+        // Ego Hood Reference Outline & Driver POV Header Tag
+        ctx.strokeStyle = "rgba(58, 123, 213, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - rect.w * 0.26, rect.y + rect.h);
+        ctx.lineTo(cx - rect.w * 0.16, rect.y + rect.h - 24);
+        ctx.lineTo(cx + rect.w * 0.16, rect.y + rect.h - 24);
+        ctx.lineTo(cx + rect.w * 0.26, rect.y + rect.h);
+        ctx.stroke();
+
+        // Viewport Frame & In-Field Title
+        drawPanelFrame(
+          rect,
+          "VIEW 1 // DRIVER-SEAT POV STUDIO (FOV 70° · H=1.2m · PROOF-CARRYING GRAMMAR)",
+          scen.code
+        );
+
+        ctx.restore();
+      }
+
+      // Render a single proof-carrying grammar object + 0.5s ghost + hull + unity-circle glyph + Merkle ticks
+      function renderEntityPOV(ent, rect, scen) {
+        const base = projectPOV(ent.x, 0, ent.z, rect);
+        const top = projectPOV(ent.x, ent.h, ent.z, rect);
+        const halfW = (ent.w * 0.5) * base.scale;
+        const heightPx = Math.max(6, base.y - top.y);
+
+        ent.screenPOV = {
+          x: base.x,
+          y: base.y - heightPx * 0.5,
+          w: Math.max(14, halfW * 2),
+          h: heightPx,
+          visible: true
+        };
+
+        // 1. Render 0.5s Geodesic Prediction Ghost (Always rendered for moving objects & HOLD states)
+        if (!ent.isStatic) {
+          const gBase = projectPOV(ent.predX, 0, ent.predZ, rect);
+          const gTop = projectPOV(ent.predX, ent.h, ent.predZ, rect);
+          const gHalfW = (ent.w * 0.5) * gBase.scale;
+          const gHeight = Math.max(6, gBase.y - gTop.y);
+
+          ctx.save();
+          ctx.strokeStyle =
+            ent.disposition === "HOLD"
+              ? "rgba(245, 158, 11, 0.85)"
+              : "rgba(217, 234, 243, 0.34)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = ent.disposition === "HOLD" ? 1.8 : 1.0;
+          ctx.strokeRect(gBase.x - gHalfW, gTop.y, gHalfW * 2, gHeight);
+
+          // Geodesic vector line from current to +0.5s ghost
+          ctx.beginPath();
+          ctx.moveTo(base.x, base.y - heightPx * 0.5);
+          ctx.lineTo(gBase.x, gBase.y - gHeight * 0.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Render Grammar Geometry based on Disposition & LOD
+        const isHold = ent.disposition === "HOLD";
+        const isFragile = ent.disposition === "FRAGILE";
+        const isEscalate = ent.disposition === "ESCALATE";
+        const flickerAlpha =
+          isFragile || isEscalate ? 0.55 + 0.45 * Math.sin(SIM.time * 22) : 1.0;
+
+        ctx.save();
+        ctx.globalAlpha = isHold ? 0.36 : flickerAlpha;
+
+        const bodyFill = thermalColor(ent.thermalC, isHold ? 0.25 : 0.78);
+        const strokeCol = isEscalate
+          ? PALETTE.ALERT_CRIT
+          : isFragile
+          ? PALETTE.AMBER_WARN
+          : PALETTE.PALE_BLUE;
+
+        if (ent.type === "CAR") {
+          renderCarGrammar(base, top, halfW, heightPx, bodyFill, strokeCol, ent.lodLevel);
+        } else if (ent.type === "PEDESTRIAN" || ent.type === "GHOST_FORK") {
+          renderPedestrianGrammar(base, top, halfW, heightPx, bodyFill, strokeCol, ent);
+        } else if (ent.type === "CYCLIST") {
+          renderCyclistGrammar(base, top, halfW, heightPx, bodyFill, strokeCol, ent);
+        } else if (ent.type === "CONE") {
+          renderConeGrammar(base, top, halfW, heightPx, bodyFill, strokeCol);
+        } else if (ent.type === "TREE") {
+          renderTreeGrammar(base, top, halfW, heightPx, strokeCol);
+        }
+
+        ctx.restore();
+
+        // 3. Lens PSF Blur Halo & Headlight Glare Saturation Effect
+        if (ent.psfOverlap || ent.glareSaturated) {
+          ctx.save();
+          const rad = Math.min(48, ent.psfRadiusPx * (base.scale / 22));
+          const grad = ctx.createRadialGradient(
+            base.x,
+            base.y - heightPx * 0.5,
+            2,
+            base.x,
+            base.y - heightPx * 0.5,
+            Math.max(8, rad)
+          );
+          if (ent.glareSaturated) {
+            grad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+            grad.addColorStop(0.5, "rgba(255, 59, 92, 0.42)");
+            grad.addColorStop(1, "rgba(255, 59, 92, 0)");
+          } else {
+            grad.addColorStop(0, "rgba(58, 123, 213, 0.35)");
+            grad.addColorStop(1, "rgba(58, 123, 213, 0)");
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(base.x, base.y - heightPx * 0.5, Math.max(8, rad), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3b. Scaffold Gamma plasticity: draw part-graph, GLUE solid / FORK dashed, LOD collapse
+        if (ent.scaffoldNodes && ent.scaffoldNodes.length && halfW>6) {
+          const gx0 = base.x - halfW, gy0 = base.y + 6;
+          ctx.save();
+          ctx.font = '8px monospace'; ctx.fillStyle = ent.sheafFork ? '#F59E0B' : '#2DD4BF';
+          ctx.fillText(`Gamma ${ent.sheafFork ? 'FORK' : 'GLUE'} LOD${ent.lodLevel} cost=${ent.scaffoldCost.toFixed(1)}`, gx0, gy0);
+          for (const ed of ent.scaffoldEdges) {
+            const A = ent.scaffoldNodes[ed.a], B = ent.scaffoldNodes[ed.b];
+            if (!A || !B) continue;
+            const ax = gx0 + 8 + (A.x+0.4)*22, ay = gy0 + 8 + (A.y+0.4)*10;
+            const bx = gx0 + 8 + (B.x+0.4)*22, by = gy0 + 8 + (B.y+0.4)*10;
+            ctx.strokeStyle = ed.glued ? 'rgba(45,212,191,0.9)' : 'rgba(245,158,11,0.9)';
+            ctx.lineWidth = 0.8 + ed.w;
+            if (!ed.glued) ctx.setLineDash([2,2]); else ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          for (const n of ent.scaffoldNodes) {
+            const nx = gx0 + 8 + (n.x+0.4)*22, ny = gy0 + 8 + (n.y+0.4)*10;
+            ctx.fillStyle = '#D9EAF3'; ctx.beginPath(); ctx.arc(nx, ny, 1.8, 0, Math.PI*2); ctx.fill();
+          }
+          ctx.restore();
+        }
+        // 4. Adaptive Governance Hull + Merkle Lineage Hash Ticks along hull
+        if (!ent.isStatic || ent.idof === SIM.selectedObjId) {
+          renderGovernanceHullAndGlyphs(ent, base, top, halfW, heightPx);
+        }
+      }
+
+      function renderCarGrammar(base, top, halfW, heightPx, bodyFill, strokeCol, lod) {
+        const bx = base.x - halfW;
+        const by = top.y;
+        const bw = halfW * 2;
+        const bh = heightPx;
+
+        // Lower chassis body
+        ctx.fillStyle = bodyFill;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, by + bh * 0.36, bw, bh * 0.52, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        if (lod >= 1) {
+          // Cabin roof + windshield trapezoid
+          ctx.fillStyle = "rgba(11, 44, 90, 0.88)";
+          ctx.beginPath();
+          ctx.moveTo(bx + bw * 0.16, by + bh * 0.36);
+          ctx.lineTo(bx + bw * 0.25, by + bh * 0.04);
+          ctx.lineTo(bx + bw * 0.75, by + bh * 0.04);
+          ctx.lineTo(bx + bw * 0.84, by + bh * 0.36);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Windshield inner glass
+          ctx.fillStyle = "rgba(217, 234, 243, 0.32)";
+          ctx.beginPath();
+          ctx.moveTo(bx + bw * 0.21, by + bh * 0.33);
+          ctx.lineTo(bx + bw * 0.28, by + bh * 0.09);
+          ctx.lineTo(bx + bw * 0.72, by + bh * 0.09);
+          ctx.lineTo(bx + bw * 0.79, by + bh * 0.33);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Wheel ellipses
+        const wheelW = Math.max(3, bw * 0.16);
+        const wheelH = Math.max(4, bh * 0.24);
+        ctx.fillStyle = "#040E21";
+        ctx.strokeStyle = PALETTE.LIGHT_BLUE;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(bx + bw * 0.16, base.y - wheelH * 0.45, wheelW, wheelH * 0.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(bx + bw * 0.84, base.y - wheelH * 0.45, wheelW, wheelH * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Headlights / Taillights
+        if (lod >= 2) {
+          ctx.fillStyle = PALETTE.PALE_BLUE;
+          ctx.fillRect(bx + bw * 0.08, by + bh * 0.52, bw * 0.14, bh * 0.10);
+          ctx.fillRect(bx + bw * 0.78, by + bh * 0.52, bw * 0.14, bh * 0.10);
+        }
+      }
+
+      function renderPedestrianGrammar(base, top, halfW, heightPx, bodyFill, strokeCol, ent) {
+        const cx = base.x;
+        const headR = Math.max(2.5, heightPx * 0.095);
+        const headY = top.y + headR * 1.2;
+        const shoulderY = headY + headR * 1.3;
+        const hipY = top.y + heightPx * 0.56;
+        const swing = Math.sin(ent.gaitPhase) * Math.min(8, halfW * 0.75);
+
+        ctx.strokeStyle = strokeCol;
+        ctx.fillStyle = bodyFill;
+        ctx.lineWidth = 1.6;
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tapered Torso
+        const shW = Math.max(3, halfW * 0.72);
+        const hipW = Math.max(2, halfW * 0.48);
+        ctx.beginPath();
+        ctx.moveTo(cx - shW, shoulderY);
+        ctx.lineTo(cx + shW, shoulderY);
+        ctx.lineTo(cx + hipW, hipY);
+        ctx.lineTo(cx - hipW, hipY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Counter-phase Legs & Counter-swing Arms
+        ctx.lineWidth = Math.max(1.5, halfW * 0.28);
+        ctx.beginPath();
+        // Left & Right Legs
+        ctx.moveTo(cx - hipW * 0.5, hipY);
+        ctx.lineTo(cx - hipW * 0.6 - swing * 0.4, base.y);
+        ctx.moveTo(cx + hipW * 0.5, hipY);
+        ctx.lineTo(cx + hipW * 0.6 + swing * 0.4, base.y);
+        // Counter-swing Arms
+        ctx.moveTo(cx - shW, shoulderY + 2);
+        ctx.lineTo(cx - shW * 1.15 + swing * 0.5, hipY + 2);
+        ctx.moveTo(cx + shW, shoulderY + 2);
+        ctx.lineTo(cx + shW * 1.15 - swing * 0.5, hipY + 2);
+        ctx.stroke();
+      }
+
+      function renderCyclistGrammar(base, top, halfW, heightPx, bodyFill, strokeCol, ent) {
+        const cx = base.x;
+        const wheelR = Math.max(4, heightPx * 0.22);
+        const wheelY = base.y - wheelR;
+
+        // Wheels
+        ctx.strokeStyle = PALETTE.PALE_BLUE;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx - halfW * 0.55, wheelY, wheelR, 0, Math.PI * 2);
+        ctx.arc(cx + halfW * 0.55, wheelY, wheelR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Frame triangle
+        ctx.strokeStyle = PALETTE.LIGHT_BLUE;
+        ctx.beginPath();
+        ctx.moveTo(cx - halfW * 0.55, wheelY);
+        ctx.lineTo(cx, wheelY - wheelR * 0.85);
+        ctx.lineTo(cx + halfW * 0.55, wheelY);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Seated Rider
+        const headR = Math.max(2.5, heightPx * 0.085);
+        const headY = top.y + headR * 1.4;
+        ctx.fillStyle = bodyFill;
+        ctx.strokeStyle = strokeCol;
+        ctx.beginPath();
+        ctx.arc(cx + halfW * 0.1, headY, headR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx + halfW * 0.1, headY + headR);
+        ctx.lineTo(cx - halfW * 0.15, wheelY - wheelR * 0.7);
+        ctx.lineTo(cx + halfW * 0.35, wheelY - wheelR * 0.9);
+        ctx.stroke();
+      }
+
+      function renderConeGrammar(base, top, halfW, heightPx, bodyFill, strokeCol) {
+        ctx.fillStyle = bodyFill;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(base.x - halfW, base.y);
+        ctx.lineTo(base.x - halfW * 0.25, top.y);
+        ctx.lineTo(base.x + halfW * 0.25, top.y);
+        ctx.lineTo(base.x + halfW, base.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function renderTreeGrammar(base, top, halfW, heightPx, strokeCol) {
+        const trunkW = Math.max(2, halfW * 0.22);
+        ctx.fillStyle = "rgba(11, 44, 90, 0.85)";
+        ctx.fillRect(base.x - trunkW * 0.5, top.y + heightPx * 0.55, trunkW, heightPx * 0.45);
+
+        ctx.fillStyle = "rgba(25, 82, 148, 0.42)";
+        ctx.strokeStyle = "rgba(58, 123, 213, 0.55)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(base.x, top.y + heightPx * 0.34, Math.max(6, halfW * 0.85), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Render in-field Governance Hull, Bicameral 4-Quadrant Unity Circle Glyph, and Merkle Lineage Ticks
+      function renderGovernanceHullAndGlyphs(ent, base, top, halfW, heightPx) {
+        const pad = 4;
+        const hx = base.x - halfW - pad;
+        const hy = top.y - pad;
+        const hw = (halfW + pad) * 2;
+        const hh = heightPx + pad * 2;
+
+        const dispColor =
+          ent.disposition === "PERMIT"
+            ? PALETTE.LIGHT_BLUE
+            : ent.disposition === "FRAGILE"
+            ? PALETTE.AMBER_WARN
+            : ent.disposition === "ESCALATE"
+            ? PALETTE.ALERT_CRIT
+            : PALETTE.PALE_BLUE;
+
+        ctx.save();
+        ctx.strokeStyle = dispColor;
+        ctx.lineWidth = ent.idof === SIM.selectedObjId ? 2.4 : 1.3;
+        if (ent.disposition === "FRAGILE" || ent.disposition === "HOLD") {
+          ctx.setLineDash([5, 3]);
+        }
+        ctx.strokeRect(hx, hy, hw, hh);
+        ctx.setLineDash([]);
+
+        // Merkle Lineage Hash Ticks along top edge of hull
+        const tickCount = ent.merkleTicks.length;
+        for (let t = 0; t < tickCount; t++) {
+          const tx = hx + 3 + t * ((hw - 6) / Math.max(1, tickCount));
+          ctx.fillStyle = ent.tampered ? PALETTE.ALERT_CRIT : PALETTE.PALE_BLUE;
+          ctx.fillRect(tx, hy - 3, 2.5, 3);
+        }
+
+        // Bicameral 4-Quadrant Unity Circle Glyph (y1..y4, sector area S_i + full quadrant partition)
+        const glyphR = Math.max(8, Math.min(13, hw * 0.22));
+        const gx = hx + hw + glyphR + 4;
+        const gy = hy + glyphR + 2;
+
+        if (hw > 14) {
+          ctx.fillStyle = "rgba(6, 25, 54, 0.85)";
+          ctx.beginPath();
+          ctx.arc(gx, gy, glyphR, 0, Math.PI * 2);
+          ctx.fill();
+
+          const qColors = [PALETTE.LIGHT_BLUE, PALETTE.MINT_OK, PALETTE.PALE_BLUE, PALETTE.AMBER_WARN];
+          for (let q = 0; q < 4; q++) {
+            const startA = q * (Math.PI * 0.5);
+            const endA = startA + Math.PI * 0.5;
+            const rSector = glyphR * Math.sqrt(Math.max(0.08, ent.quadrants[q]));
+            ctx.fillStyle = qColors[q];
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.arc(gx, gy, rSector, startA, endA);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = PALETTE.PALE_BLUE;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(gx, gy, glyphR, 0, Math.PI * 2);
+          ctx.moveTo(gx - glyphR, gy);
+          ctx.lineTo(gx + glyphR, gy);
+          ctx.moveTo(gx, gy - glyphR);
+          ctx.lineTo(gx, gy + glyphR);
+          ctx.stroke();
+
+          // Compact In-Field Tag directly attached to object hull
+          ctx.font = "10px monospace";
+          ctx.fillStyle = PALETTE.PALE_BLUE;
+          ctx.fillText(
+            `#${ent.idof} ${ent.semanticKey} [${ent.disposition}]`,
+            hx,
+            hy - 6
+          );
+          ctx.fillStyle = dispColor;
+          ctx.fillText(
+            `S=${ent.S} ξ=${ent.xi.toFixed(2)} L=${ent.geodesicCost.toFixed(2)} Φ=${String(ent.truthPhot)}`,
+            hx,
+            hy + hh + 11
+          );
+        }
+
+        ctx.restore();
+      }
+
+      // ----------------------------------------------------------------------------
+      // 7B. AERIAL RELATIONAL GRID STUDIO (TOP-RIGHT SUB-VIEWPORT)
+      // ----------------------------------------------------------------------------
+      function renderAerialGrid(rect, scen) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rect.x, rect.y, rect.w, rect.h);
+        ctx.clip();
+
+        ctx.fillStyle = "#061B3A";
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+        const padX = 24;
+        const padTop = 30;
+        const padBot = 24;
+        const gx = rect.x + padX;
+        const gy = rect.y + padTop;
+        const gw = rect.w - padX * 2;
+        const gh = rect.h - padTop - padBot;
+
+        const cols = 4; // Left-sidewalk, Left-lane, Right-lane, Right-sidewalk
+        const rows = 3; // Far (top), Mid (middle), Near (bottom)
+        const cw = gw / cols;
+        const ch = gh / rows;
+
+        // Draw 3x4 relational cells shaded by smoothed thermal field C_bar
+        for (let r = 0; r < rows; r++) {
+          const sliceIdx = 2 - r; // Top row = Far (2), Bottom row = Near (0)
+          for (let c = 0; c < cols; c++) {
+            const cVal = SIM.thermalField[sliceIdx * 4 + c];
+            const cellX = gx + c * cw;
+            const cellY = gy + r * ch;
+
+            ctx.fillStyle = thermalColor(cVal, 0.42);
+            ctx.fillRect(cellX, cellY, cw, ch);
+
+            ctx.strokeStyle = PALETTE.GRID_LINE;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cellX, cellY, cw, ch);
+
+            // Vacancy slot attractor H_delta(v) glyph in cell center
+            const cx = cellX + cw * 0.5;
+            const cy = cellY + ch * 0.5;
+            ctx.strokeStyle = "rgba(217, 234, 243, 0.22)";
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(217, 234, 243, 0.55)";
+            ctx.font = "9px monospace";
+            ctx.fillText(`C̄=${cVal.toFixed(2)}`, cellX + 4, cellY + 11);
+          }
+        }
+
+        // Helper to map (X in [-5.2..5.2], Z in [4..58]) into Aerial Grid
+        function mapAerial(X, Z) {
+          const nx = Math.max(0, Math.min(1, (X + 5.2) / 10.4));
+          const nz = Math.max(0, Math.min(1, (Z - 4) / 54));
+          return {
+            x: gx + nx * gw,
+            y: gy + (1 - nz) * gh
+          };
+        }
+
+        // Render Sensor Stream Dots pulled by vacancy slot attractors & gated by PreFilter
+        for (let i = 0; i < SIM.sensorDots.length; i++) {
+          const dot = SIM.sensorDots[i];
+          const p = mapAerial(dot.x, dot.z);
+          ctx.fillStyle = dot.admitted ? PALETTE.MINT_OK : "rgba(255, 59, 92, 0.5)";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, dot.admitted ? 2.2 : 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Render Exact Same Generated Entities in Aerial View
+        for (let i = 0; i < SIM.entities.length; i++) {
+          const ent = SIM.entities[i];
+          if (ent.disposition === "REFUSE") continue;
+          const p = mapAerial(ent.x, ent.z);
+          ent.screenAerial = p;
+
+          const pPred = mapAerial(ent.predX, ent.predZ);
+          ctx.strokeStyle = "rgba(217, 234, 243, 0.45)";
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(pPred.x, pPred.y);
+          ctx.stroke();
+
+          ctx.fillStyle =
+            ent.disposition === "ESCALATE"
+              ? PALETTE.ALERT_CRIT
+              : ent.disposition === "FRAGILE"
+              ? PALETTE.AMBER_WARN
+              : ent.disposition === "HOLD"
+              ? "rgba(245, 158, 11, 0.45)"
+              : PALETTE.PALE_BLUE;
+
+          const boxW = Math.max(6, (ent.w / 10.4) * gw);
+          const boxH = Math.max(6, (ent.l / 54) * gh);
+          ctx.fillRect(p.x - boxW * 0.5, p.y - boxH * 0.5, boxW, boxH);
+
+          if (!ent.isStatic) {
+            ctx.font = "9px monospace";
+            ctx.fillStyle = PALETTE.PALE_BLUE;
+            ctx.fillText(`#${ent.idof}`, p.x + boxW * 0.5 + 3, p.y + 3);
+          }
+        }
+
+        // Ego vehicle marker at bottom center
+        const egoP = mapAerial(0, 5);
+        ctx.fillStyle = PALETTE.LIGHT_BLUE;
+        ctx.beginPath();
+        ctx.moveTo(egoP.x, egoP.y - 7);
+        ctx.lineTo(egoP.x - 5, egoP.y + 5);
+        ctx.lineTo(egoP.x + 5, egoP.y + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        drawPanelFrame(
+          rect,
+          "VIEW 2 // AERIAL RELATIONAL GRID (H_δ(v) ATTRACTORS · PreFilter)",
+          "SLOTS: L-SW | L-LN | R-LN | R-SW"
+        );
+        ctx.restore();
+      }
+
+      // ----------------------------------------------------------------------------
+      // 7C. RELATIONAL SPIN-NETWORK SUBSTRATE CHIP (BOTTOM-RIGHT SUB-VIEWPORT)
+      // ----------------------------------------------------------------------------
+      function renderSpinChip(rect, scen) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rect.x, rect.y, rect.w, rect.h);
+        ctx.clip();
+
+        ctx.fillStyle = "#051630";
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+        const padTop = 30; const padBot = 22; const cell = Math.min((rect.w-16)/4, (rect.h-padTop-padBot)/4); const sw = cell*4; const sh = cell*4; const sx = rect.x + (rect.w-sw)/2; const sy = rect.y + padTop + (rect.h-padTop-padBot-sh)/2; const tw = cell; const th = cell;
+
+        // --- DYNAMIC TOPOLOGY: edges first, so rearrangement is visible ---
+        for (const ed of SIM.plasticityEdges) {
+          const A = SIM.spinTiles[ed.a], B = SIM.spinTiles[ed.b];
+          if (!A || !B) continue;
+          const ax = sx + A.px * sw, ay = sy + A.py * sh;
+          const bx = sx + B.px * sw, by = sy + B.py * sh;
+          const isGhostEdge = A.isGhost || B.isGhost;
+          ctx.strokeStyle = ed.growing > 0 ? 'rgba(245,158,11,0.95)' : isGhostEdge ? 'rgba(245,158,11,0.85)' : ed.w > 0.7 ? 'rgba(45,212,191,0.85)' : ed.w > 0.35 ? 'rgba(58,123,213,0.85)' : 'rgba(255,59,92,0.75)';
+          ctx.lineWidth = 1 + 4 * ed.w;
+          ctx.globalAlpha = ed.pruning > 0 ? Math.max(0.15, ed.pruning) : 1;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+          ctx.globalAlpha = 1;
+          if (ed.growing > 0) {
+            const mx = ax + (bx - ax) * (1 - ed.growing / 1.2), my = ay + (by - ay) * (1 - ed.growing / 1.2);
+            ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // ROAD OVERLAY - same pipeline, same normalized positions as 2D/3D/aerial
+        { const R = SIM.road || roadPipeline(); const cw=R.roadToChip(R.crossCenter.x, R.crossCenter.z); ctx.strokeStyle=R.crossActive?'rgba(250,204,21,.9)':'rgba(250,204,21,.35)'; ctx.beginPath(); ctx.moveTo(sx, sy+cw.y*sh); ctx.lineTo(sx+sw, sy+cw.y*sh); ctx.stroke(); const pc=R.roadToChip(R.ped.x, R.ped.z); ctx.fillStyle='#F59E0B'; ctx.beginPath(); ctx.arc(sx+pc.x*sw, sy+pc.y*sh, 3.5, 0, Math.PI*2); ctx.fill(); const ec=R.roadToChip(R.ego.x, R.ego.z); ctx.fillStyle='#2DD4BF'; ctx.beginPath(); ctx.arc(sx+ec.x*sw, sy+ec.y*sh, 3.5, 0, Math.PI*2); ctx.fill(); }
+        // Plasticity HUD inside chip
+        ctx.font = '9px monospace'; ctx.fillStyle = 'rgba(217,234,243,0.9)';
+        ctx.fillText(`PLASTICITY: edges=${SIM.plasticityEdges.length}  λ2=${SIM.plasticitySpectral.toFixed(2)}  L=${SIM.plasticityThermo.toFixed(1)}  M=${SIM.plasticityMetabolic.toFixed(2)}  POLICY ${SIM.plasticityPolicy}`, sx + 2, sy - 14);
+        if (SIM.plasticityVeto) { ctx.fillStyle = '#FF3B5C'; ctx.fillText(SIM.plasticityVeto, sx + 2, sy + sh + 14); }
+        SIM.plasticityLog.forEach((m, i) => { ctx.fillStyle = 'rgba(217,234,243,0.6)'; ctx.fillText(m, sx + 2, sy + sh - 4 - (SIM.plasticityLog.length - 1 - i) * 10); });
+        // Draw 4x4 Relational Tetrad Tiles (e^a_mu) + EM Bias + SU(2) Spin Edges + Intertwiners
+        for (let idx = 0; idx < SIM.spinTiles.length; idx++) {
+          const tile = SIM.spinTiles[idx];
+          const cx = sx + tile.px * sw;
+          const cy = sy + tile.py * sh;
+
+          // Tile background modulated by local thermal energy - dynamic position
+          ctx.fillStyle = tile.isGhost ? 'rgba(245,158,11,0.35)' : thermalColor(tile.energyC, 0.26);
+          ctx.fillRect(cx - tw/2 + 2, cy - th/2 + 2, tw - 4, th - 4);
+          if(tile.isGhost){ ctx.strokeStyle='#F59E0B'; ctx.setLineDash([4,3]); ctx.strokeRect(cx-tw/2+2, cy-th/2+2, tw-4, th-4); ctx.setLineDash([]); }
+
+          // Rotated local tetrad frame (e^a_mu) by parallel transport holonomy omega
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tile.holonomyOmega);
+
+          const rx = tw * 0.34;
+          const ry = th * 0.34;
+          ctx.strokeStyle =
+            SIM.stewardMode === "GFT"
+              ? PALETTE.AMBER_WARN
+              : SIM.stewardMode === "MERA"
+              ? PALETTE.MINT_OK
+              : PALETTE.LIGHT_BLUE;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(-rx, -ry, rx * 2, ry * 2);
+
+          // Local EM bias vector arrow
+          const arrowLen = Math.min(rx, ry) * tile.emBiasMag * 1.1;
+          const ax = Math.cos(tile.emBiasAngle) * arrowLen;
+          const ay = Math.sin(tile.emBiasAngle) * arrowLen;
+          ctx.strokeStyle = PALETTE.PALE_BLUE;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(ax, ay);
+          ctx.stroke();
+
+          ctx.restore();
+
+          // Intertwiner node at center
+          ctx.fillStyle = PALETTE.PALE_BLUE;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // SU(2) spin edge label (j_e, omega)
+          ctx.font = "9px monospace";
+          ctx.fillStyle = "rgba(217, 234, 243, 0.78)";
+          ctx.fillText(tile.isGhost ? 'GHOST' : `j=${tile.spinJ}`, cx - tw/2 + 5, cy - th/2 + 12);
+          ctx.fillStyle = "rgba(58, 123, 213, 0.9)";
+          ctx.fillText(
+            `ω=${tile.holonomyOmega.toFixed(2)}`,
+            cx - tw/2 + 5,
+            cy + th/2 - 5
+          );
+        }
+
+        // MERA Coarse-Graining renormalization brackets when in MERA mode
+        if (SIM.stewardMode === "MERA") {
+          ctx.strokeStyle = "rgba(45, 212, 191, 0.55)";
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(sx + 4, sy + 4, sw * 0.5 - 8, sh * 0.5 - 8);
+          ctx.strokeRect(sx + sw * 0.5 + 4, sy + 4, sw * 0.5 - 8, sh * 0.5 - 8);
+          ctx.strokeRect(sx + 4, sy + sh * 0.5 + 4, sw * 0.5 - 8, sh * 0.5 - 8);
+          ctx.strokeRect(sx + sw * 0.5 + 4, sy + sh * 0.5 + 4, sw * 0.5 - 8, sh * 0.5 - 8);
+        }
+
+        // Map active entities onto substrate anchors for correspondence threads
+        for (let i = 0; i < SIM.entities.length; i++) {
+          const ent = SIM.entities[i];
+          if (ent.isStatic || ent.disposition === "REFUSE") continue;
+          const nx = Math.max(0, Math.min(1, (ent.x + 5.2) / 10.4));
+          const nz = Math.max(0, Math.min(1, (ent.z - 4) / 54));
+          ent.screenChip = {
+            x: sx + nx * sw,
+            y: sy + (1 - nz) * sh
+          };
+          ctx.strokeStyle = PALETTE.MINT_OK;
+          ctx.beginPath();
+          ctx.arc(ent.screenChip.x, ent.screenChip.y, 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        drawPanelFrame(
+          rect,
+          `VIEW 6 // SUBSTRATE 1 - SPIN CHIP - STRUCTURAL PLASTICITY`,
+          `POLICY: ${SIM.plasticityPolicy} | STEWARD: [${SIM.stewardMode}]`
+        );
+        ctx.restore();
+      }
+
+      // ----------------------------------------------------------------------------
+      // 7D. TRIPLET CORRESPONDENCE THREADS & LIGHT-SPEED PULSES
+      // ----------------------------------------------------------------------------
+      function renderTripletThreadsAndPulses(rects) {
+        // Draw subtle Triplet Correspondence threads linking POV <-> Aerial <-> Chip for active entities
+        ctx.save();
+        for (let i = 0; i < SIM.entities.length; i++) {
+          const ent = SIM.entities[i];
+          if (ent.isStatic || ent.disposition === "REFUSE" || !ent.screenPOV.visible) continue;
+          const isSelected = ent.idof === SIM.selectedObjId;
+          ctx.strokeStyle = isSelected
+            ? "rgba(45, 212, 191, 0.65)"
+            : "rgba(58, 123, 213, 0.16)";
+          ctx.lineWidth = isSelected ? 1.4 : 0.8;
+          ctx.setLineDash([3, 5]);
+
+          ctx.beginPath();
+          ctx.moveTo(ent.screenPOV.x, ent.screenPOV.y);
+          ctx.lineTo(ent.screenAerial.x, ent.screenAerial.y);
+          ctx.lineTo(ent.screenChip.x, ent.screenChip.y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Draw Light-Speed Causal Communication Pulses (c_sim = diag / 0.12s)
+        for (let i = 0; i < SIM.pulses.length; i++) {
+          const p = SIM.pulses[i];
+          const px = p.x0 + (p.x1 - p.x0) * p.progress;
+          const py = p.y0 + (p.y1 - p.y0) * p.progress;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // ----------------------------------------------------------------------------
+      // 7E. COMPACT TOP BORDER FOGA 10-STAGE FLOW + PHOTON & ASRAC STATUS BAR
+      // ----------------------------------------------------------------------------
+      function renderTopStageBar(rect, scen) {
+        ctx.fillStyle = PALETTE.DARK_BLUE;
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.strokeStyle = PALETTE.LIGHT_BLUE;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, rect.h);
+        ctx.lineTo(rect.w, rect.h);
+        ctx.stroke();
+
+        const stages = [
+          "0:ADMIT",
+          "1:SCAFF",
+          "2:TOPO",
+          "3:GEOM",
+          "4:EVID",
+          "5:RECEP",
+          "6:KINEM",
+          "7:SMOOTH",
+          "8:GOVERN",
+          "9:PROJ"
+        ];
+
+        const activePulseIdx = Math.floor((SIM.time * 14) % stages.length);
+        ctx.font = "10px monospace";
+        let curX = 10;
+        for (let i = 0; i < stages.length; i++) {
+          const label = stages[i];
+          const pillW = ctx.measureText(label).width + 10;
+          const isLit = i === activePulseIdx;
+          ctx.fillStyle = isLit ? PALETTE.LIGHT_BLUE : "rgba(58, 123, 213, 0.18)";
+          ctx.fillRect(curX, 7, pillW, 22);
+          ctx.fillStyle = isLit ? "#FFFFFF" : PALETTE.PALE_BLUE;
+          ctx.fillText(label, curX + 5, 22);
+          curX += pillW + 4;
+        }
+
+        // Right-aligned Photon Calculus & ASRAC Oracle Telemetry
+        const rightText =
+          `PHOTON→PSF→Q→V→STATE · Φ=${SIM.photonFlux.toFixed(2)} · ` +
+          `c_sim=${Math.round(C_SIM)}px/s (8×) · ASRAC:${SIM.asracStatus} · ` +
+          `NEXT:${Math.ceil(scen.duration - SIM.scenarioTimer)}s · POLICY:${SIM.plasticityPolicy} · SPIN edges:${SIM.plasticityEdges.length} · 2D links:${SIM.fr2dLinks} · 3D links:${SIM.fr3dLinks} · GAS:${SIM.gasPreset}`;
+        const tw = ctx.measureText(rightText).width;
+        if (curX + tw + 16 < rect.w) {
+          ctx.fillStyle = PALETTE.PALE_BLUE;
+          ctx.fillText(rightText, rect.w - tw - 12, 22);
+        }
+      }
+
+      function drawPanelFrame(rect, titleLeft, titleRight) {
+        ctx.strokeStyle = PALETTE.LIGHT_BLUE;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+
+        // Top translucent header strip inside panel
+        ctx.fillStyle = "rgba(11, 44, 90, 0.82)";
+        ctx.fillRect(rect.x, rect.y, rect.w, 20);
+
+        ctx.font = "10px monospace";
+        ctx.fillStyle = PALETTE.PALE_BLUE;
+        ctx.fillText(titleLeft, rect.x + 8, rect.y + 13);
+
+        const rw = ctx.measureText(titleRight).width;
+        ctx.fillStyle = PALETTE.MINT_OK;
+        ctx.fillText(titleRight, rect.x + rect.w - rw - 8, rect.y + 13);
+      }
+
+      // ============================================================================
+      // 8. DIRECT IN-CANVAS INTERACTION (TAP/CLICK TO INSPECT OR INJECT PERTURBATION)
+      // ============================================================================
+      canvas.addEventListener("pointerdown", (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = ev.clientX - rect.left;
+        const py = ev.clientY - rect.top;
+
+        // Check if user tapped an object hull in POV to lock Triplet Correspondence thread
+        let hit = null;
+        for (let i = 0; i < SIM.entities.length; i++) {
+          const e = SIM.entities[i];
+          if (!e.screenPOV.visible) continue;
+          if (
+            Math.abs(px - e.screenPOV.x) <= e.screenPOV.w * 0.65 &&
+            Math.abs(py - e.screenPOV.y) <= e.screenPOV.h * 0.65
+          ) {
+            hit = e;
+            break;
+          }
+        }
+        if (hit) {
+          SIM.selectedObjId = hit.idof === SIM.selectedObjId ? null : hit.idof;
+          emitCausalPulses(
+            hit.screenPOV.x,
+            hit.screenPOV.y,
+            [hit.screenAerial, hit.screenChip],
+            PALETTE.MINT_OK
+          );
+        } else if (py < 38) {
+          // Tapping the top stage bar advances to the next falsifiability scenario immediately
+          SIM.scenarioTimer = SCENARIOS[SIM.scenarioIndex].duration;
+        }
+      });
+
+      // ============================================================================
+      // 9. SINGLE UNIFIED 60FPS ANIMATION LOOP
+      // ============================================================================
+      let lastTimestamp = performance.now();
+      let _errShown=false;
+      function mainLoop(now) {
+        const dtReal = Math.min(0.05, (now - lastTimestamp) / 1000);
+        lastTimestamp = now;
+        try { stepSimulation(dtReal); render(); } catch(e){ if(!_errShown){ _errShown=true; console.error(e); ctx.fillStyle='#FF3B5C'; ctx.font='14px monospace'; ctx.fillText('ERR: '+e.message, 12, 24); } }
+        requestAnimationFrame(mainLoop);
+      }
+
+      // Start immediately + on load (container preview may have already fired onload)
+      lastTimestamp = performance.now();
+      requestAnimationFrame(mainLoop);
+      window.addEventListener('load', function(){ lastTimestamp = performance.now(); });
+    })();
+  </script>
+</body>
+</html>

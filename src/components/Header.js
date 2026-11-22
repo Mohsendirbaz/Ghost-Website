@@ -312,6 +312,15 @@ export default function Header() {
             <span className="header__cv-download-label">Download My CV</span>
           </a>
 
+          <Link
+            to={`/${lang}/simulations`}
+            className="header__cv-download header__fun-btn"
+            aria-label="Enjoy Some FunTastic Simulations!"
+          >
+            <span className="header__cv-download-icon">{Icons.exhibition}</span>
+            <span className="header__cv-download-label">Enjoy Some FunTastic Simulations!</span>
+          </Link>
+
           {/* Search trigger */}
           <button
             className="header__search-btn"

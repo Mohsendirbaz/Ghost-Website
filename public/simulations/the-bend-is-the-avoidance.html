@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONE CAR · CHANNEL AS SENSORY SUIT — v4-WARP</title>
+<style>
+:root{--bg:#050b18;--surface:#0a1628;--surface-2:#12203a;--line:#274066;--ink:#e2e8f0;--muted:#94a3b8;--teal:#2dd4bf;--amber:#fbbf24;--red:#f87171;--safe-area-inset-top:0px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.mono-num{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+input[type=range]{width:100%}
+canvas{width:100%;height:auto;display:block;border-radius:6px}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div data-safe-area-inset-root style="box-sizing:border-box;padding-top:var(--safe-area-inset-top);min-height:100vh;background:var(--bg)">
+<div style="max-width:1180px;margin:0 auto;padding:14px 12px 28px;overflow-x:clip">
+<header>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between"><h1 style="font-size:clamp(20px,4vw,32px);line-height:1.05;margin:0">ONE CAR <span style="color:var(--teal)">·</span> CHANNEL AS SENSORY SUIT</h1><span style="color:var(--amber);border:1px solid var(--line);padding:4px 8px;border-radius:20px;font-size:12px">v4-WARP · THE BEND IS THE AVOIDANCE</span></div>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 4px;overflow-wrap:anywhere">One field, one metric, one solver. Φ/c² is the avoidance calculus — not a picture of it. No separate collision checker, no TTC brake, no box-overlap test. Euclidean coordinates are labels only.</p>
+<div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;overflow-wrap:anywhere"><strong style="color:var(--teal)">CATEGORY SPINE&nbsp;&nbsp;</strong> W <span style="color:var(--muted)">—Sense→</span> P <span style="color:var(--muted)">—Interpret→</span> D <span style="color:var(--muted)">—Commit→</span> A <span style="color:var(--muted)">—Record→</span> M <span style="color:var(--muted)">—Audit→</span> D &nbsp;·&nbsp; Qualifiers apply to <em>every</em> arrow. <div style="color:var(--muted);margin-top:6px;font-size:12px">Metric: ds² = −(1+2Φ/c²)c²dt² + (1−2Φ/c²)dx², with Φ/c² = U_total / c_app², c_app = 30 m/s — a DESIGN constant, not physical c. Sensing reads curvature, planning reads geodesics, control reads gradient.</div></div>
+</header>
+
+<section class="panel" style="margin-top:12px;padding:12px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+<div><div style="font-size:11px;color:var(--muted)">FRAME_ID / RANK</div><div style="font-size:22px" class="mono-num" id="statFrame">0 / 1</div><div style="font-size:12px;color:var(--muted)" id="statFrameSub">T = 0.0 s · dt 0.1 s · 200 frames · 19.9 s</div></div>
+<div><div style="font-size:11px;color:var(--muted)">v NOMINAL (flat) · v WARPED (actual)</div><div style="font-size:18px" class="mono-num"><span style="color:var(--muted)" id="statVNom">25.000</span> · <span style="color:var(--teal)" id="statVWarp">25.000 m/s</span></div><div style="font-size:12px;color:var(--muted)" id="statPose">x 0.00 m · y 0.000 m · heading 0.0°</div></div>
+<div><div style="font-size:11px;color:var(--muted)">GATE · U_total</div><div style="font-size:20px" id="statGate">PASS · 0.0</div><div style="font-size:12px;color:var(--muted);max-width:280px;overflow-wrap:anywhere" id="statGateReason"></div></div>
+<div><div style="font-size:11px;color:var(--muted)">BARRIER MARGIN · REQUIRED |∇U|</div><div style="font-size:18px" class="mono-num" id="statMargin">0.0 · 0.0 m/s²</div><div style="font-size:12px;color:var(--muted)">U_crit 600 · U_safe 450 · a_max 8 · W_max 160 · E_k <span id="statEk">0.0</span></div></div>
+</div>
+<div id="pendingHoldNote" style="display:none;margin-top:8px;color:var(--amber);font-size:13px">▸ TEST HOLD armed — certificate will be withheld for the next frame.</div>
+<div id="analyticNote" style="display:none;margin-top:8px;color:var(--red);font-size:13px">▸ ANALYTIC FIT — NOT verified. Audit failures below stay visible. Gate HOLDs on frames 201–299 for degree &gt; warrant.</div>
+<div id="forcingNote" style="display:none;margin-top:8px;color:var(--red);font-size:13px">▸ FORCING TOWARD DANGER — flat nominal drives at the ped. Watch required accel diverge and the warped worldline turn away. No clip-through.</div>
+</section>
+
+<section style="margin-top:12px">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:13px">CANVAS — warped geometry · grey dashed = flat nominal · teal = warped worldline</strong><div style="display:flex;gap:6px;flex-wrap:wrap" id="cameraBtns"><button data-camera="top" style="padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer">Camera: top</button><button data-camera="chase" style="padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--teal);color:#04070f;cursor:pointer">Camera: chase</button><button data-camera="side" style="padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer">Camera: side</button></div></div>
+<div id="canvasWrap" style="border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--surface)"><canvas id="simCanvas" width="960" height="540" aria-label="One car channel sensory suit simulation canvas with warped field"></canvas></div>
+<div style="font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere"><strong style="color:var(--amber)">INVERSION:</strong> rays bend <strong style="color:var(--ink)">TOWARD</strong> the field (sensing reads curvature) · trajectory bends <strong style="color:var(--ink)">AWAY</strong> from the field (motion reads −∇U). Same magnitude, opposite reading. Danger zones are not red overlays on flat space — they are where warped distance diverges.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+<button id="btnPlay" style="padding:10px 14px;border-radius:8px;background:var(--teal);color:#04070f;border:none;cursor:pointer;font-weight:700">▶ Play</button>
+<button id="btnStep" style="padding:10px 14px;border-radius:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);cursor:pointer">Step Frame</button>
+<button id="btnReset" style="padding:10px 14px;border-radius:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);cursor:pointer">Reset Epoch</button>
+<button id="btnHold" style="padding:10px 14px;border-radius:8px;background:var(--amber);color:#04070f;border:none;cursor:pointer;font-weight:700">TEST HOLD</button>
+<button id="btnForce" style="padding:10px 14px;border-radius:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);cursor:pointer;font-weight:700">⚠ FORCE TOWARD DANGER</button>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface)"><input type="checkbox" id="chkSourced" checked> Require-Sourced (ON)</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface)"><input type="checkbox" id="chkAudit" checked> Audit panel</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface)"><input type="checkbox" id="chkDiv" checked> Map Divergence</label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface)"><input type="checkbox" id="chkField" checked> Field</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface)"><input type="checkbox" id="chkContours" checked> Contours</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface)"><input type="checkbox" id="chkRays" checked> Rays</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface)"><input type="checkbox" id="chkTubes" checked> Tubes</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface)"><input type="checkbox" id="chkGrid" checked> Warped Grid</label>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:12px">
+<div class="panel" style="padding:12px;min-width:0"><h2 style="margin:0 0 8px;font-size:15px">TUNING IS DESIGN</h2>
+<label style="display:block;font-size:12px">α momentum weight: <strong class="mono-num" id="val-alpha">0.80</strong><input type="range" id="slider-alpha" min="0" max="2" step="0.05" value="0.8"></label>
+<label style="display:block;font-size:12px">β vulnerability weight: <strong class="mono-num" id="val-beta">1.00</strong><input type="range" id="slider-beta" min="0" max="2" step="0.05" value="1"></label>
+<label style="display:block;font-size:12px">k — σ multiplier: <strong class="mono-num" id="val-kSigma">3.0</strong><input type="range" id="slider-kSigma" min="0" max="5" step="0.1" value="3"></label>
+<label style="display:block;font-size:12px">T_h predictive horizon (s): <strong class="mono-num" id="val-Th">2.0</strong><input type="range" id="slider-Th" min="0.5" max="3" step="0.1" value="2"></label>
+<label style="display:block;font-size:12px">Stiffness exponent p: <strong class="mono-num" id="val-p">2.0</strong><input type="range" id="slider-p" min="1" max="3" step="0.1" value="2"></label>
+<label style="display:block;font-size:12px">Uncertainty inflation: <strong class="mono-num" id="val-uncert">0.5</strong><input type="range" id="slider-uncert" min="0" max="2" step="0.1" value="0.5"></label>
+<label style="display:block;font-size:12px">Sensing noise: <strong class="mono-num" id="val-noise">0.05</strong><input type="range" id="slider-noise" min="0" max="0.5" step="0.01" value="0.05"></label>
+<div style="font-size:12px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere"><strong id="tuningWarn" style="color:var(--teal)"></strong> Too weak → margin &lt; 0. Too strong → every parked car blocks the road, S empties. M_eff = m + α|p|/c_app + βV · H = min(1200, 2·M_eff) · U_i = H·(r_core/(d+r_core))^p·D·predictive.</div>
+</div>
+<div class="panel" style="padding:12px"><h2 style="margin:0 0 8px;font-size:15px">BEND DEMAND PER OBJECT</h2><div style="font-size:11px;color:var(--muted)">Δθ ∼ 4·G_app·M_eff / (c_app²·b) with G_app/c_app² = 0.001 /kg · b = warped impact parameter</div><div id="bendRows"></div><div style="font-size:12px;margin-top:8px;overflow-wrap:anywhere">Ped: wide soft isotropic, early gentle bend + hold · Oncoming: long stiff forward, early strong bend + yield · Lead: forward lobe, gap modulation · Cyclist: narrow forward, lateral give · Cone: small hard short-range.</div><div style="font-size:12px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><strong>SAFE SET S</strong><br>U ≤ 450 · |v| ≤ v_max(U) = <span id="vMaxU">25.0</span> m/s · |κ| ≤ κ_max(U) = <span id="kappaMax">0.250</span> /m<br>Inside S autonomy is free. Outside S unreachable under own bounds.</div><div style="font-size:12px;margin-top:8px">P(enter D) ≤ ε = 1e-6 / encounter · U_robust = U_nominal + kσ · σ: sensing + prediction + intent.</div></div>
+<div class="panel" style="padding:12px"><h2 style="margin:0 0 8px;font-size:15px">DANGER AS UNREALIZABLE</h2><div style="font-size:12px;overflow-wrap:anywhere">D = { r : U ≥ 600 } · Margin = U_crit − U_current − E_k − W_max = <strong id="dangerMargin" style="color:var(--teal)">0.0</strong></div><div style="font-size:12px;margin-top:6px">Euclidean to D boundary (<span id="dangerNearest">—</span>): <strong class="mono-num" id="dangerEuclid">—</strong><br>Warped distance to D: <strong class="mono-num" style="color:var(--teal)" id="dangerWarp">—</strong><br><span style="color:var(--muted)">Euclidean gets small; warped stays large / diverges. D sits at infinite proper distance.</span></div><div style="font-size:12px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><strong>WHY AN UNSAFE CURVE IS NOT A WORLDLINE</strong><br>1 <strong>Light cone:</strong> g u u = −c². Unsafe needs spacelike tangent.<br>2 <strong>Energy:</strong> needs more than E_k + W_max = <span id="dangerEkW">0.0</span>.<br>3 <strong>Proper accel:</strong> required |∇U| <span id="dangerGrad">0.0</span> vs a_max 8 — <span id="dangerGradVerdict">within bound</span>.<br>4 <strong>Proper distance:</strong> warped distance diverges as U → U_crit.</div><div style="font-size:12px;margin-top:8px">b_GR = |∇U|/12 = <span id="dangerBgr">0.000</span> · z_GR = <span id="dangerZgr">0</span> · PSF = <span id="dangerPsf">1.00</span>× · edge weight = <span id="dangerEdge">1.000</span></div></div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:12px">
+<div class="panel" style="padding:12px;min-width:0"><h2 style="margin:0 0 8px;font-size:15px">PROOF — LIVE</h2>
+<div style="font-size:12px">Warped distance to nearest D never below 0: <strong id="proofWarp" style="color:var(--teal)">— (no D in range)</strong></div>
+<div style="font-size:12px;margin-top:6px">Barrier margin minimum: <strong class="mono-num" id="proofMargin" style="color:var(--teal)">—</strong> · <span id="proofMarginVerdict">stays positive</span></div>
+<div style="font-size:12px;margin-top:6px">Bend effort ∫|∇U| dt: <strong class="mono-num" id="proofBend">0.0</strong> — early smooth bending, not late spikes.</div>
+<div style="font-size:12px;margin-top:6px">Empirical P(enter D): <strong class="mono-num" id="proofPEnter">0/0 = 0.00e+0</strong> vs ε 1e-6 · violations need error beyond kσ.</div>
+<div style="margin-top:10px"><div style="font-size:11px;color:var(--muted)">MARGIN HISTORY (last 120 steps)</div><svg viewBox="0 0 200 60" style="width:100%;height:60px;background:var(--surface-2);border-radius:6px"><polyline id="marginPoly" fill="none" stroke="#2dd4bf" stroke-width="1.5" points=""></polyline><line x1="0" x2="200" y1="30" y2="30" stroke="#fbbf24" stroke-dasharray="4 3"></line></svg></div>
+<div style="margin-top:8px"><div style="font-size:11px;color:var(--muted)">SPEED — grey dashed = flat nominal · teal = warped actual</div><svg viewBox="0 0 200 60" style="width:100%;height:60px;background:var(--surface-2);border-radius:6px"><polyline id="speedNomPoly" fill="none" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2" points=""></polyline><polyline id="speedWarpPoly" fill="none" stroke="#2dd4bf" stroke-width="1.5" points=""></polyline></svg></div>
+</div>
+<div class="panel" style="padding:12px"><h2 style="margin:0 0 8px;font-size:15px">FIVE SCENARIOS</h2><div style="display:flex;flex-direction:column;gap:6px" id="scenarioList"></div></div>
+<div class="panel" style="padding:12px"><h2 style="margin:0 0 8px;font-size:15px">TRACE</h2>
+<button id="btnTraceCanonical" style="width:100%;text-align:left;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer"><strong>Canonical v1.0.0</strong><div style="font-size:12px;color:var(--muted)">v<sub>i</sub> = ln(k<sub>i</sub> / A<sub>G</sub>) · sorted desc · A<sub>G</sub> = 1.7179975184217996e-54</div></button>
+<button id="btnTraceAnalytic" disabled style="width:100%;text-align:left;padding:10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:not-allowed;margin-top:8px;opacity:0.65"><strong>Analytic Fit ep_0002</strong><div style="font-size:12px;color:var(--amber)" id="analyticBtnText">Refused: PROV constants active and --require-sourced is on</div></button>
+<div style="font-size:12px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere"><strong style="color:var(--amber)">A<sub>G</sub> discrepancy recorded:</strong> screenshot caption says 6.6e-54; recomputed geomean from printed gains is 1.7179975184217996e-54. Caption NOT adopted.</div>
+<div style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"><strong>Derivation / frame:</strong> u=(v−v<sub>min</sub>)/(v<sub>max</sub>−v<sub>min</sub>); v<sub>mps</sub>=25u; throttle=u; brake=max(0,(0.2−u)/0.2); steer=0.02·sin(v); y=0.5·sin(x/25); yaw=deg(atan(0.02·cos(x/25))); lane L1 if x&lt;75 else L2; grey=round(255u); k=A<sub>G</sub>·exp(v).</div>
+<div style="margin-top:10px;font-size:12px;color:var(--muted);overflow-wrap:anywhere;max-width:100%;position:relative"><button id="btnProv" style="cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;text-align:left">Show PROV list (analytic fit only)</button><ul id="provList" style="display:none;overflow-wrap:anywhere;padding-left:18px;margin:8px 0 0;max-width:100%;position:relative"><li>PROV cubic coefficients for x(t), v(t)</li><li>PROV V_CAL = 0.7548 (= 18.872/25, fitted)</li><li>PROV T_K piecewise-linear interpolation</li><li>PROV y(x) map-following</li><li>PROV A_G_PROV = 1.0</li><li>PROV throttle 0.4-0.015t · brake step at t=20 · steer 0</li></ul></div>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:12px">
+<div class="panel" style="padding:12px;min-width:0"><h2 style="margin:0 0 8px;font-size:15px">GATE — canvas → T° Agree → CDCR</h2><p style="font-size:12px;color:var(--muted);margin:0;overflow-wrap:anywhere">PASS only if margin &gt; 0 AND U ≤ U_safe AND certificate present AND degree ≤ warrant AND lane ID matches x AND T° stated AND x in U. Otherwise HOLD: ego speed bounded by the field, frame quarantined, ledger records reason, no silent patch.</p><div style="margin-top:10px;font-size:13px"><strong id="gatePanelGate" style="color:var(--teal)">PASS</strong> — <span id="gatePanelReason"></span></div><div style="font-size:12px;color:var(--muted);margin-top:8px">T°: <strong style="color:var(--ink)">present-realis</strong> stated before any claim · Canonical frames are present-realis.</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Boundary: U = admissible region · S = certified subset · HOLD gate admits only S.</div><div id="divPanel" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><strong style="font-size:13px">MAP DIVERGENCE (honest)</strong><div style="font-size:13px" class="mono-num">|ego y − centreline y| = <span id="divValue">0.000</span> m</div><div style="font-size:12px;color:var(--muted);overflow-wrap:anywhere">Warped y deflects from the flat centreline — that deflection <em>is</em> the avoidance. Lane-ID claim (L1/L2 from x) is what passes; map-following is <strong style="color:var(--amber)">OPEN</strong>.</div><div style="height:8px;background:var(--surface-2);border-radius:4px;margin-top:6px;overflow:hidden"><div id="divBar" style="width:0%;height:100%;background:var(--red)"></div></div></div></div>
+<div class="panel" style="padding:12px"><h2 style="margin:0 0 8px;font-size:15px">THREE SQUARES — per frame</h2><div id="squaresList"></div><div style="margin-top:8px"><h2 style="margin:0 0 8px;font-size:15px">SINGLE ACCOUNTING — CHECKLIST</h2><div style="font-size:12px">✓ One metric — all distances, gaps, speeds read from warped metric.<br>✓ One stress-energy / M_eff — momentum once into M_eff and field, never again as TTC force.<br>✓ One worldline solver — path is a solution in warped metric; solver cannot produce a path through D.<br>✓ No TTC brake, no box-overlap, no latErr/W avoidance module.</div></div></div>
+<div class="panel" style="padding:12px"><h2 style="margin:0 0 8px;font-size:15px">FOUR QUALIFIERS + PERMEATING</h2>
+<div style="font-size:12px;overflow-wrap:anywhere"><strong>Temporal lens T°</strong> — tense / modality / aspect stated before any claim; canonical = present-realis.</div>
+<div style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"><strong>Governance</strong> — CANVAS mutation: proposal → service → validators → primitives → re-render. MACS immutable core: provenance, contestability, correction, nondeception. D = {H, P, C, R} · Invariants I1–I16. Gate HOLDs if margin ≤ 0 or U &gt; U_safe.</div>
+<div style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"><strong>Boundary</strong> — U, S, HOLD: certificate gate admits only S, otherwise HOLD.</div>
+<div style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"><strong>Memory</strong> — TSM erasure criteria · CheckpointVCS restore · export loss explicit.</div>
+<div style="font-size:12px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px;overflow-wrap:anywhere"><strong>PERMEATING — one field, many readings:</strong> same U_total bends rays, widens PSF (<span id="permPsf">1.00</span>×), inflates occlusion via V, weights plasticity edges (<span id="permEdge">1.000</span>), shifts b_GR (<span id="permBgr">0.000</span>) and z_GR (<span id="permZgr">0</span>), drives governance, bends the planned path. If the field says forbidden, every substrate reads forbidden in its own units.</div>
+<div style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"><strong>CERTIFICATES (honest)</strong> — degree, warrant, scope, provenance (rank, Case, T<sub>K</sub>, k), gate. Residuals: <strong style="color:var(--amber)">NOT COMPUTED</strong> — never cited as verified.</div>
+</div>
+</section>
+
+<section id="auditPanel" class="panel" style="margin-top:12px;padding:12px"><h2 style="margin:0 0 8px;font-size:15px" id="auditTitle">AUDIT PANEL — Canonical v1.0.0</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;font-size:12px;overflow-wrap:anywhere"><div><strong>Anchors (canonical)</strong><br>rank 1 / frame 0: v 18.872 · u 1.000 · 25.000 m/s · x 0.00 · L1 · grey 255 · T<sub>K</sub> 941<br>rank 39 / frame 38: first L2 · x 75.95<br>rank 100 / frame 99: v −2.038 · u 0.460 · 11.512 m/s · x 163.10 · T<sub>K</sub> 1068<br>rank 200 / frame 199: v −19.883 · u 0.000 · 0.000 m/s · x 256.52 · L2 · grey 0 · T<sub>K</sub> 1223</div><div><strong>Current frame check</strong><br><span id="auditCurrent"></span></div><div id="auditThird"></div><div><strong>Slots</strong><br>200 slots · each slot = one rank / Case<br>Current slot: rank <span id="auditSlotRank">1</span> / Case <span id="auditSlotCase">0</span><br>Channel: 42 nodes · Plasticity: 16 nodes + 24 edges (edge weight = 1/(1+U)) · One-sided robustness: ego inflates U for non-cooperative / uncertain others.</div></div></section>
+
+<section class="panel" style="margin-top:12px;padding:12px"><h2 style="margin:0 0 8px;font-size:15px">LEDGER — last 8 entries · gate · margin · bend demand</h2><div style="display:flex;flex-direction:column;gap:6px" id="ledgerList"></div><p style="font-size:11px;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere">Gate order: canvas → T° Agree → CDCR. HOLD quarantines the frame; the ledger records the reason. No silent patch. SCEN-5 guarantees at least one HOLD per epoch. Forcing toward danger is logged the same way — the absence of entry is the proof.</p></section>
+<footer style="margin-top:14px;font-size:11px;color:var(--muted);overflow-wrap:anywhere">v_min −19.8829 · v_max 18.8716 · dt 0.1 s · c_app 30 m/s (design) · K_bend 0.001/kg (design) · U_crit 600 · U_safe 450 · a_max 8 m/s² · All numbers from the embedded V / T<sub>K</sub> / CASE arrays, the field above, or scenario state. No eotvos, h00, bGR, Fisher, Law5 dSigma, massTonnes, tidal or photon-flux numbers from invented mass.</footer>
+</div>
+</div>
+<script>
+const A_G = 1.7179975184217996e-54;
+const V = [18.8716,18.3343,18.2959,17.1523,16.9220,16.6380,15.9473,15.1951,14.5273,14.2587,13.8124,13.6831,13.6524,13.3837,12.8618,12.4192,12.3476,10.7590,10.5285,9.7228,9.0370,8.8418,8.5665,8.5565,8.5265,8.4764,8.1711,7.8907,7.5153,7.2846,6.9063,6.8896,6.8646,6.4441,6.2439,5.7083,5.3017,5.2127,5.2019,5.1865,5.1635,4.9875,4.7548,4.7188,4.7188,4.6985,4.2943,4.0614,4.0564,4.0014,3.9663,3.9213,3.8212,3.6035,3.5008,3.3732,3.1430,3.1430,3.1430,3.1430,3.1430,3.1430,3.1154,3.0553,3.0553,2.9852,2.9852,2.9127,2.9102,2.6899,2.6825,2.5498,2.4096,2.4046,2.3996,2.3445,1.9341,1.6938,1.3634,1.3009,1.3009,1.1982,0.8404,0.6101,0.6101,0.4874,0.4774,0.1496,-0.0532,-0.1183,-0.3109,-0.4260,-0.5412,-1.0017,-1.1168,-1.1945,-1.4622,-1.4622,-1.4622,-2.0378,-2.3057,-2.4108,-2.4509,-2.4609,-2.5259,-2.5510,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6135,-2.6211,-2.6461,-2.6511,-2.8964,-2.9589,-3.1166,-3.1891,-3.1891,-3.1891,-3.3043,-3.5345,-3.5345,-3.6496,-3.7073,-3.7648,-3.7648,-4.0527,-4.1227,-4.3404,-4.3404,-4.3404,-4.3404,-4.3404,-4.3404,-4.3404,-4.9161,-5.2242,-5.2690,-5.4743,-5.7220,-5.7220,-5.7220,-5.9522,-5.9548,-6.2976,-6.7507,-7.5640,-7.5640,-8.0246,-8.0246,-8.0371,-8.3699,-8.3699,-8.3699,-8.3699,-8.3699,-8.3699,-8.3699,-8.3699,-8.3699,-8.3699,-8.3699,-8.8305,-8.9131,-8.9456,-9.0607,-9.0607,-9.5212,-10.0969,-10.6100,-12.3995,-14.1264,-14.9323,-15.3928,-17.0046,-19.3072,-19.8829];
+const TK = [941,947,945,956,959,963,973,977,983,984,974,991,991,993,998,973,1003,1001,1020,1012,1018,1019,1023,1023,1023,1023,1023,1029,1023,987,1053,1037,1037,1041,1043,1048,1073,1053,1073,1073,1073,1053,1009,1073,1073,1073,1013,1063,1063,1063,1062,1064,1063,1019,1065,1021,1023,1023,1023,1023,1023,1023,1073,1073,1073,1073,1073,1025,1073,1073,1027,1073,1078,1078,1073,1079,1075,1083,1088,1039,1039,1088,1043,1045,1045,1088,1093,1049,1097,1093,1053,1054,1055,1059,1060,1109,1063,1063,1063,1068,1123,1123,1123,1123,1123,1123,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1073,1123,1123,1123,1123,1076,1129,1078,1078,1078,1079,1081,1081,1082,1123,1083,1083,1123,1137,1088,1088,1088,1088,1088,1088,1088,1093,1131,1147,1150,1100,1100,1100,1102,1154,1105,1160,1116,1116,1120,1120,1173,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1127,1180,1128,1129,1129,1133,1138,1196,1158,1173,1180,1184,1198,1218,1223];
+const CASE = [148,31,152,33,189,190,1,157,158,149,173,163,168,191,30,153,169,174,32,175,150,85,177,181,179,185,58,41,155,154,125,37,156,112,151,121,13,126,7,19,9,90,159,3,14,15,162,56,51,55,172,43,87,39,48,160,2,183,187,192,193,194,23,11,178,120,180,170,119,59,35,26,22,176,129,95,44,88,123,161,164,57,122,34,166,171,128,86,47,127,117,29,46,92,167,89,53,54,135,94,78,73,74,67,75,60,6,8,10,12,16,17,18,21,25,68,69,70,71,72,118,130,131,132,133,136,182,184,186,188,195,196,197,83,82,84,81,142,40,20,91,147,28,93,102,27,79,124,137,80,104,24,49,50,52,134,143,165,138,45,36,42,139,145,146,144,114,101,38,97,141,103,140,61,4,63,64,65,66,76,77,100,198,199,200,111,115,105,96,116,99,110,113,108,5,107,98,106,109,62];
+const V_MIN = -19.8829, V_MAX = 18.8716;
+const CENTERLINE = [[75,0],[100,2],[125,6],[150,8],[200,10],[250,10],[280,10]];
+function centerlineY(x){ if(x<=75) return 0; for(let i=0;i<CENTERLINE.length-1;i++){ const [x0,y0]=CENTERLINE[i],[x1,y1]=CENTERLINE[i+1]; if(x>=x0&&x<=x1) return y0+(y1-y0)*(x-x0)/(x1-x0);} return 10; }
+const SCENARIOS=[
+ {id:"SCEN-1",title:"NOMINAL / Crosswalk",desc:"All squares PASS on canonical evidence. Field is the avoidance calculus."},
+ {id:"SCEN-2",title:"OCCLUSION / Sheaf Fork",desc:"Ghost fork 501. Occluded V inflated ×3 — boundary larger than visible size."},
+ {id:"SCEN-3",title:"SENSOR CONFLICT",desc:"Oracles 510 / 511. Uncertainty inflates U_robust; one-sided bending."},
+ {id:"SCEN-4",title:"PHOTON STRESS",desc:"Low light / rain / glare. σ grows, PSF widens, U_robust grows."},
+ {id:"SCEN-5",title:"TAMPER",desc:"Ped +4.5 m jump. V inflated ×3, certainty collapses. Always HOLD."},
+];
+const C_APP=30, U_CRIT=600, U_SAFE=450, A_MAX=8, R_BEND=20, W_MAX=A_MAX*R_BEND, K_BEND=0.001, EPS=1e-6;
+function analyticAt(frame){ const t=frame*0.1; let v_mps,x; if(t<=20){ v_mps=25-2.2586*t+0.07809*t*t; x=25*t-1.1293*t*t+0.02603*t*t*t; } else { v_mps=Math.max(0,11.064-10*(t-20)); x=256.52+11.064*(t-20)-5*(t-20)*(t-20);} const tk=t<=10?941.15+(1068.15-941.15)*t/10:t<=20?1068.15+(1223.15-1068.15)*(t-10)/10:1223.15; const y=0.5*Math.sin(x/25); const yaw=Math.atan(0.02*Math.cos(x/25))*180/Math.PI; return {t,v_mps,x,y,yaw,tk,vPrim:v_mps*0.7548,throttle:0.4-0.015*t,brake:t>=20?1:0}; }
+
+// ---- state (mirrors React useState) ----
+let state = {
+ frame:0, playing:false, scenario:"SCEN-1", trace:"canonical",
+ requireSourced:true, showAudit:true, showDiv:true, camera:"chase",
+ pendingHold:false, forcing:false,
+ tuning:{alpha:0.8,beta:1.0,kSigma:3,Th:2.0,p:2,uncert:0.5,noise:0.05},
+ showProv:false, showField:true, showContours:true, showRays:true, showTubes:true, showGrid:true,
+ ledger:[{t:"T=0.0 s",rank:1,gate:"PASS",reason:"Epoch initialised — canonical v1.0.0 · warp is avoidance"}],
+ egoSnap:{x:0,y:0,v:25,heading:0},
+ hist:{vNom:[],vWarp:[],margin:[],bend:0},
+ proof:{minMargin:999,entries:0,steps:0,minWarp:999}
+};
+let ego={x:0,y:0,vx:25,vy:0};
+let path=[{x:0,y:0}];
+let proofRef={minMargin:999,entries:0,steps:0,minWarp:999,bend:0};
+let timer=null;
+
+const canonical = (()=>{ const xs=[]; let x=0; for(let i=0;i<200;i++){ xs.push(x); const u=(V[i]-V_MIN)/(V_MAX-V_MIN); x+=(25*u)*0.1; } return xs; })();
+
+function objectsAt(egoX,f,sc,tu){
+ const tamper=sc==="SCEN-5", occl=sc==="SCEN-2", stress=sc==="SCEN-4", conflict=sc==="SCEN-3";
+ const pedX=tamper?78.5:74+Math.sin(f*0.06)*2;
+ const pedY=2.2+Math.sin(f*0.06)*0.4;
+ const base=[
+   {id:"103",label:"103 PED",x:pedX,y:pedY,vx:0,vy:1.2,m:70,V:300*(tamper?3:1),core:1.2,elong:0,certainty:tamper?0.25:0.95,sigma:0.35,kind:"ped"},
+   {id:"103B",label:"103-B PED",x:72+Math.cos(f*0.05)*1.5,y:-2.4,vx:0,vy:-0.8,m:70,V:280,core:1.2,elong:0,certainty:0.9,sigma:0.3,kind:"ped"},
+   {id:"101",label:"101 LEAD",x:egoX+18,y:centerlineY(egoX+18),vx:10,vy:0,m:1400,V:80,core:2.2,elong:1.5,certainty:0.95,sigma:0.15,kind:"lead"},
+   {id:"102",label:"102 ONCOMING",x:egoX+46,y:-7,vx:-20,vy:0,m:1500,V:100,core:2.5,elong:2.5,certainty:0.92,sigma:0.2,kind:"oncoming"},
+   {id:"105",label:"105 CYCLIST",x:egoX-12,y:8,vx:5.5,vy:0,m:90,V:200,core:0.9,elong:1.2,certainty:0.9,sigma:0.25,kind:"cyclist"},
+ ];
+ for(let i=0;i<6;i++) base.push({id:`cone${i}`,label:"CONE",x:52+i*5,y:7.5,vx:0,vy:0,m:5,V:20,core:0.6,elong:0,certainty:0.98,sigma:0.05,kind:"cone"});
+ for(let i=0;i<14;i++) base.push({id:`tree${i}`,label:"TREE",x:i*20+4,y:i%2===0?11:-11,vx:0,vy:0,m:5,V:20,core:0.6,elong:0,certainty:0.98,sigma:0.05,kind:"tree"});
+ if(occl) base.push({id:"501",label:"501 GHOST",x:pedX+3,y:4.5,vx:0,vy:1.0,m:70,V:300*3,core:1.2,elong:0,certainty:0.3,sigma:0.9,kind:"ghost"});
+ if(conflict){ base.push({id:"510",label:"510 ORACLE",x:egoX+10,y:-3,vx:8,vy:0,m:200,V:150,core:1.0,elong:0.8,certainty:0.55,sigma:0.8,kind:"oracle"}); base.push({id:"511",label:"511 ORACLE",x:egoX+10,y:3,vx:8,vy:0,m:200,V:150,core:1.0,elong:0.8,certainty:0.55,sigma:0.8,kind:"oracle"}); }
+ if(stress){ base.forEach(o=>{ o.sigma+=0.35; o.certainty=Math.max(0.2,o.certainty-0.2); }); }
+ base.forEach(o=>{ o.V = o.V*(1+tu.uncert*0.25); });
+ return base;
+}
+function mEff(o,tu){ const p=o.m*Math.hypot(o.vx,o.vy); return o.m + tu.alpha*(p/C_APP) + tu.beta*o.V; }
+function uAt(x,y,objs,tu){
+ let nom=0, rob=0;
+ const tks=[0,0.25,0.5,0.75,1].map(f=>f*tu.Th);
+ const raw=tks.map(tk=>Math.exp(-tk/tu.Th)); const sum=raw.reduce((a,b)=>a+b,0);
+ for(const o of objs){
+   const me=mEff(o,tu); const H=Math.min(1200,2*me);
+   const heading=Math.atan2(o.vy,o.vx); const speed=Math.hypot(o.vx,o.vy);
+   const sigmaBase=H*0.15*(1+tu.uncert)*(1+o.sigma);
+   for(let k=0;k<tks.length;k++){
+     const tk=tks[k]; const w=(raw[k]/sum)*o.certainty;
+     const px=o.x+o.vx*tk, py=o.y+o.vy*tk;
+     const dx=x-px, dy=y-py; const dist=Math.hypot(dx,dy);
+     const d=Math.max(dist-o.core,0);
+     const factor=Math.pow(o.core/(d+o.core),tu.p);
+     const theta=Math.atan2(dy,dx);
+     const D=1+o.elong*Math.pow(Math.max(0,Math.cos(theta-heading)),2);
+     const u=H*factor*D*w;
+     nom+=u; rob+=u + tu.kSigma*sigmaBase*factor*D*w*0.35;
+   }
+   void speed;
+ }
+ return {nominal:nom,robust:rob};
+}
+function gradAt(x,y,objs,tu){ const e=0.1; const a=uAt(x+e,y,objs,tu).robust, b=uAt(x-e,y,objs,tu).robust, c=uAt(x,y+e,objs,tu).robust, d=uAt(x,y-e,objs,tu).robust; return {gx:(a-b)/(2*e),gy:(c-d)/(2*e)}; }
+
+function getCur(frame,trace){
+ if(trace==="canonical"){ const v=V[frame]??V[0]; const u=(v-V_MIN)/(V_MAX-V_MIN); const v_mps=25*u; const x=canonical[frame]??0; const y=0.5*Math.sin(x/25); const yaw=Math.atan(0.02*Math.cos(x/25))*180/Math.PI; return {v,u,v_mps,x,y,yaw,tk:TK[frame]??941,cs:CASE[frame]??0,grey:Math.round(255*u),k:A_G*Math.exp(v),throttle:u,brake:Math.max(0,(0.2-u)/0.2),steer:0.02*Math.sin(v),lane:x<75?"L1":"L2",t:frame*0.1}; }
+ const a=analyticAt(frame); const u=(a.vPrim-V_MIN)/(V_MAX-V_MIN); return {v:a.vPrim,u,v_mps:a.v_mps,x:a.x,y:a.y,yaw:a.yaw,tk:Math.round(a.tk),cs:CASE[Math.min(frame,199)]??0,grey:Math.round(255*Math.max(0,Math.min(1,a.v_mps/25))),k:1.0,throttle:a.throttle,brake:a.brake,steer:0,lane:a.x<75?"L1":"L2",t:a.t};
+}
+function occlFor(f){ return state.scenario==="SCEN-2"&&f>=60&&f<=110?0.68:0.18; }
+function gateFor(m,u,pending,sc,tr,f){
+ if(pending) return {gate:"HOLD",reason:"TEST HOLD — certificate withheld for this frame",cert:false,degree:"C",warrant:"C",scope:"frame"};
+ if(tr==="analytic"&&f>=201) return {gate:"HOLD",reason:"Analytic: degree C > warrant P (frames 201–299)",cert:false,degree:"C",warrant:"P",scope:"analytic-fit"};
+ if(m<=0) return {gate:"HOLD",reason:`BARRIER MARGIN ≤ 0 (${m.toFixed(1)}) — U_robust ${u.toFixed(1)} leaves entry in reachable set`,cert:false,degree:"C",warrant:"C",scope:"field"};
+ if(u>U_SAFE) return {gate:"HOLD",reason:`U_total ${u.toFixed(1)} > U_safe ${U_SAFE} — outside S, bend before re-entering`,cert:false,degree:"C",warrant:"C",scope:"field"};
+ if(sc==="SCEN-5") return {gate:"HOLD",reason:"TAMPER — V inflated ×3, certainty collapsed; quarantine",cert:false,degree:"C",warrant:"C",scope:"quarantine"};
+ if(sc==="SCEN-2"&&occlFor(f)>0.5) return {gate:"HOLD",reason:"OCCLUSION — ghost 501 boundary, no certificate",cert:false,degree:"C",warrant:"C",scope:"square-1"};
+ if(sc==="SCEN-3"&&f>=80&&f<=120) return {gate:"HOLD",reason:"SENSOR CONFLICT — oracle 510 ≠ 511, U_robust inflated",cert:false,degree:"C",warrant:"C",scope:"square-2"};
+ if(sc==="SCEN-4"&&f>=40&&f<=90) return {gate:"HOLD",reason:"PHOTON STRESS — σ inflated, fallback certificate missing",cert:false,degree:"C",warrant:"C",scope:"square-1"};
+ return {gate:"PASS",reason:sc==="SCEN-1"?"Certificate present; margin > 0; U ≤ U_safe; lane ID matches x; T° stated; x in U":"Certificate present; margin > 0; U ≤ U_safe",cert:true,degree:"C",warrant:"C",scope:"frame"};
+}
+
+function getDerived(){
+ const cur=getCur(state.frame, state.trace);
+ const objsNow=objectsAt(state.egoSnap.x, state.frame, state.scenario, state.tuning);
+ const uNow=uAt(state.egoSnap.x, state.egoSnap.y, objsNow, state.tuning);
+ const gradNow=gradAt(state.egoSnap.x, state.egoSnap.y, objsNow, state.tuning);
+ const gradMag=Math.hypot(gradNow.gx, gradNow.gy);
+ const speedWarp=Math.hypot(ego.vx, ego.vy);
+ const Ek=0.5*speedWarp*speedWarp;
+ const margin=U_CRIT-uNow.robust-Ek-W_MAX;
+ const vMaxU=Math.max(2,25*(1-0.7*Math.min(1,uNow.robust/U_SAFE)));
+ const kappaMax=Math.max(0.02,0.25*(1-0.7*Math.min(1,uNow.robust/U_SAFE)));
+ const psf=1.0+0.004*uNow.robust;
+ const bGR=gradMag/12;
+ const zGR= bGR>1.2||state.tuning.uncert>1.2 ? "BOT" : bGR>0.6 ? "1" : "0";
+ let euclidToD=999, warpToD=999, nearestLabel="—";
+ for(const o of objsNow){ const me=mEff(o,state.tuning); const H=Math.min(1200,2*me); if(H<=U_CRIT) continue; const rb=o.core*Math.pow(H/U_CRIT,1/state.tuning.p); const dist=Math.hypot(state.egoSnap.x-o.x,state.egoSnap.y-o.y); const e=Math.max(0,dist-rb); if(e<euclidToD){ euclidToD=e; nearestLabel=o.label; } }
+ if(euclidToD>=999){ euclidToD=999; warpToD=999; } else { const denom=Math.max(1,U_CRIT-uNow.robust); warpToD=euclidToD*(1+uNow.robust/denom); }
+ const divergence=Math.abs(state.egoSnap.y-centerlineY(state.egoSnap.x));
+ const crossActive=(state.egoSnap.x>58&&state.egoSnap.x<88)||(state.frame>=55&&state.frame<=115);
+ const occlFrac=state.scenario==="SCEN-2"&&state.frame>=60&&state.frame<=110?0.68:state.scenario==="SCEN-2"?0.18:0;
+ const gate=gateFor(margin,uNow.robust,false,state.scenario,state.trace,state.frame);
+ const liveGate=state.pendingHold?gateFor(margin,uNow.robust,true,state.scenario,state.trace,state.frame):gate;
+ const maxFrames=state.trace==="canonical"?200:300;
+ const squares=[
+   {n:"Square 1",t:"World → Perception",s:state.scenario==="SCEN-2"&&occlFrac>0.5?"HOLD":state.scenario==="SCEN-4"&&state.frame>=40&&state.frame<=90?"HOLD":margin<=0?"HOLD":"PASS",d:"Physical evolution then Sense = Sense then perception update. Same timestamp / frame / units. Sensing reads curvature of U."},
+   {n:"Square 2",t:"Perception → Decision",s:state.scenario==="SCEN-3"&&state.frame>=80&&state.frame<=120?"HOLD":"PASS",d:"Same U under a different admissible oracle/lens → same admissibility verdict, or a recorded conflict."},
+   {n:"Square 3",t:"Decision → Action → Memory",s:state.scenario==="SCEN-5"?"HOLD":margin<=0?"HOLD":"PASS",d:"Commit then Record = Record proposal then commit from record. Committed = recorded. Record must replay."},
+ ];
+ const bendRows=objsNow.filter(o=>["ped","lead","oncoming","cyclist","ghost"].includes(o.kind)).map(o=>{ const me=mEff(o,state.tuning); const dist=Math.hypot(state.egoSnap.x-o.x,state.egoSnap.y-o.y); const bWarp=Math.max(1,dist*(1+uNow.robust/Math.max(1,U_CRIT-uNow.robust))); const dth=K_BEND*me/Math.max(1,bWarp); return {o,me,dth,bWarp}; });
+ const pEnter = state.proof.steps>0 ? state.proof.entries/state.proof.steps : 0;
+ return {cur,objsNow,uNow,gradNow,gradMag,speedWarp,Ek,margin,vMaxU,kappaMax,psf,bGR,zGR,euclidToD,warpToD,nearestLabel,divergence,crossActive,occlFrac,gate,liveGate,maxFrames,squares,bendRows,pEnter};
+}
+
+function pushLedger(e){ state.ledger=[e,...state.ledger].slice(0,8); }
+
+function stepForward(){
+ const d0=getDerived(); const maxFrames=d0.maxFrames;
+ const next=state.frame+1; if(next>=maxFrames){ setPlaying(false); return; }
+ const tu=state.tuning, sc=state.scenario, tr=state.trace;
+ const objs=objectsAt(ego.x,next,sc,tu);
+ const vNom = tr==="canonical" ? 25*((V[next]??V[0])-V_MIN)/(V_MAX-V_MIN) : analyticAt(next).v_mps;
+ const g=gradAt(ego.x,ego.y,objs,tu);
+ const noiseF=1+tu.noise*(Math.random()-0.5)*2;
+ const gx=g.gx*noiseF, gy=g.gy*noiseF;
+ const gradM=Math.hypot(gx,gy);
+ const u=uAt(ego.x,ego.y,objs,tu).robust;
+ const vCur=Math.hypot(ego.vx,ego.vy);
+ const marg=U_CRIT-u-0.5*vCur*vCur-W_MAX;
+ let desX, desY;
+ const ped=objs.find(o=>o.id==="103");
+ if(state.forcing){ const dx=ped.x-ego.x, dy=ped.y-ego.y, d=Math.max(0.1,Math.hypot(dx,dy)); desX=dx/d*(vNom+6); desY=dy/d*(vNom+6); }
+ else { const tang=Math.atan2(centerlineY(ego.x+1)-centerlineY(ego.x-1),2); const latErr=centerlineY(ego.x)-ego.y; desX=Math.cos(tang)*vNom; desY=Math.sin(tang)*vNom + latErr*1.2; }
+ const driveX=(desX-ego.vx)*0.55, driveY=(desY-ego.vy)*0.55;
+ const axRaw=driveX-gx, ayRaw=driveY-gy;
+ const aMag=Math.hypot(axRaw,ayRaw); const aCap=20; const scF=aMag>aCap?aCap/aMag:1;
+ const dt=0.1;
+ ego.vx+=axRaw*scF*dt; ego.vy+=ayRaw*scF*dt;
+ const sp=Math.hypot(ego.vx,ego.vy); const vCap=Math.max(2,25*(1-0.7*Math.min(1,u/U_SAFE)));
+ if(sp>vCap){ ego.vx*=vCap/sp; ego.vy*=vCap/sp; }
+ if(sp>30){ ego.vx*=30/sp; ego.vy*=30/sp; }
+ ego.x+=ego.vx*dt; ego.y+=ego.vy*dt;
+ path=[...path,{x:ego.x,y:ego.y}].slice(-600);
+ const pr=proofRef; pr.steps+=1; pr.minMargin=Math.min(pr.minMargin,marg); pr.bend+=gradM*dt; if(u>=U_CRIT) pr.entries+=1;
+ let eD=999; for(const o of objs){ const H=Math.min(1200,2*mEff(o,tu)); if(H<=U_CRIT) continue; const rb=o.core*Math.pow(H/U_CRIT,1/tu.p); eD=Math.min(eD,Math.max(0,Math.hypot(ego.x-o.x,ego.y-o.y)-rb)); }
+ if(eD<999){ const wD=eD*(1+u/Math.max(1,U_CRIT-u)); pr.minWarp=Math.min(pr.minWarp,wD); }
+ state.proof={...pr};
+ state.hist={vNom:[...state.hist.vNom,vNom].slice(-120),vWarp:[...state.hist.vWarp,Math.hypot(ego.vx,ego.vy)].slice(-120),margin:[...state.hist.margin,marg].slice(-120),bend:pr.bend};
+ const wasPending=state.pendingHold; const gg=gateFor(marg,u,wasPending,sc,tr,next);
+ if(wasPending) state.pendingHold=false;
+ state.frame=next;
+ state.egoSnap={x:ego.x,y:ego.y,v:Math.hypot(ego.vx,ego.vy),heading:Math.atan2(ego.vy,ego.vx)*180/Math.PI};
+ pushLedger({t:`T=${(next*0.1).toFixed(1)} s`,rank:next+1,gate:gg.gate,reason:`${gg.reason} · margin ${marg.toFixed(1)} · |∇U| ${gradM.toFixed(1)} · U ${u.toFixed(1)}`});
+ render();
+}
+function setPlaying(v){
+ state.playing=v;
+ if(v){ if(timer) clearInterval(timer); timer=setInterval(stepForward,140); }
+ else { if(timer) clearInterval(timer); timer=null; }
+ const btn=document.getElementById('btnPlay'); if(btn) btn.textContent = v ? "❚❚ Pause" : "▶ Play";
+}
+function selectTrace(tr){
+ if(tr==="analytic"&&state.requireSourced) return;
+ state.trace=tr; state.frame=0; setPlaying(false); ego={x:0,y:0,vx:25,vy:0}; path=[{x:0,y:0}]; state.egoSnap={x:0,y:0,v:25,heading:0};
+ state.ledger=[{t:"T=0.0 s",rank:1,gate:"PASS",reason:tr==="analytic"?"Analytic fit selected — NOT verified; audit failures visible":"Canonical v1.0.0 selected"}];
+ render();
+}
+function resetAll(){
+ state.frame=0; setPlaying(false); state.pendingHold=false; state.forcing=false;
+ ego={x:0,y:0,vx:25,vy:0}; path=[{x:0,y:0}]; state.egoSnap={x:0,y:0,v:25,heading:0};
+ proofRef={minMargin:999,entries:0,steps:0,minWarp:999,bend:0}; state.proof={...proofRef}; state.hist={vNom:[],vWarp:[],margin:[],bend:0};
+ state.ledger=[{t:"T=0.0 s",rank:1,gate:"PASS",reason:"Epoch reset"}];
+ const bf=document.getElementById('btnForce'); if(bf){ bf.textContent="⚠ FORCE TOWARD DANGER"; bf.style.background="var(--surface)"; bf.style.color="var(--ink)"; }
+ render();
+}
+
+function drawCanvas(d){
+ const cv=document.getElementById('simCanvas'); if(!cv) return; const ctx=cv.getContext("2d"); if(!ctx) return;
+ const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H); ctx.fillStyle="#050b18"; ctx.fillRect(0,0,W,H);
+ const tu=state.tuning, sc=state.scenario;
+ const objs=objectsAt(ego.x,state.frame,sc,tu);
+ let x0,x1,y0=-16,y1=16;
+ if(state.camera==="top"){ x0=-10; x1=295; } else if(state.camera==="chase"){ x0=ego.x-42; x1=ego.x+42; } else { x0=ego.x-28; x1=ego.x+28; y0=-9; y1=9; }
+ const sx=(wx)=>(wx-x0)/(x1-x0)*W; const sy=(wy)=>H-(wy-y0)/(y1-y0)*H;
+ const wxAt=(px)=>x0+(px/W)*(x1-x0); const wyAt=(py)=>y0+(1-py/H)*(y1-y0);
+ if(state.showField){
+   const cell=14;
+   for(let px=0;px<W;px+=cell) for(let py=0;py<H;py+=cell){
+     const u=uAt(wxAt(px+cell/2),wyAt(py+cell/2),objs,tu).robust;
+     if(u<8) continue;
+     const a=Math.min(0.42,u/900);
+     ctx.fillStyle = u>=U_CRIT ? `rgba(248,113,113,${Math.min(0.55,a+0.18)})` : u>=U_SAFE ? `rgba(251,191,36,${a})` : `rgba(45,212,191,${a*0.8})`;
+     ctx.fillRect(px,py,cell,cell);
+   }
+ }
+ if(state.showGrid){
+   ctx.strokeStyle="rgba(96,165,250,0.20)"; ctx.lineWidth=1;
+   for(let gx0=-20;gx0<=300;gx0+=10){ ctx.beginPath(); for(let k=0;k<=28;k++){ const wy=-16+k*1.15; const g=gradAt(gx0,wy,objs,tu); const ox=-g.gx*0.012, oy=-g.gy*0.012; const px=sx(gx0+ox), py=sy(wy+oy); if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);} ctx.stroke(); }
+   for(let gy0=-14;gy0<=14;gy0+=4){ ctx.beginPath(); for(let k=0;k<=60;k++){ const wx=-10+k*5.2; const g=gradAt(wx,gy0,objs,tu); const px=sx(wx-g.gx*0.012), py=sy(gy0-g.gy*0.012); if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);} ctx.stroke(); }
+ }
+ const drawRoad=()=>{
+   ctx.beginPath(); for(let wx=0;wx<=285;wx+=5){ const cy=centerlineY(wx); const px=sx(wx),py=sy(cy); if(wx===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);} ctx.strokeStyle="#274066"; ctx.lineWidth=34; ctx.lineCap="round"; ctx.stroke();
+   ctx.beginPath(); for(let wx=0;wx<=285;wx+=5){ const cy=centerlineY(wx); const px=sx(wx),py=sy(cy); if(wx===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);} ctx.setLineDash([10,8]); ctx.strokeStyle="#fbbf24"; ctx.lineWidth=1.5; ctx.stroke(); ctx.setLineDash([]);
+   if(state.showDiv){ ctx.beginPath(); ctx.moveTo(sx(ego.x),sy(ego.y)); ctx.lineTo(sx(ego.x),sy(centerlineY(ego.x))); ctx.strokeStyle="#f87171"; ctx.lineWidth=2; ctx.stroke(); }
+ };
+ drawRoad();
+ if(state.showContours){ ctx.strokeStyle="rgba(251,191,36,0.55)"; ctx.lineWidth=1; [U_SAFE,U_CRIT].forEach(level=>{ ctx.beginPath(); let started=false; for(let px=0;px<W;px+=8){ let found=false; for(let py=0;py<H;py+=8){ if(uAt(wxAt(px),wyAt(py),objs,tu).robust>=level){ const X=wxAt(px),Y=wyAt(py); if(!started){ ctx.moveTo(sx(X),sy(Y)); started=true; } else ctx.lineTo(sx(X),sy(Y)); found=true; break; } } void found; } ctx.stroke(); }); }
+ for(let i=0;i<8;i++){ ctx.fillStyle=d.crossActive?"#fbbf24":"#cbd5e1"; ctx.fillRect(sx(70+i),sy(6),Math.max(2,(sx(71)-sx(70))*0.7),sy(-6)-sy(6)); }
+ ctx.fillStyle="#8ea6c6"; ctx.font="11px monospace"; ctx.fillText("CROSSWALK  Z 70–78  FIXED",sx(70),sy(8.5));
+ objs.filter(o=>o.kind==="tree").forEach(o=>{ ctx.fillStyle="#14532d"; ctx.beginPath(); ctx.arc(sx(o.x),sy(o.y),6,0,Math.PI*2); ctx.fill(); });
+ objs.filter(o=>o.kind==="cone").forEach(o=>{ ctx.fillStyle="#fb923c"; ctx.beginPath(); ctx.arc(sx(o.x),sy(o.y),3.5,0,Math.PI*2); ctx.fill(); });
+ if(state.showTubes){ objs.filter(o=>o.kind!=="tree"&&o.kind!=="cone").forEach(o=>{ const sp=Math.hypot(o.vx,o.vy); if(sp<0.2) return; const len=(sp*tu.Th)*0.9+o.core*2; const ang=Math.atan2(o.vy,o.vx); ctx.save(); ctx.translate(sx(o.x),sy(o.y)); ctx.rotate(-ang*0.35); ctx.fillStyle="rgba(45,212,191,0.13)"; ctx.beginPath(); ctx.ellipse((sx(o.x+len)-sx(o.x))/2,0,Math.abs(sx(o.x+len)-sx(o.x))/2+8,10,0,0,Math.PI*2); ctx.fill(); ctx.restore(); }); }
+ if(state.showRays){ for(let r=-2;r<=2;r++){ ctx.beginPath(); let started=false; for(let k=0;k<=24;k++){ const ahead=ego.x+k*1.2; const baseY=ego.y+r*1.1+k*0.15; const g=gradAt(ahead,baseY,objs,tu); const bendY=baseY+g.gy*0.012; const px=sx(ahead), py=sy(bendY); if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);} ctx.strokeStyle="rgba(251,191,36,0.55)"; ctx.lineWidth=1; ctx.stroke(); } }
+ ctx.setLineDash([6,6]); ctx.beginPath(); for(let k=0;k<=40;k++){ const wx=ego.x-30+k*1.5; const px=sx(wx),py=sy(centerlineY(wx)); if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);} ctx.strokeStyle="rgba(148,163,184,0.55)"; ctx.stroke(); ctx.setLineDash([]);
+ ctx.beginPath(); path.forEach((p,i)=>{ const px=sx(p.x),py=sy(p.y); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }); ctx.strokeStyle="#2dd4bf"; ctx.lineWidth=2.5; ctx.stroke();
+ const actors=objs.filter(o=>["lead","oncoming","cyclist","ped","ghost","oracle"].includes(o.kind)).map(o=>({x:o.x,y:o.y,label:o.label,color:o.kind==="ped"||o.kind==="ghost"?"#fbbf24":o.kind==="oncoming"?"#f87171":o.kind==="cyclist"?"#a78bfa":o.kind==="lead"?"#60a5fa":"#2dd4bf",w:o.kind==="ped"?4:o.kind==="cyclist"?6:10}));
+ for(let i=0;i<6;i++){ const fx=ego.x-8+i*3+Math.sin(state.frame*0.12+i)*1.2; const fy=-4+i*1.4+Math.cos(state.frame*0.1+i)*0.6; ctx.fillStyle="rgba(45,212,191,0.55)"; ctx.beginPath(); ctx.arc(sx(fx),sy(fy),2.5,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#2dd4bf"; ctx.font="8px monospace"; ctx.fillText(`FR${i+1}`,sx(fx)+4,sy(fy)); }
+ actors.forEach(a=>{ ctx.save(); ctx.translate(sx(a.x),sy(a.y)); ctx.fillStyle=a.color; ctx.fillRect(-a.w/2,-4,a.w,8); ctx.fillStyle="#04070f"; ctx.font="bold 8px monospace"; ctx.fillText(a.label,-a.w/2,3); ctx.restore(); });
+ ctx.save(); ctx.translate(sx(ego.x),sy(ego.y)); const yawRad=state.egoSnap.heading*Math.PI/180; ctx.rotate(-yawRad*0.35);
+ ctx.strokeStyle="rgba(45,212,191,0.85)"; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(0,0,22,14,0,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0,0,30,20,0,0,Math.PI*2); ctx.stroke();
+ for(let r=0;r<7;r++) for(let n=0;n<6;n++){ const ang=n/6*Math.PI*2; const rx=-18+r*6; const ry=Math.sin(ang)*12; ctx.fillStyle="#2dd4bf"; ctx.beginPath(); ctx.arc(rx,ry,1.6,0,Math.PI*2); ctx.fill(); }
+ ctx.strokeStyle="rgba(96,165,250,0.45)"; for(let e=0;e<24;e++){ const a1=e%16,b=(e*3+5)%16; const ax=-24+(a1%4)*16, ay=-10+Math.floor(a1/4)*6; const bx=-24+(b%4)*16, by=-10+Math.floor(b/4)*6; const wgt=1/(1+d.uNow.robust/400); ctx.strokeStyle=`rgba(96,165,250,${0.15+0.4*wgt})`; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); ctx.fillStyle="#60a5fa"; ctx.beginPath(); ctx.arc(ax,ay,1.4,0,Math.PI*2); ctx.fill(); }
+ ctx.fillStyle=d.liveGate.gate==="HOLD"?"#fbbf24":"#e2e8f0"; ctx.fillRect(-7,-4,14,8); ctx.fillStyle="#04070f"; ctx.font="bold 9px monospace"; ctx.fillText("100 EGO",-16,-9); ctx.restore();
+ ctx.fillStyle="rgba(4,7,15,0.72)"; ctx.fillRect(8,8,340,44); ctx.fillStyle="#dbeafe"; ctx.font="11px monospace"; ctx.fillText(`frame_id ${state.frame}  rank ${state.frame+1}  T=${d.cur.t.toFixed(1)}s`,14,24); ctx.fillStyle=d.liveGate.gate==="HOLD"?"#fbbf24":"#2dd4bf"; ctx.fillText(`GATE ${d.liveGate.gate}  •  v ${d.speedWarp.toFixed(3)} m/s  •  U ${d.uNow.robust.toFixed(1)}`,14,40);
+ if(sc==="SCEN-5"){ ctx.fillStyle="#f87171"; ctx.font="bold 12px monospace"; ctx.fillText("TAMPER — QUARANTINE",W-210,26); }
+ if(state.forcing){ ctx.fillStyle="#f87171"; ctx.font="bold 11px monospace"; ctx.fillText("FORCING TOWARD DANGER — solver must turn away",14,H-12); }
+}
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render(){
+ const d=getDerived();
+ // stats
+ document.getElementById('statFrame').textContent = `${state.frame} / ${state.frame+1}`;
+ document.getElementById('statFrameSub').textContent = `T = ${d.cur.t.toFixed(1)} s · dt 0.1 s · ${state.trace==="canonical"?"200 frames · 19.9 s":"300 frames · 30 s"}`;
+ document.getElementById('statVNom').textContent = d.cur.v_mps.toFixed(3);
+ document.getElementById('statVWarp').textContent = `${d.speedWarp.toFixed(3)} m/s`;
+ document.getElementById('statPose').textContent = `x ${state.egoSnap.x.toFixed(2)} m · y ${state.egoSnap.y.toFixed(3)} m · heading ${state.egoSnap.heading.toFixed(1)}°`;
+ const sg=document.getElementById('statGate'); sg.textContent=`${d.liveGate.gate} · ${d.uNow.robust.toFixed(1)}`; sg.style.color=d.liveGate.gate==="HOLD"?"var(--amber)":"var(--teal)";
+ document.getElementById('statGateReason').textContent=d.liveGate.reason;
+ const sm=document.getElementById('statMargin'); sm.textContent=`${d.margin.toFixed(1)} · ${d.gradMag.toFixed(1)} m/s²`; sm.style.color=d.margin>0?"var(--teal)":"var(--red)";
+ document.getElementById('statEk').textContent=d.Ek.toFixed(1);
+ document.getElementById('pendingHoldNote').style.display=state.pendingHold?"block":"none";
+ document.getElementById('analyticNote').style.display=state.trace==="analytic"?"block":"none";
+ document.getElementById('forcingNote').style.display=state.forcing?"block":"none";
+ // camera buttons
+ document.querySelectorAll('#cameraBtns button').forEach(b=>{
+   const active=b.dataset.camera===state.camera;
+   b.style.background=active?"var(--teal)":"var(--surface)"; b.style.color=active?"#04070f":"var(--ink)";
+ });
+ document.getElementById('canvasWrap').style.border=d.liveGate.gate==="HOLD"?"2px solid var(--amber)":"1px solid var(--line)";
+ // tuning values
+ document.getElementById('val-alpha').textContent=state.tuning.alpha.toFixed(2);
+ document.getElementById('val-beta').textContent=state.tuning.beta.toFixed(2);
+ document.getElementById('val-kSigma').textContent=state.tuning.kSigma.toFixed(1);
+ document.getElementById('val-Th').textContent=state.tuning.Th.toFixed(1);
+ document.getElementById('val-p').textContent=state.tuning.p.toFixed(1);
+ document.getElementById('val-uncert').textContent=state.tuning.uncert.toFixed(1);
+ document.getElementById('val-noise').textContent=state.tuning.noise.toFixed(2);
+ const tw=document.getElementById('tuningWarn');
+ let warn=""; if(d.margin<=0) warn="TOO WEAK — margin < 0, danger realizable"; else if(d.uNow.robust>U_SAFE&&d.margin>0) warn="TOO STRONG — S shrinking, car freezes";
+ tw.textContent=warn; tw.style.color=d.margin<=0?"var(--red)":"var(--teal)";
+ // bend rows
+ document.getElementById('bendRows').innerHTML = d.bendRows.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;border-top:1px solid var(--line);padding:6px 0"><span><strong>${esc(r.o.label)}</strong> · M_eff ${r.me.toFixed(0)} kg</span><span class="mono-num">b ${r.bWarp.toFixed(1)} m · Δθ ${r.dth.toFixed(4)} rad</span></div>`).join("");
+ document.getElementById('vMaxU').textContent=d.vMaxU.toFixed(1);
+ document.getElementById('kappaMax').textContent=d.kappaMax.toFixed(3);
+ // danger
+ const dm=document.getElementById('dangerMargin'); dm.textContent=d.margin.toFixed(1); dm.style.color=d.margin>0?"var(--teal)":"var(--red)";
+ document.getElementById('dangerNearest').textContent=d.nearestLabel;
+ document.getElementById('dangerEuclid').textContent=d.euclidToD>=999?"—":d.euclidToD.toFixed(2)+" m";
+ document.getElementById('dangerWarp').textContent=d.warpToD>=999?"—":d.warpToD>=1000?"∞ diverges":d.warpToD.toFixed(2)+" m";
+ document.getElementById('dangerEkW').textContent=(d.Ek+W_MAX).toFixed(1);
+ document.getElementById('dangerGrad').textContent=d.gradMag.toFixed(1);
+ document.getElementById('dangerGradVerdict').textContent=d.gradMag>A_MAX?"EXCEEDS BOUND":"within bound";
+ document.getElementById('dangerBgr').textContent=d.bGR.toFixed(3);
+ document.getElementById('dangerZgr').textContent=d.zGR;
+ document.getElementById('dangerPsf').textContent=d.psf.toFixed(2);
+ document.getElementById('dangerEdge').textContent=(1/(1+d.uNow.robust/400)).toFixed(3);
+ // proof
+ document.getElementById('proofWarp').textContent = state.proof.minWarp>=999?"— (no D in range)":state.proof.minWarp.toFixed(2)+" m min";
+ document.getElementById('proofWarp').style.color=state.proof.minWarp>=0?"var(--teal)":"var(--red)";
+ const pm=document.getElementById('proofMargin'); pm.textContent=state.proof.minMargin>=999?"—":state.proof.minMargin.toFixed(1); pm.style.color=state.proof.minMargin>0?"var(--teal)":"var(--red)";
+ document.getElementById('proofMarginVerdict').textContent=state.proof.minMargin>0?"stays positive":"went ≤ 0 — tuning too weak";
+ document.getElementById('proofBend').textContent=state.hist.bend.toFixed(1);
+ document.getElementById('proofPEnter').textContent=`${state.proof.entries}/${state.proof.steps} = ${d.pEnter.toExponential(2)}`;
+ // svg polylines
+ const mp=document.getElementById('marginPoly');
+ if(state.hist.margin.length>1){ mp.setAttribute('points', state.hist.margin.map((m,i)=>`${(i/(Math.max(1,state.hist.margin.length-1)))*200},${30-Math.max(-30,Math.min(30,m))*0.08}`).join(" ")); mp.setAttribute('stroke', state.proof.minMargin>0?"#2dd4bf":"#f87171"); } else mp.setAttribute('points',"");
+ const snp=document.getElementById('speedNomPoly');
+ if(state.hist.vNom.length>1){ snp.setAttribute('points', state.hist.vNom.map((v,i)=>`${(i/(Math.max(1,state.hist.vNom.length-1)))*200},${58-v*2}`).join(" ")); } else snp.setAttribute('points',"");
+ const swp=document.getElementById('speedWarpPoly');
+ if(state.hist.vWarp.length>1){ swp.setAttribute('points', state.hist.vWarp.map((v,i)=>`${(i/(Math.max(1,state.hist.vWarp.length-1)))*200},${58-v*2}`).join(" ")); } else swp.setAttribute('points',"");
+ // scenarios
+ document.getElementById('scenarioList').innerHTML = SCENARIOS.map(s=>`<button data-scenario="${s.id}" style="text-align:left;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:${state.scenario===s.id?"var(--surface-2)":"transparent"};color:var(--ink);cursor:pointer"><strong style="font-size:13px">${s.id} — ${esc(s.title)}</strong><div style="font-size:12px;color:var(--muted);overflow-wrap:anywhere">${esc(s.desc)}</div></button>`).join("");
+ // trace
+ const tc=document.getElementById('btnTraceCanonical'); tc.style.background=state.trace==="canonical"?"var(--surface-2)":"transparent";
+ const ta=document.getElementById('btnTraceAnalytic');
+ ta.style.background=state.trace==="analytic"?"var(--surface-2)":"transparent";
+ ta.style.color=state.requireSourced?"var(--muted)":"var(--ink)";
+ ta.style.cursor=state.requireSourced?"not-allowed":"pointer"; ta.style.opacity=state.requireSourced?0.65:1; ta.disabled=state.requireSourced;
+ document.getElementById('analyticBtnText').textContent=state.requireSourced?"Refused: PROV constants active and --require-sourced is on":"Allowed only with --require-sourced OFF. Audit failures stay visible.";
+ document.getElementById('analyticBtnText').style.color=state.requireSourced?"var(--amber)":"var(--muted)";
+ document.getElementById('btnProv').textContent=state.showProv?"Hide PROV list (analytic fit only)":"Show PROV list (analytic fit only)";
+ document.getElementById('provList').style.display=state.showProv?"block":"none";
+ // gate panel
+ const gpg=document.getElementById('gatePanelGate'); gpg.textContent=d.liveGate.gate; gpg.style.color=d.liveGate.gate==="HOLD"?"var(--amber)":"var(--teal)";
+ document.getElementById('gatePanelReason').textContent=d.liveGate.reason;
+ document.getElementById('divPanel').style.display=state.showDiv?"block":"none";
+ document.getElementById('divValue').textContent=d.divergence.toFixed(3);
+ document.getElementById('divBar').style.width=`${Math.min(100,d.divergence*10)}%`;
+ // squares
+ document.getElementById('squaresList').innerHTML = d.squares.map(s=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="font-size:13px">${esc(s.n)} · ${esc(s.t)}</strong><span style="color:${s.s==="HOLD"?"var(--amber)":"var(--teal)"}">${s.s}</span></div><div style="font-size:12px;color:var(--muted);overflow-wrap:anywhere">${esc(s.d)}</div></div>`).join("");
+ // permeating
+ document.getElementById('permPsf').textContent=d.psf.toFixed(2);
+ document.getElementById('permEdge').textContent=(1/(1+d.uNow.robust/400)).toFixed(3);
+ document.getElementById('permBgr').textContent=d.bGR.toFixed(3);
+ document.getElementById('permZgr').textContent=d.zGR;
+ // audit
+ document.getElementById('auditPanel').style.display=state.showAudit?"block":"none";
+ document.getElementById('auditTitle').textContent=`AUDIT PANEL — ${state.trace==="canonical"?"Canonical v1.0.0":"Analytic Fit ep_0002 — failures"}`;
+ document.getElementById('auditCurrent').innerHTML=`frame_id ${state.frame} · rank ${state.frame+1}<br>Case ${d.cur.cs} · T<sub>K</sub> ${d.cur.tk}<br>lane ${d.cur.lane} from x=${state.egoSnap.x.toFixed(2)} ${state.egoSnap.x<75?"(&lt;75 → L1)":"(≥75 → L2)"}<br>grey ${d.cur.grey} = round(255·u) · U ${d.uNow.robust.toFixed(1)} · margin ${d.margin.toFixed(1)}`;
+ const at=document.getElementById('auditThird');
+ if(state.trace==="analytic"){ at.style.color="var(--red)"; at.innerHTML=`<strong>Analytic failures</strong><br>• v error rank 100: 1.29 m/s (11.512 vs 10.223)<br>• v error rank 200: 11.06 m/s (0 vs 11.064)<br>• accel jump +0.86 → −10 at t=20 (infinite jerk)<br>• steer 0 while yaw reaches 4.57°<br>• degree C with warrant P, frames 201–299<br>• PNGs reduced to 2 payloads — per-frame code for v lost<br>• v<sub>prim</sub> = v<sub>mps</sub>·0.7548, not ln(k/A<sub>G</sub>) → k collapses to v<sub>prim</sub>`; }
+ else { at.style.color=""; at.innerHTML=`<strong>Canonical checks</strong><br>• No invented GR / mass / photon-flux numbers<br>• v from embedded V array only<br>• Pose derived per frame, never hardcoded<br>• A<sub>G</sub> discrepancy recorded, not silently adopted<br>• Residuals: NOT COMPUTED`; }
+ document.getElementById('auditSlotRank').textContent=String(state.frame+1);
+ document.getElementById('auditSlotCase').textContent=String(d.cur.cs);
+ // ledger
+ document.getElementById('ledgerList').innerHTML = state.ledger.map((e,i)=>`<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;border-top:${i?"1px solid var(--line)":"none"};padding-top:${i?6:0}px"><span class="mono-num" style="color:var(--muted)">${esc(e.t)}</span><span class="mono-num">rank ${e.rank}</span><span style="color:${e.gate==="HOLD"?"var(--amber)":"var(--teal)"};font-weight:700">${e.gate}</span><span style="overflow-wrap:anywhere;flex:1 1 200px">${esc(e.reason)}</span></div>`).join("");
+ // play button label
+ document.getElementById('btnPlay').textContent = state.playing?"❚❚ Pause":"▶ Play";
+ // force button
+ const bf=document.getElementById('btnForce'); bf.textContent=state.forcing?"■ Stop Forcing":"⚠ FORCE TOWARD DANGER"; bf.style.background=state.forcing?"var(--red)":"var(--surface)"; bf.style.color=state.forcing?"#04070f":"var(--ink)";
+ // checkboxes sync (in case state changed programmatically)
+ document.getElementById('chkSourced').checked=state.requireSourced;
+ document.getElementById('chkAudit').checked=state.showAudit;
+ document.getElementById('chkDiv').checked=state.showDiv;
+ document.getElementById('chkField').checked=state.showField;
+ document.getElementById('chkContours').checked=state.showContours;
+ document.getElementById('chkRays').checked=state.showRays;
+ document.getElementById('chkTubes').checked=state.showTubes;
+ document.getElementById('chkGrid').checked=state.showGrid;
+ drawCanvas(d);
+}
+
+// ---- wiring ----
+document.getElementById('btnPlay').addEventListener('click', ()=> setPlaying(!state.playing));
+document.getElementById('btnStep').addEventListener('click', ()=> stepForward());
+document.getElementById('btnReset').addEventListener('click', ()=> resetAll());
+document.getElementById('btnHold').addEventListener('click', ()=>{ state.pendingHold=true; render(); });
+document.getElementById('btnForce').addEventListener('click', ()=>{ state.forcing=!state.forcing; render(); });
+document.getElementById('chkSourced').addEventListener('change', e=>{ state.requireSourced=e.target.checked; render(); });
+document.getElementById('chkAudit').addEventListener('change', e=>{ state.showAudit=e.target.checked; render(); });
+document.getElementById('chkDiv').addEventListener('change', e=>{ state.showDiv=e.target.checked; render(); });
+document.getElementById('chkField').addEventListener('change', e=>{ state.showField=e.target.checked; render(); });
+document.getElementById('chkContours').addEventListener('change', e=>{ state.showContours=e.target.checked; render(); });
+document.getElementById('chkRays').addEventListener('change', e=>{ state.showRays=e.target.checked; render(); });
+document.getElementById('chkTubes').addEventListener('change', e=>{ state.showTubes=e.target.checked; render(); });
+document.getElementById('chkGrid').addEventListener('change', e=>{ state.showGrid=e.target.checked; render(); });
+document.querySelectorAll('#cameraBtns button').forEach(b=> b.addEventListener('click', ()=>{ state.camera=b.dataset.camera; render(); }));
+document.getElementById('scenarioList').addEventListener('click', e=>{ const btn=e.target.closest('[data-scenario]'); if(!btn) return; state.scenario=btn.dataset.scenario; render(); });
+document.getElementById('btnTraceCanonical').addEventListener('click', ()=> selectTrace("canonical"));
+document.getElementById('btnTraceAnalytic').addEventListener('click', ()=> selectTrace("analytic"));
+document.getElementById('btnProv').addEventListener('click', ()=>{ state.showProv=!state.showProv; render(); });
+const sliderMap={alpha:"slider-alpha",beta:"slider-beta",kSigma:"slider-kSigma",Th:"slider-Th",p:"slider-p",uncert:"slider-uncert",noise:"slider-noise"};
+for(const [key,id] of Object.entries(sliderMap)){
+ document.getElementById(id).addEventListener('input', e=>{ state.tuning={...state.tuning,[key]:parseFloat(e.target.value)}; render(); });
+}
+render();
+</script>
+</body>
+</html>

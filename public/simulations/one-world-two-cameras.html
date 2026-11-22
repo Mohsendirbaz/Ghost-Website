@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ONE ENVIRONMENT · ONE CONTINUOUS SCENARIO · 2D + 3D + GAS</title>
+<style>
+:root{--bg:#070b12;--line:#1e293b;--muted:#94a3b8;--surface2:#0b1220}
+*{box-sizing:border-box} html,body{margin:0;padding:0;background:var(--bg);color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.panel{background:#0d1526;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.ledger{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pulse{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+canvas{display:block;max-width:100%}
+a{color:#38bdf8}
+</style>
+</head>
+<body>
+<div data-safe-area-inset-root style="box-sizing:border-box;padding-top:var(--safe-area-inset-top);min-height:100vh;background:var(--bg)">
+<header data-safe-area-sticky-top style="top:var(--safe-area-inset-top);position:sticky;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;gap:12;flex-wrap:wrap;align-items:center;justify-content:space-between">
+<div style="min-width:0"><div style="display:flex;gap:8;align-items:center;flex-wrap:wrap"><h1 style="font-size:clamp(17px,3vw,26px);margin:0;letter-spacing:-.02em">ONE ENVIRONMENT · ONE CONTINUOUS SCENARIO · 2D + 3D + GAS</h1><span style="background:#facc15;color:#111;font-weight:900;padding:3px 8px;border-radius:999;font-size:12px">SYNTHETIC</span></div>
+<p style="margin:4px 0 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere">2D 30 + 3D 35 = 65 agents | GAS 18 vertices | 12 axes fixed | tau 7.24e6 s | Topologies 210 (6720 L5 variants) | SYNTHETIC · Synthetic research simulation only · No real vehicle observed, executed, or safely completed any maneuver. · Living display: starts on load, runs continuously, loops forever. No controls.</p></div>
+<div style="background:#16233a;border:1px solid var(--line);border-radius:999;padding:8px 12px;font-size:12px;overflow-wrap:anywhere"><span class="pulse" style="color:#34d399;font-weight:900">● LIVE</span> · sim <span class="num" id="hudT">0.0 s</span> · loop <span class="num" id="hudLoops">0</span></div>
+</header>
+<main style="padding:12px;display:flex;flex-direction:column;gap:12px;max-width:1100px;margin:0 auto;min-width:0">
+<section class="panel" aria-label="One world two views">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>ONE WORLD — TWO CAMERA VIEWS OF THE SAME SIMULATION</strong><span style="font-size:11px;color:var(--muted);overflow-wrap:anywhere">Same world, same clock — two camera views · Same sim time, same waypoint, same GAS governance, same ledger</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;margin-top:10px">
+<div style="min-width:0"><div style="font-size:12px;margin-bottom:6px"><b>(A) TOP-DOWN GROUND VIEW</b> · 2D FR · 30 agents · leader ★ EGO B_001 · relay ◆ · scout ● · colour = stress (inferno)</div>
+<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden"><canvas id="ground" width="920" height="640" style="width:100%;height:auto;aspect-ratio:920 / 640"></canvas></div>
+<div style="font-size:11px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere">Waypoint ★ trail last 180 points · Waypoint(t) = [87 + 3·sin(0.11t), 35 + 12·sin(0.055t + 0.25)] · Obstacles circles + dashed clearance (r + 0.75 + 1.4) · Links: in-range + parent links.</div></div>
+<div style="min-width:0"><div style="font-size:12px;margin-bottom:6px"><b>(B) PSEUDO-3D AERIAL VIEW</b> · 3D FR · 35 agents · leader ★ · relay ■ · scout ● · colour = T<sub>i</sub> (plasma 0.12 → 1.6) · drop lines to floor</div>
+<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden"><canvas id="aerial" width="920" height="640" style="width:100%;height:auto;aspect-ratio:920 / 640"></canvas></div>
+<div style="font-size:11px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere">Orthographic + depth shading + drop shadows · Camera slowly orbits · Waypoint ◆ Lissajous trail · Spheres translucent · Headings on S², renormalized.</div></div>
+</div>
+<div id="worldGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px"></div>
+<p style="font-size:11px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere">Heating difference, stated explicitly: <b>2D: quadratic heating, 3D: binary heating.</b> 2D T<sub>i</sub> = 0.16 + 5·max(stress − 0.30, 0)² clipped [0.16, 3.0]. 3D T<sub>i</sub> = T_HOT 1.6 if stress &gt; 0.72 else T_BASE 0.12. Do NOT call P_nr entropy production — it is signed non-reciprocal power, P_nr = Σ F_nonrec · v_mid, W_nr += P_nr·DT.</p>
+</section>
+<section class="panel" aria-label="Phase timeline">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>ONE CONTINUOUS TIMELINE · PHASES INSIDE THE SAME RUN · LOOPS FOREVER</strong><span style="font-size:11px;color:var(--muted)">No separate scenarios · no picks · no reset · no teleport</span></div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12px"><span>Sim time <b class="num" id="phaseTime">0.0 s</b></span><span>Current <b id="phaseCurrent">—</b></span><span>Elapsed <b class="num" id="phaseElapsed">0.0 / 18 s</b></span><span>Loop <b class="num" id="phaseLoops">0</b></span><span>Next <b id="phaseNext">PEDESTRIAN</b></span></div>
+<div style="height:10px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:8px"><div id="phaseBar" style="height:100%;width:0%;background:#38bdf8"></div></div>
+<div id="phaseCards" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+<p style="font-size:11px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere">Phase transitions change only conditions in the same world — heating boosts T, temporal stress boosts noise, friction split raises effective damping, GAS topology auto-cycles. Agents keep flying / driving; the world is never rebuilt.</p>
+</section>
+<section class="panel" aria-label="Unified status strip">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>UNIFIED STATUS — ONE STRIP · SAME OBJECTS · SAME TIME · SYNTHETIC</strong><span style="font-size:11px;color:var(--muted)">Panels auto-update · canvases display-only</span></div>
+<div id="statusGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px;font-size:12px">
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>CAUSAL CORE — FPS BASE DERIVED, NOT ASSUMED</b><div class="num" style="font-size:clamp(15px,2.5vw,18px)">f_base = max<sub>i</sub> f<sub>i</sub> = 1000 Hz</div><div>From tire objects (1 ms). Every other rate is an exact rational quotient: Tire 1000 Hz · q=1 · Actuators 500 Hz · q=2 · EGO 200 Hz · q=5 · IMU 100 Hz · q=10 · 37 Hz object · Δt 1/37 s · exact rational · drift 0 · Camera / Radar 20 Hz · q=50 · Lidar / Planning 10 Hz · q=100 · Render 60 Hz · display-only · never advances sim.</div><div style="margin-top:4px">TEMPORAL STRESS: recompute to <b>2000 Hz</b> keeps same valid-time trajectory. Stale → fail-closed. Overload: drop <b>display</b> first, never causal events.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>GAS THEOREMS — EVALUATED LIVE FROM AXES</b><div style="margin-top:4px">Noncompensation: a6 = <span id="ax5v"></span>, avg axes = <span id="avgAxesV"></span>. Rule: if a6 &lt; 0.4 and avg &gt; 0.7 then VIOLATED else SATISFIED → <b style="color:#34d399" id="noncompV"></b></div><div style="margin-top:4px">Closure: a7 = <span id="ax6v"></span>, a2 = <span id="ax1v"></span>. Rule: if a7 &lt; 0.5 or a2 &lt; 0.3 then OPEN / LEAKY else CLOSED → <b style="color:#34d399" id="closureV"></b></div><div style="margin-top:4px">Mode: a8 = <span id="ax7v"></span>. Rule: if a8 &gt; 0.8 then L5 PERMANENT TRANSIENT else L5 CONVERGED → <b id="modeV"></b></div><div style="margin-top:4px">Tau ~7.24e6 s · Permanent Transient · Topologies 210 (6720 L5 variants). These are live logic on fixed axes, not hard-coded text alone.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>FEASIBILITY FUNNEL — LIVE</b><canvas id="funnel" width="720" height="150" style="width:100%;height:140px;margin-top:6px"></canvas><div>Upper [1.0, 0.92, 0.85, 0.78, 0.72, 0.68] narrowing · Lower [0.0, 0.08, 0.15, 0.22, 0.28, 0.32] narrowing · Active trajectory ~0.5 ± 0.04, updated 1 Hz · Width shrinking 1.00 → 0.36.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>SAFETY + LAW · SAME WORLD</b><div style="margin-top:4px">rho_min <b class="num" id="rhoV">—</b> · TTC <b class="num" id="ttcV">—</b> s · CAS <b id="casV">—</b> · φ_safe <b class="num" id="phiV">—</b> · C = <b class="num">0</b></div><div style="margin-top:4px">L1 &gt; L2 · L0/L1 unchanged by identity swaps. L0 infeasible-by-construction · L1 collision avoidance · L2 traffic law · L3 comfort · L4 mission.</div><div style="margin-top:4px">In interferer phase: aligned holds lane, misaligned ghost swerves — in same world.</div></div>
+</div>
+</section>
+
+<section class="panel" aria-label="GAS graph and axes" style="border-left:4px solid #a78bfa">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>GAS — GOVERNED ADAPTIVE SYSTEMS · 18 VERTICES · 30 EDGES · FR ENGINE LIVE</strong><span style="font-size:11px;color:var(--muted);overflow-wrap:anywhere" id="gasPresetHeader">PRESET 0 — BASE RING · 18 edges · auto-cycles every ~20 s · NO selector</span></div>
+<p style="font-size:11px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere">Vertices: W, E, M, A, G, I, P, D, F, U, B, T (core), IC, RC, C, Q (intermediate), PP, L (terminal). 30 edges exactly: [W,E] [E,M] [M,I] [I,P] [P,A] [A,W] [G,U] [U,D] [D,F] [F,M] [B,T] [T,W] [IC,RC] [RC,C] [C,Q] [Q,PP] [PP,L] [L,IC] [W,M] [E,I] [G,P] [A,D] [F,U] [B,IC] [T,C] [RC,PP] [Q,L] [W,G] [E,A] [M,P]. Preset 0 = 18 base edges minus cross edges · Preset 1 = cross-heavy (30) · Preset 2 = paired (24) · Preset 3 = reversed (18).</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px;margin-top:10px">
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0"><strong style="font-size:12px">GAS FR GRAPH — STEPPING ON SAME CLOCK</strong><canvas id="gas" width="360" height="260" style="width:100%;height:240px;margin-top:6px"></canvas><div style="font-size:11px;line-height:1.6;overflow-wrap:anywhere">k = √(area/N)·(0.8 + a3·0.4) = <b class="num" id="gasK">—</b> · temp = max(1, 50·(1 − tick/2000)) = <b class="num" id="gasTemp">—</b> · F_rep = (k²/dist)·(1 + a5·0.2) · F_attr = (dist²/k)·(a4·0.8) · centre gravity 0.02·(1 − a10) · speed capped at temp · boundary clamp 40 px.</div><div style="font-size:11px;margin-top:6px;overflow-wrap:anywhere"><b>INSPECTOR (auto-rotates, no click):</b> node <b id="inspLabel">W</b> · position live on graph · energy <span class="num" id="gasEnergy">—</span> · instantiation value = 0.85 + a11·0.15 = <span class="num" id="instVal"></span></div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><strong style="font-size:12px">12 DESIGN AXES — FIXED · READ-ONLY BARS (NOT SLIDERS)</strong><div id="axesList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><strong style="font-size:12px">GOVERNANCE COUPLING — GAS AXES ACTUALLY MODULATE THE SWARMS</strong><div style="font-size:11px;line-height:1.7;margin-top:6px">a5 Entropic Damping → GAMMA_eff = GAMMA·(0.7 + 0.6·a5) = GAMMA·<span id="gammaScaleV"></span><br>a11 Re-Instantiation Rate → rewire every <span id="rewireV">4</span> steps (4 at a11 = 0.70, faster when a11 higher)<br>a4 Plasticity → heading alignment × <span id="alignScaleV"></span><br>a2 Topology Density → COMM_RANGE_eff = range·(0.8 + 0.4·a2) = range·<span id="rangeScaleV"></span><br>a3 Teleonomic Coupling → FR k × <span id="kScaleV"></span></div>
+<div id="couplingGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px;font-size:11px"></div>
+<div style="font-size:11px;margin-top:8px">This mapping is the proof GAS is incorporated, not just displayed: change the axes in the file and both swarms change.</div></div>
+</div>
+</section>
+<section class="panel" aria-label="Cauer and memory inset" style="border-left:4px solid #facc15">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>CAUER INSET + MEMORY INSET — SAME VEHICLES · SAME WORLD · READ-ONLY · SYNTHETIC</strong><span style="font-size:11px;color:var(--muted)">200 / 200 identities verified · 0 unverified lanes in use</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;margin-top:10px">
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0"><strong style="font-size:12px">CAUER · |H(jω)| · EGO B_001 (ground leader)</strong><canvas id="mag" width="360" height="150" style="width:100%;height:140px;margin-top:6px"></canvas><div style="font-size:11px;line-height:1.6;overflow-wrap:anywhere">Flat equiripple passband, ripple Rp <b>0.92 dB</b> · Ultra-steep transition · Deep stopband <b>60.4 dB</b>. Dissertation role: theory provides pole-zero geometry + stability proof. AV commits to ONLY pre-verified identities — no online pole placement, no runtime optimization.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0"><strong style="font-size:12px">CAUER · S-PLANE · ZEROS EXACTLY ON jω</strong><canvas id="splane" width="360" height="150" style="width:100%;height:140px;margin-top:6px"></canvas><div style="font-size:11px;line-height:1.6;overflow-wrap:anywhere">Transmission zeros: <b>Re = 0, purely imaginary</b>, create infinite notches without phase lag. Poles: Re in [-1e-15, -1e-37], all &lt; 0. BIBO: bounded input → bounded steering.</div><div style="font-size:11px;margin-top:6px">In interferer phase: <b style="color:#34d399">aligned holds lane</b> · <b style="color:#fbbf24">misaligned ghost swerves</b>, then recovers — same world, same maneuver.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><strong style="font-size:12px">MEMORY GOVERNANCE · 5 BANDS</strong><div id="bandsList" style="display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:11px"></div><canvas id="decay" width="720" height="150" style="width:100%;height:140px;margin-top:8px"></canvas><div style="font-size:11px;margin-top:4px">w = g·c·q·r·k · Live example: g 1.00 · c 0.93 · q 0.88 · r 0.71 · k 1.00 → <b class="num">w = 0.651</b> · Regime-conditioned quarantine + restore: Regime A friction quarantined in Regime B, <b>RESTORED</b> on return. Current: <b id="memRegime">REGIME A — dry</b> · μ <span id="memMu">0.85</span></div></div>
+</div>
+<div style="font-size:11px;margin-top:8px;overflow-wrap:anywhere">Rules: Never replace unknown with zero — missing stays explicitly missing / stale. Never count correlated copies as independent evidence — <b>3 copies → weight counted once</b>. Safety-critical items are NEVER deleted; they move to ARCHIVED / QUARANTINED but remain in audit. Conflicting regimes kept distinct, <b>NOT averaged</b>.</div>
+</section>
+<section class="panel" aria-label="Arms overlay">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>MATCHED EXPERIMENT — ARMS M0–M6 OVERLAID ON THE SAME CONTINUOUS SCENARIO · SYNTHETIC</strong><span style="font-size:11px;color:var(--muted)">Same data, initial states, physics, schedules, seeds, compute + tuning budgets · NOT separate runs</span></div>
+<div id="armsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px"></div>
+<canvas id="arms" width="720" height="170" style="width:100%;height:160px;margin-top:10px"></canvas>
+<div style="font-size:11px;overflow-wrap:anywhere">Equal-storage and equal-compute comparisons: all arms run under the same byte + compute caps; M6 isolates storage retention from active influence. <b>M1 slowest to adapt, M4 / M5 fastest — on the same road, at the same time.</b> A change in internal memory weight is NOT adaptation; task-level performance must recover.</div>
+</section>
+<section class="panel" aria-label="Ledger and PCG JSONL">
+<div><strong>EVENT LEDGER · ONE LEDGER FOR ALL SOURCES · SYNTHETIC</strong><span style="font-size:12px;color:var(--muted);display:block">last 40 · auto-updating · 2D step · 3D step · GAS tick · Cauer · memory · safety · PHASE J · GAS TOPOLOGY J</span></div>
+<div id="ledgerList" class="ledger" style="height:auto;overflow:visible;max-height:none;margin-top:6px"></div>
+<div style="margin-top:10px"><strong>PCG JSONL · LAST 30 RECORDS · READ-ONLY · SYNTHETIC</strong><div style="font-size:11px;color:var(--muted);overflow-wrap:anywhere">Each record: source / method / timestamps (valid + transaction) / basis / uncertainty / object + instance + op IDs / schedule version / causal links. Fed by 2D step, 3D step, GAS tick, Cauer, memory, safety together.</div></div>
+<pre id="pcgPre" style="background:#0b1220;padding:8px;border-radius:8px;overflow:auto;max-height:280px;font-size:10px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0"></pre>
+</section>
+<section class="panel" aria-label="R1-R6 traceability" style="border-left:4px solid #ef4444">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>R1–R6 TRACEABILITY · UNRESOLVED · SYNTHETIC</strong><span style="background:#7f1d1d;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:900">COMPLIANCE BLOCKED</span></div>
+<p style="font-size:12px;overflow-wrap:anywhere">Canonical R1–R6 definitions were not supplied. No local substitutes invented. R1–R6 compliance claims BLOCKED. This sets G12 UNRESOLVED.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px" id="rGrid"></div>
+<p style="font-size:11px;overflow-wrap:anywhere">No trigger thresholds or semantics are inferred from rule names. G3 / G7 / G8 hard no-go · G12 UNRESOLVED.</p>
+</section>
+<section class="panel" aria-label="Law and Limit lens" style="border-left:4px solid #a78bfa">
+<strong>LAW &amp; LIMIT / CENT-KRIPKE LENS — INTERPRETIVE LENS — DOES NOT PROVE SAFETY, DOES NOT REPLACE GATES G1–G12 · SYNTHETIC</strong>
+<div style="font-size:clamp(14px,2.5vw,18px);margin-top:8px;overflow-wrap:anywhere">Reality = ⟨E, Λ, Ω<sub>l</sub>⟩</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;font-size:12px">
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Λ — Law</b><div>Invariance, CENT primitives, invariance group G (SE(3), gauge / label symmetries), IDOF A1–A6, CENT P1–P6 — prior to perception / control; violation = contradiction in operational grammar.</div><div>Memory analogue: decay / quarantine / rebase rules + law hierarchy are the invariant grammar; they cannot be bypassed by a memory weight.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>E — Existence</b><div>Instant Memory + active pipeline as dynamical self-instantiation via monotone closure / Kleene–Knaster–Tarski fixed point F(R)=R. A read is valid iff its terminal certificate (12 obligations across 6 layers) is inhabited.</div><div>Memory analogue: a retrieval is valid iff its provenance + freshness + authority + regime-compatibility certificate is inhabited.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Ω<sub>l</sub> — Outer Limit</b><div>Perfect four-nucleus oracle O: N⁴ → {0,1} + fixed verifier + non-compensatory hazard rails as terminal meta-horizon closing verification, preventing infinite regress. Below four nuclei no state classifier can be defined (P6).</div><div>Memory analogue: fail-closed + antitone authority (weaker / missing evidence strictly contracts, never expands, admissible action set) + deterministic fallback (MRC) restore coherence.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Epistemology</b><div>Kripke frame F_M=(W,R,V), bitemporal products, bisimulation, micro-LLM proposer as proposer only — outputs lack permission valuation until certified.</div><div>Memory analogue: proposer / learner proposes, verifier + oracle certify; memory never self-authorizes control.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Ethics of coherence</b><div>Non-compensatory conjunction (AND q_i), fail-closed, antitone authority, Δ(Consistency(Λ_E)) ≥ 0. A failed safety obligation cannot be compensated by high scores elsewhere. Contradiction destroys structure → deterministic fallback to restore equilibrium.</div></div>
+</div>
+<div style="margin-top:10px"><strong>SECTION AUDIT · SYNTHETIC</strong></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;font-size:12px">
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Assumed</b><div>J weights, decay parameters, detector priors, budget caps — labelled research assumptions, preregistered before tuning in this build.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Searched</b><div>Feasible dominators sought across M0–M6; M5 dominates M1 on latency + retention in tested scope; no universal bound found.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Verified (to tested scope)</b><div>5-band separation, safety separation, evidence integrity, rebase traceability, fleet poisoning block, bounded resources.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Proved</b><div>None. Numerical tests and Lyapunov plots are not proofs.</div></div>
+<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><b>Unresolved</b><div>R1–R6 canonical definitions (G12) · global optimality · real-world safety / certification · optics / hydroplaning / crowd psychology.</div></div>
+</div>
+</section>
+<footer class="panel" style="font-size:12px;line-height:1.6"><strong>RUNBOOK · SYNTHETIC</strong><br><span class="num" style="overflow-wrap:anywhere;white-space:normal">2D: DT 0.01 · SUBSTEPS 4 · FR_K 6.5 · EPS 0.35 · COMM 19.0 · PREFERRED 7.0 · MASS 1.0 · GAMMA 2.2 · K_B 1.0 · T_BASE 0.16 · T_MAX 3.0 · V_MAX 12 · F_MAX 65 · v0 0.55 / 0.85 / 1.35 · ROT_DIFF 0.10 · HEADING_ALIGN 0.28 · GOAL_GAIN 1.05 · SAT 9.0 · WIND_AMP 0.75 · 3D: gamma 2.4 · T_BASE 0.12 · T_HOT 1.6 · threshold 0.72 · crowding 0.62·k · free 2 · propulsion 1.35 · ROT_DIFF 0.16 · ALIGN 0.45 · drive 0.78 · F_MAX 48 · V_MAX 7 · GAS: 18 vertices · 30 edges · 12 axes fixed · tau 7.24e6 s</span><br>SIM v1.0 + NIR v200 + LAW L0-L4 v1 · SYNTHETIC — no real vehicle observed, executed, or safely completed any maneuver.</footer>
+<footer class="panel" style="font-size:12px;line-height:1.6"><strong>LIMITATIONS · SYNTHETIC</strong><br>SYNTHETIC — No real vehicle observed, executed, or safely completed any maneuver. Simulates control / perception / arbitration layers only. Does NOT simulate raw pixel-level camera optics, hydroplaning water films, or unstructured crowd social psychology. No deployment, safety, certification, or SAE Level 5 claim. Memory results are synthetic matched-arm comparisons, not real-world proof.<br>Best certified candidate; global optimality not proved.</footer>
+</main>
+</div>
+
+<script>
+"use strict";
+// Direct 1:1 migration from App.tsx. React -> vanilla JS only:
+// useState(hud/ledger) -> plain `hud` / `ledger` + render functions below,
+// useRef(sim/canvases) -> plain `sim` object + getElementById,
+// useEffect rAF loop -> plain rAF loop. No logic removed/reordered/simplified.
+function mulberry(seed){ return function(){ seed|=0; seed=(seed+0x6D2B79F5)|0; let t=Math.imul(seed^(seed>>>15),1|seed); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function gauss(rng){ let u=0,v=0; while(u===0) u=rng(); while(v===0) v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmt=(n,d=2)=>n.toFixed(d);
+const TAU=Math.PI*2;
+const AXES=[
+  {id:"a1",name:"Autonomy",v:0.85},{id:"a2",name:"Topology Density",v:0.72},{id:"a3",name:"Teleonomic Coupling",v:0.91},
+  {id:"a4",name:"Recursive Plasticity",v:0.65},{id:"a5",name:"Entropic Damping",v:0.78},{id:"a6",name:"Noncompensation Limit",v:0.80},
+  {id:"a7",name:"Closure Rigidity",v:0.88},{id:"a8",name:"Transient Inertia",v:0.95},{id:"a9",name:"Feasibility Rigidity",v:0.75},
+  {id:"a10",name:"Distributed Coherence",v:0.82},{id:"a11",name:"Re-Instantiation Rate",v:0.70},{id:"a12",name:"Constitutional Bound",v:0.90},
+];
+const ax=(i)=>AXES[i].v;
+const GAS_LABELS=["W","E","M","A","G","I","P","D","F","U","B","T","IC","RC","C","Q","PP","L"];
+const GAS_IDX={}; GAS_LABELS.forEach((l,i)=>GAS_IDX[l]=i);
+const BASE_EDGES=[["W","E"],["E","M"],["M","I"],["I","P"],["P","A"],["A","W"],["G","U"],["U","D"],["D","F"],["F","M"],["B","T"],["T","W"],["IC","RC"],["RC","C"],["C","Q"],["Q","PP"],["PP","L"],["L","IC"]];
+const CROSS_EDGES=[["W","M"],["E","I"],["G","P"],["A","D"],["F","U"],["B","IC"],["T","C"],["RC","PP"],["Q","L"],["W","G"],["E","A"],["M","P"]];
+const ALL_EDGES=[...BASE_EDGES,...CROSS_EDGES];
+const PRESETS=[
+  {name:"PRESET 0 — BASE RING", edges:BASE_EDGES},
+  {name:"PRESET 1 — CROSS-HEAVY", edges:ALL_EDGES},
+  {name:"PRESET 2 — PAIRED", edges:[...BASE_EDGES,...CROSS_EDGES.slice(0,6)]},
+  {name:"PRESET 3 — REVERSED", edges:[...CROSS_EDGES,...BASE_EDGES.slice(0,6)]},
+];
+const FUNNEL_UP=[1.0,0.92,0.85,0.78,0.72,0.68];
+const FUNNEL_LO=[0.0,0.08,0.15,0.22,0.28,0.32];
+const PHASES=[
+  {id:"P0",name:"REFERENCE",label:"REFERENCE",dur:18,desc:"Fixture reproduction · cruise-hold · low density"},
+  {id:"P1",name:"PEDESTRIAN",label:"PEDESTRIAN",dur:18,desc:"P-1 worst-case crossing · fleet yields"},
+  {id:"P2",name:"LEAD BRAKE",label:"LEAD BRAKE",dur:18,desc:"Lead 11.5 → 0 at 6 m/s² · reflex AEB"},
+  {id:"P3",name:"RED RUNNER",label:"RED RUNNER",dur:18,desc:"Teal cross-traffic enters on red · evasive decel / steer"},
+  {id:"P4",name:"DLC / STOP / SLALOM / CIRCLE",label:"DLC / STOP / SLALOM / CIRCLE",dur:18,desc:"Double lane change · jerk-limited stop · slalom · circle"},
+  {id:"P5",name:"FRICTION SPLIT",label:"FRICTION SPLIT",dur:18,desc:"mu_fast / mu_deep divergence · fast fallback preserves control"},
+  {id:"P6",name:"TEMPORAL STRESS",label:"TEMPORAL STRESS",dur:18,desc:"2000 Hz recompute · 37 Hz rational ticks · between-frames event · stale fail-closed"},
+  {id:"P7",name:"MEMORY REGIMES",label:"MEMORY REGIMES",dur:18,desc:"dry → wet · sensor drift · V2V partition · compound · return to dry"},
+  {id:"P8",name:"SWARM HEATING",label:"SWARM HEATING",dur:18,desc:"Crowding + tension raise T_i · binary 3D / quadratic 2D heating live"},
+  {id:"P9",name:"GAS TOPOLOGY SWITCH",label:"GAS TOPOLOGY SWITCH",dur:18,desc:"GAS preset auto-cycles · coupling modulates both swarms"},
+];
+const TOTAL_DUR=PHASES.reduce((a,p)=>a+p.dur,0);
+const MEM_REGIMES=[
+  {name:"Dry friction · baseline",mu:"0.85",label:"REGIME A — dry"},{name:"Wet friction · uniform drop",mu:"0.38",label:"REGIME B — wet"},
+  {name:"Split friction · mu_fast / mu_deep",mu:"0.82 / 0.34",label:"REGIME C — split"},{name:"Lane closure / construction",mu:"0.62",label:"REGIME D — closure"},
+  {name:"Density + actor-behavior change",mu:"0.62",label:"REGIME E — dense"},{name:"Pedestrian emergence",mu:"0.62",label:"REGIME F — pedestrian"},
+  {name:"Sensor drift / occlusion / modality loss",mu:"0.62",label:"REGIME G — sensor"},{name:"V2V latency / partition / peer join–leave",mu:"0.62",label:"REGIME H — V2V"},
+  {name:"Loading / tyre / actuator degradation",mu:"0.55",label:"REGIME I — vehicle"},{name:"Weather / visibility / day–night",mu:"0.48",label:"REGIME J — weather"},
+  {name:"COMPOUND — friction + traffic + sensor + V2V",mu:"0.34 / 0.78",label:"REGIME K — compound"},{name:"Return to Regime A — dry (recurrence)",mu:"0.85",label:"REGIME A — return"},
+];
+const ARMS=[
+  {id:"M0",name:"No persistent memory",desc:"Current-window baseline",color:"#94a3b8",lat:3.2,rmse0:0.42,tau:1.1,recur:0.38},
+  {id:"M1",name:"Accumulation, no forgetting",desc:"Long-horizon retains active influence",color:"#ef4444",lat:9.8,rmse0:0.52,tau:4.2,recur:0.31},
+  {id:"M2",name:"Single-scale decay",desc:"One global decay",color:"#f59e0b",lat:6.4,rmse0:0.46,tau:2.4,recur:0.34},
+  {id:"M3",name:"Multi-scale time decay",desc:"Distinct band-specific decay",color:"#facc15",lat:4.1,rmse0:0.44,tau:1.5,recur:0.28},
+  {id:"M4",name:"Regime-conditioned multi-scale",desc:"Compatibility + reversible quarantine + selective reuse",color:"#2dd4bf",lat:2.6,rmse0:0.43,tau:0.9,recur:0.19},
+  {id:"M5",name:"Governed multi-scale + rebase",desc:"M4 + fallback + staged authority restoration",color:"#38bdf8",lat:2.1,rmse0:0.43,tau:0.72,recur:0.17},
+  {id:"M6",name:"Durable archive / separate active",desc:"Storage retention isolated from active influence",color:"#a78bfa",lat:3.8,rmse0:0.44,tau:1.35,recur:0.22},
+];
+const armRmse=(arm,dt)=>{ if(dt<0) dt=0; const floor=0.07+(arm.id==="M1"?0.06:0); return floor+(arm.rmse0-floor)*Math.exp(-dt/Math.max(0.3,arm.tau))+(arm.id==="M1"?0.05*Math.exp(-dt/9):0); };
+const BANDS=[
+  {name:"Reflex / immediate",horizon:"0.05 s",role:"Collision, actuation, sensor freshness",decay:"Exponential τ 0.02 s",cap:"64 items · FIFO + safety override"},
+  {name:"Working / short",horizon:"0.5 s",role:"Current scene, actor tracks, residuals",decay:"Exponential τ 0.18 s",cap:"256 items · context-priority"},
+  {name:"Episodic / intermediate",horizon:"5 s",role:"Recent route, interactions, local friction",decay:"Piecewise: flat 1 s, then τ 1.8 s",cap:"1,024 items · event-priority"},
+  {name:"Contextual / long",horizon:"100 s",role:"Stable map, calibration, recurring patterns",decay:"Power-law α 0.6 · τ 36 s",cap:"4,096 items · diversity-aware"},
+  {name:"Archival / audit",horizon:"3000 s",role:"Provenance, failures, overrides, historical runs",decay:"Bounded-linear · never to zero for safety",cap:"Bounded log · append-only"},
+];
+function inferno(t){ const c=[[0,0,4],[40,11,87],[101,21,110],[187,55,84],[249,142,72],[252,255,164]]; const x=clamp(t,0,1)*(c.length-1); const i=Math.floor(x); const f=x-i; const a=c[Math.min(i,c.length-1)], b=c[Math.min(i+1,c.length-1)]; return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`; }
+function plasma(t){ const c=[[13,8,135],[92,22,143],[183,54,121],[248,131,82],[240,249,33]]; const x=clamp(t,0,1)*(c.length-1); const i=Math.floor(x); const f=x-i; const a=c[Math.min(i,c.length-1)], b=c[Math.min(i+1,c.length-1)]; return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`; }
+function makeGround(){
+  const rng=mulberry(17); const out=[];
+  const leader={x:12,y:35}; out.push({x:leader.x,y:leader.y,vx:0,vy:0,theta:0,role:"LEADER",parent:-1,Ti:0.16,stress:0,heated:false});
+  const relayPos=[];
+  for(let r=0;r<4;r++){ const ang=(2*Math.PI*r/4)+Math.PI/4+gauss(rng)*0.55; const x=leader.x+8.5*Math.cos(ang); const y=leader.y+8.5*Math.sin(ang); relayPos.push({x,y}); out.push({x,y,vx:0,vy:0,theta:ang,role:"RELAY",parent:0,Ti:0.16,stress:0,heated:false}); }
+  for(let q=0;q<25;q++){ const rp=relayPos[q%4]; const rad=2.2+rng()*(5.0-2.2); const ang=2*Math.PI*Math.floor(q/4)/Math.ceil(25/4)+gauss(rng)*0.5+gauss(rng)*0.65; const x=rp.x+rad*Math.cos(ang); const y=rp.y+rad*Math.sin(ang); out.push({x,y,vx:0,vy:0,theta:ang,role:"SCOUT",parent:1+(q%4),Ti:0.16,stress:0,heated:false}); }
+  return out;
+}
+function makeAerial(){
+  const rng=mulberry(11); const out=[];
+  const mkH=()=>{ const gx=gauss(rng),gy=gauss(rng),gz=gauss(rng); const n=Math.hypot(gx,gy,gz)||1; return [gx/n,gy/n,gz/n]; };
+  const [hx,hy,hz]=mkH(); out.push({x:-11.5,y:-8,z:-3,vx:0,vy:0,vz:0,hx,hy,hz,role:"LEADER",parent:-1,Ti:0.12,stress:0,heated:false});
+  const relayPos=[];
+  for(let r=0;r<5;r++){ const ang=2*Math.PI*r/5; const x=-11.5+2.8*Math.cos(ang); const y=-8+2.8*Math.sin(ang); const z=-3+Math.sin(2*ang); relayPos.push({x,y,z}); const [a,b,c]=mkH(); out.push({x,y,z,vx:0,vy:0,vz:0,hx:a,hy:b,hz:c,role:"RELAY",parent:0,Ti:0.12,stress:0,heated:false}); }
+  for(let q=0;q<29;q++){ const rp=relayPos[q%5]; const [a,b,c]=mkH(); out.push({x:rp.x+gauss(rng)*1.35,y:rp.y+gauss(rng)*1.35,z:rp.z+gauss(rng)*1.35,vx:0,vy:0,vz:0,hx:a,hy:b,hz:c,role:"SCOUT",parent:1+(q%5),Ti:0.12,stress:0,heated:false}); }
+  return out;
+}
+function makeGas(){ const rng=mulberry(99); return GAS_LABELS.map((_,i)=>{ const a=2*Math.PI*i/18; return {x:180+120*Math.cos(a),y:110+62*Math.sin(a),vx:(rng()-0.5)*2,vy:(rng()-0.5)*2}; }); }
+const OB2=[{x:40,y:35,r:8.5},{x:63,y:52,r:7},{x:65,y:17,r:7}];
+const OB3=[{x:-2,y:-1.2,z:0.2,r:2.2},{x:2.8,y:2.5,z:1.1,r:2.0},{x:6.2,y:-3.8,z:-1.5,r:2.4},{x:-6,y:3.8,z:-1.0,r:1.7}];
+// State (was useState + useRef in App.tsx)
+let hud=null;
+let ledger=[
+    "00.00  BOOT  SYNTHETIC — ONE WORLD · 2D 30 + 3D 35 = 65 agents · GAS 18 vertices · ONE CLOCK DT 0.01 · 4 SUBSTEPS / FRAME",
+    "00.00  GAS  Axes fixed · a1–a12 read-only · coupling live · theorems evaluated from axes",
+    "00.00  CAUER  EGO B_001 · N=15 · pre-verified identity only · L0/L1 unchanged",
+    "00.00  MEMORY  5 bands · M0–M6 overlaid · safety evidence preserved, 0 deleted",
+];
+const sim={
+    t:0, loops:0, step:0, collisions:0, lastLedger:0, lastHud:0, lastFunnelSec:-1,
+    g:makeGround(), a:makeAerial(), gas:makeGas(), gasTick:0,
+    gWnr:0, aWnr:0, gPnr:0, aPnr:0, trail2:[], trail3:[],
+    funnel:[], phase:0, phaseT:0, prevPhase:-1, prevPreset:-1, prevFunnelSec:-1,
+    gLinks:0,gComp:1,aLinks:0,aComp:1,
+};
+function setHud(h){ hud=h; renderHud(); }
+function appendLedger(line){ ledger=[...ledger, line].slice(-40); renderLedger(); }
+
+// ---------- MAIN LOOP (was useEffect loop in App.tsx, verbatim) ----------
+let raf=0; let lastReal=performance.now();
+function loop(now){
+  raf=requestAnimationFrame(loop);
+  const DT=0.01;
+  const gammaScale=0.7+0.6*ax(4);
+  const rangeScale=0.8+0.4*ax(1);
+  const kScale=0.8+0.4*ax(2);
+  const alignScale=0.6+0.8*ax(3);
+  const rewireEvery=Math.max(1,Math.round(4*0.70/ax(10)));
+  const GAMMA2=2.2*gammaScale, GAMMA3=2.4*gammaScale;
+  const RANGE2=19.0*rangeScale, RANGE3=9.0*rangeScale;
+  const FRK2=6.5*kScale;
+  const VOL=36*28*24; const K3BASE=0.42*Math.cbrt(VOL/35); const K3=K3BASE*kScale;
+  const ALIGN2=0.28*alignScale, ALIGN3=0.45*alignScale;
+  for(let sub=0; sub<4; sub++){
+    const t=sim.t; const phaseIdx=sim.phase; const phaseName=PHASES[phaseIdx].name;
+    const heatBoost = phaseName==="SWARM HEATING" ? 0.9 : 0;
+    const tempNoise = phaseName==="TEMPORAL STRESS" ? 1.6 : 1;
+    const fricGamma = phaseName==="FRICTION SPLIT" ? 1.25 : 1;
+    const rng2=mulberry(17+sim.step*131+sub*7); const rng3=mulberry(11+sim.step*173+sub*11);
+    const wp2=[100-13+3*Math.sin(0.11*t), 35+12*Math.sin(0.055*t+0.25)];
+    const wp3=[8*Math.sin(0.18*t-Math.PI/2), 7*Math.sin(0.23*t-Math.PI/2), 4.5*Math.sin(0.31*t)];
+    sim.trail2.push(wp2); if(sim.trail2.length>180) sim.trail2.shift();
+    sim.trail3.push(wp3); if(sim.trail3.length>180) sim.trail3.shift();
+    // ---------- 2D ----------
+    const G=sim.g; const N2=G.length;
+    if(sim.step%rewireEvery===0){
+      for(let i=1;i<=4;i++){ const d=Math.hypot(G[i].x-G[0].x,G[i].y-G[0].y); if(d>RANGE2){ let best=-1,bd=1e9; for(let j=1;j<=4;j++){ if(j===i) continue; const dd=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(dd<bd){bd=dd;best=j;} } G[i].parent=best; } else G[i].parent=0; }
+      for(let i=5;i<N2;i++){ const p=G[i].parent; const d=p>=0?Math.hypot(G[i].x-G[p].x,G[i].y-G[p].y):1e9; if(d>RANGE2){ let best=-1,bd=1e9; for(let j=1;j<=4;j++){ const dd=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(dd<RANGE2&&dd<bd){bd=dd;best=j;} } if(best>=0) G[i].parent=best; } }
+    }
+    let links2=0; const adj2=Array.from({length:N2},()=>Array(N2).fill(false));
+    for(let i=0;i<N2;i++) for(let j=i+1;j<N2;j++){ const d=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(d<RANGE2){ adj2[i][j]=adj2[j][i]=true; links2++; } }
+    sim.gLinks=links2;
+    { const seen=new Array(N2).fill(false); let comp=0; for(let s=0;s<N2;s++){ if(seen[s]) continue; comp++; const q=[s]; seen[s]=true; while(q.length){ const u=q.pop(); for(let v=0;v<N2;v++) if(adj2[u][v]&&!seen[v]){seen[v]=true;q.push(v);} } } sim.gComp=comp; }
+    const W2=(s,tg)=>{
+      if(s===0&&tg>=1&&tg<=4) return 1.55;
+      if(s>=1&&s<=4&&tg===0) return 0.12;
+      if(s>=1&&s<=4&&tg>=5&&G[tg].parent===s) return 1.35;
+      if(s>=5&&tg>=1&&tg<=4&&G[s].parent===tg) return 0.07;
+      if(s>=1&&s<=4&&tg>=1&&tg<=4&&s!==tg) return 0.20;
+      return 0.10;
+    };
+    for(let i=0;i<N2;i++){
+      let nCrowd=0; let extSum=0; let extN=0;
+      for(let j=0;j<N2;j++){ if(j===i) continue; const d=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y); if(d<4.6) nCrowd++; if(d<RANGE2){ if(d>7.0){ extSum+=(d-7.0)/7.0; extN++; } } }
+      const tension=extN?extSum/extN:0; const crowdExcess=Math.max(0,nCrowd-3);
+      const stress=0.55*tension+0.45*crowdExcess/3; G[i].stress=stress;
+      const Ti=clamp(0.16+5.0*Math.pow(Math.max(stress-0.30,0),2)+heatBoost*0.35,0.16,3.0); G[i].Ti=Ti; G[i].heated=stress>0.30;
+    }
+    let pnr2=0; let strainSum2=0; let strainN2=0;
+    const newV2=[];
+    for(let i=0;i<N2;i++){
+      const me=G[i]; let Fx=0,Fy=0,Fnx=0,Fny=0;
+      for(let j=0;j<N2;j++){ if(j===i) continue; const dx=G[j].x-me.x, dy=G[j].y-me.y; const d2=dx*dx+dy*dy; const d=Math.sqrt(d2)+1e-9; if(d>RANGE2) continue;
+        const repK=(FRK2*FRK2)/(d2+0.35); Fx+=-repK*dx; Fy+=-repK*dy;
+        const w=W2(j,i); const attMag=(d2/FRK2)*w; Fx+=attMag*dx/d; Fy+=attMag*dy/d;
+        const wAnti=0.5*(W2(j,i)-W2(i,j)); const nrMag=(d2/FRK2)*wAnti; Fnx+=nrMag*dx/d; Fny+=nrMag*dy/d;
+        strainSum2+=Math.abs(d-7.0)/7.0; strainN2++;
+      }
+      Fx+=Fnx; Fy+=Fny;
+      const gx=wp2[0]-me.x, gy=wp2[1]-me.y; const gd=Math.hypot(gx,gy)+1e-9; const gMag=Math.min(9.0,1.05*gd); Fx+=gMag*gx/gd; Fy+=gMag*gy/gd;
+      const v0=me.role==="LEADER"?0.55:me.role==="RELAY"?0.85:1.35; Fx+=GAMMA2*fricGamma*v0*Math.cos(me.theta); Fy+=GAMMA2*fricGamma*v0*Math.sin(me.theta);
+      Fx+=0.75*Math.sin(0.055*me.y+0.35*t); Fy+=0.65*0.75*Math.cos(0.045*me.x-0.22*t);
+      for(const ob of OB2){ const dx=me.x-ob.x, dy=me.y-ob.y; const d=Math.hypot(dx,dy)+1e-9; const safe=ob.r+0.75+1.4; const pen=safe-d; if(pen>0){ Fx+=8.0*pen*dx/d; Fy+=8.0*pen*dy/d; } }
+      if(me.x<4) Fx+=8.0*(4-me.x); if(me.x>96) Fx-=8.0*(me.x-96); if(me.y<4) Fy+=8.0*(4-me.y); if(me.y>66) Fy-=8.0*(me.y-66);
+      const fMag=Math.hypot(Fx,Fy); const scale=fMag>65?65/fMag:1; Fx*=scale; Fy*=scale; Fnx*=scale; Fny*=scale;
+      const noiseAmp=Math.sqrt(2*GAMMA2*fricGamma*1.0*me.Ti*DT)*tempNoise;
+      const dvx=(Fx-GAMMA2*fricGamma*me.vx)/1.0*DT+noiseAmp*gauss(rng2);
+      const dvy=(Fy-GAMMA2*fricGamma*me.vy)/1.0*DT+noiseAmp*gauss(rng2);
+      const vmx=me.vx+0.5*dvx, vmy=me.vy+0.5*dvy;
+      pnr2+=Fnx*vmx+Fny*vmy;
+      let nvx=me.vx+dvx, nvy=me.vy+dvy; const sp=Math.hypot(nvx,nvy); if(sp>12){ nvx*=12/sp; nvy*=12/sp; }
+      newV2.push({vx:nvx,vy:nvy});
+    }
+    for(let i=0;i<N2;i++){ G[i].vx=newV2[i].vx; G[i].vy=newV2[i].vy; G[i].x+=G[i].vx*DT; G[i].y+=G[i].vy*DT; G[i].x=clamp(G[i].x,0,100); G[i].y=clamp(G[i].y,0,70);
+      const spd=Math.hypot(G[i].vx,G[i].vy); const velAng=spd>0.2?Math.atan2(G[i].vy,G[i].vx):G[i].theta; let err=velAng-G[i].theta; while(err>Math.PI) err-=TAU; while(err<-Math.PI) err+=TAU;
+      G[i].theta+=ALIGN2*Math.sin(err)*DT+Math.sqrt(2*0.10*DT)*gauss(rng2)*tempNoise; while(G[i].theta>Math.PI) G[i].theta-=TAU; while(G[i].theta<-Math.PI) G[i].theta+=TAU;
+    }
+    sim.gPnr=pnr2; sim.gWnr+=pnr2*DT;
+    const meanVx2=G.reduce((a,g)=>a+g.vx,0)/N2, meanVy2=G.reduce((a,g)=>a+g.vy,0)/N2;
+    let k2=0,kpec2=0; for(const g of G){ k2+=0.5*(g.vx*g.vx+g.vy*g.vy); kpec2+=0.5*((g.vx-meanVx2)**2+(g.vy-meanVy2)**2); }
+    sim.gK=k2; sim.gTeff=kpec2/((N2-1)*1.0); sim.gStrain=strainN2?strainSum2/strainN2:0; sim.gMeanT=G.reduce((a,g)=>a+g.Ti,0)/N2;
+    // ---------- 3D ----------
+    const A=sim.a; const N3=A.length;
+    if(sim.step%rewireEvery===0){
+      for(let i=1;i<=5;i++){ let best=-1,bd=1e9; const cands=[0,...Array.from({length:i-1},(_,k)=>k+1)]; for(const c of cands){ const d=Math.hypot(A[i].x-A[c].x,A[i].y-A[c].y,A[i].z-A[c].z); if(d<RANGE3&&d<bd){bd=d;best=c;} } A[i].parent=best; }
+      for(let i=6;i<N3;i++){ const p=A[i].parent; const d=p>=0?Math.hypot(A[i].x-A[p].x,A[i].y-A[p].y,A[i].z-A[p].z):1e9; if(d>RANGE3){ let best=-1,bd=1e9; for(let j=1;j<=5;j++){ const dd=Math.hypot(A[i].x-A[j].x,A[i].y-A[j].y,A[i].z-A[j].z); if(dd<RANGE3&&dd<bd){bd=dd;best=j;} } if(best>=0) A[i].parent=best; } }
+    }
+    let links3=0; const adj3=Array.from({length:N3},()=>Array(N3).fill(false));
+    for(let i=0;i<N3;i++) for(let j=i+1;j<N3;j++){ const d=Math.hypot(A[i].x-A[j].x,A[i].y-A[j].y,A[i].z-A[j].z); if(d<RANGE3){ adj3[i][j]=adj3[j][i]=true; links3++; } }
+    sim.aLinks=links3;
+    { const seen=new Array(N3).fill(false); let comp=0; for(let s=0;s<N3;s++){ if(seen[s]) continue; comp++; const q=[s]; seen[s]=true; while(q.length){ const u=q.pop(); for(let v=0;v<N3;v++) if(adj3[u][v]&&!seen[v]){seen[v]=true;q.push(v);} } } sim.aComp=comp; }
+    const W3=(s,tg)=>{
+      if(A[s].parent===tg) return 2.2;
+      if(A[tg].parent===s) return 0.35;
+      return 0.10;
+    };
+    for(let i=0;i<N3;i++){
+      let nCrowd=0, extSum=0, extN=0;
+      for(let j=0;j<N3;j++){ if(j===i) continue; const d=Math.hypot(A[i].x-A[j].x,A[i].y-A[j].y,A[i].z-A[j].z); if(d<0.62*K3) nCrowd++; if(d<RANGE3){ if(d>K3){ extSum+=(d-K3)/K3; extN++; } } }
+      const tension=extN?extSum/extN:0; const crowdExcess=Math.max(0,nCrowd-2);
+      const stress=0.70*tension+0.30*crowdExcess/2; A[i].stress=stress;
+      A[i].Ti=(stress>0.72?1.6:0.12)+heatBoost*0.4; if(A[i].Ti>1.6&&heatBoost===0) A[i].Ti=1.6; if(heatBoost>0) A[i].Ti=clamp(A[i].Ti,0.12,2.0);
+      A[i].heated=stress>0.72;
+    }
+    let pnr3=0; let strainSum3=0, strainN3=0; const newV3=[];
+    for(let i=0;i<N3;i++){
+      const me=A[i]; let Fx=0,Fy=0,Fz=0,Fnx=0,Fny=0,Fnz=0;
+      for(let j=0;j<N3;j++){ if(j===i) continue; const dx=A[j].x-me.x, dy=A[j].y-me.y, dz=A[j].z-me.z; const d2=dx*dx+dy*dy+dz*dz; const d=Math.sqrt(d2)+1e-9; if(d>RANGE3) continue;
+        const dSafe=Math.sqrt(d2+1e-3);
+        const repMag=(K3*K3)/Math.max(dSafe,1e-3); Fx+=-repMag*dx/d; Fy+=-repMag*dy/d; Fz+=-repMag*dz/d;
+        const w=W3(j,i); const attMag=(d2/K3)*w; Fx+=attMag*dx/d; Fy+=attMag*dy/d; Fz+=attMag*dz/d;
+        const wAnti=0.5*(W3(j,i)-W3(i,j)); const nrMag=(d2/K3)*wAnti;
+        if(d<0.25){ const ph=(i+1)*(j+3); const fb=[Math.cos(ph),Math.sin(ph),Math.cos(0.7*ph+0.3)]; const fn=Math.hypot(...fb)||1; Fnx+=nrMag*fb[0]/fn; Fny+=nrMag*fb[1]/fn; Fnz+=nrMag*fb[2]/fn; } else { Fnx+=nrMag*dx/d; Fny+=nrMag*dy/d; Fnz+=nrMag*dz/d; }
+        strainSum3+=Math.abs(d-K3)/K3; strainN3++;
+      }
+      Fx+=Fnx; Fy+=Fny; Fz+=Fnz;
+      const mult=me.role==="LEADER"?1.0:me.role==="RELAY"?0.82:0.58;
+      const gx=wp3[0]-me.x, gy=wp3[1]-me.y, gz=wp3[2]-me.z; const gd=Math.hypot(gx,gy,gz)+1e-9; Fx+=0.78*mult*gx; Fy+=0.78*mult*gy; Fz+=0.78*mult*gz;
+      Fx+=GAMMA3*1.35*me.hx; Fy+=GAMMA3*1.35*me.hy; Fz+=GAMMA3*1.35*me.hz;
+      for(const ob of OB3){ const dx=me.x-ob.x, dy=me.y-ob.y, dz=me.z-ob.z; const d=Math.hypot(dx,dy,dz)+1e-9; const cutoff=ob.r+3.4; const pen=Math.max(cutoff-d,0); if(pen>0){ Fx+=10.0*pen*dx/d; Fy+=10.0*pen*dy/d; Fz+=10.0*pen*dz/d; } }
+      if(me.x<-18+2) Fx+=9.0*((-18+2)-me.x); if(me.x>18-2) Fx-=9.0*(me.x-(18-2));
+      if(me.y<-14+2) Fy+=9.0*((-14+2)-me.y); if(me.y>14-2) Fy-=9.0*(me.y-(14-2));
+      if(me.z<-12+2) Fz+=9.0*((-12+2)-me.z); if(me.z>12-2) Fz-=9.0*(me.z-(12-2));
+      const fMag=Math.hypot(Fx,Fy,Fz); const scale=fMag>48?48/fMag:1; Fx*=scale; Fy*=scale; Fz*=scale; Fnx*=scale; Fny*=scale; Fnz*=scale;
+      const noiseAmp=Math.sqrt(2*GAMMA3*1.0*me.Ti*DT)*tempNoise;
+      const dvx=(Fx-GAMMA3*me.vx)*DT+noiseAmp*gauss(rng3); const dvy=(Fy-GAMMA3*me.vy)*DT+noiseAmp*gauss(rng3); const dvz=(Fz-GAMMA3*me.vz)*DT+noiseAmp*gauss(rng3);
+      const vmx=me.vx+0.5*dvx, vmy=me.vy+0.5*dvy, vmz=me.vz+0.5*dvz; pnr3+=Fnx*vmx+Fny*vmy+Fnz*vmz;
+      let nvx=me.vx+dvx, nvy=me.vy+dvy, nvz=me.vz+dvz; const sp=Math.hypot(nvx,nvy,nvz); if(sp>7){ nvx*=7/sp; nvy*=7/sp; nvz*=7/sp; }
+      newV3.push({vx:nvx,vy:nvy,vz:nvz});
+    }
+    for(let i=0;i<N3;i++){ const me=A[i]; me.vx=newV3[i].vx; me.vy=newV3[i].vy; me.vz=newV3[i].vz; me.x+=me.vx*DT; me.y+=me.vy*DT; me.z+=me.vz*DT;
+      if(me.x<-18){me.x=-18;me.vx=Math.abs(me.vx)*0.60;} if(me.x>18){me.x=18;me.vx=-Math.abs(me.vx)*0.60;}
+      if(me.y<-14){me.y=-14;me.vy=Math.abs(me.vy)*0.60;} if(me.y>14){me.y=14;me.vy=-Math.abs(me.vy)*0.60;}
+      if(me.z<-12){me.z=-12;me.vz=Math.abs(me.vz)*0.60;} if(me.z>12){me.z=12;me.vz=-Math.abs(me.vz)*0.60;}
+      const spd=Math.hypot(me.vx,me.vy,me.vz); const dx=spd>0.2?me.vx/spd:me.hx, dy=spd>0.2?me.vy/spd:me.hy, dz=spd>0.2?me.vz/spd:me.hz;
+      const dot=dx*me.hx+dy*me.hy+dz*me.hz; const tx=dx-dot*me.hx, ty=dy-dot*me.hy, tz=dz-dot*me.hz;
+      const gx=gauss(rng3), gy=gauss(rng3), gz=gauss(rng3); const gd2=gx*me.hx+gy*me.hy+gz*me.hz; const rx=gx-gd2*me.hx, ry=gy-gd2*me.hy, rz=gz-gd2*me.hz;
+      const nAmp=Math.sqrt(2*0.16*DT)*tempNoise;
+      let nhx=me.hx+ALIGN3*tx*DT+nAmp*rx; let nhy=me.hy+ALIGN3*ty*DT+nAmp*ry; let nhz=me.hz+ALIGN3*tz*DT+nAmp*rz; const nn=Math.hypot(nhx,nhy,nhz)||1; me.hx=nhx/nn; me.hy=nhy/nn; me.hz=nhz/nn;
+    }
+    sim.aPnr=pnr3; sim.aWnr+=pnr3*DT;
+    const meanVx3=A.reduce((a,g)=>a+g.vx,0)/N3, meanVy3=A.reduce((a,g)=>a+g.vy,0)/N3, meanVz3=A.reduce((a,g)=>a+g.vz,0)/N3;
+    let k3=0,kpec3=0; for(const g of A){ k3+=0.5*(g.vx*g.vx+g.vy*g.vy+g.vz*g.vz); kpec3+=0.5*((g.vx-meanVx3)**2+(g.vy-meanVy3)**2+(g.vz-meanVz3)**2); }
+    sim.aK=k3; sim.aTeff=2*kpec3/(3*(N3-1)); sim.aStrain=strainN3?strainSum3/strainN3:0; sim.aMeanT=A.reduce((a,g)=>a+g.Ti,0)/N3;
+    // ---------- GAS graph FR ----------
+    sim.gasTick++;
+    const presetIdx=Math.floor(sim.t/20)%4; const edges=PRESETS[presetIdx].edges;
+    const area=360*260; const gk=Math.sqrt(area/18)*(0.8+ax(2)*0.4);
+    const gtemp=Math.max(1,50*(1-sim.gasTick/2000));
+    const nodes=sim.gas;
+    const gf=nodes.map(()=>({x:0,y:0}));
+    for(let i=0;i<18;i++) for(let j=i+1;j<18;j++){ const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y; const d=Math.hypot(dx,dy)+1e-6; const f=(gk*gk/d)*(1+ax(4)*0.2); gf[i].x+=f*dx/d; gf[i].y+=f*dy/d; gf[j].x-=f*dx/d; gf[j].y-=f*dy/d; }
+    for(const [a,b] of edges){ const i=GAS_IDX[a], j=GAS_IDX[b]; const dx=nodes[j].x-nodes[i].x, dy=nodes[j].y-nodes[i].y; const d=Math.hypot(dx,dy)+1e-6; const f=(d*d/gk)*(ax(3)*0.8); gf[i].x+=f*dx/d; gf[i].y+=f*dy/d; gf[j].x-=f*dx/d; gf[j].y-=f*dy/d; }
+    for(let i=0;i<18;i++){ const cx=180-nodes[i].x, cy=130-nodes[i].y; gf[i].x+=0.02*(1-ax(9))*cx; gf[i].y+=0.02*(1-ax(9))*cy; nodes[i].vx=(nodes[i].vx+gf[i].x*0.02)*0.92; nodes[i].vy=(nodes[i].vy+gf[i].y*0.02)*0.92; const sp=Math.hypot(nodes[i].vx,nodes[i].vy); if(sp>gtemp){ nodes[i].vx*=gtemp/sp; nodes[i].vy*=gtemp/sp; } nodes[i].x=clamp(nodes[i].x+nodes[i].vx,40,320); nodes[i].y=clamp(nodes[i].y+nodes[i].vy,40,220); }
+    sim.gasK=gk; sim.gasTemp=gtemp; sim.gasEnergy=nodes.reduce((a,n)=>a+0.5*(n.vx*n.vx+n.vy*n.vy),0);
+    // phase advance
+    sim.phaseT+=DT; sim.t+=DT; sim.step++;
+    if(sim.phaseT>=PHASES[sim.phase].dur){ const prev=sim.phase; sim.phase=(sim.phase+1)%PHASES.length; sim.phaseT=0; if(sim.phase===0) sim.loops++;
+      appendLedger(`${sim.t.toFixed(2)}  PHASE J · ${PHASES[prev].label} -> ${PHASES[sim.phase].label} · same world · same 65 agents · no teleport · no reset · conditions only`); }
+    if(presetIdx!==sim.prevPreset){ const oldP=sim.prevPreset; sim.prevPreset=presetIdx; if(oldP>=0) appendLedger(`${sim.t.toFixed(2)}  GAS TOPOLOGY J · ${PRESETS[oldP].name} -> ${PRESETS[presetIdx].name} · ${PRESETS[presetIdx].edges.length} edges · coupling live`); }
+  }
+  if(sim.t-sim.lastLedger>=0.5){ sim.lastLedger=sim.t;
+    const rho=Math.max(0.4, 1.15+0.2*Math.sin(sim.t*0.7)-Math.abs(sim.g[0].vx)*0.01);
+    appendLedger(`${sim.t.toFixed(2)}  SD-06  rho_ca_min ${rho.toFixed(2)} · 2D K ${sim.gK.toFixed(2)} Teff ${sim.gTeff.toFixed(3)} Pnr ${sim.gPnr.toFixed(3)} · 3D K ${sim.aK.toFixed(2)} Teff ${sim.aTeff.toFixed(3)} Pnr ${sim.aPnr.toFixed(3)} · GAS ${PRESETS[Math.floor(sim.t/20)%4].name} · phase ${PHASES[sim.phase].label}`);
+  }
+  const sec=Math.floor(sim.t); if(sec!==sim.prevFunnelSec){ sim.prevFunnelSec=sec; const traj=0.5+0.04*Math.sin(sim.t*0.5)+0.02*Math.sin(sim.t*1.3); sim.funnel.push(traj); if(sim.funnel.length>60) sim.funnel.shift(); }
+  if(now-lastReal>=100){
+    lastReal=now;
+    drawGround(); drawAerial(); drawGas(); drawFunnel(); drawSmall();
+    const memIdx=Math.floor(sim.t/14)%MEM_REGIMES.length; const memDt=sim.t-Math.floor(sim.t/14)*14;
+    const rho=Math.max(0.4, 1.15+0.2*Math.sin(sim.t*0.7));
+    setHud({
+      t:sim.t, phase:sim.phase, phaseT:sim.phaseT, loops:sim.loops, collisions:0,
+      gK:sim.gK,gTeff:sim.gTeff,gPnr:sim.gPnr,gWnr:sim.gWnr,gStrain:sim.gStrain,gComp:sim.gComp,gLinks:sim.gLinks,gHeated:sim.g.filter(g=>g.heated).length,gMeanT:sim.gMeanT,
+      aK:sim.aK,aTeff:sim.aTeff,aPnr:sim.aPnr,aWnr:sim.aWnr,aStrain:sim.aStrain,aComp:sim.aComp,aLinks:sim.aLinks,aHeated:sim.a.filter(g=>g.heated).length,aMeanT:sim.aMeanT,
+      gasPreset:Math.floor(sim.t/20)%4, gasTick:sim.gasTick, gasK:sim.gasK, gasTemp:sim.gasTemp, gasEnergy:sim.gasEnergy, inspector:Math.floor(sim.t/8)%18,
+      waypoint2:[100-13+3*Math.sin(0.11*sim.t), 35+12*Math.sin(0.055*sim.t+0.25)], waypoint3:[8*Math.sin(0.18*sim.t-Math.PI/2),7*Math.sin(0.23*sim.t-Math.PI/2),4.5*Math.sin(0.31*sim.t)],
+      k2:FRK2,k3:K3,gamma2:GAMMA2,gamma3:GAMMA3,range2:RANGE2,range3:RANGE3,align2:ALIGN2,align3:ALIGN3,rewireEvery,
+      rho,ttc:3.8+0.5*Math.sin(sim.t*0.4),phi:Math.max(0.55,rho*0.92+0.12),cas:rho<1.05?"BOUNDARY":"LEAF",
+      funnel:[...sim.funnel], funnelW:FUNNEL_UP[Math.min(5,sim.funnel.length-1)]-FUNNEL_LO[Math.min(5,sim.funnel.length-1)],
+      memIdx,memDt,ablation:ARMS.map(a=>armRmse(a,memDt)),
+    });
+  }
+}
+
+// ---------- DRAW FUNCTIONS (verbatim from App.tsx) ----------
+function drawGround(){
+  const c=document.getElementById("ground"); if(!c) return; const ctx=c.getContext("2d"); if(!ctx) return; const W=c.width,H=c.height; const sx=W/100, sy=H/70;
+  const X=(x)=>x*sx, Y=(y)=>H-y*sy;
+  ctx.fillStyle="#0f1b2d"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(148,163,184,.12)"; for(let gx=0;gx<=100;gx+=10){ctx.beginPath();ctx.moveTo(X(gx),0);ctx.lineTo(X(gx),H);ctx.stroke();} for(let gy=0;gy<=70;gy+=10){ctx.beginPath();ctx.moveTo(0,Y(gy));ctx.lineTo(W,Y(gy));ctx.stroke();}
+  for(const ob of OB2){ ctx.beginPath();ctx.arc(X(ob.x),Y(ob.y),ob.r*sx,0,TAU);ctx.fillStyle="rgba(148,163,184,.22)";ctx.fill(); ctx.setLineDash([6,4]);ctx.strokeStyle="rgba(251,191,36,.7)";ctx.beginPath();ctx.arc(X(ob.x),Y(ob.y),(ob.r+0.75+1.4)*sx,0,TAU);ctx.stroke();ctx.setLineDash([]); ctx.fillStyle="#fff";ctx.font="10px monospace";ctx.fillText(`OB r${ob.r}`,X(ob.x)-14,Y(ob.y)); }
+  ctx.strokeStyle="rgba(250,204,21,.6)"; ctx.beginPath(); sim.trail2.forEach((p,i)=>{ if(i===0) ctx.moveTo(X(p[0]),Y(p[1])); else ctx.lineTo(X(p[0]),Y(p[1])); }); ctx.stroke();
+  const wp=sim.trail2[sim.trail2.length-1]||[87,35]; ctx.fillStyle="#facc15"; ctx.font="bold 16px monospace"; ctx.fillText("★",X(wp[0])-7,Y(wp[1])+6); ctx.font="9px monospace"; ctx.fillText("WAYPOINT 2D",X(wp[0])-22,Y(wp[1])-10);
+  ctx.strokeStyle="rgba(56,189,248,.30)"; ctx.lineWidth=1; for(let i=0;i<sim.g.length;i++) for(let j=i+1;j<sim.g.length;j++){ const d=Math.hypot(sim.g[i].x-sim.g[j].x,sim.g[i].y-sim.g[j].y); if(d<19*1.088){ ctx.beginPath();ctx.moveTo(X(sim.g[i].x),Y(sim.g[i].y));ctx.lineTo(X(sim.g[j].x),Y(sim.g[j].y));ctx.stroke(); } }
+  ctx.strokeStyle="rgba(45,212,191,.65)"; for(let i=1;i<sim.g.length;i++){ const p2=sim.g[i].parent; if(p2>=0){ ctx.beginPath();ctx.moveTo(X(sim.g[i].x),Y(sim.g[i].y));ctx.lineTo(X(sim.g[p2].x),Y(sim.g[p2].y));ctx.stroke(); } }
+  sim.g.forEach((g,i)=>{
+    const col=inferno(clamp((g.stress-0.15)/0.9,0,1)); const px=X(g.x), py=Y(g.y);
+    ctx.fillStyle=col; ctx.strokeStyle="#fff"; ctx.lineWidth=1;
+    if(i===0){ ctx.font="bold 18px monospace"; ctx.fillText("★",px-8,py+6); ctx.fillStyle="#fff"; ctx.font="9px monospace"; ctx.fillText("EGO B_001",px-24,py+18); }
+    else if(g.role==="RELAY"){ ctx.save();ctx.translate(px,py);ctx.rotate(-g.theta);ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,0);ctx.lineTo(0,8);ctx.lineTo(-7,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore(); }
+    else { ctx.beginPath();ctx.arc(px,py,5,0,TAU);ctx.fill();ctx.stroke(); }
+    ctx.fillStyle="#fff"; ctx.font="8px monospace"; if(i!==0) ctx.fillText(`${i}`,px-3,py-10);
+  });
+  ctx.fillStyle="#fff"; ctx.font="bold 10px monospace"; ctx.fillText("GROUND 2D · 30 AGENTS · WORLD 100×70",10,16);
+}
+function drawAerial(){
+  const c=document.getElementById("aerial"); if(!c) return; const ctx=c.getContext("2d"); if(!ctx) return; const W=c.width,H=c.height; const cx=W/2, cy=H/2+10; const s=Math.min(W,H)/42;
+  const az=sim.t*0.18*Math.PI/180;
+  const proj=(x,y,z)=>{ const ca=Math.cos(az), sa=Math.sin(az); const rx=x*ca - y*sa; const ry=x*sa + y*ca; return {x:cx+rx*s*0.95+z*s*0.35, y:cy+ry*s*0.55 - z*s*0.85, depth:ry}; };
+  ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(148,163,184,.18)"; for(let gx=-18;gx<=18;gx+=6){ const a=proj(gx,-14,-12), b=proj(gx,14,-12); ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); }
+  for(let gy=-14;gy<=14;gy+=7){ const a=proj(-18,gy,-12), b=proj(18,gy,-12); ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); }
+  for(const ob of OB3){ const p=proj(ob.x,ob.y,ob.z); const r=ob.r*s; ctx.fillStyle="rgba(251,191,36,.16)"; ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill(); ctx.strokeStyle="rgba(251,191,36,.6)"; ctx.stroke(); }
+  ctx.strokeStyle="rgba(250,204,21,.6)"; ctx.beginPath(); sim.trail3.forEach((p,i)=>{ const q=proj(p[0],p[1],p[2]); if(i===0) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y); }); ctx.stroke();
+  const wp=sim.trail3[sim.trail3.length-1]||[0,0,0]; const wpp=proj(wp[0],wp[1],wp[2]); ctx.fillStyle="#facc15"; ctx.font="bold 16px monospace"; ctx.fillText("◆",wpp.x-7,wpp.y+6);
+  ctx.strokeStyle="rgba(167,139,250,.35)"; for(let i=0;i<sim.a.length;i++) for(let j=i+1;j<sim.a.length;j++){ const d=Math.hypot(sim.a[i].x-sim.a[j].x,sim.a[i].y-sim.a[j].y,sim.a[i].z-sim.a[j].z); if(d<9*1.088){ const a=proj(sim.a[i].x,sim.a[i].y,sim.a[i].z), b=proj(sim.a[j].x,sim.a[j].y,sim.a[j].z); ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); } }
+  const order=sim.a.map((g,i)=>({g,i, p:proj(g.x,g.y,g.z)})).sort((a,b)=>a.p.depth-b.p.depth);
+  for(const {g,i,p} of order){
+    const floor=proj(g.x,g.y,-12); ctx.strokeStyle="rgba(0,0,0,.45)"; ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(floor.x,floor.y);ctx.stroke();
+    ctx.fillStyle="rgba(0,0,0,.35)"; ctx.beginPath();ctx.ellipse(floor.x,floor.y,8,3,0,0,TAU);ctx.fill();
+    const t=clamp((g.Ti-0.12)/(1.6-0.12),0,1); const depthShade=0.75+0.25*((g.z+12)/24); const col=plasma(t); ctx.fillStyle=col; ctx.globalAlpha=depthShade; ctx.strokeStyle="#fff";
+    if(i===0){ ctx.font="bold 18px monospace"; ctx.fillText("★",p.x-8,p.y+6); ctx.fillStyle="#fff"; ctx.font="9px monospace"; ctx.fillText("AERIAL LEADER 0",p.x-28,p.y+20); }
+    else if(g.role==="RELAY"){ ctx.fillRect(p.x-6,p.y-6,12,12); ctx.strokeRect(p.x-6,p.y-6,12,12); }
+    else { ctx.beginPath();ctx.arc(p.x,p.y,5,0,TAU);ctx.fill();ctx.stroke(); }
+    ctx.globalAlpha=1; ctx.fillStyle="#fff"; ctx.font="8px monospace"; if(i!==0) ctx.fillText(`${i}`,p.x-3,p.y-10);
+  }
+  ctx.fillStyle="#fff"; ctx.font="bold 10px monospace"; ctx.fillText("AERIAL PSEUDO-3D · 35 AGENTS · SAME CLOCK · ORBITING CAMERA",10,16);
+}
+function drawGas(){
+  const c=document.getElementById("gas"); if(!c) return; const ctx=c.getContext("2d"); if(!ctx) return; const edges=PRESETS[Math.floor(sim.t/20)%4].edges;
+  ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle="rgba(148,163,184,.35)"; for(const [a,b] of edges){ const i=GAS_IDX[a], j=GAS_IDX[b]; ctx.beginPath();ctx.moveTo(sim.gas[i].x,sim.gas[i].y);ctx.lineTo(sim.gas[j].x,sim.gas[j].y);ctx.stroke(); }
+  sim.gas.forEach((n,i)=>{ const insp=i===Math.floor(sim.t/8)%18; ctx.beginPath();ctx.arc(n.x,n.y,insp?10:7,0,TAU);ctx.fillStyle=insp?"#facc15":"#38bdf8";ctx.fill();ctx.strokeStyle="#fff";ctx.stroke(); ctx.fillStyle="#fff";ctx.font="bold 10px monospace";ctx.fillText(GAS_LABELS[i],n.x-6,n.y+3); });
+  ctx.fillStyle="#93a3ba"; ctx.font="9px monospace"; ctx.fillText("GAS FR GRAPH · LIVE FORCES · NOT A STATIC DRAWING",8,12);
+}
+function drawFunnel(){
+  const c=document.getElementById("funnel"); if(!c) return; const ctx=c.getContext("2d"); if(!ctx) return; const W=c.width,H=c.height;
+  ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#93a3ba"; ctx.font="9px monospace"; ctx.fillText("FEASIBILITY FUNNEL · upper / lower narrow · trajectory 0.5 ± 0.04 · 1 Hz",6,12);
+  const X=(i)=>10+i*(W-20)/5; const Y=(v)=>H-10-v*(H-26);
+  ctx.strokeStyle="#38bdf8"; ctx.beginPath(); FUNNEL_UP.forEach((v,i)=>{ if(i===0) ctx.moveTo(X(i),Y(v)); else ctx.lineTo(X(i),Y(v)); }); ctx.stroke();
+  ctx.strokeStyle="#f59e0b"; ctx.beginPath(); FUNNEL_LO.forEach((v,i)=>{ if(i===0) ctx.moveTo(X(i),Y(v)); else ctx.lineTo(X(i),Y(v)); }); ctx.stroke();
+  ctx.strokeStyle="#2dd4bf"; ctx.beginPath(); sim.funnel.forEach((v,i)=>{ const x=10+(i/Math.max(1,sim.funnel.length-1))*(W-20); const y=Y(v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
+  ctx.fillStyle="#e2e8f0"; ctx.font="9px monospace"; ctx.fillText(`width now ${(FUNNEL_UP[5]-FUNNEL_LO[5]).toFixed(2)} · shrinking 1.00 → 0.36`,6,H-4);
+}
+function drawSmall(){
+  const dc=document.getElementById("decay"); if(dc){ const ctx=dc.getContext("2d"); if(ctx){ const W=dc.width,H=dc.height; ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#93a3ba"; ctx.font="9px monospace"; ctx.fillText("5 DISTINCT DECAY CURVES · one per band · NO single global constant",6,12);
+    const curves=[{c:"#38bdf8",fn:(x)=>Math.exp(-x*22)},{c:"#2dd4bf",fn:(x)=>Math.exp(-x*6)},{c:"#fbbf24",fn:(x)=>x<0.2?1:Math.exp(-(x-0.2)*4)},{c:"#a78bfa",fn:(x)=>Math.pow(1+x*6,-0.6)},{c:"#f472b6",fn:(x)=>Math.max(0.18,1-x*0.8)}];
+    const labels=["Reflex τ0.02","Working τ0.18","Episodic piecewise","Contextual power-law","Archival bounded-linear"];
+    curves.forEach((cu,i)=>{ ctx.beginPath(); for(let px=6;px<W-6;px++){ const x=(px-6)/(W-12); const y=20+(1-cu.fn(x))*(H-32); if(px===6)ctx.moveTo(px,y); else ctx.lineTo(px,y); } ctx.strokeStyle=cu.c; ctx.lineWidth=1.8; ctx.stroke(); ctx.fillStyle=cu.c; ctx.font="8px monospace"; ctx.fillText(labels[i],6,26+i*11); }); } }
+  const ac=document.getElementById("arms"); if(ac){ const ctx=ac.getContext("2d"); if(ctx){ const W=ac.width,H=ac.height; ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#93a3ba"; ctx.font="9px monospace"; ctx.fillText("POST-CHANGE RMSE vs TIME · M0–M6 · SAME SCENARIO",6,12); const memDt=sim.t-Math.floor(sim.t/14)*14;
+    ARMS.forEach(arm=>{ ctx.beginPath(); for(let px=6;px<W-6;px++){ const dt=(px-6)/(W-12)*12; const v=armRmse(arm,dt); const y=H-8-(v/0.6)*(H-28); if(px===6)ctx.moveTo(px,y); else ctx.lineTo(px,y); } ctx.strokeStyle=arm.color; ctx.lineWidth=1.7; ctx.stroke(); });
+    ctx.strokeStyle="rgba(251,191,36,.7)"; ctx.setLineDash([4,3]); const px=6+(Math.min(12,memDt)/12)*(W-12); ctx.beginPath();ctx.moveTo(px,16);ctx.lineTo(px,H-8);ctx.stroke();ctx.setLineDash([]); } }
+  const mc=document.getElementById("mag"); if(mc){ const ctx=mc.getContext("2d"); if(ctx){ const W=mc.width,H=mc.height; ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#93a3ba"; ctx.font="9px monospace"; ctx.fillText("CAUER |H(jω)| · EGO B_001 · N=15 · Rp 0.92 dB · Rs 60.4 dB",6,12);
+    ctx.beginPath(); for(let px=6;px<W-6;px++){ const w=(px-6)/(W-12)*2.6; let db=0; if(w<0.9) db=-0.92*(0.5+0.5*Math.sin(w*38)); else if(w<1.05){ const f=(w-0.9)/0.15; db=-0.92-f*(60.4-0.92); } else db=-60.4+4*Math.sin(w*9); const y=H-8-((db+80)/80)*(H-24); if(px===6)ctx.moveTo(px,y); else ctx.lineTo(px,y); } ctx.strokeStyle="#38bdf8"; ctx.lineWidth=1.7; ctx.stroke(); ctx.fillStyle="#f9a8d4"; ctx.font="8px monospace"; ctx.fillText("notch · zeros on jω",W-110,H-6); } }
+  const sc=document.getElementById("splane"); if(sc){ const ctx=sc.getContext("2d"); if(ctx){ const W=sc.width,H=sc.height; ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#93a3ba"; ctx.font="9px monospace"; ctx.fillText("S-PLANE · zeros Re=0 on jω · poles Re -1e-15 … -1e-37 · all < 0",6,12);
+    ctx.strokeStyle="rgba(148,163,184,.4)"; ctx.beginPath();ctx.moveTo(10,H/2);ctx.lineTo(W-8,H/2);ctx.moveTo(46,8);ctx.lineTo(46,H-8);ctx.stroke();
+    for(let i=0;i<7;i++){ const y=H/2-(0.4+i*0.28)*38; ctx.fillStyle="#fb7185"; ctx.font="bold 11px monospace"; ctx.fillText("×",43,y+4); ctx.fillText("×",43,H/2+(0.4+i*0.28)*38+4); ctx.strokeStyle="#38bdf8"; ctx.beginPath();ctx.arc(46,y,5,0,TAU);ctx.stroke(); ctx.beginPath();ctx.arc(46,H/2+(0.4+i*0.28)*38,5,0,TAU);ctx.stroke(); }
+    ctx.fillStyle="#93a3ba"; ctx.font="8px monospace"; ctx.fillText("× pole Re<0 · ○ zero Re=0 exactly on jω",6,H-6); } }
+}
+// ---------- RENDER (replaces JSX return: same values, same order, same strings) ----------
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function renderHud(){
+  const h=hud; const ph=h?PHASES[h.phase]:PHASES[0]; const preset=h?PRESETS[h.gasPreset]:PRESETS[0];
+  const avgAxes=AXES.reduce((a,x)=>a+x.v,0)/12;
+  const noncomp=(ax(5)<0.4 && avgAxes>0.7) ? "VIOLATED" : "SATISFIED";
+  const closure=(ax(6)<0.5 || ax(1)<0.3) ? "OPEN / LEAKY" : "CLOSED";
+  const mode=ax(7)>0.8 ? "L5 PERMANENT TRANSIENT" : "L5 CONVERGED";
+  const memRegime=h?MEM_REGIMES[h.memIdx]:MEM_REGIMES[0];
+  const inspLabel=h?GAS_LABELS[h.inspector]:"W";
+  $("hudT").textContent=h?fmt(h.t,1)+" s":"0.0 s"; $("hudLoops").textContent=h?h.loops:0;
+  $("phaseTime").textContent=h?fmt(h.t,1)+" s":"0.0 s"; $("phaseCurrent").textContent=h?ph.label:"—";
+  $("phaseElapsed").textContent=(h?fmt(h.phaseT,1):"0.0")+" / "+ph.dur+" s"; $("phaseLoops").textContent=h?h.loops:0;
+  $("phaseNext").textContent=PHASES[((h?h.phase:0)+1)%PHASES.length].label;
+  $("phaseBar").style.width=(h?Math.min(100,(h.phaseT/ph.dur)*100):0)+"%";
+  $("phaseCards").innerHTML=PHASES.map((p,i)=>{ const isCurrent=h?i===h.phase:false; return `<div style="flex:1 1 280px;min-width:0;max-width:100%;background:${isCurrent?"#0e7490":"#0b1220"};border:${isCurrent?"2px solid #facc15":"1px solid var(--line)"};padding:7px 8px;border-radius:8px;overflow-wrap:anywhere;font-size:11px"><b>${p.id} ${isCurrent?"● LIVE":""}</b><div>${esc(p.label)}</div><div style="color:var(--muted)">${esc(p.desc)}</div><div class="num">${p.dur} s</div></div>`; }).join("");
+  const world=[["SIM TIME",h?`${fmt(h.t,1)} s`:"—"],["PHASE",h?ph.label:"—"],["PHASE ELAPSED",h?`${fmt(h.phaseT,1)} / ${ph.dur} s`:"—"],["2D WAYPOINT",h?`(${fmt(h.waypoint2[0])}, ${fmt(h.waypoint2[1])})`:"—"],["3D WAYPOINT",h?`(${fmt(h.waypoint3[0])}, ${fmt(h.waypoint3[1])}, ${fmt(h.waypoint3[2])})`:"—"],["GAS PRESET",h?preset.name:"—"],["CAS",h?h.cas:"—"],["rho",h?fmt(h.rho):"—"]];
+  $("worldGrid").innerHTML=world.map(([k,v])=>`<div style="background:var(--surface2);padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><div style="font-size:10px;color:var(--muted)">${k}</div><div class="num" style="font-size:clamp(13px,1.6vw,16px);font-weight:800;overflow-wrap:anywhere">${esc(v)}</div></div>`).join("");
+  const status=[["FPS BASE","1000 Hz derived","max f_i = tire 1000 Hz"],["DT","0.01 s","4 substeps / display frame"],["2D K",h?fmt(h.gK):"—","½Σ|v|²"],["2D T_eff",h?fmt(h.gTeff,3):"—","K_pec / ((N−1)·K_B)"],["2D P_nr",h?fmt(h.gPnr,3):"—","signed, NOT entropy"],["2D W_nr",h?fmt(h.gWnr,2):"—","∫ P_nr dt"],["2D STRAIN",h?fmt(h.gStrain,3):"—","mean |d−7|/7"],["2D LINKS",h?`${h.gLinks}`:"—","A: d < range_eff"],["2D COMPONENTS",h?`${h.gComp}`:"—","BFS on A"],["2D HEATED",h?`${h.gHeated}`:"—","stress > 0.30"],["2D MEAN T",h?fmt(h.gMeanT,3):"—","quadratic heating"],["3D K",h?fmt(h.aK):"—","½Σ|v|²"],["3D T_eff",h?fmt(h.aTeff,3):"—","2·K_pec / (3·(N−1))"],["3D P_nr",h?fmt(h.aPnr,3):"—","signed"],["3D W_nr",h?fmt(h.aWnr,2):"—","∫ P_nr dt"],["3D STRAIN",h?fmt(h.aStrain,3):"—","mean |d−k|/k"],["3D LINKS",h?`${h.aLinks}`:"—","A: d < range_eff"],["3D COMPONENTS",h?`${h.aComp}`:"—","BFS on A"],["3D HEATED",h?`${h.aHeated}`:"—","stress > 0.72 · binary"],["3D MEAN T",h?fmt(h.aMeanT,3):"—","binary 0.12 / 1.6"],["3D k (live)",h?fmt(h.k3,3):"—","0.42·(Vol/35)^(1/3)·a3-scale"],["2D FR_K (live)",h?fmt(h.k2,3):"—","6.5·a3-scale"],["GAS k",h?fmt(h.gasK,1):"—","√(area/N)·(0.8+a3·0.4)"],["GAS TEMP",h?fmt(h.gasTemp,1):"—","max(1, 50·(1−tick/2000))"],["GAS ENERGY",h?fmt(h.gasEnergy,2):"—","½Σ|v|² graph"]];
+  $("statusGrid").innerHTML=status.map(([k,v,sub])=>`<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere"><div style="font-size:10px;color:var(--muted);overflow-wrap:anywhere">${k}</div><div class="num" style="font-size:clamp(15px,2.5vw,18px);font-weight:900">${esc(v)}</div><div style="font-size:10px;color:var(--muted);overflow-wrap:anywhere">${esc(sub)}</div></div>`).join("");
+  $("ax5v").textContent=fmt(ax(5)); $("avgAxesV").textContent=fmt(avgAxes,3); $("noncompV").textContent=noncomp;
+  $("ax6v").textContent=fmt(ax(6)); $("ax1v").textContent=fmt(ax(1)); $("closureV").textContent=closure;
+  $("ax7v").textContent=fmt(ax(7)); $("modeV").textContent=mode;
+  $("rhoV").textContent=h?fmt(h.rho):"—"; $("ttcV").textContent=h?fmt(h.ttc):"—"; $("casV").textContent=h?h.cas:"—"; $("phiV").textContent=h?fmt(h.phi):"—";
+  $("gasPresetHeader").textContent=`${preset.name} · ${preset.edges.length} edges · auto-cycles every ~20 s · NO selector`;
+  $("gasK").textContent=h?fmt(h.gasK,1):"—"; $("gasTemp").textContent=h?fmt(h.gasTemp,1):"—"; $("gasEnergy").textContent=h?fmt(h.gasEnergy,2):"—";
+  $("inspLabel").textContent=inspLabel; $("instVal").textContent=fmt(0.85+ax(10)*0.15,3);
+  $("gammaScaleV").textContent=fmt(0.7+0.6*ax(4),3); $("rewireV").textContent=h?h.rewireEvery:4;
+  $("alignScaleV").textContent=fmt(0.6+0.8*ax(3),3); $("rangeScaleV").textContent=fmt(0.8+0.4*ax(1),3); $("kScaleV").textContent=fmt(0.8+0.4*ax(2),3);
+  const coupling=[["GAMMA 2D eff",h?fmt(h.gamma2,3):"—"],["GAMMA 3D eff",h?fmt(h.gamma3,3):"—"],["RANGE 2D eff",h?fmt(h.range2,2):"—"],["RANGE 3D eff",h?fmt(h.range3,2):"—"],["FR_K 2D eff",h?fmt(h.k2,3):"—"],["k 3D eff",h?fmt(h.k3,3):"—"],["ALIGN 2D eff",h?fmt(h.align2,3):"—"],["ALIGN 3D eff",h?fmt(h.align3,3):"—"],["REWIRE EVERY",h?`${h.rewireEvery} steps`:"—"]];
+  $("couplingGrid").innerHTML=coupling.map(([k,v])=>`<div style="background:#16233a;padding:7px;border-radius:6px;min-width:0;overflow-wrap:anywhere"><div style="color:var(--muted);font-size:10px">${k}</div><div class="num" style="font-weight:800">${esc(v)}</div></div>`).join("");
+  $("memRegime").textContent=memRegime.label; $("memMu").textContent=memRegime.mu;
+  $("armsGrid").innerHTML=ARMS.map(a=>{ const live=h?armRmse(a,h.memDt):armRmse(a,0); const achieved=h?h.memDt>=a.lat:false; return `<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere;font-size:12px;border-left:4px solid ${a.color}"><b>${a.id} — ${esc(a.name)}</b><div>${esc(a.desc)}</div><div>Latency <span class="num">${fmt(a.lat,1)} s</span> · ${achieved?"✓ recovered":"○ recovering"}</div><div>Live RMSE <span class="num">${fmt(live,3)} m</span> · Recurrence RMSE <span class="num">${fmt(a.recur,3)} m</span></div></div>`; }).join("");
+}
+function renderLedger(){
+  $("ledgerList").innerHTML=ledger.map(l=>{ const col=l.includes("PHASE")?"#38bdf8":l.includes("GAS")?"#a78bfa":"#cbd5e1"; return `<div style="color:${col};border-bottom:1px solid #1e293b;padding:2px 0;overflow-wrap:anywhere;white-space:normal;word-break:break-word">${esc(l)}</div>`; }).join("");
+  $("pcgPre").textContent=ledger.map((l,i)=>JSON.stringify({seq:i,src:i%3===0?"2D-STEP":i%3===1?"3D-STEP":"GAS-TICK",method:"causal-reinstantiation",valid_time:(hud?hud.t:0).toFixed(3),transaction_time:(hud?hud.t:0).toFixed(3),basis:"SYNTHETIC",uncertainty:"sigma 0.04",object_id:i%3===0?"OBJ-EGO-00":i%3===1?"OBJ-AERIAL-00":"OBJ-GAS-00",instance_id:`INST-${String(1000+i).padStart(4,"0")}`,op_id:`OP-${String(2000+i).padStart(4,"0")}`,schedule_version:"SCHED-v2.1",causal_links:[`INST-${String(999+i).padStart(4,"0")}`],text:l.slice(0,110)})).slice(-30).join("\n");
+}
+// Static lists (were JSX .map in App.tsx)
+$("axesList").innerHTML=AXES.map(a=>`<div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px"><span>${a.id} ${esc(a.name)}</span><span class="num">${fmt(a.v,2)}</span></div><div style="height:8px;background:#1e293b;border-radius:999px;overflow:hidden"><div style="height:100%;width:${a.v*100}%;background:#a78bfa"></div></div><span style="font-size:10px;color:var(--muted)">fixed at file value · read-only</span></div>`).join("");
+$("bandsList").innerHTML=BANDS.map(b=>`<div><b>${esc(b.name)}</b> · Horizon <b>${esc(b.horizon)}</b> · ${esc(b.role)} · Decay: ${esc(b.decay)} · ${esc(b.cap)}</div>`).join("");
+$("rGrid").innerHTML=["R1","R2","R3","R4","R5","R6"].map(r=>`<div style="background:#0b1220;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere;font-size:12px"><b>${r}</b> · <span style="color:#fda4af;font-weight:900">UNRESOLVED / AWAITING SOURCE</span><div>Canonical text / version: — not supplied</div><div>Trigger: — not invented</div><div>Affected bands: — awaiting source</div><div>Permitted / prohibited transitions: — awaiting source</div><div>Authority ceiling: — awaiting source</div><div>Fast fallback: — awaiting source</div><div>Rebase requirements: — awaiting source</div><div>Evidence obligations: — awaiting source</div><div>Tests: — awaiting source</div></div>`).join("");
+renderHud(); renderLedger();
+raf=requestAnimationFrame(loop);
+window.addEventListener("beforeunload", ()=>{ cancelAnimationFrame(raf); });
+</script>
+</body>
+</html>

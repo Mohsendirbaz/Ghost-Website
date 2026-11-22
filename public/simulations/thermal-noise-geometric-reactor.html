@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thermal Noise Vibration Simulation with Geometric Reactor</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#050608;height:100%}
+  #root{box-sizing:border-box;padding-top:var(--safe-area-inset-top);width:100%;height:100dvh;background:#050608;position:relative;overflow-x:clip;overflow-y:hidden}
+  #canvas{width:100%;height:100%;display:block;background:#050608}
+  #autorun{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:13px 24px;border-radius:999px;border:1px solid rgba(140,220,255,0.45);background:rgba(8,16,22,0.78);color:#eaf8ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:0.22em;cursor:pointer;box-shadow:0 10px 36px rgba(0,0,0,0.55),0 0 24px rgba(80,200,255,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #dot{width:9px;height:9px;border-radius:50%;background:#ffb454;box-shadow:0 0 10px #ffb454;display:inline-block;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="root" data-safe-area-inset-root>
+  <canvas id="canvas" aria-label="Thermal noise vibration simulation with geometric reactor"></canvas>
+  <button id="autorun" type="button" aria-pressed="false"><span id="dot" aria-hidden="true"></span>AUTORUN</button>
+</div>
+<script>
+"use strict";
+// ---- Direct 1:1 migration from App.tsx ----
+// React refs -> plain module variables. useState(running) -> `running`.
+// useEffect rAF loop -> plain requestAnimationFrame loop. JSX styles -> CSS above.
+// No logic removed, reordered, or simplified. All constants, formulas, and draw calls preserved.
+
+const KB = 1.380649e-23;
+const PLANCK_H = 6.62607015e-34;
+const COLS = 14;
+const ROWS = 7;
+const ELECTRONS = 40;
+
+function smoothstep(t) {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
+
+const KEYS = [
+  [0, 50],
+  [4, 290],
+  [5.5, 290],
+  [12, 1000],
+  [13, 1000],
+  [18, 290],
+  [19.5, 290],
+  [23, 50],
+  [24, 50],
+];
+
+function temperatureAt(elapsed) {
+  const t = ((elapsed % 24) + 24) % 24;
+  for (let i = 0; i < KEYS.length - 1; i++) {
+    const [t0, v0] = KEYS[i];
+    const [t1, v1] = KEYS[i + 1];
+    if (t >= t0 && t <= t1) {
+      if (v0 === v1) return { T: v0, holding290: v0 === 290 };
+      const k = smoothstep((t - t0) / (t1 - t0));
+      const T = v0 + (v1 - v0) * k;
+      return { T, holding290: false };
+    }
+  }
+  return { T: 50, holding290: false };
+}
+
+function fSurface(Tr, Pr) {
+  const p = Math.max(0.08, Pr);
+  return (
+    3.2 +
+    0.9 * (Tr - 1) * (Tr - 1) -
+    0.45 * Math.log(p) +
+    0.25 * Math.sin(2.2 * Tr) * Math.exp(-1.5 * (p - 0.8) * (p - 0.8)) -
+    0.8 * Math.tanh(4 * (Tr - 1)) -
+    2.0 * Math.tanh(5 * (p - 1))
+  );
+}
+function gradF(Tr, Pr) {
+  const h = 0.004;
+  const fx = (fSurface(Tr + h, Pr) - fSurface(Tr - h, Pr)) / (2 * h);
+  const fy = (fSurface(Tr, Pr + h) - fSurface(Tr, Pr - h)) / (2 * h);
+  return [fx, fy];
+}
+function hessF(Tr, Pr) {
+  const h = 0.01;
+  const fxx = (fSurface(Tr + h, Pr) - 2 * fSurface(Tr, Pr) + fSurface(Tr - h, Pr)) / (h * h);
+  const fyy = (fSurface(Tr, Pr + h) - 2 * fSurface(Tr, Pr) + fSurface(Tr, Pr - h)) / (h * h);
+  const fxy =
+    (fSurface(Tr + h, Pr + h) -
+      fSurface(Tr + h, Pr - h) -
+      fSurface(Tr - h, Pr + h) +
+      fSurface(Tr - h, Pr - h)) /
+    (4 * h * h);
+  return [fxx, fxy, fyy];
+}
+function prSat(Tr, omega) {
+  return Math.exp(5.2 - 3.6 / (Tr + 0.22) + omega);
+}
+function dPrSat(Tr, omega) {
+  return prSat(Tr, omega) * (3.6 / ((Tr + 0.22) * (Tr + 0.22)));
+}
+function jAtom(Tr, Pr) {
+  return Math.max(0, 0.85 * Math.exp(-2.5 * (Tr - 1) * (Tr - 1)) * (1 - Pr / 2.4));
+}
+
+const TR_MIN = 0.45;
+const TR_MAX = 1.55;
+const PR_MIN = 0.1;
+const PR_MAX = 2.5;
+
+// ---- State (was useRef / useState in App.tsx) ----
+let running = false;
+let animTime = 0;
+let sweepTime = 0;
+let last = null;
+let atoms = [];
+let electrons = [];
+let wave = [];
+let wavePhase = 0;
+let tr = { Tr: 1, Pr: 1, uTr: 0.22, uPr: 0.02, prevPhi: 0 };
+let trail = [];
+let nuHist = [];
+let jHist = [];
+let tvSmooth = 0;
+let sumJ = 0;
+let flash = -10;
+
+// Initialisation blocks — identical to the `if (ref.current.length === 0)` guards in App.tsx
+if (atoms.length === 0) {
+  const arr = [];
+  for (let i = 0; i < COLS * ROWS; i++) {
+    arr.push({ phase: Math.random() * Math.PI * 2, phaseY: Math.random() * Math.PI * 2, seed: Math.random() * 100 });
+  }
+  atoms = arr;
+}
+if (electrons.length === 0) {
+  const arr = [];
+  for (let i = 0; i < ELECTRONS; i++) {
+    const a = Math.random() * Math.PI * 2;
+    arr.push({ x: Math.random(), y: Math.random(), vx: Math.cos(a), vy: Math.sin(a), seed: Math.random() * 100 });
+  }
+  electrons = arr;
+}
+if (nuHist.length === 0) {
+  for (let i = 0; i < 340; i++) {
+    nuHist.push(1.05 + 0.28 * Math.sin(i * 0.07) + 0.1 * Math.sin(i * 0.19 + 1));
+    jHist.push(0);
+  }
+}
+if (tr.prevPhi === 0) {
+  tr.prevPhi = 1 - prSat(1, -2.25);
+}
+
+// ---- DOM / toggle (was JSX <button onClick={toggle}>) ----
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const btn = document.getElementById("autorun");
+const dot = document.getElementById("dot");
+function syncButton() {
+  btn.setAttribute("aria-pressed", String(running));
+  dot.style.background = running ? "#3dff9e" : "#ffb454";
+  dot.style.boxShadow = running ? "0 0 10px #3dff9e" : "0 0 10px #ffb454";
+}
+function toggle() {
+  running = !running;
+  if (!running) last = null; // was useEffect([running]): if (!running) lastRef.current = null
+  syncButton();
+}
+btn.addEventListener("click", toggle);
+syncButton();
+
+// ---- Canvas sizing (was resize() in useEffect) ----
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.max(1, Math.floor(w * dpr));
+  canvas.height = Math.max(1, Math.floor(h * dpr));
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+}
+resize();
+window.addEventListener("resize", resize);
+
+// ---- Main loop (was frame() inside useEffect, lines 157-707 of App.tsx) ----
+let raf = 0;
+let disposed = false;
+function frame(now) {
+  if (disposed) return;
+  raf = requestAnimationFrame(frame);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  if (canvas.width !== Math.floor(W * dpr)) resize();
+
+  let dt = 0;
+  if (last !== null) dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const isRunning = running;
+  if (isRunning) {
+    animTime += dt;
+    sweepTime += dt;
+  }
+  const t = animTime;
+  const sweep = sweepTime;
+  const { T } = isRunning ? temperatureAt(sweep) : { T: 290, holding290: false };
+  const omega = isRunning ? -2.25 + 0.14 * Math.sin(0.18 * sweep) + 0.05 * Math.sin(0.07 * sweep + 1.3) : -2.25;
+  const sqrtT = Math.sqrt(T / 290);
+  const is290 = Math.abs(T - 290) < 0.75;
+  const fTh = (KB * T) / PLANCK_H / 1e12;
+
+  const pad = Math.max(14, W * 0.02);
+  const overlayTop = 16;
+  const lineH = 14;
+  const statusY = overlayTop + 6 * lineH + 6;
+  const waveTop = H * 0.78;
+  const plotTop = Math.min(statusY + 18, waveTop - 120);
+  const plotBottom = waveTop - 30;
+  const plotLeft = Math.max(36, W * 0.055);
+  const plotRight = W - Math.max(36, W * 0.055);
+  const plotW = Math.max(10, plotRight - plotLeft);
+  const plotH = Math.max(10, plotBottom - plotTop);
+  const toX = (Tr) => plotLeft + ((Tr - TR_MIN) / (TR_MAX - TR_MIN)) * plotW;
+  const toY = (Pr) => plotBottom - ((Pr - PR_MIN) / (PR_MAX - PR_MIN)) * plotH;
+  const smallFont = W < 430 ? "500 10px ui-monospace, SFMono-Regular, Menlo, monospace" : "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+  const [gTr0, gPr0] = gradF(tr.Tr, tr.Pr);
+  const f0 = fSurface(tr.Tr, tr.Pr);
+  const Wnorm0 = 1 + gTr0 * gTr0 + gPr0 * gPr0;
+  const [hxx, hxy, hyy] = hessF(tr.Tr, tr.Pr);
+  const GTrxx = (gTr0 * hxx) / Wnorm0;
+  const GTrxy = (gTr0 * hxy) / Wnorm0;
+  const GTryy = (gTr0 * hyy) / Wnorm0;
+  const GPrxx = (gPr0 * hxx) / Wnorm0;
+  const GPrxy = (gPr0 * hxy) / Wnorm0;
+  const GPrxy2 = (gPr0 * hyy) / Wnorm0;
+  const gamTr = -(GTrxx * tr.uTr * tr.uTr + 2 * GTrxy * tr.uTr * tr.uPr + GTryy * tr.uPr * tr.uPr);
+  const gamPr = -(GPrxx * tr.uTr * tr.uTr + 2 * GPrxy * tr.uTr * tr.uPr + GPrxy2 * tr.uPr * tr.uPr);
+  const gamMag = Math.hypot(gamTr, gamPr);
+  const kappa = -(1 / Math.max(0.2, f0)) * gPr0;
+  const detJ = -f0 * kappa;
+  const nuLive = Math.abs(gTr0 * tr.uTr + gPr0 * tr.uPr);
+  const jLive = jAtom(tr.Tr, tr.Pr);
+  const phiLive = tr.Pr - prSat(tr.Tr, omega);
+  const dSat = dPrSat(tr.Tr, omega);
+  const nTr = -dSat;
+  const nPr = 1;
+  const nDotU = nTr * tr.uTr + nPr * tr.uPr;
+  const grazing = Math.abs(nDotU) < 0.08;
+  const tvLive = tvSmooth + sumJ;
+
+  let crossedJ = 0;
+  if (isRunning && dt > 0) {
+    const prDesired = prSat(tr.Tr, omega) + 0.55 * Math.sin(0.65 * sweep + 0.8);
+    const aTr = gamTr + 0.35 * (0.22 - tr.uTr);
+    const aPr = gamPr + 2.2 * (prDesired - tr.Pr) - 1.6 * tr.uPr;
+    tr.uTr = Math.max(0.08, Math.min(0.38, tr.uTr + aTr * dt));
+    tr.uPr = Math.max(-0.9, Math.min(0.9, tr.uPr + aPr * dt));
+    tr.Tr += tr.uTr * dt;
+    tr.Pr += tr.uPr * dt;
+    let wrapped = false;
+    if (tr.Tr > 1.52) { tr.Tr = 0.52; wrapped = true; }
+    if (tr.Tr < 0.48) { tr.Tr = 0.48; tr.uTr = Math.abs(tr.uTr); }
+    if (tr.Pr > 2.35) { tr.Pr = 2.35; tr.uPr = -Math.abs(tr.uPr); }
+    if (tr.Pr < 0.15) { tr.Pr = 0.15; tr.uPr = Math.abs(tr.uPr); }
+    if (wrapped) trail = [];
+    const phi = tr.Pr - prSat(tr.Tr, omega);
+    if (tr.prevPhi !== 0 && phi * tr.prevPhi < 0) {
+      crossedJ = jAtom(tr.Tr, tr.Pr);
+      sumJ += crossedJ;
+      flash = t;
+    }
+    tr.prevPhi = phi;
+    tvSmooth += nuLive * dt;
+    trail.push({ Tr: tr.Tr, Pr: tr.Pr });
+    if (trail.length > 170) trail.shift();
+    nuHist.push(nuLive);
+    jHist.push(crossedJ);
+    if (nuHist.length > 340) nuHist.shift();
+    if (jHist.length > 340) jHist.shift();
+  } else {
+    tr.prevPhi = phiLive;
+  }
+
+  // recompute live geometry after motion for display
+  const [gTr, gPr] = gradF(tr.Tr, tr.Pr);
+  const fVal = fSurface(tr.Tr, tr.Pr);
+  const Wnorm = 1 + gTr * gTr + gPr * gPr;
+  const [hx2, hxy2, hy2] = hessF(tr.Tr, tr.Pr);
+  const gamTr2 = -(((gTr * hx2) / Wnorm) * tr.uTr * tr.uTr + 2 * ((gTr * hxy2) / Wnorm) * tr.uTr * tr.uPr + ((gTr * hy2) / Wnorm) * tr.uPr * tr.uPr);
+  const gamPr2 = -(((gPr * hx2) / Wnorm) * tr.uTr * tr.uTr + 2 * ((gPr * hxy2) / Wnorm) * tr.uTr * tr.uPr + ((gPr * hy2) / Wnorm) * tr.uPr * tr.uPr);
+  const gamMag2 = Math.hypot(gamTr2, gamPr2);
+  const kappa2 = -(1 / Math.max(0.2, fVal)) * gPr;
+  const detJ2 = -fVal * kappa2;
+  const nu2 = Math.abs(gTr * tr.uTr + gPr * tr.uPr);
+  const j2 = jAtom(tr.Tr, tr.Pr);
+  const phi2 = tr.Pr - prSat(tr.Tr, omega);
+  const dSat2 = dPrSat(tr.Tr, omega);
+  const nDotU2 = -dSat2 * tr.uTr + tr.uPr;
+  const grazing2 = Math.abs(nDotU2) < 0.08;
+  const tv2 = tvSmooth + sumJ;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#050608";
+  ctx.fillRect(0, 0, W, H);
+
+  // plot background
+  ctx.fillStyle = "rgba(6,14,18,0.55)";
+  ctx.fillRect(plotLeft, plotTop, plotW, plotH);
+  ctx.strokeStyle = "rgba(120,200,230,0.22)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(plotLeft + 0.5, plotTop + 0.5, plotW, plotH);
+
+  // --- curvilinear warped grid ---
+  const warpPoint = (Tr, Pr) => {
+    const fv = fSurface(Tr, Pr);
+    const h = 0.01;
+    const fPr = (fSurface(Tr, Pr + h) - fSurface(Tr, Pr - h)) / (2 * h);
+    const kap = -(1 / Math.max(0.2, fv)) * fPr;
+    const det = -fv * kap;
+    const wgt = Math.max(0, Math.min(1, Math.abs(det) / (1 + Math.abs(det))));
+    const prWarp = (1 - wgt) * Pr + wgt * (0.12 + 0.36 * fv);
+    const trWarp = Tr + wgt * 0.02 * (fv - 3.3);
+    return { x: toX(trWarp), y: toY(prWarp) };
+  };
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) {
+    const Tr = TR_MIN + (i / 10) * (TR_MAX - TR_MIN);
+    ctx.strokeStyle = "rgba(120,200,230,0.16)";
+    ctx.beginPath();
+    for (let j = 0; j <= 24; j++) {
+      const Pr = PR_MIN + (j / 24) * (PR_MAX - PR_MIN);
+      const p = warpPoint(Tr, Pr);
+      if (j === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  for (let j = 0; j <= 8; j++) {
+    const Pr = PR_MIN + (j / 8) * (PR_MAX - PR_MIN);
+    ctx.strokeStyle = "rgba(120,200,230,0.13)";
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const Tr = TR_MIN + (i / 28) * (TR_MAX - TR_MIN);
+      const p = warpPoint(Tr, Pr);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  // axis ticks / labels inside plot
+  ctx.font = smallFont;
+  ctx.fillStyle = "rgba(140,210,235,0.65)";
+  ctx.textAlign = "left";
+  ctx.fillText("Pr", plotLeft + 6, plotTop + 14);
+  ctx.textAlign = "right";
+  ctx.fillText("Tr →", plotRight - 6, plotBottom - 6);
+  ctx.textAlign = "left";
+  ctx.fillText("Tr=0.5", toX(0.5) - 4, plotBottom - 6);
+  ctx.fillText("Tr=1.5", toX(1.5) - 26, plotBottom - 6);
+
+  // --- thermal atoms (faint, inside reactor) ---
+  const latticeTop = plotTop;
+  const latticeBottom = plotBottom;
+  const latticeLeft = plotLeft;
+  const latticeRight = plotRight;
+  const cellX = (latticeRight - latticeLeft) / (COLS - 1);
+  const cellY = (latticeBottom - latticeTop) / (ROWS - 1);
+  const amp = 1.6 * sqrtT * Math.min(1.15, Math.min(cellX, cellY) / 52);
+  const fVis = 0.9 + (T / 1000) * 3.4;
+  const positions = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const a = atoms[r * COLS + c];
+      const bx = latticeLeft + c * cellX;
+      const by = latticeTop + r * cellY;
+      let dx = 0;
+      let dy = 0;
+      if (isRunning) {
+        dx = amp * Math.sin(2 * Math.PI * fVis * t + a.phase) + (Math.random() - 0.5) * 0.9 * sqrtT;
+        dy = amp * 0.82 * Math.sin(2 * Math.PI * fVis * 0.93 * t + a.phaseY) + (Math.random() - 0.5) * 0.9 * sqrtT;
+      } else {
+        dx = amp * Math.sin(a.phase) * 0.35;
+        dy = amp * 0.82 * Math.sin(a.phaseY) * 0.35;
+      }
+      positions.push({ x: bx + dx, y: by + dy });
+    }
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.38;
+  const heat = Math.min(1, (T - 50) / 950);
+  for (let i = 0; i < positions.length; i++) {
+    const p = positions[i];
+    ctx.fillStyle = "#ffd28a";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.2 + heat * 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // electrons
+  const eSpeed = (0.55 + sqrtT * 1.05) * Math.min(1, Math.max(0.55, W / 1100));
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  for (const e of electrons) {
+    if (isRunning) {
+      e.vx += (Math.random() - 0.5) * 2.4 * sqrtT * dt * 18;
+      e.vy += (Math.random() - 0.5) * 2.4 * sqrtT * dt * 18;
+      const sp = Math.hypot(e.vx, e.vy) || 1;
+      e.vx = (e.vx / sp) * eSpeed;
+      e.vy = (e.vy / sp) * eSpeed;
+      e.x += (e.vx * dt * 52) / Math.max(1, W);
+      e.y += (e.vy * dt * 52) / Math.max(1, H * 0.78);
+      const minX = latticeLeft / W + 0.01;
+      const maxX = latticeRight / W - 0.01;
+      const minY = latticeTop / H + 0.02;
+      const maxY = waveTop / H - 0.04;
+      if (e.x < minX) { e.x = minX; e.vx = Math.abs(e.vx); }
+      if (e.x > maxX) { e.x = maxX; e.vx = -Math.abs(e.vx); }
+      if (e.y < minY) { e.y = minY; e.vy = Math.abs(e.vy); }
+      if (e.y > maxY) { e.y = maxY; e.vy = -Math.abs(e.vy); }
+    }
+    ctx.fillStyle = "#bdf3ff";
+    ctx.beginPath();
+    ctx.arc(e.x * W, e.y * H, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // --- coexistence hypersurface Sigma_omega ---
+  ctx.save();
+  ctx.shadowColor = "rgba(255,180,80,0.7)";
+  ctx.shadowBlur = 8;
+  ctx.strokeStyle = "rgba(255,185,90,0.95)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= 80; i++) {
+    const Tr = 0.5 + (i / 80) * 0.98;
+    const Ps = prSat(Tr, omega);
+    if (Ps < PR_MIN || Ps > PR_MAX) continue;
+    const x = toX(Tr);
+    const y = toY(Ps);
+    if (!started) { ctx.moveTo(x, y); started = true; }
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+  // Sigma label
+  const labTr = 1.28;
+  const labPr = prSat(labTr, omega);
+  ctx.font = smallFont;
+  ctx.fillStyle = "rgba(255,205,130,0.95)";
+  ctx.textAlign = "left";
+  const labY = toY(labPr) - 10 < plotTop + 12 ? toY(labPr) + 22 : toY(labPr) - 10;
+  ctx.fillText("Σ_ω : Φ=0, Φ=Pr−Pr^sat", Math.min(toX(labTr), plotRight - 168), labY);
+  ctx.fillStyle = "rgba(255,205,130,0.75)";
+  ctx.fillText("● critical", toX(1.46) - 52, toY(prSat(1.48, omega)) + 16);
+
+  // normal field along Sigma
+  ctx.strokeStyle = "rgba(255,90,220,0.75)";
+  ctx.fillStyle = "rgba(255,90,220,0.85)";
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i <= 8; i++) {
+    const Tr = 0.56 + (i / 8) * 0.86;
+    const Ps = prSat(Tr, omega);
+    if (Ps < PR_MIN || Ps > PR_MAX) continue;
+    const x = toX(Tr);
+    const y = toY(Ps);
+    const d = dPrSat(Tr, omega);
+    let vx = -d * (plotW / (TR_MAX - TR_MIN));
+    let vy = 1 * (plotH / (PR_MAX - PR_MIN));
+    const len = Math.hypot(vx, vy) || 1;
+    vx = (vx / len) * 13;
+    vy = (vy / len) * 13;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + vx, y - vy);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + vx, y - vy, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // closest point + large active normal
+  let bestTr = 1;
+  let bestD = Infinity;
+  let bestX = 0;
+  let bestY = 0;
+  const trX = toX(tr.Tr);
+  const trY = toY(tr.Pr);
+  for (let i = 0; i <= 100; i++) {
+    const Tr = 0.5 + (i / 100) * 0.98;
+    const Ps = prSat(Tr, omega);
+    const x = toX(Tr);
+    const y = toY(Ps);
+    const d = Math.hypot(x - trX, y - trY);
+    if (d < bestD) { bestD = d; bestTr = Tr; bestX = x; bestY = y; }
+  }
+  if (bestD < 110) {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(255,120,220,0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(trX, trY);
+    ctx.lineTo(bestX, bestY);
+    ctx.stroke();
+    ctx.restore();
+    const d = dPrSat(bestTr, omega);
+    let vx = -d * (plotW / (TR_MAX - TR_MIN));
+    let vy = 1 * (plotH / (PR_MAX - PR_MIN));
+    const len = Math.hypot(vx, vy) || 1;
+    vx = (vx / len) * 48;
+    vy = (vy / len) * 48;
+    ctx.save();
+    ctx.shadowColor = "rgba(255,90,220,0.8)";
+    ctx.shadowBlur = 8;
+    ctx.strokeStyle = "rgba(255,120,220,0.98)";
+    ctx.fillStyle = "rgba(255,120,220,0.98)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bestX, bestY);
+    ctx.lineTo(bestX + vx, bestY - vy);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(bestX + vx, bestY - vy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.font = smallFont;
+    ctx.fillStyle = "rgba(255,150,225,0.95)";
+    ctx.textAlign = "left";
+    ctx.fillText("n_a", Math.min(bestX + vx + 4, plotRight - 28), bestY - vy + 4);
+  }
+
+  // tracer trail
+  const trailLocal = trail;
+  if (trailLocal.length > 1) {
+    for (let i = 1; i < trailLocal.length; i++) {
+      const a = i / trailLocal.length;
+      ctx.strokeStyle = `rgba(90,225,255,${0.08 + a * 0.72})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(toX(trailLocal[i - 1].Tr), toY(trailLocal[i - 1].Pr));
+      ctx.lineTo(toX(trailLocal[i].Tr), toY(trailLocal[i].Pr));
+      ctx.stroke();
+    }
+  }
+
+  // curvature-correction vector -Gamma u u (display scaled x28)
+  const csx = gamTr2 * (plotW / (TR_MAX - TR_MIN)) * 28;
+  const csy = -gamPr2 * (plotH / (PR_MAX - PR_MIN)) * 28;
+  let clen = Math.hypot(csx, csy);
+  let cdx = csx;
+  let cdy = csy;
+  if (clen > 70) { cdx = (csx / clen) * 70; cdy = (csy / clen) * 70; clen = 70; }
+  if (clen < 6 && clen > 0) { cdx = (csx / clen) * 6; cdy = (csy / clen) * 6; }
+  if (clen > 0.01) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,210,80,0.95)";
+    ctx.fillStyle = "rgba(255,210,80,0.95)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(trX, trY);
+    ctx.lineTo(trX + cdx, trY + cdy);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(trX + cdx, trY + cdy, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.font = smallFont;
+    ctx.fillStyle = "rgba(255,215,110,0.9)";
+    ctx.textAlign = "left";
+    ctx.fillText("−Γuu", Math.min(Math.max(trX + cdx + 4, plotLeft), plotRight - 38), Math.max(trY + cdy + 4, plotTop + 10));
+  }
+
+  // flash ring on crossing
+  const flashAge = t - flash;
+  if (flashAge >= 0 && flashAge < 0.9) {
+    const a = 1 - flashAge / 0.9;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,255,255,${0.9 * a})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(trX, trY, 7 + flashAge * 72, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // tracer
+  ctx.save();
+  ctx.shadowColor = "rgba(90,230,255,0.95)";
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = "#eafcff";
+  ctx.beginPath();
+  ctx.arc(trX, trY, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#9beaff";
+  ctx.beginPath();
+  ctx.arc(trX, trY, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- bottom strip: thermal noise + nu + J ---
+  const waveH = H - waveTop;
+  const midY = waveTop + waveH * 0.52;
+  const waveAmp = Math.max(4, waveH * 0.3 * sqrtT);
+  ctx.fillStyle = "rgba(4,10,14,0.55)";
+  ctx.fillRect(0, waveTop, W, waveH);
+  ctx.strokeStyle = "rgba(120,200,230,0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, waveTop + 0.5);
+  ctx.lineTo(W, waveTop + 0.5);
+  ctx.stroke();
+
+  if (isRunning) {
+    wavePhase += dt * (6 + T / 120);
+    const v = Math.sin(wavePhase * 2.1) * 0.45 + Math.sin(wavePhase * 5.3 + 1.7) * 0.3 + (Math.random() - 0.5) * 1.35;
+    wave.push(v);
+    if (wave.length > 340) wave.shift();
+  } else if (wave.length === 0) {
+    for (let i = 0; i < 340; i++) wave.push(Math.sin(i * 0.09) * 0.45 + Math.sin(i * 0.21 + 1.2) * 0.25 + (Math.random() - 0.5) * 0.45);
+  }
+  const samples = wave;
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.strokeStyle = "rgba(110,225,255,0.9)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i < samples.length; i++) {
+    const x = (i / Math.max(1, samples.length - 1)) * W;
+    const y = midY - samples[i] * waveAmp * 0.6;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // nu trace
+  const nuSamples = nuHist;
+  ctx.save();
+  ctx.shadowColor = "rgba(80,220,255,0.8)";
+  ctx.shadowBlur = 4;
+  ctx.strokeStyle = "rgba(110,225,255,0.95)";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i < nuSamples.length; i++) {
+    const x = (i / Math.max(1, nuSamples.length - 1)) * W;
+    const y = midY - Math.min(3, nuSamples[i]) * (waveH * 0.16);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // J spikes
+  const jSamples = jHist;
+  let lastJIdx = -1;
+  for (let i = 0; i < jSamples.length; i++) {
+    if (jSamples[i] > 0) {
+      lastJIdx = i;
+      const x = (i / Math.max(1, jSamples.length - 1)) * W;
+      const hgt = Math.min(1, jSamples[i]) * waveH * 0.42;
+      ctx.save();
+      ctx.shadowColor = "rgba(255,255,255,0.9)";
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = "rgba(255,255,255,0.98)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x, midY);
+      ctx.lineTo(x, midY - hgt);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (lastJIdx >= 0 && lastJIdx > jSamples.length - 70) {
+    const x = (lastJIdx / Math.max(1, jSamples.length - 1)) * W;
+    ctx.font = smallFont;
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
+    ctx.fillText("J", Math.min(x + 5, W - 16), Math.max(midY - Math.min(1, jSamples[lastJIdx]) * waveH * 0.42 - 6, waveTop + 12));
+  }
+
+  // --- geometric overlay (top) ---
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = W < 430 ? "600 10px ui-monospace, SFMono-Regular, Menlo, monospace" : "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+  const col2 = W < 430 ? W * 0.52 : W * 0.5;
+  const fmt = (n, d = 2) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(d));
+  ctx.fillStyle = "rgba(230,248,255,0.92)";
+  ctx.fillText(`T = ${T.toFixed(0)} K  ·  f_th = ${fTh.toFixed(2)} THz`, pad, overlayTop + lineH * 0);
+  ctx.fillStyle = "rgba(190,230,250,0.85)";
+  ctx.fillText(`Tr = ${tr.Tr.toFixed(2)}`, pad, overlayTop + lineH * 1);
+  ctx.fillText(`Pr = ${tr.Pr.toFixed(2)}`, pad, overlayTop + lineH * 2);
+  ctx.fillText(`W = 1+|∇f|² = ${fmt(Wnorm, 1)}`, pad, overlayTop + lineH * 3);
+  ctx.fillText(`n_a = (${fmt(-dSat2, 2)}, 1.00)`, pad, overlayTop + lineH * 4);
+  ctx.fillStyle = grazing2 ? "rgba(255,210,138,0.95)" : "rgba(150,255,200,0.92)";
+  ctx.fillText(`n·u = ${fmt(nDotU2, 3)}`, pad, overlayTop + lineH * 5);
+  ctx.fillStyle = "rgba(190,230,250,0.85)";
+  ctx.fillText(`|Γuu| = ${gamMag2.toExponential(2)}`, col2, overlayTop + lineH * 1);
+  ctx.fillText(`det J = ${fmt(detJ2, 2)}`, col2, overlayTop + lineH * 2);
+  ctx.fillText(`κ_r = ${fmt(kappa2, 2)}`, col2, overlayTop + lineH * 3);
+  ctx.fillText(`ν = ${fmt(nu2, 2)}`, col2, overlayTop + lineH * 4);
+  ctx.fillText(`J = ${fmt(j2, 3)}`, col2, overlayTop + lineH * 5);
+  ctx.fillStyle = "rgba(230,248,255,0.92)";
+  ctx.fillText(`TV = ${fmt(tv2, 2)}`, col2, overlayTop + lineH * 0);
+  // status line
+  ctx.font = smallFont;
+  ctx.fillStyle = grazing2 ? "#ffd28a" : "#9dffc8";
+  ctx.textAlign = "left";
+  const status = grazing2 ? "n·u ≈ 0  GRAZING" : "n·u ≠ 0  CLEAN CROSSING";
+  ctx.fillText(`Φ = ${fmt(phi2, 3)}  •  ω = ${fmt(omega, 2)}  •  ${status}`, pad, statusY);
+  if (is290) {
+    ctx.fillStyle = "rgba(255,210,138,0.85)";
+    ctx.fillText("● 290 K — −174 dBm/Hz REFERENCE", pad, statusY + 13);
+  }
+
+  // strip labels
+  ctx.font = smallFont;
+  ctx.fillStyle = "rgba(140,210,235,0.72)";
+  ctx.textAlign = "left";
+  ctx.fillText("ν — SMOOTH  •  J — ATOM SPIKE  •  thermal noise behind", pad, waveTop + 17);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "rgba(180,225,245,0.7)";
+  ctx.fillText(`${T.toFixed(0)} K`, W - pad, waveTop + 17);
+  ctx.textAlign = "left";
+
+  if (!isRunning) {
+    ctx.font = "500 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(200,235,250,0.55)";
+    ctx.fillText("—  press AUTORUN  —", W / 2, (plotTop + plotBottom) / 2 - 8);
+    ctx.textAlign = "left";
+  }
+}
+
+raf = requestAnimationFrame(frame);
+window.addEventListener("beforeunload", () => { disposed = true; cancelAnimationFrame(raf); });
+</script>
+</body>
+</html>

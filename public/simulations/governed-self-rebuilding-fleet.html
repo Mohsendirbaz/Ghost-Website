@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAS L5 Re-Instantiation Fleet Simulation Dashboard</title>
+    <!-- Tailwind CSS for modern, responsive UI styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js for real-time telemetry and feasibility funnel visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <i class="fa-solid fa-atom text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-cyan-400 bg-clip-text text-transparent">
+                    GAS L5 Re-Instantiation Fleet Simulation
+                </h1>
+                <p class="text-xs text-slate-400 mono-font">Mohsen Dirbaz Specification • 12 Axes • $\tau \approx 7.24 \times 10^6\text{s}$ (Permanent Transient)</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-3">
+            <div class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs mono-font flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-slate-300">Topologies: <strong class="text-cyan-400">210</strong> (6,720 L5 variants)</span>
+            </div>
+            <button id="master-toggle" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-black font-semibold rounded-lg shadow-md shadow-cyan-600/30 transition-all flex items-center space-x-2 text-sm cursor-pointer">
+                <i id="master-icon" class="fa-solid fa-pause"></i>
+                <span id="master-label">Pause Simulation</span>
+            </button>
+            <button id="reset-sim" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition-all text-sm cursor-pointer" title="Reset Simulation">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-[1800px] w-full mx-auto">
+        
+        <!-- Left Sidebar: 12 Design Axes & Constitutional Control -->
+        <div class="lg:col-span-3 flex flex-col gap-6">
+            <!-- 12 Design Axes Tuning Panel -->
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-800 p-5 flex flex-col gap-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>12 Design Axes (Live Tuning)</span>
+                    </h2>
+                    <span class="text-xs text-slate-500 mono-font">Param Space</span>
+                </div>
+                
+                <div class="flex flex-col gap-3 max-h-[380px] overflow-y-auto pr-1">
+                    <!-- Axis 1 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">1. Autonomy Gradient ($\alpha_1$)</span>
+                            <span id="val-axis1" class="text-cyan-400 font-bold">0.85</span>
+                        </div>
+                        <input type="range" id="axis1" min="0" max="1" step="0.01" value="0.85" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 2 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">2. Topology Density ($\alpha_2$)</span>
+                            <span id="val-axis2" class="text-cyan-400 font-bold">0.72</span>
+                        </div>
+                        <input type="range" id="axis2" min="0" max="1" step="0.01" value="0.72" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 3 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">3. Teleonomic Coupling ($\alpha_3$)</span>
+                            <span id="val-axis3" class="text-cyan-400 font-bold">0.91</span>
+                        </div>
+                        <input type="range" id="axis3" min="0" max="1" step="0.01" value="0.91" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 4 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">4. Recursive Plasticity ($\alpha_4$)</span>
+                            <span id="val-axis4" class="text-cyan-400 font-bold">0.65</span>
+                        </div>
+                        <input type="range" id="axis4" min="0" max="1" step="0.01" value="0.65" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 5 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">5. Entropic Damping ($\alpha_5$)</span>
+                            <span id="val-axis5" class="text-cyan-400 font-bold">0.78</span>
+                        </div>
+                        <input type="range" id="axis5" min="0" max="1" step="0.01" value="0.78" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 6 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">6. Noncompensation Limit ($\alpha_6$)</span>
+                            <span id="val-axis6" class="text-cyan-400 font-bold">0.80</span>
+                        </div>
+                        <input type="range" id="axis6" min="0" max="1" step="0.01" value="0.80" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 7 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">7. Closure Rigidity ($\alpha_7$)</span>
+                            <span id="val-axis7" class="text-cyan-400 font-bold">0.88</span>
+                        </div>
+                        <input type="range" id="axis7" min="0" max="1" step="0.01" value="0.88" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 8 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">8. Transient Inertia ($\alpha_8$)</span>
+                            <span id="val-axis8" class="text-cyan-400 font-bold">0.95</span>
+                        </div>
+                        <input type="range" id="axis8" min="0" max="1" step="0.01" value="0.95" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 9 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">9. Feasibility Rigidity ($\alpha_9$)</span>
+                            <span id="val-axis9" class="text-cyan-400 font-bold">0.75</span>
+                        </div>
+                        <input type="range" id="axis9" min="0" max="1" step="0.01" value="0.75" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 10 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">10. Distributed Coherence ($\alpha_{10}$)</span>
+                            <span id="val-axis10" class="text-cyan-400 font-bold">0.82</span>
+                        </div>
+                        <input type="range" id="axis10" min="0" max="1" step="0.01" value="0.82" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 11 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">11. Re-Instantiation Rate ($\alpha_{11}$)</span>
+                            <span id="val-axis11" class="text-cyan-400 font-bold">0.70</span>
+                        </div>
+                        <input type="range" id="axis11" min="0" max="1" step="0.01" value="0.70" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                    <!-- Axis 12 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs mono-font">
+                            <span class="text-slate-300">12. Constitutional Bound ($\alpha_{12}$)</span>
+                            <span id="val-axis12" class="text-cyan-400 font-bold">0.90</span>
+                        </div>
+                        <input type="range" id="axis12" min="0" max="1" step="0.01" value="0.90" class="w-full accent-cyan-500 bg-slate-800 rounded-lg h-1.5 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 flex justify-between items-center text-xs">
+                    <span class="text-slate-400">System State:</span>
+                    <span id="system-mode" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 mono-font font-bold">L5 STABLE TRANSIENT</span>
+                </div>
+            </div>
+
+            <!-- Theorem Validation Checks -->
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-800 p-5 flex flex-col gap-4 shadow-xl">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 flex items-center space-x-2">
+                    <i class="fa-solid fa-shield-check"></i>
+                    <span>Theorem Validation</span>
+                </h2>
+                
+                <div class="space-y-3">
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-start justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-slate-200">Noncompensation Theorem</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Checks if deficient axis is offset unlawfully.</div>
+                        </div>
+                        <div id="status-noncomp" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs mono-font font-semibold">SATISFIED</div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-start justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-slate-200">Closure Theorem</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Ensures topological vertex completeness.</div>
+                        </div>
+                        <div id="status-closure" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs mono-font font-semibold">CLOSED</div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-start justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-slate-200">Dominant Pole ($\tau \approx 7.24 \text{Ms}$)</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Permanent transient verification.</div>
+                        </div>
+                        <div id="status-pole" class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-400 text-xs mono-font font-semibold">ACTIVE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center: Force-Directed Simulation Engine & Visual Nodes -->
+        <div class="lg:col-span-6 flex flex-col gap-6">
+            <!-- Canvas Force-Directed Engine Viewport -->
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-800 p-5 flex flex-col gap-4 shadow-xl relative overflow-hidden flex-1 min-h-[500px]">
+                <div class="flex items-center justify-between z-10">
+                    <div>
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 flex items-center space-x-2">
+                            <i class="fa-solid fa-project-diagram"></i>
+                            <span>Constitutional Loop Engine (18 Vertices W–L)</span>
+                        </h2>
+                        <p class="text-xs text-slate-400">Fruchterman-Reingold Force-Directed Fleet Topologies</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <select id="topology-select" class="bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer">
+                            <option value="0">Topology #1 (Core Ring L5-Alpha)</option>
+                            <option value="1">Topology #42 (Distributed Mesh L5-Beta)</option>
+                            <option value="2">Topology #108 (Hierarchical Lattice L5-Gamma)</option>
+                            <option value="3">Topology #210 (Maximal Re-Instantiation Ring)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Interactive Canvas Container -->
+                <div class="relative w-full flex-1 bg-slate-950/80 rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center">
+                    <canvas id="simCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                    
+                    <!-- Overlay Legend -->
+                    <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-md px-3 py-2 rounded-lg border border-slate-800 text-[10px] text-slate-300 flex items-center space-x-4 mono-font pointer-events-none">
+                        <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span><span>Core Vertices (W-T)</span></div>
+                        <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span><span>Intermediate (IC-Q)</span></div>
+                        <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>Terminal (PP-L)</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Live State Inspection & Feasibility Funnel -->
+        <div class="lg:col-span-3 flex flex-col gap-6">
+            <!-- Visual Feasibility Funnel Chart -->
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-800 p-5 flex flex-col gap-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-filter"></i>
+                        <span>Visual Feasibility Funnel</span>
+                    </h2>
+                    <span class="text-xs text-slate-500 mono-font">Funnel Space</span>
+                </div>
+                <div class="h-[180px] w-full relative">
+                    <canvas id="funnelChart"></canvas>
+                </div>
+                <p class="text-[11px] text-slate-400 text-center">Trajectories converging within constitutional stability corridors.</p>
+            </div>
+
+            <!-- Live State Inspection & Metrics -->
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-800 p-5 flex flex-col gap-4 shadow-xl flex-1">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Live State Inspection</span>
+                    </h2>
+                    <span id="inspect-node-id" class="text-xs text-cyan-400 mono-font font-bold">Node: W (World)</span>
+                </div>
+
+                <div class="flex flex-col gap-3 text-xs mono-font">
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <span class="text-slate-400">Transient Phase ($\tau$):</span>
+                        <span id="inspect-tau" class="text-cyan-400 font-bold">7.24 × 10⁶ s</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <span class="text-slate-400">State Vector ($V_x, V_y$):</span>
+                        <span id="inspect-pos" class="text-slate-200">0.00, 0.00</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <span class="text-slate-400">Constitutional Energy:</span>
+                        <span id="inspect-energy" class="text-emerald-400">99.4%</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <span class="text-slate-400">Re-Instantiation Index:</span>
+                        <span id="inspect-inst" class="text-indigo-400">0.892</span>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
+                    <span>Simulation Tick: <strong id="sim-tick" class="text-white">0</strong></span>
+                    <span>Fleet Status: <strong class="text-emerald-400">Optimal</strong></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Simulation & Dashboard Script -->
+    <script>
+        // --- GAS Specification Data Structures ---
+        // 18 Constitutional Vertices: W, E, M, A, G, I, P, D, F, U, B, T, IC, RC, C, Q, PP, L
+        const verticesList = [
+            { id: 'W', label: 'W (World)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'E', label: 'E (Environment)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'M', label: 'M (Model)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'A', label: 'A (Action)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'G', label: 'G (Goal)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'I', label: 'I (Inference)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'P', label: 'P (Policy)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'D', label: 'D (Dynamics)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'F', label: 'F (Feedback)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'U', label: 'U (Utility)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'B', label: 'B (Boundary)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'T', label: 'T (Time)', group: 'core', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'IC', label: 'IC (Inter-Core)', group: 'intermediate', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'RC', label: 'RC (Recursive)', group: 'intermediate', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'C', label: 'C (Closure)', group: 'intermediate', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'Q', label: 'Q (Quantum/Qual)', group: 'intermediate', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'PP', label: 'PP (Plasticity)', group: 'terminal', x: 0, y: 0, vx: 0, vy: 0 },
+            { id: 'L', label: 'L (L5-Limit)', group: 'terminal', x: 0, y: 0, vx: 0, vy: 0 }
+        ];
+
+        // Edges connecting vertices based on constitutional topology variants
+        let edgesList = [
+            ['W', 'E'], ['E', 'M'], ['M', 'I'], ['I', 'P'], ['P', 'A'], ['A', 'W'],
+            ['G', 'U'], ['U', 'D'], ['D', 'F'], ['F', 'M'], ['B', 'T'], ['T', 'W'],
+            ['IC', 'RC'], ['RC', 'C'], ['C', 'Q'], ['Q', 'PP'], ['PP', 'L'], ['L', 'IC'],
+            ['W', 'M'], ['E', 'I'], ['G', 'P'], ['A', 'D'], ['F', 'U'], ['B', 'IC'],
+            ['T', 'C'], ['RC', 'PP'], ['Q', 'L'], ['W', 'G'], ['E', 'A'], ['M', 'P']
+        ];
+
+        // Initialize positions randomly within canvas bounds
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            width = canvas.width = rect.width;
+            height = canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Random initial positions
+        verticesList.forEach((v, i) => {
+            const angle = (i / verticesList.length) * 2 * Math.PI;
+            const r = 120 + Math.random() * 40;
+            v.x = width / 2 + Math.cos(angle) * r;
+            v.y = height / 2 + Math.sin(angle) * r;
+        });
+
+        // State variables
+        let isRunning = true;
+        let simTick = 0;
+        let selectedNode = verticesList[0];
+
+        // 12 Design Axes values storage
+        const axesValues = {
+            1: 0.85, 2: 0.72, 3: 0.91, 4: 0.65, 5: 0.78, 6: 0.80,
+            7: 0.88, 8: 0.95, 9: 0.75, 10: 0.82, 11: 0.70, 12: 0.90
+        };
+
+        // DOM binding for sliders
+        for (let i = 1; i <= 12; i++) {
+            const slider = document.getElementById(`axis${i}`);
+            const valSpan = document.getElementById(`val-axis${i}`);
+            slider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                axesValues[i] = val;
+                valSpan.textContent = val.toFixed(2);
+                updateTheorems();
+            });
+        }
+
+        // Theorem Validation Logic
+        function updateTheorems() {
+            // Noncompensation Theorem: sum of deficits must not be unlawfully offset
+            const avgAxis = Object.values(axesValues).reduce((a, b) => a + b, 0) / 12;
+            const nonCompDiv = document.getElementById('status-noncomp');
+            if (axesValues[6] < 0.4 && avgAxis > 0.7) {
+                nonCompDiv.textContent = "VIOLATED";
+                nonCompDiv.className = "px-2 py-1 rounded bg-rose-500/20 text-rose-400 text-xs mono-font font-semibold";
+            } else {
+                nonCompDiv.textContent = "SATISFIED";
+                nonCompDiv.className = "px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs mono-font font-semibold";
+            }
+
+            // Closure Theorem: closure rigidity & topology density
+            const closureDiv = document.getElementById('status-closure');
+            if (axesValues[7] < 0.5 || axesValues[2] < 0.3) {
+                closureDiv.textContent = "OPEN/LEAKY";
+                closureDiv.className = "px-2 py-1 rounded bg-amber-500/20 text-amber-400 text-xs mono-font font-semibold";
+            } else {
+                closureDiv.textContent = "CLOSED";
+                closureDiv.className = "px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs mono-font font-semibold";
+            }
+
+            // System Mode Badge
+            const modeBadge = document.getElementById('system-mode');
+            if (axesValues[8] > 0.8) {
+                modeBadge.textContent = "L5 PERMANENT TRANSIENT";
+                modeBadge.className = "px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 mono-font font-bold";
+            } else {
+                modeBadge.textContent = "L5 CONVERGED";
+                modeBadge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 mono-font font-bold";
+            }
+        }
+
+        // Fruchterman-Reingold Force-Directed Simulation Engine
+        function simulateForces() {
+            if (!isRunning) return;
+            simTick++;
+            document.getElementById('sim-tick').textContent = simTick;
+
+            const area = width * height;
+            const k = Math.sqrt(area / verticesList.length) * (0.8 + axesValues[2] * 0.4);
+            const temp = Math.max(1.0, 50.0 * (1.0 - simTick / 2000));
+
+            // Repulsive forces between all nodes
+            for (let i = 0; i < verticesList.length; i++) {
+                verticesList[i].vx = 0;
+                verticesList[i].vy = 0;
+                for (let j = 0; j < verticesList.length; j++) {
+                    if (i === j) continue;
+                    const dx = verticesList[i].x - verticesList[j].x;
+                    const dy = verticesList[i].y - verticesList[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy) + 0.01;
+                    const repForce = (k * k) / dist * (1.0 + axesValues[5] * 0.2);
+                    verticesList[i].vx += (dx / dist) * repForce;
+                    verticesList[i].vy += (dy / dist) * repForce;
+                }
+            }
+
+            // Attractive forces along edges
+            edgesList.forEach(([uId, vId]) => {
+                const u = verticesList.find(node => node.id === uId);
+                const v = verticesList.find(node => node.id === vId);
+                if (!u || !v) return;
+                const dx = u.x - v.x;
+                const dy = u.y - v.y;
+                const dist = Math.sqrt(dx * dx + dy * dy) + 0.01;
+                const attrForce = (dist * dist) / k * (axesValues[3] * 0.8);
+                
+                u.vx -= (dx / dist) * attrForce;
+                u.vy -= (dy / dist) * attrForce;
+                v.vx += (dx / dist) * attrForce;
+                v.vy += (dy / dist) * attrForce;
+            });
+
+            // Apply forces with damping and boundary constraints
+            const centerX = width / 2;
+            const centerY = height / 2;
+            verticesList.append = verticesList.forEach(v => {
+                const distCenter = Math.sqrt((v.x - centerX)**2 + (v.y - centerY)**2);
+                // Center gravity pull
+                v.vx -= (v.x - centerX) * 0.02 * (1.0 - axesValues[10]);
+                v.vy -= (v.y - centerY) * 0.02 * (1.0 - axesValues[10]);
+
+                const speed = Math.sqrt(v.vx * v.vx + v.vy * v.vy) + 0.01;
+                const cappedSpeed = Math.min(speed, temp);
+                v.x += (v.vx / speed) * cappedSpeed;
+                v.y += (v.vy / speed) * cappedSpeed;
+
+                // Boundary containment
+                v.x = Math.max(40, Math.min(width - 40, v.x));
+                v.y = Math.max(40, Math.min(height - 40, v.y));
+            });
+
+            // Update Inspector if node is selected
+            if (selectedNode) {
+                document.getElementById('inspect-node-id').textContent = `Node: ${selectedNode.label}`;
+                document.getElementById('inspect-pos').textContent = `${selectedNode.x.toFixed(1)}, ${selectedNode.y.toFixed(1)}`;
+                document.getElementById('inspect-energy').textContent = `${(90 + Math.sin(simTick * 0.05 + selectedNode.x) * 9).toFixed(1)}%`;
+                document.getElementById('inspect-inst').textContent = (0.85 + axesValues[11] * 0.15).toFixed(3);
+            }
+        }
+
+        // Render Loop
+        function render() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw grid background pattern
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.4)';
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            for (let x = 0; x < width; x += gridSize) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+            }
+            for (let y = 0; y < height; y += gridSize) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+            }
+
+            // Draw edges
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)';
+            ctx.lineWidth = 1.5;
+            edgesList.forEach(([uId, vId]) => {
+                const u = verticesList.find(node => node.id === uId);
+                const v = verticesList.find(node => node.id === vId);
+                if (u && v) {
+                    ctx.beginPath();
+                    ctx.moveTo(u.x, u.y);
+                    ctx.lineTo(v.x, v.y);
+                    ctx.stroke();
+                }
+            });
+
+            // Draw vertices
+            verticesList.forEach(v => {
+                ctx.beginPath();
+                const radius = v === selectedNode ? 10 : 7;
+                ctx.arc(v.x, v.y, radius, 0, 2 * Math.PI);
+                
+                if (v.group === 'core') {
+                    ctx.fillStyle = '#06b6d4';
+                    ctx.shadowColor = '#06b6d4';
+                } else if (v.group === 'intermediate') {
+                    ctx.fillStyle = '#818cf8';
+                    ctx.shadowColor = '#818cf8';
+                } else {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.shadowColor = '#fbbf24';
+                }
+                
+                ctx.shadowBlur = v === selectedNode ? 15 : 6;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Node border ring
+                ctx.strokeStyle = v === selectedNode ? '#ffffff' : '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Vertex label
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(v.id, v.x + 12, v.y + 4);
+            });
+        }
+
+        // Animation Frame Handler
+        function loop() {
+            simulateForces();
+            render();
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+
+        // Canvas Mouse Interaction for Node Inspection
+        let draggedNode = null;
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+
+            verticesList.forEach(v => {
+                const dist = Math.sqrt((v.x - mx)**2 + (v.y - my)**2);
+                if (dist < 15) {
+                    selectedNode = v;
+                    draggedNode = v;
+                }
+            });
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!draggedNode) return;
+            const rect = canvas.getBoundingClientRect();
+            draggedNode.x = e.clientX - rect.left;
+            draggedNode.y = e.clientY - rect.top;
+        });
+
+        window.addEventListener('mouseup', () => {
+            draggedNode = null;
+        });
+
+        // Master Pause/Resume Button
+        const masterToggleBtn = document.getElementById('master-toggle');
+        const masterIcon = document.getElementById('master-icon');
+        const masterLabel = document.getElementById('master-label');
+
+        masterToggleBtn.addEventListener('click', () => {
+            isRunning = !isRunning;
+            if (isRunning) {
+                masterIcon.className = "fa-solid fa-pause";
+                masterLabel.textContent = "Pause Simulation";
+                masterToggleBtn.className = "px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-black font-semibold rounded-lg shadow-md shadow-cyan-600/30 transition-all flex items-center space-x-2 text-sm cursor-pointer";
+            } else {
+                masterIcon.className = "fa-solid fa-play";
+                masterLabel.textContent = "Resume Simulation";
+                masterToggleBtn.className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-black font-semibold rounded-lg shadow-md shadow-emerald-600/30 transition-all flex items-center space-x-2 text-sm cursor-pointer";
+            }
+        });
+
+        // Reset Simulation Button
+        document.getElementById('reset-sim').addEventListener('click', () => {
+            simTick = 0;
+            verticesList.forEach((v, i) => {
+                const angle = (i / verticesList.length) * 2 * Math.PI;
+                const r = 120 + Math.random() * 40;
+                v.x = width / 2 + Math.cos(angle) * r;
+                v.y = height / 2 + Math.sin(angle) * r;
+            });
+        });
+
+        // Topology Switcher Logic
+        document.getElementById('topology-select').addEventListener('change', (e) => {
+            const val = e.target.value;
+            // Shuffle or re-seed edges based on selected topology variant
+            if (val === '0') {
+                edgesList = [['W', 'E'], ['E', 'M'], ['M', 'I'], ['I', 'P'], ['P', 'A'], ['A', 'W'], ['G', 'U'], ['U', 'D'], ['D', 'F'], ['F', 'M'], ['B', 'T'], ['T', 'W'], ['IC', 'RC'], ['RC', 'C'], ['C', 'Q'], ['Q', 'PP'], ['PP', 'L'], ['L', 'IC']];
+            } else if (val === '1') {
+                edgesList = [['W', 'M'], ['E', 'I'], ['G', 'P'], ['A', 'D'], ['F', 'U'], ['B', 'IC'], ['T', 'C'], ['RC', 'PP'], ['Q', 'L'], ['W', 'G'], ['E', 'A'], ['M', 'P'], ['I', 'D'], ['P', 'F'], ['A', 'U'], ['W', 'IC'], ['E', 'RC'], ['M', 'C']];
+            } else if (val === '2') {
+                edgesList = [['W', 'E'], ['M', 'I'], ['P', 'A'], ['G', 'U'], ['D', 'F'], ['B', 'T'], ['IC', 'RC'], ['C', 'Q'], ['PP', 'L'], ['W', 'I'], ['E', 'P'], ['M', 'A'], ['G', 'D'], ['U', 'F'], ['B', 'RC'], ['T', 'Q'], ['IC', 'PP'], ['RC', 'L']];
+            } else {
+                edgesList = [['W', 'L'], ['E', 'PP'], ['M', 'Q'], ['A', 'C'], ['G', 'RC'], ['I', 'IC'], ['P', 'T'], ['D', 'B'], ['F', 'U'], ['W', 'P'], ['E', 'G'], ['M', 'A'], ['I', 'D'], ['P', 'F'], ['IC', 'C'], ['RC', 'Q'], ['PP', 'L'], ['W', 'T']];
+            }
+        });
+
+        // --- Feasibility Funnel Chart.js Initialization ---
+        const funnelCtx = document.getElementById('funnelChart').getContext('2d');
+        const funnelChart = new Chart(funnelCtx, {
+            type: 'line',
+            data: {
+                labels: ['T-50', 'T-40', 'T-30', 'T-20', 'T-10', 'Now'],
+                datasets: [
+                    {
+                        label: 'Upper Stability Bound',
+                        data: [1.0, 0.92, 0.85, 0.78, 0.72, 0.68],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        fill: '+1',
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointRadius: 0
+                    },
+                    {
+                        label: 'Lower Stability Bound',
+                        data: [0.0, 0.08, 0.15, 0.22, 0.28, 0.32],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        fill: false,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointRadius: 0
+                    },
+                    {
+                        label: 'Active Fleet Trajectory',
+                        data: [0.5, 0.52, 0.49, 0.51, 0.50, 0.50],
+                        borderColor: '#10b981',
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#10b981',
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: true }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(30, 41, 59, 0.5)' },
+                        ticks: { color: '#64748b', font: { size: 10, family: 'JetBrains Mono' } }
+                    },
+                    y: {
+                        min: 0,
+                        max: 1,
+                        grid: { color: 'rgba(30, 41, 59, 0.5)' },
+                        ticks: { color: '#64748b', font: { size: 10, family: 'JetBrains Mono' } }
+                    }
+                }
+            }
+        });
+
+        // Periodic live funnel update simulation
+        setInterval(() => {
+            const currentVal = 0.5 + (Math.random() - 0.5) * 0.08;
+            funnelChart.data.datasets[2].data.shift();
+            funnelChart.data.datasets[2].data.push(currentVal);
+            funnelChart.update('none');
+        }, 1000);
+    </script>
+</body>
+</html>

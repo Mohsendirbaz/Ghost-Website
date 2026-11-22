@@ -38,6 +38,7 @@ import { Privacy, Terms } from './pages/Legal';
 import NotFound from './pages/NotFound';
 import MemoryWing from './pages/MemoryWing';
 import Simulation from './pages/Simulation';
+import FunSimulations from './pages/FunSimulations';
 import FinalPlate from './pages/FinalPlate';
 import Careers from './pages/Careers';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -56,6 +57,7 @@ const PAGE_TITLES = {
   exhibition: { en: 'The Exhibition', fa: 'نمایشگاه' },
   memory: { en: 'The Memory Wing', fa: 'بال حافظه' },
   simulation: { en: 'The Simulation Bench', fa: 'میز شبیه‌سازی' },
+  simulations: { en: 'FunTastic Simulations', fa: 'شبیه‌سازی‌های FunTastic' },
   epu: { en: 'EPU — The Final Plate', fa: 'EPU — برگ پایانی' },
   architecture: { en: 'Architecture', fa: 'معماری' },
   'knowledge-base': { en: 'Knowledge Base', fa: 'پایگاه دانش' },
@@ -235,6 +237,8 @@ function AppShell() {
           <Route path="/fa/memory" element={<PageTransition><MemoryWing /></PageTransition>} />
           <Route path="/en/simulation" element={<PageTransition><Simulation /></PageTransition>} />
           <Route path="/fa/simulation" element={<PageTransition><Simulation /></PageTransition>} />
+          <Route path="/en/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
+          <Route path="/fa/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
           <Route path="/en/epu" element={<PageTransition><FinalPlate /></PageTransition>} />
           <Route path="/fa/epu" element={<PageTransition><FinalPlate /></PageTransition>} />
           <Route path="/en/careers" element={<PageTransition><Careers /></PageTransition>} />

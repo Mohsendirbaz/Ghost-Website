@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONE CAR · CHANNEL AS SENSORY SUIT</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#04070f;color:#d9eaf3}
+#root{box-sizing:border-box;padding-top:var(--safe-area-inset-top,0px);height:100vh;background:#04070f;color:#d9eaf3;position:relative;overflow:hidden}
+#simCanvas{display:block;width:100%;height:100%;background:#04070f}
+#topBar{position:absolute;left:0;right:0;top:var(--safe-area-inset-top,0px);padding:10px 12px;background:rgba(4,7,15,.78);font-family:ui-monospace,monospace;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+#topBar .title{font-weight:800;letter-spacing:.06em}
+#topBar .suffix{color:#8fb4d6}
+#ledgerBox{position:absolute;left:10px;bottom:44px;max-width:360px;background:rgba(4,7,15,.72);padding:8px 10px;font-family:ui-monospace,monospace;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+#ledgerBox .label{color:#8fb4d6}
+#ledgerList span{display:block;overflow-wrap:anywhere}
+#bottomBar{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:rgba(4,7,15,.82);font-family:ui-monospace,monospace;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="root">
+<canvas id="simCanvas"></canvas>
+<div id="topBar"><span class="title">ONE CAR · CHANNEL AS SENSORY SUIT</span><span class="suffix" id="hudTopSuffix"> — loading one world…</span></div>
+<div id="ledgerBox"><span class="label">LEDGER · </span><span id="ledgerList"><span>Waiting for first epoch…</span></span></div>
+<div id="bottomBar"><span id="hudBottom"></span></div>
+</div>
+<script>
+function updateHud(top, bottom, ledger) {
+  var suffix = document.getElementById("hudTopSuffix");
+  if (suffix) suffix.textContent = " — " + String(top).replace("ONE CAR · CHANNEL AS SENSORY SUIT — ", "");
+  var bottomEl = document.getElementById("hudBottom");
+  if (bottomEl) bottomEl.textContent = bottom || "";
+  var list = document.getElementById("ledgerList");
+  if (!list) return;
+  list.innerHTML = "";
+  if (ledger && ledger.length) {
+    ledger.forEach(function (l) {
+      var s = document.createElement("span");
+      s.textContent = l;
+      list.appendChild(s);
+    });
+  } else {
+    var s = document.createElement("span");
+    s.textContent = "Waiting for first epoch…";
+    list.appendChild(s);
+  }
+}
+
+// ===== ENGINE — verbatim logic from App.tsx, TypeScript types stripped, React replaced with plain DOM, no behaviour changed =====
+const DT = 0.01;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sstep = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const FNV = (s) => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ("0000000" + (h >>> 0).toString(16)).slice(-8); };
+
+
+function makeSlots() {
+  const rng = mulberry32(20261120); const out = [];
+  for (let i = 1; i <= 200; i++) {
+    if (i <= 48) { const startT = (i % 7) * 0.25; out.push({ i, startT, endT: Math.min(12, startT + 10.5), lat: ((i % 6) - 2.5) * 1.35 + (rng() - 0.5) * 0.4, speed: 0.88 + (i % 11) * 0.022, primary: true }); }
+    else { const startT = ((i * 19) % 90) * 0.1; out.push({ i, startT, endT: Math.min(12, startT + 3.2 + (i % 5) * 1.4), lat: ((i % 8) - 3.5) * 1.55 + (rng() - 0.5) * 0.7, speed: 0.88 + (i % 11) * 0.022, primary: false }); }
+  }
+  return out;
+}
+const SCEN = [
+  { name: "SCEN-1 NOMINAL / Crosswalk", lux: 0.85, rain: 0.15, glare: 0.25, D: 0.08, steward: "CDT" },
+  { name: "SCEN-2 OCCLUSION / Sheaf Fork", lux: 0.60, rain: 0.30, glare: 0.30, D: 0.08, steward: "GFT" },
+  { name: "SCEN-3 SENSOR CONFLICT", lux: 0.70, rain: 0.20, glare: 0.45, D: 0.08, steward: "GFT" },
+  { name: "SCEN-4 PHOTON STRESS", lux: 0.24, rain: 0.78, glare: 0.92, D: 0.08, steward: "MERA" },
+  { name: "SCEN-5 TAMPER", lux: 0.50, rain: 0.25, glare: 0.40, D: 0.08, steward: "CDT" },
+];
+const ARMS = [
+  { id: "V0", label: "Kalman", pre: 0.4640, post: 0.095, spike: 0.650, p99: 2.9603, mean: 2.610, mem: 0.7764 },
+  { id: "V1", label: "Diss.", pre: 0.5016, post: 0.135, spike: 0.690, p99: 3.4938, mean: 3.050, mem: 1.5924 },
+  { id: "V2", label: "NF + Diss.", pre: 0.2708, post: 0.075, spike: 0.375, p99: 3.9041, mean: 3.410, mem: 1.9124 },
+  { id: "V3", label: "Kalman + Diss.", pre: 0.4502, post: 0.090, spike: 0.625, p99: 4.2439, mean: 3.720, mem: 2.0064 },
+  { id: "V4", label: "Full Stack", pre: 0.3383, post: 0.105, spike: 0.465, p99: 5.1023, mean: 4.290, mem: 2.5464 },
+];
+
+    const slots = makeSlots();
+    let T = 0, frame = 0, prevEpoch = -1, prevScen = -1, prevTau = 0;
+    let ego = { x: 1.3, z: 0 };
+    let lead = { x: 1.3, z: 26, vz: 7 };
+    let oncoming = { x: -1.3, z: 55, vz: -9 };
+    let ped = { x: 3.5, z: 35, vx: -1.2, vz: 0.05, occlTime: 0, occlFrac: 0 };
+    let ped2 = { x: -3.5, z: 28, vx: 0.8, vz: 0.05 };
+    let cyclist = { x: 3.9, z: 8, vz: 5.5 };
+    let crosswalkZ = 35;
+    let fork = null, conflictPair = null, forkSpawned = false, conflictSpawned = false, tamperFired = false;
+    let rng = mulberry32(101);
+    let Cbar = Array.from({ length: 3 }, () => Array.from({ length: 4 }, () => 0.18));
+    let weights = Array.from({ length: 24 }, () => 0.72);
+    let fLens = 180, zLensMm = 20;
+    let zGR = 0, prevZGR = 0, dSigmaTotal = 0, bGR = 0.2;
+    let policy = "CRUISE", gdpo = "NOMINAL TRACK", stewardMode = "CDT";
+    let ledger = [];
+    const pushLedger = (s) => { ledger = [`T ${T.toFixed(2)} — ${s}`, ...ledger].slice(0, 40); };
+    let kappaSmooth = 0.6, thermalNoise = 0.2;
+    let lastHud = -1, raf = 0, acc = 0, last = performance.now(), lastRender = 0;
+    const frAgents = [];
+    { const r = mulberry32(17); for (let i = 0; i < 30; i++) frAgents.push({ x: (r() - 0.5) * 6, y: 0.5 + r() * 2.2, z: (r() - 0.5) * 8, ph: r() * 6.28 }); }
+    { const r = mulberry32(11); for (let i = 0; i < 35; i++) frAgents.push({ x: (r() - 0.5) * 7, y: 0.4 + r() * 2.8, z: (r() - 0.5) * 10, ph: r() * 6.28 }); }
+
+    const resetEpoch = (epoch) => {
+      rng = mulberry32(101); fork = null; conflictPair = null; forkSpawned = false; conflictSpawned = false; tamperFired = false;
+      crosswalkZ = ego.z + 35;
+      lead = { x: 1.3, z: ego.z + 26, vz: 7 };
+      ped = { x: 3.5, z: crosswalkZ, vx: -1.2, vz: 0.05, occlTime: 0, occlFrac: 0 };
+      ped2 = { x: -3.5, z: ego.z + 28, vx: 0.8, vz: 0.05 };
+      cyclist = { x: 3.9, z: ego.z + 8, vz: 5.5 };
+      oncoming = { x: -1.3, z: ego.z + 55, vz: -9 };
+      pushLedger(`EPOCH ${epoch} — autonomous reset, RNG seed 101 · crosswalk Z ${crosswalkZ.toFixed(1)}`);
+    };
+
+    // Mutable snapshot shared by step + draw
+    const S = { T: 0, epoch: 0, tau: 0, scenIdx: 0, steward: "CDT", gov: "V2", gate: true, zGR: 0, gdpo: "NOMINAL TRACK", policy: "CRUISE", flux: 0.8, egoSpeed: 20, law5: 0, egoX: 1.3, egoZ: 0, latErr: 0.27, W: 5, p99: 3.9, occupied: 52, lambda2: 0.4, wnr: 0, kappa: 0.6, activeST: 0, timelike: 0, spacelike: 0, nullN: 0, maxShear: 0, bGR: 0.2, gOpt: 0, gGR: 0, dSigma: 0, h00: 0, gradX: 0, eotvos: 0, tidal: 0, grade: 0, mass: 2, anomaly: 20, occPct: 20, thermalNoise: 0.2, thermalMean: 0.18, thermalMax: 0.18, Cbar, deltas: [0, 0, 0, 0], f: 180, so: 100, si: 400, zLens: 20, focusErr: 0, psfBench: 1.2, clockFs: [0, 0, 0, 0], fisherOpt: 0.5, fisherGR: 0.5, law5Bench: 0.7, phiNorm: 0, crossActive: false, pedX: 3.5, pedZ: 35, leadZ: 26, fork: null, conflict: null, crosswalkZ: 35, intf: 0, drift: 0, ch1q: 1, ch2q: 1, ch3h: 1, fr2: { K: 6.5, Teff: 1, strain: 0.1, links: 20, components: 2 }, fr3: { K: 6.5, Teff: 1, strain: 0.1, links: 20, components: 2 }, gap: 26, ttc: 9, tamperCount: 0, conflictCount: 0, gateFail: false };
+
+    const step = () => {
+      T += DT; frame++;
+      const epoch = Math.floor(T / 12); const tau = T % 12; const scenIdx = epoch % 5; const sc = SCEN[scenIdx];
+      if (epoch !== prevEpoch) { resetEpoch(epoch); prevEpoch = epoch; }
+      if (scenIdx !== prevScen) { pushLedger(`${sc.name} begins — steward target ${sc.steward}`); prevScen = scenIdx; }
+      if (stewardMode !== sc.steward) stewardMode = sc.steward;
+      const lat = 3.5 * sstep((tau - 2.3) / 1.4) - 3.5 * sstep((tau - 6.8) / 1.4) + 3.5 * sstep((tau - 9.2) / 1.4);
+      if (scenIdx === 4 && !tamperFired && prevTau < 3 && tau >= 3) { ped.x += 4.5; tamperFired = true; pushLedger("TAMPER — PED x +4.50 m, Merkle → deadbeef · hash " + FNV(`PED|${ped.x.toFixed(1)}|${frame}`)); }
+      prevTau = tau;
+      let polFactor = 1; if (policy === "FRAGILE") polFactor = 0.35; if (policy === "HOLD" || policy === "ESCALATE" || policy === "REFUSE") polFactor = 0;
+      const egoSpeed = 20 * polFactor;
+      ego.x = lat; ego.z += egoSpeed * DT;
+      if (scenIdx === 1) { lead.vz += (0 - lead.vz) * (1 - Math.exp(-DT * 0.8)); lead.x += (1.65 - lead.x) * (1 - Math.exp(-DT * 0.6)); } else { lead.vz += (7 - lead.vz) * (1 - Math.exp(-DT * 0.5)); lead.x += (1.3 - lead.x) * (1 - Math.exp(-DT * 0.5)); }
+      lead.z += lead.vz * DT;
+      ped.x += ped.vx * DT; ped.z += ped.vz * DT; if (ped.x < -4.2) ped.x = 4.2; if (ped.x > 4.6) ped.x = -4.2;
+      ped2.x += ped2.vx * DT; ped2.z += ped2.vz * DT; if (ped2.x > 4.2) ped2.x = -4.2;
+      cyclist.z += cyclist.vz * DT; if (cyclist.z > ego.z + 60) cyclist.z = ego.z + 2;
+      oncoming.z += oncoming.vz * DT; if (oncoming.z < ego.z + 1) { oncoming.z = ego.z + 120; oncoming.x = -1.85; }
+      if (scenIdx === 1 && !forkSpawned && ped.x < 1.1) { fork = { x: ped.x - 0.55, z: ped.z + 1.4, vx: -1.35, vz: 0.25, ttl: 7.5 }; forkSpawned = true; pushLedger("FORK — GHOST_FORK 501 spawned from PED lineage"); pushLedger("GLUE — sheaf fork accounted, slot 003 REBASE"); }
+      if (fork) { fork.x += fork.vx * DT; fork.z += fork.vz * DT; fork.ttl -= DT; if (fork.ttl <= 0) { fork = null; pushLedger("FORK — GHOST_FORK 501 expired"); } }
+      if (scenIdx === 2 && tau > 1.2 && !conflictSpawned) { conflictPair = { a: { x: -0.6, z: crosswalkZ, ttl: 9 }, b: { x: -0.45, z: crosswalkZ + 0.6, ttl: 9 } }; conflictSpawned = true; pushLedger("CONFLICT — pair 510 / 511 spawned, S=1 FRAGILE"); }
+      if (conflictPair) { conflictPair.a.ttl -= DT; conflictPair.b.ttl -= DT; if (conflictPair.a.ttl <= 0) conflictPair = null; }
+      const blocked = (x, z) => { const blockers = [lead, ped, cyclist]; let c = 0; for (const b of blockers) { if (b.z > ego.z + 1 && b.z < z && Math.abs(b.x - x) < 1.4) c += 0.55; } return clamp(c, 0, 0.92); };
+      ped.occlFrac = blocked(ped.x, ped.z);
+      if (ped.occlFrac > 0.5) ped.occlTime += DT;
+      const crossActive = ped.z >= crosswalkZ - 3 && ped.z <= crosswalkZ + 3 && ped.x >= -2.9 && ped.x <= 3.4;
+      const occPct = clamp(100 * (ped.occlFrac + 0.35 * sc.glare + 0.25 * sc.rain), 0, 100);
+      const fogNorm = occPct / 100;
+      const photonFlux = clamp(sc.lux * (1 - 0.35 * sc.rain) * Math.pow(1 - fogNorm, 1.7) * (1 - 0.25 * fogNorm), 0, 1);
+      const glareBurst = scenIdx === 3 && sc.glare > 0.9 && tau % 6 < 3;
+      const intf = clamp(Math.exp(-Math.pow((tau - 3) / 0.42, 2)) + Math.exp(-Math.pow((tau - 7.5) / 0.45, 2)), 0, 1);
+      const drift = tau < 6 ? 0 : sstep((tau - 6) / 0.35);
+      const r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng(), r5 = rng(), r6 = rng(), r7 = rng(), r8 = rng();
+      const ch1Drop = r1 < 0.025 || (tamperFired && tau < 3.2) || glareBurst;
+      const ch1Delay = 2 + r2 * 10 + intf * 4.5; const ch1Q = ch1Drop ? 0 : Math.max(0.12, 1 - 0.65 * intf - 0.08 * r3);
+      const ch2Drop = r4 < 0.015; const ch2Delay = 1 + r5 * 7; const ch2Q = ch2Drop ? 0 : Math.max(0.35, 1 - 0.12 * intf - 0.06 * r6);
+      const ch3Delay = 1.5 + r7 * 6.5 + drift * 5; const ch3H = drift > 0.05 ? Math.max(0.28, 1 - 0.58 * drift) : Math.max(0.85, 1 - 0.05 * rng());
+      void r8; void ch1Q;
+      const W = Math.max(ch1Delay, ch2Delay, ch3Delay);
+      const occupied = Math.min(200, Math.max(36, Math.round(52 + 18 * Math.sin(tau * 0.65) + 10 * intf)));
+      const armRows = ARMS.map(a => { const jitter = (rng() - 0.5) * 0.016; const latErr = Math.max(0.03, a.pre * (1 - drift) + a.post * drift + a.spike * intf + jitter); const inst = Math.min(7.9, Math.max(0.8, a.mean + (a.p99 - a.mean) * (0.45 + 0.55 * rng()) + intf * 0.22 + drift * 0.18)); return { ...a, latErr, inst }; });
+      const dyn = [{ x: ego.x, z: ego.z, v: egoSpeed }, { x: lead.x, z: lead.z, v: lead.vz }, { x: ped.x, z: ped.z, v: 0.9 }, { x: cyclist.x, z: cyclist.z, v: 5.5 }, { x: oncoming.x, z: oncoming.z, v: 9 }];
+      let activeST = 0, timelike = 0, spacelike = 0, nullN = 0, maxShear = 0; let kappaSum = 0, kappaN = 0;
+      for (let i = 0; i < dyn.length; i++) for (let j = i + 1; j < dyn.length; j++) {
+        const dx = dyn[i].x - dyn[j].x, dz = dyn[i].z - dyn[j].z; const dist = Math.hypot(dx, dz); if (dist > 24) continue; activeST++;
+        const rel = Math.abs(dyn[i].v - dyn[j].v); const beta = clamp(rel / Math.max(1, 1000 * 0.015), 0, 0.92); const gamma = 1 / Math.sqrt(Math.max(0.08, 1 - beta * beta));
+        const sNorm = dist / 24; const tNorm = clamp((0.6 + sc.D * 4.5) * gamma * (1 - sc.rain * 0.25), 0.1, 1.5); const ds2 = tNorm * tNorm - sNorm * sNorm;
+        if (Math.abs(ds2) < 0.08) nullN++; else if (ds2 < 0) spacelike++; else timelike++;
+        const shear = clamp((rel / 12) * (1 + Math.max(0, -ds2)) + (fork ? 0.35 : 0), 0, 1.5); maxShear = Math.max(maxShear, shear);
+        const kap = clamp((1 - sNorm * 0.65) * (1 - sc.rain * 0.35) * (ds2 < 0 ? 0.45 : 1), 0.05, 1); kappaSum += kap; kappaN++;
+      }
+      const meanKappa = kappaN ? kappaSum / kappaN : 0; kappaSmooth += (meanKappa - kappaSmooth) * (1 - Math.exp(-4 * DT));
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        const lap = ((r > 0 ? Cbar[r - 1][c] : Cbar[r][c]) + (r < 2 ? Cbar[r + 1][c] : Cbar[r][c]) + (c > 0 ? Cbar[r][c - 1] : Cbar[r][c]) + (c < 3 ? Cbar[r][c + 1] : Cbar[r][c]) - 4 * Cbar[r][c]);
+        const src = 0.02 * ped.occlFrac + 0.015 * sc.glare + (r === 1 && c === 1 ? 0.03 * intf : 0);
+        Cbar[r][c] += DT * (sc.D * lap - 0.12 * (Cbar[r][c] - 0.18) + src);
+      }
+      let thermalMean = 0, thermalMax = 0; Cbar.flat().forEach(v => { thermalMean += v; thermalMax = Math.max(thermalMax, v); }); thermalMean /= 12;
+      thermalNoise = clamp(0.10 + 0.90 * (thermalMax - 0.18), 0.08, 0.84);
+      const thermalExceed = thermalNoise > 0.60;
+      const gradePct = clamp(0.5 + 1 * Math.sin(ego.z * 0.01) + 11 * Math.exp(-Math.pow(((ego.z % 240) - 180) / 25, 2)), 0, 13);
+      const nearest = Math.min(Math.hypot(lead.x - ego.x, lead.z - ego.z), Math.hypot(ped.x - ego.x, ped.z - ego.z));
+      const anomalyDist = Math.max(4, nearest);
+      const massTonnes = nearest < 9 && occPct > 80 ? 68 : gradePct > 8 ? 24 : thermalNoise > 0.60 ? 18 : 2 + 4 * ped.occlTime;
+      const slope = Math.atan(gradePct / 100); const gradX = 9.80665 * Math.sin(slope), gradZ = 9.80665 * Math.cos(slope);
+      const massKg = massTonnes * 1000; const Hxx = 2 * 6.67430e-11 * massKg / Math.pow(anomalyDist, 3); const eotvos = Hxx * 1e9 * 18;
+      const phiLocal = -9.80665 * 6.371e6 - 6.67430e-11 * massKg / anomalyDist + 9.80665 * (gradePct * 0.25);
+      const h00 = -2 * phiLocal / Math.pow(299792458, 2);
+      const omegaZ = 0.015 * Math.sin(T * 1.4) * (egoSpeed / 30);
+      const nodes = [[1.2, 0.8, 0.05], [1.2, -0.8, 0.05], [-1.2, 0.8, 0], [-1.2, -0.8, 0]];
+      const deltas = nodes.map((n, idx) => {
+        const termGrade = (gradX * n[0] + gradZ * n[2]) / Math.pow(299792458, 2);
+        const termTidal = (0.5 * Hxx * 1.65e5 * n[0] * n[0]) / Math.pow(299792458, 2);
+        const termSag = -(egoSpeed * (-omegaZ * n[1])) / Math.pow(299792458, 2);
+        const jit = (thermalNoise * 1.8e-16) * Math.sin(T * 6.3 + idx * 1.7);
+        return termGrade + termTidal + termSag + jit;
+      });
+      const tidalSignal = clamp(eotvos / 26, 0, 1); const gradeSignal = clamp(Math.abs(gradePct) / 22, 0, 1);
+      const prevBGR = bGR; bGR = Math.max(0.02, Math.min(1.35, tidalSignal + gradeSignal * 0.55 + 0.06 + 0.025 * Math.sin(T * 3.1) * (1 + thermalNoise)));
+      void prevBGR;
+      let newZGR = zGR;
+      if (thermalNoise > 0.60) newZGR = "BOT"; else if (prevZGR === "BOT") newZGR = bGR >= 0.65 ? 1 : 0; else if (prevZGR === 0 && bGR >= 0.65) newZGR = 1; else if (prevZGR === 1 && bGR <= 0.35) newZGR = 0;
+      if (newZGR !== prevZGR) { if (newZGR === 1) pushLedger("JUMP J+ — bGR crossed τ⁺ 0.65"); if (newZGR === 0 && prevZGR === 1) pushLedger("JUMP J− — bGR crossed τ⁻ 0.35"); if (newZGR === "BOT") pushLedger("GUARD BOT — thermal σ exceeded 0.60"); }
+      prevZGR = zGR; zGR = newZGR;
+      const gOpt = 4.20 * photonFlux; const thermRel = thermalNoise > 0.60 ? 0.25 : 1 / (1 + 0.6 * thermalNoise); const gGR = thermRel * (1.35 + 2.40 * tidalSignal + 1.15 * gradeSignal); const dSigmaRate = gOpt + gGR; dSigmaTotal += dSigmaRate * DT;
+      if (zGR === "BOT") gdpo = "HOLD / THERMAL RECAL"; else if (zGR === 1 && photonFlux < 0.25) gdpo = "EVADE / GR-LOCKED"; else if (zGR === 1) gdpo = "YIELD / TIDAL ALERT"; else if (photonFlux < 0.20) gdpo = "GEODETIC DEAD-RECKON"; else gdpo = "NOMINAL TRACK";
+      if (gdpo.startsWith("HOLD") || gdpo.startsWith("EVADE")) policy = "HOLD"; else if (zGR === 1) policy = "FRAGILE"; else if (fork || conflictPair) policy = "FRAGILE"; else policy = "CRUISE";
+      const gov = (drift > 0.1 || intf > 0.25 || zGR === 1 || zGR === "BOT") ? "V4" : "V2";
+      const govRow = armRows.find(a => a.id === gov) || armRows[2];
+      let wnr = 0; weights.forEach((w, idx) => { let nw = w; if (sc.glare > 0.6) nw -= 0.012; if (ped.occlFrac > 0.8) nw -= 0.01; if (tamperFired) nw -= 0.02; if (conflictPair) nw -= 0.008; nw += 0.004 * (rng() - 0.5); weights[idx] = clamp(nw, 0.05, 1); if (weights[idx] < 0.3) wnr++; });
+      let vec = Array.from({ length: 16 }, (_, i) => Math.sin((i + 1) * 1.7) + 0.3 * Math.cos(i * 0.9)); let lambda2 = 0.4;
+      for (let it = 0; it < 30; it++) {
+        const nv = new Array(16).fill(0);
+        for (let i = 0; i < 16; i++) { const r = Math.floor(i / 4), c = i % 4; const neigh = []; if (r > 0) neigh.push([i - 4, weights[(r - 1) * 4 + c] || 0.7]); if (r < 3) neigh.push([i + 4, weights[r * 4 + c] || 0.7]); if (c > 0) neigh.push([i - 1, weights[12 + r * 3 + c - 1] || 0.7]); if (c < 3) neigh.push([i + 1, weights[12 + r * 3 + c] || 0.7]); let s = 0; neigh.forEach(([j, w]) => s += w * vec[j]); nv[i] = s; }
+        const mean = nv.reduce((a, b) => a + b, 0) / 16; let norm = 0; for (let i = 0; i < 16; i++) { nv[i] -= mean; norm += nv[i] * nv[i]; } norm = Math.sqrt(norm) || 1; for (let i = 0; i < 16; i++) vec[i] = nv[i] / norm; lambda2 = norm / 4;
+      }
+      lambda2 = clamp(lambda2, 0.02, 1.2);
+      const targetX = crossActive ? 0 : ped.occlFrac > 0.8 ? ped.x : lead.x;
+      const targetZ = crossActive ? crosswalkZ : ped.occlFrac > 0.8 ? ped.z : lead.z + 6;
+      const gap = Math.hypot(lead.x - ego.x, lead.z - ego.z); const ttc = gap / Math.max(0.1, egoSpeed - lead.vz);
+      // FR agents drift toward waypoint
+      frAgents.forEach((a, idx) => {
+        const tx = targetX + Math.sin(T * 0.7 + idx) * 2.2, tz = targetZ + Math.cos(T * 0.6 + idx * 0.7) * 3;
+        const wx = tx - (ego.x + a.x), wz = tz - (ego.z + a.z);
+        a.x += clamp(wx, -0.08, 0.08) * 0.25 + Math.sin(T * 2 + a.ph) * 0.012;
+        a.y += Math.sin(T * 2.2 + a.ph) * 0.008; a.y = clamp(a.y, 0.3, 3.4);
+        a.z += clamp(wz, -0.08, 0.08) * 0.25 + Math.cos(T * 1.8 + a.ph) * 0.012;
+        a.x = clamp(a.x, -6, 6); a.z = clamp(a.z, -7, 30);
+      });
+      const frLinks = Math.floor(20 + 18 * intf + 8 * drift);
+      const phiNorm = clamp((bGR - 0.22) / 0.72, 0, 1);
+      const soMm = Math.max(80, (zLensMm / 100 - (-3.40)) * 100); const distSensorMm = Math.max(80, (3.60 - (zLensMm / 100)) * 100); const soEff = soMm + phiNorm * 32; const targetF = clamp((soEff * distSensorMm) / (soEff + distSensorMm), 85, 380); fLens += (targetF - fLens) * (1 - Math.exp(-DT * 3)); const invSi = 1 / fLens - 1 / soEff; const siMm = Math.abs(invSi) > 1e-5 ? 1 / invSi : 4500; zLensMm = clamp(zLensMm + clamp((distSensorMm - siMm) * 0.02, -2, 2), -140, 210); const focusErr = Math.abs(siMm - distSensorMm); const defocus = Math.min(18, focusErr * 0.068); const psfBench = Math.max(1.2, 1.2 + defocus + fogNorm * 11); const baseFs = -(0.35 + phiNorm * 4.2); const noiseFs = thermalExceed ? 2.1 : 0.06; const clockFs = [baseFs - 0.32 + noiseFs * Math.sin(T * 8.5), baseFs + 0.28 + noiseFs * Math.cos(T * 7.2), baseFs * 1.4 - 0.45 - noiseFs * Math.sin(T * 10.1), baseFs * 1.4 + 0.40 + noiseFs * Math.cos(T * 9.0)]; const fisherOpt = photonFlux * (1 / (1 + defocus * 0.14)); const fisherGR = thermalExceed ? 0.05 : (0.38 + phiNorm * 1.15); const law5Bench = Math.sqrt(fisherOpt * fisherOpt + fisherGR * fisherGR);
+      const gate = W <= 25 && govRow.latErr <= 0.9 && !tamperFired;
+      Object.assign(S, { T, epoch, tau, scenIdx, steward: stewardMode, gov, gate, zGR, gdpo, policy, flux: photonFlux, egoSpeed, law5: dSigmaRate, egoX: ego.x, egoZ: ego.z, latErr: govRow.latErr, W, p99: govRow.p99, occupied, lambda2, wnr, kappa: kappaSmooth, activeST, timelike, spacelike, nullN, maxShear, bGR, gOpt, gGR, dSigma: dSigmaTotal, h00, gradX, eotvos, tidal: tidalSignal, grade: gradePct, mass: massTonnes, anomaly: anomalyDist, occPct, thermalNoise, thermalMean, thermalMax, Cbar: Cbar.map(r => [...r]), deltas, f: fLens, so: soEff, si: siMm, zLens: zLensMm, focusErr, psfBench, clockFs, fisherOpt, fisherGR, law5Bench, phiNorm, crossActive, pedX: ped.x, pedZ: ped.z, leadZ: lead.z, fork, conflict: conflictPair, crosswalkZ, intf, drift, ch1q: ch1Q, ch2q: ch2Q, ch3h: ch3H, fr2: { K: 6.5, Teff: clamp(0.9 + 0.3 * thermalNoise + 0.2 * intf, 0, 2), strain: clamp(0.12 + 0.08 * intf + 0.05 * drift, 0, 1), links: frLinks, components: Math.max(1, 3 - Math.floor(frLinks / 40)) }, fr3: { K: 6.5, Teff: clamp(0.9 + 0.3 * thermalNoise + 0.2 * intf, 0, 2), strain: clamp(0.12 + 0.08 * intf + 0.05 * drift, 0, 1), links: frLinks, components: Math.max(1, 3 - Math.floor(frLinks / 40)) }, gap, ttc, tamperCount: tamperFired ? 1 : 0, conflictCount: conflictPair ? 2 : 0, gateFail: !gate, thermalExceed, lead, ped: { ...ped }, ped2: { ...ped2 }, cyclist: { ...cyclist }, oncoming: { ...oncoming }, ego: { ...ego }, frAgents: frAgents.map(a => ({ ...a })) });
+      if (T - lastHud >= 0.1) {
+        lastHud = T;
+        const hh = String(Math.floor(T / 3600)).padStart(2, "0"), mm = String(Math.floor((T % 3600) / 60)).padStart(2, "0"), ss = (T % 60).toFixed(1).padStart(4, "0");
+        const top = `ONE CAR · CHANNEL AS SENSORY SUIT — T ${hh}:${mm}:${ss} · EPOCH ${epoch} · τ ${tau.toFixed(2)} / 12.00 · ${sc.name} · STEWARD ${stewardMode} · POLICY ${policy} · GDPO ${gdpo} · zGR ${String(zGR)} · GATE ${gate ? "PASS" : "FAIL"} · FLUX ${photonFlux.toFixed(3)} · EGO ${egoSpeed.toFixed(1)} m/s`;
+        const bottom = `ARM ${gov} · latErr ${govRow.latErr.toFixed(2)} m · p99 ${govRow.p99.toFixed(2)} ms · W ${W.toFixed(2)} ms · slots 200 · occupied ${occupied} · ST ch ${activeST} · timelike ${timelike} · spacelike ${spacelike} · kappa ${kappaSmooth.toFixed(3)} · Cbar max ${thermalMax.toFixed(3)} · bGR ${bGR.toFixed(3)} · eotvos ${eotvos.toFixed(2)} · h00 ${h00.toExponential(2)} · f ${fLens.toFixed(1)} mm · zLens ${zLensMm.toFixed(1)} mm · focusErr ${focusErr.toFixed(1)} mm · PSF ${psfBench.toFixed(2)} px · Law5 dΣ ${dSigmaRate.toFixed(3)}/s · lambda2 ${lambda2.toFixed(4)} · FR K 6.5 · links ${frLinks}`;
+        updateHud(top, bottom, ledger.slice(0, 8));
+      }
+    };
+
+    const draw = () => {
+      const cv = document.getElementById("simCanvas"); if (!cv) return; const ctx = cv.getContext("2d"); if (!ctx) return;
+      const Wc = 1200, Hc = 675; if (cv.width !== Wc) cv.width = Wc; if (cv.height !== Hc) cv.height = Hc;
+      const ego = S.ego, egoZ = S.egoZ, egoX = S.egoX;
+      // camera
+      const phase = S.T % 24;
+      const chase = { x: egoX + Math.sin(S.T * 0.10) * 1.5, y: 4.5, z: egoZ - 8.5 };
+      const side = { x: egoX + 8, y: 2.5, z: egoZ + 2 };
+      const topV = { x: egoX, y: 14, z: egoZ + 2 };
+      const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+      let cam = chase;
+      if (phase >= 20 && phase < 22) cam = lerp(chase, side, sstep((phase - 20) / 2));
+      else if (phase >= 22 && phase < 23) cam = lerp(side, topV, sstep(phase - 22));
+      else if (phase >= 23) cam = lerp(topV, chase, sstep(phase - 23));
+      const look = { x: egoX, y: 1.0, z: egoZ + 14 };
+      // basis
+      const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+      const norm = (v) => { const l = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
+      const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+      const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      const fwd = norm(sub(look, cam)); const right = norm(cross(fwd, { x: 0, y: 1, z: 0 })); const up2 = cross(right, fwd);
+      const focal = 620;
+      const proj = (p) => { const rel = sub(p, cam); const d = dot(rel, fwd); if (d <= 0.5) return null; const x = dot(rel, right) / d; const y = dot(rel, up2) / d; return { x: Wc / 2 + x * focal, y: Hc / 2 - y * focal, d }; };
+      const poly = (pts, fill, alpha = 1) => { const pp = pts.map(proj).filter(Boolean); if (pp.length < 3) return; ctx.globalAlpha = alpha; ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(pp[0].x, pp[0].y); for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
+      const line = (a, b, color, w = 1, alpha = 1) => { const pa = proj(a), pb = proj(b); if (!pa || !pb) return; ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); ctx.globalAlpha = 1; };
+      const box = (cx, cy, cz, w, h, d, color, alpha = 1, yaw = 0) => {
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        const corners = [];
+        for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) {
+          const lx = sx * w / 2, lz = sz * d / 2;
+          corners.push({ x: cx + lx * c + lz * s, y: cy + sy * h, z: cz - lx * s + lz * c });
+        }
+        const faces = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [1, 3, 7, 5], [0, 4, 6, 2]];
+        const withDepth = faces.map(f => ({ f, d: f.reduce((a, i) => a + (proj(corners[i])?.d || 0), 0) / 4 })).sort((a, b) => b.d - a.d);
+        withDepth.forEach(({ f }) => poly(f.map(i => corners[i]), color, alpha));
+      };
+      // background + fog
+      ctx.fillStyle = "#04070f"; ctx.fillRect(0, 0, Wc, Hc);
+      const fogG = ctx.createLinearGradient(0, 0, 0, Hc); fogG.addColorStop(0, "#04070f"); fogG.addColorStop(0.55, "#0b2c5a"); fogG.addColorStop(1, "#061936"); ctx.fillStyle = fogG; ctx.fillRect(0, 0, Wc, Hc);
+      // ground / road: slices far to near
+      for (let k = 24; k >= -2; k--) {
+        const z0 = egoZ + k * 6, z1 = z0 + 6;
+        poly([{ x: -5.2, y: 0, z: z0 }, { x: 5.2, y: 0, z: z0 }, { x: 5.2, y: 0, z: z1 }, { x: -5.2, y: 0, z: z1 }], k % 2 === 0 ? "#0b2c5a" : "#0a254d", 1);
+        poly([{ x: -8, y: -0.02, z: z0 }, { x: -5.2, y: -0.02, z: z0 }, { x: -5.2, y: -0.02, z: z1 }, { x: -8, y: -0.02, z: z1 }], "#061936", 1);
+        poly([{ x: 5.2, y: -0.02, z: z0 }, { x: 8, y: -0.02, z: z0 }, { x: 8, y: -0.02, z: z1 }, { x: 5.2, y: -0.02, z: z1 }], "#061936", 1);
+      }
+      // edge lines
+      for (const ex of [-5.0, 5.0]) for (let k = 24; k >= -2; k--) { const z0 = egoZ + k * 6, z1 = z0 + 6; poly([{ x: ex - 0.08, y: 0.02, z: z0 }, { x: ex + 0.08, y: 0.02, z: z0 }, { x: ex + 0.08, y: 0.02, z: z1 }, { x: ex - 0.08, y: 0.02, z: z1 }], "#d9eaf3", 0.85); }
+      // centre dashes
+      for (let z = Math.floor((egoZ - 12) / 6) * 6; z < egoZ + 150; z += 6) poly([{ x: -0.12, y: 0.02, z }, { x: 0.12, y: 0.02, z }, { x: 0.12, y: 0.02, z: z + 3 }, { x: -0.12, y: 0.02, z: z + 3 }], "#d9eaf3", 0.7);
+      // crosswalk
+      for (let i = 0; i < 7; i++) { const x = -4.4 + i * 1.35; poly([{ x: x - 0.55, y: 0.03, z: S.crosswalkZ - 1.6 }, { x: x + 0.55, y: 0.03, z: S.crosswalkZ - 1.6 }, { x: x + 0.55, y: 0.03, z: S.crosswalkZ + 1.6 }, { x: x - 0.55, y: 0.03, z: S.crosswalkZ + 1.6 }], S.crossActive ? "#f59e0b" : "#d9eaf3", 0.95); }
+      // thermal quads on road ahead
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        const v = S.Cbar[r][c]; const t = clamp((v - 0.12) / 0.5, 0, 1);
+        const z0 = egoZ + 6 + r * 11, z1 = z0 + 10, x0 = -4.5 + c * 2.3, x1 = x0 + 2.0;
+        poly([{ x: x0, y: 0.05, z: z0 }, { x: x1, y: 0.05, z: z0 }, { x: x1, y: 0.05, z: z1 }, { x: x0, y: 0.05, z: z1 }], `rgb(${18 + Math.round(200 * t)},${44 + Math.round(80 * t)},${90 + Math.round(40 * t)})`, 0.35);
+      }
+      // headlight cone
+      poly([{ x: egoX - 0.7, y: 0.7, z: egoZ + 2.3 }, { x: egoX + 0.7, y: 0.7, z: egoZ + 2.3 }, { x: egoX + 2.2, y: 0.1, z: egoZ + 28 }, { x: egoX - 2.2, y: 0.1, z: egoZ + 28 }], "#f59e0b", 0.08);
+      // trees (world-anchored)
+      const treeBase = Math.floor(egoZ / 25) * 25;
+      for (let i = 0; i < 7; i++) {
+        const tz = treeBase + i * 25 - 12; if (tz < egoZ - 12) continue;
+        const tx = i % 2 === 0 ? -6.2 : 6.2;
+        box(tx, 0, tz, 0.5, 2.2, 0.5, "#061936", 1); box(tx, 2.2, tz, 1.8, 2.2, 1.8, "#0b2c5a", 1);
+      }
+      // cones near crosswalk
+      [[-1.8, -2.5], [1.9, -1.8], [-1.8, 2.2], [1.9, 2.8]].forEach(([cx, dz], idx) => { const cz = S.crosswalkZ + dz; box(cx, 0, cz, 0.35, 0.8, 0.35, "#f59e0b", 1); void idx; });
+      // spacetime lines
+      const ents = [{ x: egoX, y: 0.9, z: egoZ }, { x: S.lead.x, y: 0.9, z: S.lead.z }, { x: S.ped.x, y: 0.9, z: S.ped.z }, { x: S.cyclist.x, y: 0.9, z: S.cyclist.z }, { x: S.oncoming.x, y: 0.9, z: S.oncoming.z }];
+      for (let i = 0; i < ents.length; i++) for (let j = i + 1; j < ents.length; j++) {
+        const dist = Math.hypot(ents[i].x - ents[j].x, ents[i].z - ents[j].z); if (dist > 24) continue;
+        const col = dist < 10 ? "#2dd4bf" : dist < 18 ? "#38bdf8" : "#ff3b5c"; line(ents[i], ents[j], col, 1, 0.5);
+      }
+      // slots: lines + points
+      slots.forEach((sl) => {
+        const base = (sl.i * 2.7) % 50; let wz = Math.floor((egoZ + 6) / 50) * 50 + base; if (wz < egoZ + 6) wz += 50;
+        const wx = sl.lat + egoX; const active = sl.startT <= S.tau && S.tau <= sl.endT && sl.i <= S.occupied;
+        const rebase = sl.i === 3 && S.fork; const col = S.gateFail ? "#ff3b5c" : rebase ? "#f59e0b" : active ? "#2dd4bf" : "#3a7bd5";
+        line({ x: egoX, y: 1.1, z: egoZ }, { x: wx, y: 0.2, z: wz }, col, 1, active ? 0.28 : 0.08);
+        const p = proj({ x: wx, y: 0.2, z: wz }); if (p) { ctx.globalAlpha = active ? 0.95 : 0.45; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, active ? 2.4 : 1.6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+      });
+      // 13 rays from emitter
+      for (let i = 0; i < 13; i++) {
+        const off = (i - 6) * 0.09; const bend = S.phiNorm * 0.085 * (i - 6);
+        const pts = [{ x: egoX + off * 0.1, y: 1.15, z: egoZ - 0.9 }, { x: egoX + off * 0.4 + bend, y: 1.15, z: egoZ - 0.2 }, { x: egoX + off * 0.7 + bend * 1.5, y: 1.12, z: egoZ + 0.9 }, { x: egoX + clamp(off * 1.6 + bend * 2, -0.54, 0.54), y: 1.05, z: egoZ + 2.2 }, { x: egoX + off * 6 + bend * 6, y: 0.4, z: egoZ + 25 }];
+        for (let k = 0; k < pts.length - 1; k++) line(pts[k], pts[k + 1], i === 6 ? "#f59e0b" : "#38bdf8", i === 6 ? 2 : 1, Math.max(0.14, S.flux * 0.94));
+      }
+      // other entities far to near
+      const drawCar = (cx, cz, color, w, len, yaw, label) => {
+        box(cx, 0.25, cz - len / 2, w, 0.6, len, color, 1, yaw);
+        box(cx, 0.85, cz - len / 2, w * 0.82, 0.5, len * 0.48, "#061936", 1, yaw);
+        box(cx - w / 2, 0, cz - len / 2 + 0.7, 0.25, 0.5, 0.5, "#04070f", 1); box(cx + w / 2, 0, cz - len / 2 + 0.7, 0.25, 0.5, 0.5, "#04070f", 1);
+        box(cx - w / 2, 0, cz - len / 2 - 0.7, 0.25, 0.5, 0.5, "#04070f", 1); box(cx + w / 2, 0, cz - len / 2 - 0.7, 0.25, 0.5, 0.5, "#04070f", 1);
+        const lp = proj({ x: cx, y: 1.5, z: cz }); if (lp) { ctx.fillStyle = "#d9eaf3"; ctx.font = "11px monospace"; ctx.fillText(label, lp.x - 10, lp.y); }
+      };
+      const drawPed = (cx, cz, color, alpha = 1, label = "") => {
+        box(cx, 0, cz, 0.32, 0.7, 0.22, color, alpha); box(cx, 0.7, cz, 0.42, 0.65, 0.26, color, alpha); box(cx, 1.35, cz, 0.26, 0.28, 0.26, color, alpha);
+        if (label) { const lp = proj({ x: cx, y: 1.9, z: cz }); if (lp) { ctx.fillStyle = "#d9eaf3"; ctx.font = "11px monospace"; ctx.fillText(label, lp.x - 10, lp.y); } }
+      };
+      drawCar(S.oncoming.x, S.oncoming.z, "#f59e0b", 2.0, 4.9, Math.PI, "102");
+      drawCar(S.lead.x, S.lead.z, "#3a7bd5", 2.0, 4.9, 0, "101");
+      // cyclist
+      box(S.cyclist.x, 0.35, S.cyclist.z, 0.45, 0.6, 1.2, "#2dd4bf", 1); box(S.cyclist.x, 1.0, S.cyclist.z, 0.3, 0.55, 0.3, "#d9eaf3", 1);
+      drawPed(S.ped2.x, S.ped2.z, "#38bdf8", 1, "105");
+      if (S.fork) drawPed(S.fork.x, S.fork.z, "#ff3b5c", 0.55, "501");
+      if (S.conflict) { drawPed(S.conflict.a.x, S.conflict.a.z, "#ff3b5c", 0.9, "510"); drawPed(S.conflict.b.x, S.conflict.b.z, "#ff3b5c", 0.9, "511"); }
+      drawPed(S.ped.x, S.ped.z, S.ped.occlFrac > 0.5 ? "#ff3b5c" : "#d9eaf3", 1, "103");
+      // FR agents on / around shell
+      S.frAgents.forEach((a) => { const p = proj({ x: egoX + a.x, y: a.y, z: egoZ + a.z }); if (p) { ctx.fillStyle = "#a78bfa"; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; } });
+      // EGO — protagonist, drawn last
+      {
+        const heading = Math.atan2(0, 1);
+        void heading;
+        drawCar(egoX, egoZ, "#0b2c5a", 1.9, 4.7, 0, "100 · EGO");
+        // trim
+        poly([{ x: egoX - 0.95, y: 0.62, z: egoZ - 2.2 }, { x: egoX + 0.95, y: 0.62, z: egoZ - 2.2 }, { x: egoX + 0.95, y: 0.62, z: egoZ + 2.2 }, { x: egoX - 0.95, y: 0.62, z: egoZ + 2.2 }], "#38bdf8", 0.9);
+        // headlights
+        box(egoX - 0.65, 0.55, egoZ + 2.3, 0.28, 0.12, 0.1, "#f59e0b", 1); box(egoX + 0.65, 0.55, egoZ + 2.3, 0.28, 0.12, 0.1, "#f59e0b", 1);
+        // sensory shell: rings
+        const warp = 0.05 + S.phiNorm * 0.30;
+        for (let zi = -3; zi <= 3; zi += 0.65) {
+          const oz = zi; const env = clamp(1 - Math.pow(oz / 3.25, 2), 0, 1);
+          const pinch = 1 - warp * env * (0.88 + 0.12 * Math.sin(S.T * 3 + oz * 4.5));
+          const tidal = S.phiNorm * 0.14 * env;
+          const ringPts = [];
+          for (let a = 0; a <= 16; a++) { const ang = (a / 16) * Math.PI * 2; ringPts.push({ x: egoX + Math.cos(ang) * 2.2 * pinch + tidal, y: 1.0 + Math.sin(ang) * 1.4 * pinch, z: egoZ + oz }); }
+          for (let k = 0; k < ringPts.length - 1; k++) line(ringPts[k], ringPts[k + 1], "#38bdf8", 1, 0.35);
+          poly(ringPts.slice(0, -1), "#38bdf8", 0.04);
+        }
+        for (let a = 0; a < 12; a++) { const ang = (a / 12) * Math.PI * 2; line({ x: egoX + Math.cos(ang) * 2.2, y: 1.0 + Math.sin(ang) * 1.4, z: egoZ - 3.2 }, { x: egoX + Math.cos(ang) * 2.2, y: 1.0 + Math.sin(ang) * 1.4, z: egoZ + 3.2 }, "#38bdf8", 1, 0.18); }
+        // bench eye on car front: emitter, lens, sensor
+        box(egoX, 1.15, egoZ - 0.9, 0.18, 0.18, 0.22, "#38bdf8", 1);
+        const lensZ = egoZ + clamp(S.zLens / 100, -1.4, 2.1);
+        box(egoX, 1.15, lensZ, clamp(42 / S.f, 0.11, 0.42) * 1.4, 0.32, clamp(42 / S.f, 0.11, 0.42), "#d9eaf3", 1);
+        box(egoX, 1.15, egoZ + 0.9, 0.32, 0.32, 0.08, "#061936", 1);
+        // gradiometer ring + 4 clocks
+        const corners = [[1.2, 0.8], [1.2, -0.8], [-1.2, 0.8], [-1.2, -0.8]];
+        const ring = []; for (let a = 0; a <= 24; a++) { const ang = (a / 24) * Math.PI * 2; ring.push({ x: egoX + Math.cos(ang) * 1.65, y: 0.25, z: egoZ + Math.sin(ang) * 2.65 }); }
+        for (let k = 0; k < ring.length - 1; k++) line(ring[k], ring[k + 1], "#a78bfa", 1, 0.6);
+        corners.forEach(([dx, dz], idx) => { const pulse = 1 + 0.07 * Math.sin(S.T * 6 + idx * 1.5); box(egoX + dx, 0.85, egoZ + dz, 0.34 * pulse, 0.22, 0.34 * pulse, S.thermalExceed ? "#ff3b5c" : "#a78bfa", 1); });
+        // plasticity 16 nodes + 24 edges on shell
+        const nodePts = [];
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+          const ang = (c / 4) * Math.PI * 2 + r * 0.4; const zz = egoZ - 2.4 + r * 1.6;
+          const p = { x: egoX + Math.cos(ang) * 2.2, y: 1.0 + Math.sin(ang) * 1.4, z: zz }; nodePts.push(p);
+          const pp = proj(p); if (pp) { ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(pp.x, pp.y, 2.6, 0, Math.PI * 2); ctx.fill(); }
+        }
+        for (let i = 0; i < 16; i++) { const r = Math.floor(i / 4), c = i % 4; if (c < 3) line(nodePts[i], nodePts[i + 1], "#f59e0b", 1, 0.35); if (r < 3) line(nodePts[i], nodePts[i + 4], "#f59e0b", 1, 0.35); }
+      }
+    };
+
+    const loop = (now) => {
+      const dtms = Math.min(100, now - last); last = now; acc += dtms / 1000;
+      let n = 0; while (acc >= DT && n < 5) { step(); acc -= DT; n++; }
+      if (now - lastRender >= 33) { lastRender = now; draw(); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

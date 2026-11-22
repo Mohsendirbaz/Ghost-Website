@@ -1,0 +1,117 @@
+/* FunTastic Simulations — full-bleed rows: 1/4 caption panel + 3/4 stage,
+   each row one viewport tall. Colours come from the site theme variables,
+   so text/background contrast holds in both light and dark themes. */
+
+.funsim__intro {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-6);
+}
+
+.funsim__h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-3);
+}
+
+.funsim__lede {
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.funsim__column {
+  display: flex;
+  flex-direction: column;
+}
+
+.funsim__row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100vh;
+  min-height: 600px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.funsim__panel {
+  flex: 0 0 25%;
+  max-width: 25%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  overflow-y: auto;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border-inline-end: 1px solid var(--color-border);
+}
+
+.funsim__num {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+}
+
+.funsim__title {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.funsim__concepts {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+}
+
+.funsim__desc {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.funsim__actions {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.funsim__stage {
+  flex: 1 1 75%;
+  min-width: 0;
+}
+
+.funsim__stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Narrow screens: caption stacks above the simulation instead of beside it */
+@media (max-width: 900px) {
+  .funsim__row {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  .funsim__panel {
+    flex: none;
+    max-width: 100%;
+    border-inline-end: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .funsim__stage {
+    height: 80vh;
+  }
+}

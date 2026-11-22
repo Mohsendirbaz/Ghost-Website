@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Re-Engineered Gravity — Warp-as-Avoidance Boundary Simulation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #070b12;
+      --bg-panel: rgba(11, 18, 30, 0.84);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Custom subtle range input styling */
+    input[type="range"].warp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 9999px;
+      outline: none;
+    }
+
+    input[type="range"].warp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"].warp-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+
+    input[type="range"].warp-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+    }
+
+    /* Custom slim scrollbar for ledger */
+    .ledger-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    .ledger-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .ledger-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative select-none bg-[#070b12] text-slate-100">
+  <!-- Full-Viewport Live Simulation Canvas -->
+  <canvas id="simCanvas" aria-label="Warped spacetime avoidance simulation canvas"></canvas>
+
+  <!-- Top Telemetry & Controls Bar -->
+  <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex flex-col gap-2 p-2.5 sm:p-3.5">
+    <div class="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-700/60 bg-slate-950/80 px-3 py-2 backdrop-blur-md shadow-2xl">
+      <!-- Title & Scenario Selector -->
+      <div class="pointer-events-auto flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 pr-1">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+          <div>
+            <h1 class="text-xs sm:text-sm font-semibold tracking-tight text-slate-100 leading-none">
+              Re-Engineered Gravity <span class="text-sky-400 font-normal">Boundary Decider</span>
+            </h1>
+            <p class="hidden md:block text-[10px] text-slate-400 mt-0.5 font-mono-tech">
+              SINGLE-ACCOUNTING METRIC g<sub>μν</sub> · BARRIER U<sub>total</sub> · WARP-AS-AVOIDANCE
+            </p>
+          </div>
+        </div>
+
+        <!-- Scenario Switcher -->
+        <div class="flex items-center rounded-xl border border-slate-800 bg-slate-900/90 p-0.5 text-[11px]" role="group" aria-label="Scenario Switcher">
+          <button id="btn-scenario-crosswalk" type="button" data-scenario="crosswalk"
+            class="scenario-btn rounded-lg px-2.5 py-1 font-medium transition-all bg-sky-500/20 text-sky-300 border border-sky-400/40">
+            Crosswalk + Oncoming
+          </button>
+          <button id="btn-scenario-merge" type="button" data-scenario="merge"
+            class="scenario-btn rounded-lg px-2.5 py-1 font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+            Highway Merge + Occlusion
+          </button>
+          <button id="btn-scenario-corridor" type="button" data-scenario="corridor"
+            class="scenario-btn rounded-lg px-2.5 py-1 font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+            Dense Corridor
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Readouts -->
+      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono-tech text-[11px]">
+        <div class="rounded-lg border border-slate-800 bg-slate-900/85 px-2.5 py-1">
+          <span class="text-slate-400">TICK</span>
+          <span id="hud-tick" class="ml-1 font-semibold text-slate-100">0000</span>
+        </div>
+
+        <div id="hud-margin-box" class="rounded-lg border border-emerald-500/30 bg-emerald-950/30 px-2.5 py-1">
+          <span class="text-slate-400">MARGIN M</span>
+          <span id="hud-margin" class="ml-1 font-semibold text-emerald-300">+0.00</span>
+        </div>
+
+        <div class="rounded-lg border border-slate-800 bg-slate-900/85 px-2.5 py-1">
+          <span class="text-slate-400">BEND Δθ</span>
+          <span id="hud-bend" class="ml-1 font-semibold text-sky-300">0.0°</span>
+        </div>
+
+        <div class="rounded-lg border border-slate-800 bg-slate-900/85 px-2.5 py-1 hidden sm:block">
+          <span class="text-slate-400">ENTITIES</span>
+          <span id="hud-entities" class="ml-1 font-semibold text-slate-200">0</span>
+        </div>
+
+        <!-- Gate Status Badge -->
+        <div id="hud-gate" class="flex items-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300">
+          <span id="hud-gate-dot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span id="hud-gate-text">PASS</span>
+        </div>
+
+        <!-- Playback & Reset Controls -->
+        <button id="btn-pause" type="button"
+          class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 font-sans font-medium text-slate-100 hover:bg-slate-700 active:scale-[0.98] transition">
+          Pause
+        </button>
+        <button id="btn-reset" type="button"
+          class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 font-sans font-medium text-slate-300 hover:bg-slate-700 hover:text-white active:scale-[0.98] transition">
+          Reset
+        </button>
+        <button id="btn-toggle-controls" type="button"
+          class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 font-sans font-medium text-sky-300 hover:bg-sky-500/25 transition">
+          Tuning
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Tuning & Layer Controls Drawer -->
+    <div id="tuning-panel" class="pointer-events-auto mx-auto w-full max-w-[1680px] rounded-2xl border border-slate-700/60 bg-slate-950/88 p-3 backdrop-blur-md shadow-2xl transition-all">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 items-center">
+        <!-- Alpha: Momentum Weight -->
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <label for="slider-alpha" class="font-medium text-slate-300">Momentum Weight (α)</label>
+            <span id="val-alpha" class="font-mono-tech font-semibold text-sky-300">1.35</span>
+          </div>
+          <input id="slider-alpha" type="range" min="0.20" max="3.00" step="0.05" value="1.35" class="warp-slider" />
+          <div class="flex justify-between text-[9px] text-slate-500 font-mono-tech mt-0.5">
+            <span>LOW ELONGATION</span>
+            <span>HIGH |p|/c WARP</span>
+          </div>
+        </div>
+
+        <!-- Beta: Vulnerability / Uncertainty Weight -->
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <label for="slider-beta" class="font-medium text-slate-300">Vulnerability Weight (β)</label>
+            <span id="val-beta" class="font-mono-tech font-semibold text-amber-300">1.60</span>
+          </div>
+          <input id="slider-beta" type="range" min="0.20" max="3.50" step="0.05" value="1.60" class="warp-slider" />
+          <div class="flex justify-between text-[9px] text-slate-500 font-mono-tech mt-0.5">
+            <span>MIN V_i SCALE</span>
+            <span>PED/OCCLUDED EXPAND</span>
+          </div>
+        </div>
+
+        <!-- k*sigma: Barrier Uncertainty Buffer -->
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <label for="slider-ksigma" class="font-medium text-slate-300">Uncertainty Buffer (k·σ)</label>
+            <span id="val-ksigma" class="font-mono-tech font-semibold text-rose-300">1.10</span>
+          </div>
+          <input id="slider-ksigma" type="range" min="0.00" max="3.20" step="0.05" value="1.10" class="warp-slider" />
+          <div class="flex justify-between text-[9px] text-slate-500 font-mono-tech mt-0.5">
+            <span>TIGHT MARGIN</span>
+            <span>HOLD-SENSITIVE</span>
+          </div>
+        </div>
+
+        <!-- Horizon T_h -->
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <label for="slider-horizon" class="font-medium text-slate-300">Predictive Tube (T<sub>h</sub>)</label>
+            <span id="val-horizon" class="font-mono-tech font-semibold text-emerald-300">1.80s</span>
+          </div>
+          <input id="slider-horizon" type="range" min="0.60" max="3.20" step="0.10" value="1.80" class="warp-slider" />
+          <div class="flex justify-between text-[9px] text-slate-500 font-mono-tech mt-0.5">
+            <span>SHORT TUBE</span>
+            <span>LONG FORWARD EXTRUSION</span>
+          </div>
+        </div>
+
+        <!-- Visualization Layers -->
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2 flex flex-col justify-between gap-1.5">
+          <div class="text-[11px] font-medium text-slate-300">Metric Overlays</div>
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            <button id="toggle-grid" type="button"
+              class="rounded-md border border-sky-400/40 bg-sky-500/20 px-2 py-0.5 font-mono-tech text-sky-200 transition">
+              Warped Grid
+            </button>
+            <button id="toggle-rays" type="button"
+              class="rounded-md border border-amber-400/40 bg-amber-500/20 px-2 py-0.5 font-mono-tech text-amber-200 transition">
+              Light Rays
+            </button>
+            <button id="toggle-tubes" type="button"
+              class="rounded-md border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 font-mono-tech text-emerald-200 transition">
+              World Tubes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bottom Compact Round Ledger & Legend Bar -->
+  <footer class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 p-2.5 sm:p-3.5">
+    <div class="mx-auto flex w-full max-w-[1680px] flex-col gap-2">
+      <!-- Expandable Append-Only Round Ledger -->
+      <div id="ledger-drawer" class="pointer-events-auto hidden rounded-2xl border border-slate-700/60 bg-slate-950/90 p-2.5 backdrop-blur-md shadow-2xl">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold text-slate-200">Append-Only Round Ledger (ℒ)</span>
+            <span id="ledger-count" class="rounded-md bg-slate-800 px-1.5 py-0.5 font-mono-tech text-[10px] text-slate-400">0 entries</span>
+          </div>
+          <button id="btn-clear-ledger" type="button"
+            class="rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[10px] font-mono-tech text-slate-300 hover:bg-slate-700 transition">
+            Clear Log
+          </button>
+        </div>
+        <div id="ledger-entries" class="ledger-scroll max-h-32 overflow-y-auto space-y-1 pr-1 font-mono-tech text-[10px]">
+          <div class="text-slate-500 px-1 py-1">Waiting for gate transitions or HOLD events...</div>
+        </div>
+      </div>
+
+      <!-- Compact Bottom Status & Legend Strip -->
+      <div class="pointer-events-auto flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-700/60 bg-slate-950/82 px-3 py-1.5 backdrop-blur-md shadow-xl text-[10px] sm:text-[11px]">
+        <div class="flex flex-wrap items-center gap-3 text-slate-300">
+          <span class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+            <span>Ego Geodesic</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+            <span>Pedestrian / High V<sub>i</sub></span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+            <span>Fast / Lead / Cyclist</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full border border-dashed border-purple-400 bg-purple-500/20"></span>
+            <span>Occluded / Uncertain</span>
+          </span>
+          <span class="hidden xl:inline font-mono-tech text-slate-400">
+            M<sub>eff,i</sub> = m<sub>i</sub> + α|p<sub>i</sub>|/c + βV<sub>i</sub> · M = U<sub>crit</sub> − U − E<sub>k</sub> − W<sub>max</sub> − kσ
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="hud-formula-readout" class="hidden md:inline font-mono-tech text-slate-400">
+            Φ/c² max: 0.000
+          </span>
+          <button id="btn-toggle-ledger" type="button"
+            class="rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1 font-mono-tech text-[10px] text-slate-200 hover:border-sky-400/50 hover:text-sky-300 transition">
+            Ledger (<span id="ledger-badge-count">0</span>)
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Safe Non-Blocking Notification Toast -->
+  <div id="toast-banner" class="pointer-events-none fixed top-20 left-1/2 z-30 -translate-x-1/2 opacity-0 transition-opacity duration-200">
+    <div id="toast-text" class="rounded-xl border border-amber-400/50 bg-slate-950/95 px-3.5 py-1.5 font-mono-tech text-xs text-amber-200 shadow-2xl"></div>
+  </div>
+
+  <script>
+    /**
+     * Re-Engineered Gravity as Boundary Decider — Single-Environment Simulation
+     * -----------------------------------------------------------------------
+     * Core invariants implemented:
+     * 1. Single accounting of space, metric g_uv (conformal + gravitomagnetic shift N^i),
+     *    and shaped barrier U_total(r) = sum_i U_i(r). No secondary flat-space collision boxes.
+     * 2. Effective mass M_eff,i = m_i + alpha * |p_i|/c + beta * V_i (scaled cleanly for
+     *    interactive road units) with momentum elongation along velocity p_i, directional factor
+     *    D_i(theta), core regularization r_core,i, and forward predictive tube over horizon T_h.
+     * 3. Every entity moves along geodesics / negative barrier gradient (-grad U_total) modified
+     *    by gravitomagnetic momentum drag; light rays / null-like probes bend through the metric.
+     * 4. Margin M = U_crit - U_current - E_k - W_max - k*sigma is evaluated per tick.
+     *    If M < 0 or any invariant/bound check fails, gate triggers HOLD (zero speed / hold
+     *    heading fallback) and appends a deterministic record to round ledger L.
+     */
+
+    (function () {
+      'use strict';
+
+      // --- DOM References ---
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const hudTick = document.getElementById('hud-tick');
+      const hudMargin = document.getElementById('hud-margin');
+      const hudMarginBox = document.getElementById('hud-margin-box');
+      const hudBend = document.getElementById('hud-bend');
+      const hudEntities = document.getElementById('hud-entities');
+      const hudGate = document.getElementById('hud-gate');
+      const hudGateDot = document.getElementById('hud-gate-dot');
+      const hudGateText = document.getElementById('hud-gate-text');
+      const hudFormula = document.getElementById('hud-formula-readout');
+
+      const btnPause = document.getElementById('btn-pause');
+      const btnReset = document.getElementById('btn-reset');
+      const btnToggleControls = document.getElementById('btn-toggle-controls');
+      const tuningPanel = document.getElementById('tuning-panel');
+
+      const btnToggleLedger = document.getElementById('btn-toggle-ledger');
+      const ledgerDrawer = document.getElementById('ledger-drawer');
+      const ledgerEntries = document.getElementById('ledger-entries');
+      const ledgerCount = document.getElementById('ledger-count');
+      const ledgerBadgeCount = document.getElementById('ledger-badge-count');
+      const btnClearLedger = document.getElementById('btn-clear-ledger');
+
+      const sliderAlpha = document.getElementById('slider-alpha');
+      const sliderBeta = document.getElementById('slider-beta');
+      const sliderKsigma = document.getElementById('slider-ksigma');
+      const sliderHorizon = document.getElementById('slider-horizon');
+
+      const valAlpha = document.getElementById('val-alpha');
+      const valBeta = document.getElementById('val-beta');
+      const valKsigma = document.getElementById('val-ksigma');
+      const valHorizon = document.getElementById('val-horizon');
+
+      const toggleGridBtn = document.getElementById('toggle-grid');
+      const toggleRaysBtn = document.getElementById('toggle-rays');
+      const toggleTubesBtn = document.getElementById('toggle-tubes');
+
+      const scenarioBtns = Array.from(document.querySelectorAll('.scenario-btn'));
+      const toastBanner = document.getElementById('toast-banner');
+      const toastText = document.getElementById('toast-text');
+
+      // --- Simulation Parameters & Constants ---
+      const SIM_SPEED_C = 260.0; // Effective signal/light speed scale (px/s equivalent in sim space)
+      const U_CRIT = 18.5;       // Critical barrier threshold defining forbidden boundary D
+      const W_MAX = 1.15;        // Worst-case disturbance / actuation work bound
+      const FIXED_DT = 1 / 60;   // Fixed physics tick step (s)
+
+      const state = {
+        running: true,
+        tick: 0,
+        simTime: 0,
+        accumulator: 0,
+        lastFrameTime: null,
+        scenario: 'crosswalk',
+        width: 1280,
+        height: 800,
+        dpr: 1,
+
+        // Tunable warp weights
+        alpha: 1.35,   // Momentum coupling weight
+        beta: 1.60,    // Vulnerability / uncertainty mass weight
+        kSigma: 1.10,  // Uncertainty margin k * sigma
+        horizon: 1.80, // Predictive world tube horizon T_h (s)
+
+        // Overlay toggles
+        showGrid: true,
+        showRays: true,
+        showTubes: true,
+
+        // Gate & telemetry state
+        gateStatus: 'PASS', // 'PASS' | 'HOLD'
+        prevGateStatus: 'PASS',
+        holdReason: '',
+        currentMargin: 0,
+        currentBendDeg: 0,
+        maxPhiOverC2: 0,
+
+        // Entities & trails
+        entities: [],
+        egoTrails: [], // Array of polyline segments { pts: [{x,y}], held: bool }
+        ledger: [],    // Append-only round ledger L
+        nextId: 1
+      };
+
+      // --- Toast Helper (No alert/confirm) ---
+      let toastTimer = null;
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastBanner.classList.remove('opacity-0');
+        toastBanner.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('opacity-100');
+          toastBanner.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      // --- Append-Only Round Ledger Helper ---
+      function appendLedger(tick, status, margin, bendDeg, reason, egoPos) {
+        const entry = {
+          seq: state.ledger.length + 1,
+          tick,
+          tSec: (tick * FIXED_DT).toFixed(2),
+          status,
+          margin: Number(margin.toFixed(3)),
+          bendDeg: Number(bendDeg.toFixed(1)),
+          reason,
+          x: Math.round(egoPos ? egoPos.x : 0),
+          y: Math.round(egoPos ? egoPos.y : 0)
+        };
+        state.ledger.unshift(entry);
+        if (state.ledger.length > 140) {
+          state.ledger.pop();
+        }
+        renderLedger();
+      }
+
+      function renderLedger() {
+        const total = state.ledger.length;
+        ledgerCount.textContent = `${total} ${total === 1 ? 'entry' : 'entries'}`;
+        ledgerBadgeCount.textContent = String(total);
+
+        if (total === 0) {
+          ledgerEntries.innerHTML = '<div class="text-slate-500 px-1 py-1">No gate transitions or HOLD events logged yet.</div>';
+          return;
+        }
+
+        ledgerEntries.innerHTML = state.ledger.slice(0, 40).map((e) => {
+          const isHold = e.status === 'HOLD';
+          const badgeClass = isHold
+            ? 'border-rose-500/40 bg-rose-950/50 text-rose-300'
+            : 'border-emerald-500/30 bg-emerald-950/30 text-emerald-300';
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border ${badgeClass} px-2 py-1">
+              <div class="flex items-center gap-2">
+                <span class="text-slate-400">#${String(e.seq).padStart(3, '0')}</span>
+                <span class="font-semibold">t=${String(e.tick).padStart(4, '0')} (${e.tSec}s)</span>
+                <span class="rounded px-1.5 py-0.2 font-semibold ${isHold ? 'bg-rose-500/25 text-rose-200' : 'bg-emerald-500/20 text-emerald-200'}">${e.status}</span>
+                <span class="text-slate-200">${e.reason}</span>
+              </div>
+              <div class="text-slate-300">
+                M=<span class="${e.margin < 0 ? 'text-rose-300 font-semibold' : 'text-emerald-300'}">${e.margin >= 0 ? '+' : ''}${e.margin.toFixed(2)}</span>
+                · Δθ=${e.bendDeg.toFixed(1)}°
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // --- Road Geometry & Scenario Builders ---
+      function getRoadBounds() {
+        const w = state.width;
+        const h = state.height;
+        const roadTop = Math.max(115, h * 0.22);
+        const roadBottom = Math.min(h - 95, h * 0.78);
+        const roadHeight = Math.max(180, roadBottom - roadTop);
+        return {
+          left: 0,
+          right: w,
+          top: roadTop,
+          bottom: roadBottom,
+          height: roadHeight,
+          laneCount: 3,
+          laneHeight: roadHeight / 3,
+          crosswalkX: w * 0.56
+        };
+      }
+
+      function createEntity(opts) {
+        return {
+          id: state.nextId++,
+          label: opts.label || 'Obj',
+          kind: opts.kind || 'lead', // 'ego' | 'pedestrian' | 'oncoming' | 'lead' | 'cyclist' | 'cone' | 'occluded'
+          x: opts.x,
+          y: opts.y,
+          vx: opts.vx || 0,
+          vy: opts.vy || 0,
+          baseMass: opts.baseMass || 1.2,       // m_i
+          vulnerability: opts.vulnerability || 0.5, // V_i
+          coreRadius: opts.coreRadius || 28,    // r_core,i
+          barrierGain: opts.barrierGain || 11.0,
+          targetSpeed: opts.targetSpeed ?? 115,
+          desiredLaneY: opts.desiredLaneY ?? opts.y,
+          color: opts.color || '#fbbf24',
+          radius: opts.radius || 12,
+          occluded: Boolean(opts.occluded),
+          held: false,
+          currentBendDeg: 0,
+          trail: [{ x: opts.x, y: opts.y }]
+        };
+      }
+
+      function buildScenario(name) {
+        state.scenario = name;
+        state.tick = 0;
+        state.simTime = 0;
+        state.gateStatus = 'PASS';
+        state.prevGateStatus = 'PASS';
+        state.holdReason = '';
+        state.egoTrails = [];
+
+        const rb = getRoadBounds();
+        const lane0 = rb.top + rb.laneHeight * 0.5;
+        const lane1 = rb.top + rb.laneHeight * 1.5;
+        const lane2 = rb.top + rb.laneHeight * 2.5;
+
+        const ents = [];
+
+        // Ego vehicle (always present, moves along warped geodesics)
+        const ego = createEntity({
+          label: 'EGO',
+          kind: 'ego',
+          x: Math.max(110, state.width * 0.16),
+          y: lane1,
+          vx: 120,
+          vy: 0,
+          baseMass: 1.5,
+          vulnerability: 0.4,
+          coreRadius: 24,
+          barrierGain: 6.5,
+          targetSpeed: 122,
+          desiredLaneY: lane1,
+          color: '#38bdf8',
+          radius: 13
+        });
+        ents.push(ego);
+
+        if (name === 'crosswalk') {
+          // Pedestrian crossing near crosswalk with high vulnerability V_i
+          ents.push(createEntity({
+            label: 'PED-1',
+            kind: 'pedestrian',
+            x: rb.crosswalkX,
+            y: rb.top - 12,
+            vx: 0,
+            vy: 38,
+            baseMass: 0.65,
+            vulnerability: 2.8,
+            coreRadius: 34,
+            barrierGain: 13.5,
+            targetSpeed: 38,
+            desiredLaneY: rb.bottom + 25,
+            color: '#fb7185',
+            radius: 10
+          }));
+
+          // Fast oncoming vehicle in upper/adjacent opposing flux
+          ents.push(createEntity({
+            label: 'ONCOM-1',
+            kind: 'oncoming',
+            x: state.width * 0.86,
+            y: lane0,
+            vx: -175,
+            vy: 0,
+            baseMass: 2.1,
+            vulnerability: 0.8,
+            coreRadius: 32,
+            barrierGain: 14.0,
+            targetSpeed: 175,
+            desiredLaneY: lane0,
+            color: '#f97316',
+            radius: 14
+          }));
+
+          // Slower lead vehicle ahead in middle/lower lane
+          ents.push(createEntity({
+            label: 'LEAD-1',
+            kind: 'lead',
+            x: state.width * 0.68,
+            y: lane1 + 10,
+            vx: 46,
+            vy: 0,
+            baseMass: 1.7,
+            vulnerability: 0.6,
+            coreRadius: 30,
+            barrierGain: 11.5,
+            targetSpeed: 48,
+            desiredLaneY: lane1,
+            color: '#fbbf24',
+            radius: 13
+          }));
+
+          // Stationary work cone / obstacle
+          ents.push(createEntity({
+            label: 'CONE-A',
+            kind: 'cone',
+            x: state.width * 0.44,
+            y: lane2 - 6,
+            vx: 0,
+            vy: 0,
+            baseMass: 0.45,
+            vulnerability: 1.1,
+            coreRadius: 22,
+            barrierGain: 8.5,
+            targetSpeed: 0,
+            desiredLaneY: lane2,
+            color: '#f59e0b',
+            radius: 8
+          }));
+        } else if (name === 'merge') {
+          // Occluded / uncertain object emerging behind lead mass
+          ents.push(createEntity({
+            label: 'OCCL-1',
+            kind: 'occluded',
+            x: state.width * 0.62,
+            y: lane0 + 8,
+            vx: -88,
+            vy: 24,
+            baseMass: 1.4,
+            vulnerability: 2.6,
+            coreRadius: 36,
+            barrierGain: 13.0,
+            targetSpeed: 92,
+            desiredLaneY: lane1,
+            color: '#c084fc',
+            radius: 12,
+            occluded: true
+          }));
+
+          // Cyclist along lower lane
+          ents.push(createEntity({
+            label: 'CYCL-1',
+            kind: 'cyclist',
+            x: state.width * 0.48,
+            y: lane2,
+            vx: 68,
+            vy: -8,
+            baseMass: 0.75,
+            vulnerability: 2.3,
+            coreRadius: 30,
+            barrierGain: 11.5,
+            targetSpeed: 70,
+            desiredLaneY: lane1 + 14,
+            color: '#2dd4bf',
+            radius: 10
+          }));
+
+          // Merging vehicle
+          ents.push(createEntity({
+            label: 'MERGE-1',
+            kind: 'lead',
+            x: state.width * 0.75,
+            y: lane1,
+            vx: 55,
+            vy: 0,
+            baseMass: 1.8,
+            vulnerability: 0.9,
+            coreRadius: 30,
+            barrierGain: 12.0,
+            targetSpeed: 58,
+            desiredLaneY: lane1,
+            color: '#fbbf24',
+            radius: 13
+          }));
+        } else {
+          // Dense Corridor: multiple dynamic & vulnerable agents
+          ents.push(createEntity({
+            label: 'PED-A',
+            kind: 'pedestrian',
+            x: state.width * 0.45,
+            y: rb.top - 10,
+            vx: 0,
+            vy: 34,
+            baseMass: 0.6,
+            vulnerability: 2.9,
+            coreRadius: 32,
+            barrierGain: 13.0,
+            targetSpeed: 34,
+            desiredLaneY: rb.bottom + 20,
+            color: '#fb7185',
+            radius: 10
+          }));
+
+          ents.push(createEntity({
+            label: 'ONCOM-A',
+            kind: 'oncoming',
+            x: state.width * 0.88,
+            y: lane0,
+            vx: -165,
+            vy: 0,
+            baseMass: 2.0,
+            vulnerability: 0.8,
+            coreRadius: 30,
+            barrierGain: 13.5,
+            targetSpeed: 165,
+            desiredLaneY: lane0,
+            color: '#f97316',
+            radius: 13
+          }));
+
+          ents.push(createEntity({
+            label: 'CYCL-A',
+            kind: 'cyclist',
+            x: state.width * 0.58,
+            y: lane1,
+            vx: 62,
+            vy: 0,
+            baseMass: 0.75,
+            vulnerability: 2.2,
+            coreRadius: 28,
+            barrierGain: 11.0,
+            targetSpeed: 64,
+            desiredLaneY: lane1,
+            color: '#2dd4bf',
+            radius: 10
+          }));
+
+          ents.push(createEntity({
+            label: 'OCCL-A',
+            kind: 'occluded',
+            x: state.width * 0.78,
+            y: lane2,
+            vx: -95,
+            vy: -16,
+            baseMass: 1.5,
+            vulnerability: 2.5,
+            coreRadius: 34,
+            barrierGain: 12.5,
+            targetSpeed: 96,
+            desiredLaneY: lane1,
+            color: '#c084fc',
+            radius: 12,
+            occluded: true
+          }));
+
+          ents.push(createEntity({
+            label: 'CONE-B',
+            kind: 'cone',
+            x: state.width * 0.36,
+            y: lane0 + 12,
+            vx: 0,
+            vy: 0,
+            baseMass: 0.5,
+            vulnerability: 1.0,
+            coreRadius: 22,
+            barrierGain: 8.5,
+            targetSpeed: 0,
+            desiredLaneY: lane0,
+            color: '#f59e0b',
+            radius: 8
+          }));
+        }
+
+        state.entities = ents;
+        state.egoTrails.push({
+          pts: [{ x: ego.x, y: ego.y }],
+          held: false
+        });
+
+        appendLedger(state.tick, 'PASS', 4.2, 0.0, `Scenario [${name}] initialized`, { x: ego.x, y: ego.y });
+      }
+
+      // --- Single-Accounting Field & Barrier Equations ---
+
+      /**
+       * Computes effective mass M_eff,i = m_i + alpha * |p_i|/c + beta * V_i
+       * where momentum p_i = m_i * v_i.
+       */
+      function computeEffectiveMass(ent) {
+        const speed = Math.hypot(ent.vx, ent.vy);
+        const momentumMag = ent.baseMass * speed;
+        const pOverC = momentumMag / SIM_SPEED_C;
+        return ent.baseMass + state.alpha * pOverC + state.beta * ent.vulnerability;
+      }
+
+      /**
+       * Computes directional warp factor D_i(theta) and momentum-elongated metric distance.
+       * Objects moving fast elongate their warp along their velocity vector; stationary
+       * or vulnerable objects have broader isotropic/forward-weighted influence.
+       */
+      function evaluateEntityBarrierAt(ent, px, py, horizonOffsetSec = 0) {
+        const ex = ent.x + ent.vx * horizonOffsetSec;
+        const ey = ent.y + ent.vy * horizonOffsetSec;
+
+        const dx = px - ex;
+        const dy = py - ey;
+        const speed = Math.hypot(ent.vx, ent.vy);
+
+        // Momentum elongation along velocity unit vector u_p
+        let elongFactor = 1.0 + Math.min(1.35, (state.alpha * ent.baseMass * speed) / (SIM_SPEED_C * 1.4));
+        let dirFactor = 1.0;
+
+        let udx = dx;
+        let udy = dy;
+
+        if (speed > 2.0) {
+          const ux = ent.vx / speed;
+          const uy = ent.vy / speed;
+          // Component along velocity vs perpendicular
+          const along = dx * ux + dy * uy;
+          const perp = -dx * uy + dy * ux;
+
+          // Stretch along velocity axis and compress slightly transverse for high-speed wake
+          const stretchAlong = along >= 0 ? elongFactor : 0.72;
+          const scaledAlong = along / stretchAlong;
+          const scaledPerp = perp / Math.sqrt(Math.max(0.55, elongFactor * 0.85));
+
+          // Directional factor D_i(theta): stronger ahead of motion vector
+          const distRaw = Math.hypot(dx, dy) + 1e-6;
+          const cosTheta = along / distRaw;
+          dirFactor = 1.0 + 0.35 * Math.max(0, cosTheta) + (ent.kind === 'pedestrian' || ent.kind === 'occluded' ? 0.25 : 0.0);
+
+          udx = scaledAlong * ux - scaledPerp * uy;
+          udy = scaledAlong * uy + scaledPerp * ux;
+        } else {
+          dirFactor = 1.0 + (ent.kind === 'pedestrian' || ent.kind === 'occluded' ? 0.25 : 0.05);
+        }
+
+        const effMass = computeEffectiveMass(ent);
+        const rCore = ent.coreRadius;
+        const r2 = udx * udx + udy * udy;
+        const core2 = rCore * rCore;
+
+        // Smooth core-regularized barrier U_i(r): finite at core, monotonic in proper-like distance
+        const uVal = (ent.barrierGain * effMass * dirFactor * core2) / (r2 + core2);
+
+        // Potential Phi/c^2 contribution (dimensionless small-field scale)
+        const phiOverC2 = (0.045 * effMass * core2) / (r2 + core2 * 1.6);
+
+        // Gravitomagnetic shift N^i proportional to momentum flux
+        const fluxScale = (0.14 * effMass * speed / SIM_SPEED_C) * (core2 / (r2 + core2 * 1.5));
+        const shiftX = ent.vx * fluxScale;
+        const shiftY = ent.vy * fluxScale;
+
+        return { uVal, phiOverC2, shiftX, shiftY, effMass };
+      }
+
+      /**
+       * Evaluates total barrier U_total(r), metric potential Phi/c^2, shift N^i,
+       * and barrier gradient grad U_total at point (px, py) across all other entities.
+       */
+      function sampleField(px, py, excludeId = null, includeTube = true) {
+        let uTotal = 0;
+        let phiOverC2 = 0;
+        let shiftX = 0;
+        let shiftY = 0;
+
+        const eps = 3.0;
+        let uPlusX = 0;
+        let uMinusX = 0;
+        let uPlusY = 0;
+        let uMinusY = 0;
+
+        for (let i = 0; i < state.entities.length; i++) {
+          const ent = state.entities[i];
+          if (ent.id === excludeId) continue;
+
+          // Instantaneous barrier + metric contribution
+          const base = evaluateEntityBarrierAt(ent, px, py, 0);
+          uTotal += base.uVal;
+          phiOverC2 += base.phiOverC2;
+          shiftX += base.shiftX;
+          shiftY += base.shiftY;
+
+          // Finite-difference gradient of U_total
+          uPlusX += evaluateEntityBarrierAt(ent, px + eps, py, 0).uVal;
+          uMinusX += evaluateEntityBarrierAt(ent, px - eps, py, 0).uVal;
+          uPlusY += evaluateEntityBarrierAt(ent, px, py + eps, 0).uVal;
+          uMinusY += evaluateEntityBarrierAt(ent, px, py - eps, 0).uVal;
+
+          // Predictive world tube contribution over horizon T_h (sampled at mid & end horizon)
+          if (includeTube && state.horizon > 0.05) {
+            const tMid = state.horizon * 0.5;
+            const tEnd = state.horizon;
+            const mid = evaluateEntityBarrierAt(ent, px, py, tMid);
+            const end = evaluateEntityBarrierAt(ent, px, py, tEnd);
+
+            const tubeWeight = 0.34;
+            uTotal += tubeWeight * (0.6 * mid.uVal + 0.4 * end.uVal);
+            phiOverC2 += 0.25 * (0.6 * mid.phiOverC2 + 0.4 * end.phiOverC2);
+
+            uPlusX += tubeWeight * (0.6 * evaluateEntityBarrierAt(ent, px + eps, py, tMid).uVal + 0.4 * evaluateEntityBarrierAt(ent, px + eps, py, tEnd).uVal);
+            uMinusX += tubeWeight * (0.6 * evaluateEntityBarrierAt(ent, px - eps, py, tMid).uVal + 0.4 * evaluateEntityBarrierAt(ent, px - eps, py, tEnd).uVal);
+            uPlusY += tubeWeight * (0.6 * evaluateEntityBarrierAt(ent, px, py + eps, tMid).uVal + 0.4 * evaluateEntityBarrierAt(ent, px, py + eps, tEnd).uVal);
+            uMinusY += tubeWeight * (0.6 * evaluateEntityBarrierAt(ent, px, py - eps, tMid).uVal + 0.4 * evaluateEntityBarrierAt(ent, px, py - eps, tEnd).uVal);
+          }
+        }
+
+        const gradX = (uPlusX - uMinusX) / (2 * eps);
+        const gradY = (uPlusY - uMinusY) / (2 * eps);
+
+        return {
+          uTotal,
+          phiOverC2,
+          shiftX,
+          shiftY,
+          gradX,
+          gradY
+        };
+      }
+
+      // --- Single-Tick Physics & Gate Step ---
+      function stepSimulation(dt) {
+        state.tick += 1;
+        state.simTime += dt;
+
+        const rb = getRoadBounds();
+        let maxPhi = 0;
+        let peakBend = 0;
+
+        // First pass: update non-ego road agents along warped gradients & road guidance
+        for (let i = 0; i < state.entities.length; i++) {
+          const ent = state.entities[i];
+          if (ent.kind === 'ego') continue;
+
+          const field = sampleField(ent.x, ent.y, ent.id, true);
+          if (field.phiOverC2 > maxPhi) maxPhi = field.phiOverC2;
+
+          const prevHeading = Math.atan2(ent.vy, ent.vx);
+
+          if (ent.kind === 'cone') {
+            ent.vx = 0;
+            ent.vy = 0;
+            ent.currentBendDeg = 0;
+            continue;
+          }
+
+          // Desired forward/crossing cruise velocity
+          let desVx = ent.vx;
+          let desVy = ent.vy;
+
+          if (ent.kind === 'pedestrian') {
+            desVx = 0;
+            desVy = ent.targetSpeed;
+          } else if (ent.kind === 'oncoming') {
+            desVx = -ent.targetSpeed;
+            desVy = (ent.desiredLaneY - ent.y) * 0.6;
+          } else if (ent.kind === 'occluded') {
+            desVx = -ent.targetSpeed * 0.75;
+            desVy = (ent.desiredLaneY - ent.y) * 0.9;
+          } else {
+            // Lead or cyclist
+            desVx = ent.targetSpeed;
+            desVy = (ent.desiredLaneY - ent.y) * 0.85;
+          }
+
+          // Warp acceleration: -grad U_total + gravitomagnetic shift N^i
+          const warpAx = -field.gradX * 36.0 + field.shiftX * 45.0;
+          const warpAy = -field.gradY * 36.0 + field.shiftY * 45.0;
+
+          const relaxAx = (desVx - ent.vx) * 2.2;
+          const relaxAy = (desVy - ent.vy) * 2.2;
+
+          ent.vx += (relaxAx + warpAx) * dt;
+          ent.vy += (relaxAy + warpAy) * dt;
+
+          // Speed cap
+          const spd = Math.hypot(ent.vx, ent.vy);
+          const maxSpd = ent.kind === 'pedestrian' ? 62 : 210;
+          if (spd > maxSpd) {
+            ent.vx = (ent.vx / spd) * maxSpd;
+            ent.vy = (ent.vy / spd) * maxSpd;
+          }
+
+          ent.x += ent.vx * dt;
+          ent.y += ent.vy * dt;
+
+          // Wrap / recycle entities cleanly across screen boundaries to keep simulation continuous
+          if (ent.kind === 'pedestrian') {
+            if (ent.y > rb.bottom + 36) {
+              ent.y = rb.top - 22;
+              ent.x = rb.crosswalkX + (Math.random() - 0.5) * 24;
+            }
+          } else if (ent.vx < -10 && ent.x < -60) {
+            ent.x = state.width + 60;
+            if (ent.kind === 'occluded') {
+              ent.y = rb.top + rb.laneHeight * (0.5 + Math.floor(Math.random() * 2));
+            }
+          } else if (ent.vx > 10 && ent.x > state.width + 70) {
+            ent.x = -70;
+          }
+
+          // Keep vertical road corridor bounded gently
+          if (ent.kind !== 'pedestrian') {
+            if (ent.y < rb.top + 14) {
+              ent.y = rb.top + 14;
+              ent.vy = Math.abs(ent.vy) * 0.4;
+            } else if (ent.y > rb.bottom - 14) {
+              ent.y = rb.bottom - 14;
+              ent.vy = -Math.abs(ent.vy) * 0.4;
+            }
+          }
+
+          const newHeading = Math.atan2(ent.vy, ent.vx);
+          let dTheta = Math.abs(newHeading - prevHeading);
+          if (dTheta > Math.PI) dTheta = Math.abs(2 * Math.PI - dTheta);
+          ent.currentBendDeg = (dTheta * 180) / Math.PI;
+          if (ent.currentBendDeg > peakBend) peakBend = ent.currentBendDeg;
+
+          ent.trail.push({ x: ent.x, y: ent.y });
+          if (ent.trail.length > 36) ent.trail.shift();
+        }
+
+        // Second pass: Ego single-accounting evaluation, barrier margin M, and geodesic update
+        const ego = state.entities.find((e) => e.kind === 'ego');
+        if (ego) {
+          const egoField = sampleField(ego.x, ego.y, ego.id, true);
+          if (egoField.phiOverC2 > maxPhi) maxPhi = egoField.phiOverC2;
+
+          // Normalized kinetic energy term E_k and uncertainty k*sigma
+          const egoSpeed = Math.hypot(ego.vx, ego.vy);
+          const ek = 0.5 * ego.baseMass * Math.pow(egoSpeed / SIM_SPEED_C, 2) * 18.0;
+          const kSigmaTerm = state.kSigma * (1.0 + 0.25 * Math.min(4.0, egoField.uTotal));
+
+          // Margin M = U_crit - U_current - E_k - W_max - k*sigma
+          const margin = U_CRIT - egoField.uTotal - ek - W_MAX - kSigmaTerm;
+          state.currentMargin = margin;
+
+          // Contract / bound verification
+          const finiteOk = Number.isFinite(margin) && Number.isFinite(ego.x) && Number.isFinite(ego.y);
+          const inBounds = ego.x >= -10 && ego.x <= state.width + 10 && ego.y >= rb.top - 25 && ego.y <= rb.bottom + 25;
+
+          let nextGate = 'PASS';
+          let reason = 'Margin M >= 0; metric contract satisfied';
+
+          if (!finiteOk) {
+            nextGate = 'HOLD';
+            reason = 'Non-finite field or state bound violation';
+          } else if (!inBounds) {
+            nextGate = 'HOLD';
+            reason = 'Corridor boundary bound exceeded';
+          } else if (margin < 0) {
+            nextGate = 'HOLD';
+            reason = `Barrier margin M < 0 (U=${egoField.uTotal.toFixed(1)}, kσ=${kSigmaTerm.toFixed(1)})`;
+          }
+
+          const prevHeading = Math.atan2(ego.vy, ego.vx);
+
+          if (nextGate === 'HOLD') {
+            // Fail-closed HOLD: zero speed / hold heading fallback
+            ego.vx = 0;
+            ego.vy = 0;
+            ego.held = true;
+            ego.currentBendDeg = 0;
+
+            // Gently nudge back inside corridor if edge-clipped so recovery is clean
+            if (ego.y < rb.top + 16) ego.y += 1.5;
+            if (ego.y > rb.bottom - 16) ego.y -= 1.5;
+          } else {
+            ego.held = false;
+
+            // Desired nominal forward cruise along middle/preferred lane
+            const desVx = ego.targetSpeed;
+            const desVy = (ego.desiredLaneY - ego.y) * 0.55;
+
+            // Geodesic / barrier deflection: -grad U_total + gravitomagnetic drag N^i
+            // Higher potential near barriers bends trajectory smoothly away along -grad U
+            const warpAx = -egoField.gradX * 42.0 + egoField.shiftX * 52.0;
+            const warpAy = -egoField.gradY * 42.0 + egoField.shiftY * 52.0;
+
+            // Soften forward push as barrier rises so ego bends/decelerates naturally
+            const barrierThrottle = Math.max(0.25, 1.0 - egoField.uTotal / (U_CRIT * 1.15));
+            const relaxAx = (desVx * barrierThrottle - ego.vx) * 2.4;
+            const relaxAy = (desVy - ego.vy) * 2.4;
+
+            ego.vx += (relaxAx + warpAx) * dt;
+            ego.vy += (relaxAy + warpAy) * dt;
+
+            // Clamp speed
+            const newSpd = Math.hypot(ego.vx, ego.vy);
+            const maxEgoSpd = 185;
+            if (newSpd > maxEgoSpd) {
+              ego.vx = (ego.vx / newSpd) * maxEgoSpd;
+              ego.vy = (ego.vy / newSpd) * maxEgoSpd;
+            }
+
+            ego.x += ego.vx * dt;
+            ego.y += ego.vy * dt;
+
+            // Loop cleanly across right edge for continuous auto-run
+            if (ego.x > state.width + 45) {
+              ego.x = -45;
+              ego.y = rb.top + rb.laneHeight * 1.5;
+              ego.vx = ego.targetSpeed;
+              ego.vy = 0;
+              state.egoTrails.push({ pts: [{ x: ego.x, y: ego.y }], held: false });
+            }
+
+            const newHeading = Math.atan2(ego.vy, ego.vx);
+            let dTheta = Math.abs(newHeading - prevHeading);
+            if (dTheta > Math.PI) dTheta = Math.abs(2 * Math.PI - dTheta);
+            ego.currentBendDeg = (dTheta * 180) / Math.PI;
+            if (ego.currentBendDeg > peakBend) peakBend = ego.currentBendDeg;
+          }
+
+          state.currentBendDeg = Math.max(ego.currentBendDeg, peakBend * 0.45);
+          state.maxPhiOverC2 = maxPhi;
+          state.gateStatus = nextGate;
+          state.holdReason = reason;
+
+          // Record Ego worldline trail segment
+          let activeSegment = state.egoTrails[state.egoTrails.length - 1];
+          if (!activeSegment || activeSegment.held !== ego.held) {
+            activeSegment = { pts: [{ x: ego.x, y: ego.y }], held: ego.held };
+            state.egoTrails.push(activeSegment);
+            if (state.egoTrails.length > 24) state.egoTrails.shift();
+          } else {
+            activeSegment.pts.push({ x: ego.x, y: ego.y });
+            if (activeSegment.pts.length > 140) activeSegment.pts.shift();
+          }
+
+          // Log state transitions or periodic HOLD telemetry to append-only ledger
+          if (nextGate !== state.prevGateStatus) {
+            appendLedger(state.tick, nextGate, margin, state.currentBendDeg, reason, { x: ego.x, y: ego.y });
+            state.prevGateStatus = nextGate;
+          } else if (nextGate === 'HOLD' && state.tick % 30 === 0) {
+            appendLedger(state.tick, 'HOLD', margin, 0, 'HOLD active — zero speed / hold heading', { x: ego.x, y: ego.y });
+          }
+        }
+
+        updateHud();
+      }
+
+      function updateHud() {
+        hudTick.textContent = String(state.tick).padStart(4, '0');
+
+        const m = state.currentMargin;
+        const mSign = m >= 0 ? '+' : '';
+        hudMargin.textContent = `${mSign}${m.toFixed(2)}`;
+
+        if (m < 0) {
+          hudMargin.className = 'ml-1 font-semibold text-rose-300';
+          hudMarginBox.className = 'rounded-lg border border-rose-500/50 bg-rose-950/50 px-2.5 py-1';
+        } else if (m < 2.5) {
+          hudMargin.className = 'ml-1 font-semibold text-amber-300';
+          hudMarginBox.className = 'rounded-lg border border-amber-500/40 bg-amber-950/35 px-2.5 py-1';
+        } else {
+          hudMargin.className = 'ml-1 font-semibold text-emerald-300';
+          hudMarginBox.className = 'rounded-lg border border-emerald-500/30 bg-emerald-950/30 px-2.5 py-1';
+        }
+
+        hudBend.textContent = `${state.currentBendDeg.toFixed(1)}°`;
+        hudEntities.textContent = String(state.entities.length);
+        hudFormula.textContent = `Φ/c² peak: ${state.maxPhiOverC2.toFixed(3)} · U_crit: ${U_CRIT.toFixed(1)}`;
+
+        if (state.gateStatus === 'HOLD') {
+          hudGate.className = 'flex items-center gap-1.5 rounded-lg border border-rose-400/60 bg-rose-500/20 px-2.5 py-1 font-semibold text-rose-200 animate-pulse';
+          hudGateDot.className = 'h-2 w-2 rounded-full bg-rose-400';
+          hudGateText.textContent = 'HOLD';
+        } else {
+          hudGate.className = 'flex items-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300';
+          hudGateDot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          hudGateText.textContent = 'PASS';
+        }
+      }
+
+      // --- Canvas Rendering: Warped Metric Grid, Light Rays, World Tubes & Entities ---
+      function renderScene() {
+        const w = state.width;
+        const h = state.height;
+        const rb = getRoadBounds();
+
+        ctx.save();
+        ctx.scale(state.dpr, state.dpr);
+
+        // 1. Deep space / ambient technical background
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#060a11');
+        bgGrad.addColorStop(0.5, '#09101c');
+        bgGrad.addColorStop(1, '#060a11');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Roadway surface & lane dividers
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(0, rb.top, w, rb.height);
+
+        // Road edge lines
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, rb.top);
+        ctx.lineTo(w, rb.top);
+        ctx.moveTo(0, rb.bottom);
+        ctx.lineTo(w, rb.bottom);
+        ctx.stroke();
+
+        // Dashed lane markings
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.setLineDash([12, 14]);
+        for (let l = 1; l < rb.laneCount; l++) {
+          const ly = rb.top + rb.laneHeight * l;
+          ctx.beginPath();
+          ctx.moveTo(0, ly);
+          ctx.lineTo(w, ly);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crosswalk bars in crosswalk scenario
+        if (state.scenario === 'crosswalk') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.08)';
+          const cwW = 36;
+          for (let y = rb.top + 8; y < rb.bottom - 8; y += 16) {
+            ctx.fillRect(rb.crosswalkX - cwW * 0.5, y, cwW, 7);
+          }
+          ctx.restore();
+        }
+
+        // 3. Warped Spacetime Metric Grid (displacement proportional to -grad U / potential)
+        if (state.showGrid) {
+          const spacing = Math.max(38, Math.min(54, Math.floor(w / 28)));
+          const cols = Math.ceil(w / spacing) + 1;
+          const rows = Math.ceil(h / spacing) + 1;
+
+          // Precompute warped grid nodes
+          const nodes = new Array(rows);
+          for (let r = 0; r < rows; r++) {
+            const baseY = r * spacing;
+            const rowPts = new Array(cols);
+            for (let c = 0; c < cols; c++) {
+              const baseX = c * spacing;
+              const f = sampleField(baseX, baseY, null, true);
+              // Deflect grid points away from high barrier / along shift N^i
+              const warpScale = Math.min(24, f.uTotal * 1.45);
+              const gMag = Math.hypot(f.gradX, f.gradY) + 1e-5;
+              const dispX = -(f.gradX / gMag) * warpScale + f.shiftX * 14;
+              const dispY = -(f.gradY / gMag) * warpScale + f.shiftY * 14;
+
+              rowPts[c] = {
+                x: baseX + dispX,
+                y: baseY + dispY,
+                u: f.uTotal
+              };
+            }
+            nodes[r] = rowPts;
+          }
+
+          ctx.lineWidth = 1;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const p = nodes[r][c];
+              const heat = Math.min(1, p.u / (U_CRIT * 0.65));
+              if (c + 1 < cols) {
+                const q = nodes[r][c + 1];
+                ctx.strokeStyle = heat > 0.35
+                  ? `rgba(251, 113, 133, ${0.14 + heat * 0.34})`
+                  : `rgba(56, 189, 248, ${0.08 + heat * 0.22})`;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
+              }
+              if (r + 1 < rows) {
+                const s = nodes[r + 1][c];
+                ctx.strokeStyle = heat > 0.35
+                  ? `rgba(251, 113, 133, ${0.14 + heat * 0.34})`
+                  : `rgba(56, 189, 248, ${0.08 + heat * 0.22})`;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(s.x, s.y);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        // 4. Predictive World Tubes over horizon T_h
+        if (state.showTubes && state.horizon > 0.05) {
+          for (let i = 0; i < state.entities.length; i++) {
+            const ent = state.entities[i];
+            if (ent.kind === 'ego' || ent.kind === 'cone') continue;
+
+            const endX = ent.x + ent.vx * state.horizon;
+            const endY = ent.y + ent.vy * state.horizon;
+            const tubeR = Math.max(12, ent.coreRadius * 0.72);
+
+            ctx.save();
+            ctx.strokeStyle = ent.occluded ? 'rgba(192, 132, 252, 0.35)' : 'rgba(251, 191, 36, 0.24)';
+            ctx.fillStyle = ent.occluded ? 'rgba(192, 132, 252, 0.07)' : 'rgba(251, 191, 36, 0.05)';
+            ctx.lineWidth = 1.25;
+            if (ent.occluded) ctx.setLineDash([5, 5]);
+
+            // Draw tube capsule connecting current to horizon state
+            const angle = Math.atan2(endY - ent.y, endX - ent.x);
+            const nx = -Math.sin(angle) * tubeR;
+            const ny = Math.cos(angle) * tubeR;
+
+            ctx.beginPath();
+            ctx.moveTo(ent.x + nx, ent.y + ny);
+            ctx.lineTo(endX + nx, endY + ny);
+            ctx.arc(endX, endY, tubeR, angle + Math.PI * 0.5, angle - Math.PI * 0.5, true);
+            ctx.lineTo(ent.x - nx, ent.y - ny);
+            ctx.arc(ent.x, ent.y, tubeR, angle - Math.PI * 0.5, angle + Math.PI * 0.5, true);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 5. Light-Cone / Null-Like Ray Deflection Probes
+        if (state.showRays) {
+          const rayCount = 7;
+          const startX = 24;
+          for (let k = 0; k < rayCount; k++) {
+            const frac = (k + 0.5) / rayCount;
+            let ry = rb.top + rb.height * frac;
+            let rx = startX;
+            let rvx = 1.0;
+            let rvy = 0.0;
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+
+            const stepLen = 22;
+            const steps = Math.ceil(w / stepLen);
+            for (let s = 0; s < steps; s++) {
+              const f = sampleField(rx, ry, null, false);
+              // Deflect ray direction along -grad U and shift N^i
+              rvx += (-f.gradX * 0.045 + f.shiftX * 0.08);
+              rvy += (-f.gradY * 0.045 + f.shiftY * 0.08);
+              const nrm = Math.hypot(rvx, rvy) || 1;
+              rvx /= nrm;
+              rvy /= nrm;
+              rx += rvx * stepLen;
+              ry += rvy * stepLen;
+              ctx.lineTo(rx, ry);
+              if (rx > w + 20) break;
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 6. Ego Worldline Trails (Geodesic vs HOLD)
+        for (let t = 0; t < state.egoTrails.length; t++) {
+          const seg = state.egoTrails[t];
+          if (seg.pts.length < 2) continue;
+          ctx.save();
+          ctx.strokeStyle = seg.held ? 'rgba(251, 113, 133, 0.85)' : 'rgba(56, 189, 248, 0.75)';
+          ctx.lineWidth = seg.held ? 3.0 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(seg.pts[0].x, seg.pts[0].y);
+          for (let i = 1; i < seg.pts.length; i++) {
+            ctx.lineTo(seg.pts[i].x, seg.pts[i].y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. Render Road Entities & Barrier Equipotential Halos
+        for (let i = 0; i < state.entities.length; i++) {
+          const ent = state.entities[i];
+          const effMass = computeEffectiveMass(ent);
+
+          // Entity short trail
+          if (ent.kind !== 'ego' && ent.trail.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = ent.color + '55';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ent.trail[0].x, ent.trail[0].y);
+            for (let j = 1; j < ent.trail.length; j++) {
+              ctx.lineTo(ent.trail[j].x, ent.trail[j].y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Barrier core halo
+          const haloR = ent.coreRadius * (0.75 + Math.min(0.65, effMass * 0.07));
+          const haloGrad = ctx.createRadialGradient(ent.x, ent.y, ent.radius * 0.4, ent.x, ent.y, haloR);
+          haloGrad.addColorStop(0, ent.color + '33');
+          haloGrad.addColorStop(0.65, ent.color + '12');
+          haloGrad.addColorStop(1, ent.color + '00');
+          ctx.fillStyle = haloGrad;
+          ctx.beginPath();
+          ctx.arc(ent.x, ent.y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Entity body
+          ctx.save();
+          if (ent.occluded) {
+            ctx.setLineDash([4, 3]);
+          }
+          ctx.fillStyle = ent.held ? '#fb7185' : ent.color;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ent.x, ent.y, ent.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Velocity vector arrow
+          const spd = Math.hypot(ent.vx, ent.vy);
+          if (spd > 4) {
+            const ux = ent.vx / spd;
+            const uy = ent.vy / spd;
+            const len = Math.min(34, 10 + spd * 0.12);
+            ctx.save();
+            ctx.strokeStyle = ent.color;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ent.x + ux * (ent.radius + 2), ent.y + uy * (ent.radius + 2));
+            ctx.lineTo(ent.x + ux * (ent.radius + 2 + len), ent.y + uy * (ent.radius + 2 + len));
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Label & M_eff tag
+          ctx.save();
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(`${ent.label} · M=${effMass.toFixed(1)}`, ent.x, ent.y - ent.radius - 7);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // --- Resize & Loop Management ---
+      function handleResize() {
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(320, Math.floor(rect.width || window.innerWidth));
+        const h = Math.max(320, Math.floor(rect.height || window.innerHeight));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        state.width = w;
+        state.height = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        renderScene();
+      }
+
+      function frame(now) {
+        if (state.lastFrameTime === null) {
+          state.lastFrameTime = now;
+        }
+        const elapsed = Math.min(0.1, Math.max(0, (now - state.lastFrameTime) / 1000));
+        state.lastFrameTime = now;
+
+        if (state.running) {
+          state.accumulator += elapsed;
+          while (state.accumulator >= FIXED_DT) {
+            stepSimulation(FIXED_DT);
+            state.accumulator -= FIXED_DT;
+          }
+        }
+
+        renderScene();
+        requestAnimationFrame(frame);
+      }
+
+      // --- UI Event Listeners ---
+      btnPause.addEventListener('click', () => {
+        state.running = !state.running;
+        btnPause.textContent = state.running ? 'Pause' : 'Resume';
+        showToast(state.running ? 'Simulation resumed' : 'Simulation paused');
+      });
+
+      btnReset.addEventListener('click', () => {
+        buildScenario(state.scenario);
+        renderScene();
+        updateHud();
+        showToast('Scenario reset to tick 0');
+      });
+
+      btnToggleControls.addEventListener('click', () => {
+        tuningPanel.classList.toggle('hidden');
+      });
+
+      btnToggleLedger.addEventListener('click', () => {
+        ledgerDrawer.classList.toggle('hidden');
+      });
+
+      btnClearLedger.addEventListener('click', () => {
+        state.ledger = [];
+        renderLedger();
+        showToast('Round ledger cleared');
+      });
+
+      sliderAlpha.addEventListener('input', (e) => {
+        state.alpha = parseFloat(e.target.value);
+        valAlpha.textContent = state.alpha.toFixed(2);
+      });
+
+      sliderBeta.addEventListener('input', (e) => {
+        state.beta = parseFloat(e.target.value);
+        valBeta.textContent = state.beta.toFixed(2);
+      });
+
+      sliderKsigma.addEventListener('input', (e) => {
+        state.kSigma = parseFloat(e.target.value);
+        valKsigma.textContent = state.kSigma.toFixed(2);
+      });
+
+      sliderHorizon.addEventListener('input', (e) => {
+        state.horizon = parseFloat(e.target.value);
+        valHorizon.textContent = `${state.horizon.toFixed(2)}s`;
+      });
+
+      function setToggleButtonStyle(btn, active, activeClasses, inactiveClasses) {
+        btn.className = `rounded-md border px-2 py-0.5 font-mono-tech transition ${active ? activeClasses : inactiveClasses}`;
+      }
+
+      toggleGridBtn.addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        setToggleButtonStyle(
+          toggleGridBtn,
+          state.showGrid,
+          'border-sky-400/40 bg-sky-500/20 text-sky-200',
+          'border-slate-700 bg-slate-800/70 text-slate-400'
+        );
+      });
+
+      toggleRaysBtn.addEventListener('click', () => {
+        state.showRays = !state.showRays;
+        setToggleButtonStyle(
+          toggleRaysBtn,
+          state.showRays,
+          'border-amber-400/40 bg-amber-500/20 text-amber-200',
+          'border-slate-700 bg-slate-800/70 text-slate-400'
+        );
+      });
+
+      toggleTubesBtn.addEventListener('click', () => {
+        state.showTubes = !state.showTubes;
+        setToggleButtonStyle(
+          toggleTubesBtn,
+          state.showTubes,
+          'border-emerald-400/40 bg-emerald-500/20 text-emerald-200',
+          'border-slate-700 bg-slate-800/70 text-slate-400'
+        );
+      });
+
+      scenarioBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sc = btn.getAttribute('data-scenario');
+          scenarioBtns.forEach((b) => {
+            b.className = 'scenario-btn rounded-lg px-2.5 py-1 font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+          });
+          btn.className = 'scenario-btn rounded-lg px-2.5 py-1 font-medium transition-all bg-sky-500/20 text-sky-300 border border-sky-400/40';
+          buildScenario(sc);
+          updateHud();
+          showToast(`Loaded scenario: ${btn.textContent.trim()}`);
+        });
+      });
+
+      window.addEventListener('resize', handleResize);
+
+      // --- Initialization & Auto-Run ---
+      handleResize();
+      buildScenario('crosswalk');
+      updateHud();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

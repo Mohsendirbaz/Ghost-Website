@@ -476,6 +476,21 @@
   height: 18px;
 }
 
+.header__fun-btn {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
+
+.header__fun-btn:hover {
+  background: #115E59;
+  border-color: #115E59;
+}
+
+.header__fun-btn:focus-visible {
+  outline-color: #0F766E;
+}
+
 .header__cv-download-label {
   display: none;
 }
