@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Matter OS — The Lawyer's Work Dashboard</title>
+<!--
+  KEYSTONE MATTER OS · v1
+  The free work-management dashboard for lawyers.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every matter is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern filings,
+  briefs, trust disbursements or closings. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Matter-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.cal .ev.dl{background:var(--warn-bg);border-color:transparent}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">K</div>
+    <div><div class="name">Keystone Matter OS</div><div class="tag">The lawyer's work dashboard — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">&#8983;</span>
+    <input id="searchBox" type="search" placeholder="Search matters, clients, documents…" aria-label="Search">
+    <kbd>&#8984;K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">&#9654; Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">&#9638;</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">&#9639;</span><span class="lbl">Board</span></button>
+    <button data-view="matters"><span class="ic">&#9776;</span><span class="lbl">Matters</span></button>
+    <button data-view="calendar"><span class="ic">&#9639;</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">&#10003;</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">&#9878;</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Practice</div>
+    <button data-view="clients"><span class="ic">&#9673;</span><span class="lbl">Clients</span></button>
+    <button data-view="documents"><span class="ic">&#9998;</span><span class="lbl">Documents &amp; Evidence</span></button>
+    <button data-view="timebilling"><span class="ic">&#9719;</span><span class="lbl">Time &amp; Billing</span></button>
+    <button data-view="reports"><span class="ic">&#8767;</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">&#9745;</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">&#65309;</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">&#8801;</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">&#8635;</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">&#9881;</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-matters"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-clients"></section>
+    <section class="view" id="view-documents"></section>
+    <section class="view" id="view-timebilling"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Matter OS</strong> is free software for working lawyers — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A jurisdiction-agnostic blueprint: limitation periods, filing rules, trust-account and conflict rules differ by
+  jurisdiction and must be applied as your law society and regulator require. Nothing here is legal advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search matters, clients, documents…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneMatter.v1";
+const STAGES = ["Intake","Consultation","Engagement","Discovery","Negotiation/Mediation","Trial Preparation","Settlement/Judgment","Closed"];
+const CASE_TYPES = ["Litigation","Corporate","Family","Real Estate / Conveyance","Criminal","Employment"];
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const CLIENT_KINDS = ["Individual","Company","Estate","Government","Other"];
+const DOC_KINDS = ["Pleading","Brief","Evidence","Contract","Correspondence","Discovery","Court Order","Other"];
+const DEADLINE_KINDS = ["Court date","Filing deadline","Limitation period","Hearing","Discovery deadline","Other"];
+
+const CHECKLISTS = {
+  intakeConflict:{label:"Client Intake & Conflict Check", items:["Client identity verified (ID checked and recorded)","Retainer / engagement letter signed","Scope of retainer stated in writing","Fee arrangement and rate confirmed in writing","Conflict check run against clients, opposing parties and related parties","Conflict result recorded (clear or flagged)","Trust retainer received and receipted (if applicable)","Limitation periods identified and calendared","File opened and numbered","Initial documents received and filed"]},
+  discovery:{label:"Discovery", items:["Discovery plan drafted and approved","Document production list prepared","Affidavit / list of documents sworn and served","Examinations for discovery scheduled","Undertakings tracked to completion","Expert reports commissioned where needed","Discovery deadlines calendared","Privilege review completed on produced documents","Discovery complete — summary filed in the matter"]},
+  trialPrep:{label:"Trial Preparation", items:["Trial date confirmed and calendared","Pleadings closed and complete","Witness list prepared and witnesses confirmed","Trial brief / book of authorities prepared","Exhibits prepared, numbered and indexed","Opening statement drafted","Cross-examination outlines prepared","Client prepared for testimony","Trial readiness confirmed with the court","Settlement position reviewed one final time"]},
+  closingFile:{label:"Closing a File", items:["All undertakings discharged or recorded as outstanding","Final account rendered and paid","Trust balance verified as nil (or transferred with instructions)","Original documents returned to the client","File closing letter sent to the client","Limitation and reporting obligations checked","File indexed and archived","Retention period recorded"]},
+  trustRecon:{label:"Trust-Account Reconciliation", items:["Bank statement obtained for the period","Ledger balances totalled by matter","Bank balance agrees to the trust ledger","Outstanding deposits and cheques listed and explained","No matter in a negative trust balance","Discrepancies investigated and documented","Reconciliation signed off by the responsible lawyer"]},
+  filing:{label:"Filing Checklist", items:["Document reviewed against the court rules","Correct court, registry and file number confirmed","Fees calculated and payment arranged","Service requirements identified (who, how, when)","Limitation or filing deadline confirmed on the calendar","Proof of service prepared","Filed copy and stamped copy retained in the file","Filing confirmed with the court / registry"]}
+};
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const daysBetween = (a,b) => Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000);
+
+function blankMatter(){ return { id:uid("mt"), title:"", caseType:"Litigation", stage:"Intake", degree:"H", tier:"Medium",
+  scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, clientId:"", opposing:"", related:"", checklistId:"", checks:{}, notes:"",
+  gateReady:false, held:false, conflictBlocked:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankClient(){ return { id:uid("cl"), name:"", kind:"Individual", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankDoc(){ return { id:uid("dc"), title:"", kind:"Evidence", matterId:"", date:todayStr(), notes:"", createdAt:nowISO() }; }
+function blankTime(){ return { id:uid("te"), matterId:"", date:todayStr(), hours:0, rate:0, desc:"", billed:false, createdAt:nowISO() }; }
+function blankDeadline(){ return { id:uid("dl"), matterId:"", title:"", date:"", kind:"Filing deadline", status:"Open", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", matterId:"", createdAt:nowISO() }; }
+function blankTrust(){ return { id:uid("tr"), matterId:"", date:todayStr(), kind:"Deposit", amount:0, note:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const s = { version:1, matters:[], clients:[], documents:[], timeEntries:[], deadlines:[], tasks:[],
+              trust:[], conflicts:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ lawyer:"", firm:"", theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankClient(),o); s.clients.push(c); return c; };
+  const meridian = C({name:"Meridian Supply Ltd", kind:"Company", email:"accounts@meridiansupply.example", phone:"555-0142", tags:"commercial, repeat client", lastTouch:plusDays(-2), notes:"Wholesale distributor. General counsel: in-house."});
+  const sofia = C({name:"Sofia Alvarez", kind:"Individual", email:"sofia.alvarez@example.com", phone:"555-0119", tags:"family", lastTouch:todayStr(), notes:"Two children, ages 6 and 9. Prefers email contact."});
+  const northpeak = C({name:"Northpeak Ltd", kind:"Company", email:"legal@northpeak.example", phone:"555-0177", tags:"corporate", lastTouch:plusDays(-4), notes:"Holding company. Annual filings due each spring."});
+  const daniel = C({name:"Daniel Marchetti", kind:"Individual", email:"d.marchetti@example.com", phone:"555-0108", tags:"criminal", notes:"First offence. Employed full-time; custody is not an issue."});
+  const mk=(o)=>{ const c=Object.assign(blankMatter(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.matters.push(c); return c; };
+  const m1 = mk({title:"Contract dispute — Meridian Supply v. Harlow Retail", caseType:"Litigation", stage:"Discovery", degree:"P", tier:"High",
+    clientId:meridian.id, opposing:"Harlow Retail Inc.", related:"Harlow Logistics Ltd, Priya Nair (witness)",
+    due:plusDays(10), value:18500, checklistId:"discovery",
+    checks:{"Discovery plan drafted and approved":true,"Document production list prepared":true,"Affidavit / list of documents sworn and served":true},
+    evidence:["Supply agreement dated March 2024","Invoice ledger, Jan–Jun 2025","Email chain re: delivery failures"],
+    origin:"Client referral — in-house counsel", scope:"Breach of supply agreement; damages for non-delivery, 2024–2025",
+    notes:"Limitation period runs in 45 days — see Calendar. Examinations to be scheduled after productions."});
+  const m2 = mk({title:"Family matter — custody and support, the Alvarez family", caseType:"Family", stage:"Negotiation/Mediation", degree:"P", tier:"Medium",
+    clientId:sofia.id, opposing:"Marco Alvarez", related:"Alvarez children (ages 6 and 9)",
+    due:plusDays(6), value:9200, checklistId:"intakeConflict",
+    checks:{"Client identity verified (ID checked and recorded)":true,"Retainer / engagement letter signed":true,"Scope of retainer stated in writing":true,"Fee arrangement and rate confirmed in writing":true,"Conflict check run against clients, opposing parties and related parties":true,"Conflict result recorded (clear or flagged)":true},
+    evidence:["Signed retainer agreement","Separation agreement (draft)","Financial disclosure — client side"],
+    origin:"Walk-in consultation", scope:"Custody, access and child support; mediation first, court if needed"});
+  const m3 = mk({title:"Conveyance — purchase of 42 Birchwood Terrace", caseType:"Real Estate / Conveyance", stage:"Engagement", degree:"P", tier:"Low",
+    clientId:sofia.id, opposing:"", related:"Birchwood Terrace Holdings, First National Bank (lender)",
+    due:plusDays(14), value:3400, checklistId:"filing",
+    checks:{"Document reviewed against the court rules":true},
+    evidence:["Agreement of purchase and sale","Title search (preliminary)"],
+    origin:"Referred by the Alvarez family file", scope:"Residential purchase; closing in 14 days"});
+  const m4 = mk({title:"Employment claim — wrongful dismissal, J. Okafor", caseType:"Employment", stage:"Consultation", degree:"H", tier:"Medium",
+    clientId:"", opposing:"Beacon Logistics Inc.", related:"J. Okafor (claimant)",
+    due:plusDays(3), value:12000,
+    evidence:[], origin:"Website enquiry", scope:"Wrongful dismissal claim; limitation and filing deadline to be confirmed",
+    notes:"Hypothesis only. Intake and conflict check not yet run — do not advise until they are."});
+  const m5 = mk({title:"Corporate filing — articles of amendment, Northpeak Ltd", caseType:"Corporate", stage:"Intake", degree:"H", tier:"Low",
+    clientId:northpeak.id, opposing:"", related:"Northpeak Holdings Inc.",
+    due:plusDays(21), value:1800, evidence:[], origin:"Annual client check-in", scope:"Articles of amendment — change of directors and share structure"});
+  const m6 = mk({title:"Criminal defence — R. v. D. Marchetti (theft under $5,000)", caseType:"Criminal", stage:"Trial Preparation", degree:"C", tier:"High",
+    clientId:daniel.id, opposing:"Crown (R.)", related:"D. Marchetti (accused)",
+    due:plusDays(18), value:15000, checklistId:"trialPrep",
+    checks:{"Trial date confirmed and calendared":true,"Pleadings closed and complete":true,"Witness list prepared and witnesses confirmed":true,"Trial brief / book of authorities prepared":true,"Exhibits prepared, numbered and indexed":true,"Opening statement drafted":true,"Cross-examination outlines prepared":true,"Client prepared for testimony":true,"Trial readiness confirmed with the court":true,"Settlement position reviewed one final time":true},
+    evidence:["Crown disclosure package","Client instructions (signed)","Trial brief and book of authorities"],
+    gateName:"Self (recorded)", gateDecision:"Approved", gateAt:nowISO(),
+    origin:"Legal aid referral", scope:"Defence at trial; plea position reviewed and rejected on instructions"});
+  s.deadlines.push(Object.assign(blankDeadline(),{matterId:m1.id, title:"Limitation period — supply agreement claim", date:plusDays(45), kind:"Limitation period"}));
+  s.deadlines.push(Object.assign(blankDeadline(),{matterId:m4.id, title:"Filing deadline — employment claim", date:plusDays(21), kind:"Filing deadline"}));
+  s.deadlines.push(Object.assign(blankDeadline(),{matterId:m6.id, title:"Trial date — R. v. Marchetti", date:plusDays(18), kind:"Court date"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Schedule examinations for discovery — Meridian v. Harlow", due:plusDays(2), priority:"High", matterId:m1.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Draft mediation brief — Alvarez family", due:plusDays(4), priority:"Medium", matterId:m2.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Order updated title search — 42 Birchwood Terrace", due:todayStr(), priority:"High", matterId:m3.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Confirm filing deadline with employment tribunal", due:plusDays(1), priority:"Medium", matterId:m4.id}));
+  s.timeEntries.push(Object.assign(blankTime(),{matterId:m1.id, date:plusDays(-1), hours:2.5, rate:350, desc:"Review of productions and discovery plan"}));
+  s.timeEntries.push(Object.assign(blankTime(),{matterId:m1.id, date:plusDays(-3), hours:1.25, rate:350, desc:"Call with in-house counsel re: undertakings"}));
+  s.timeEntries.push(Object.assign(blankTime(),{matterId:m2.id, date:plusDays(-2), hours:1.5, rate:300, desc:"Mediation preparation with client"}));
+  s.timeEntries.push(Object.assign(blankTime(),{matterId:m6.id, date:plusDays(-5), hours:3, rate:300, desc:"Trial brief preparation"}));
+  s.documents.push(Object.assign(blankDoc(),{title:"Supply agreement — Meridian / Harlow, Mar 2024", kind:"Contract", matterId:m1.id, date:plusDays(-20), notes:"Governing agreement for the dispute."}));
+  s.documents.push(Object.assign(blankDoc(),{title:"Crown disclosure package", kind:"Evidence", matterId:m6.id, date:plusDays(-12), notes:"Full disclosure received; reviewed."}));
+  s.documents.push(Object.assign(blankDoc(),{title:"Agreement of purchase and sale — 42 Birchwood Terrace", kind:"Contract", matterId:m3.id, date:plusDays(-6), notes:"Closing in 14 days."}));
+  s.documents.push(Object.assign(blankDoc(),{title:"Retainer agreement — Alvarez family", kind:"Contract", matterId:m2.id, date:plusDays(-8), notes:"Signed; fee arrangement confirmed."}));
+  s.trust.push(Object.assign(blankTrust(),{matterId:m1.id, date:plusDays(-10), kind:"Deposit", amount:5000, note:"Retainer deposit — Meridian Supply"}));
+  s.trust.push(Object.assign(blankTrust(),{matterId:m2.id, date:plusDays(-8), kind:"Deposit", amount:2500, note:"Retainer deposit — Alvarez"}));
+  s.trust.push(Object.assign(blankTrust(),{matterId:m6.id, date:plusDays(-15), kind:"Deposit", amount:4000, note:"Retainer deposit — Marchetti"}));
+  s.unknowns.push({id:uid("unk"), text:"Meridian v. Harlow — is the limitation period 45 days or 2 years? Confirm the governing statute.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Okafor claim — has the tribunal filing deadline already passed? Confirm before advising.", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Matter OS initialized with sample practice — replace it with your own matters whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostMatter(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.clientId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.matters.filter(isGhostMatter);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.matters=s.matters.filter(c=>!isGhostMatter(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank matter(s) left by untouched “New matter” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function money2(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}); }
+function matterById(id){ return S.matters.find(c=>c.id===id); }
+function clientById(id){ return S.clients.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function pendingGates(){ return S.matters.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision && !c.conflictBlocked); }
+function overdueMatters(){ return S.matters.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Closed"); }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function trustBalance(matterId){ return S.trust.filter(t=>!matterId || t.matterId===matterId)
+  .reduce((a,t)=>a + (t.kind==="Deposit"? Number(t.amount)||0 : -(Number(t.amount)||0)), 0); }
+function trustReconciled(m){ if(!m) return false; if(m.checklistId!=="trustRecon") return false;
+  const p=checkProgress(m); return p && p.done===p.total; }
+function canClose(m){ if(!m) return false; if(m.checklistId!=="closingFile") return false;
+  const p=checkProgress(m); return p && p.done===p.total; }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+
+/* ================= conflict guard ================= */
+function normName(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(); }
+function nameTokens(s){ return normName(s).split(" ").filter(w=>w.length>2 && !["the","inc","ltd","llc","corp","company","and","for","v","vs"].includes(w)); }
+function namesMatch(a,b){
+  const na=normName(a), nb=normName(b); if(!na || !nb) return false;
+  if(na===nb || na.includes(nb) || nb.includes(na)) return true;
+  const ta=nameTokens(a), tb=nameTokens(b);
+  return ta.filter(t=>tb.includes(t)).length>=2;
+}
+function conflictParties(exMatter, exClient){ const out=[];
+  S.clients.forEach(c=>{ if(c.id!==exClient) out.push({name:c.name, where:"Client: "+c.name}); });
+  S.matters.forEach(m=>{ if(m.id===exMatter) return;
+    if(m.opposing) out.push({name:m.opposing, where:"Opposing party on “"+(m.title||"(untitled)")+"”"});
+    (m.related||"").split(",").forEach(r=>{ if(r.trim()) out.push({name:r.trim(), where:"Related party on “"+(m.title||"(untitled)")+"”"}); }); });
+  return out;
+}
+function findConflict(name, exMatter, exClient){
+  if(!String(name||"").trim()) return null;
+  return conflictParties(exMatter, exClient).find(p=>namesMatch(name, p.name)) || null;
+}
+function flagConflict(name, matterId, context, exClient){
+  const hit=findConflict(name, matterId, exClient);
+  if(!hit) return null;
+  const flag={id:uid("cf"), name:String(name).trim(), matterId:matterId||"", status:"Flagged",
+    detail:"Matches "+hit.where, context:context||"", createdAt:nowISO(), clearedBy:"", clearedAt:""};
+  S.conflicts.unshift(flag);
+  if(matterId){ const m=matterById(matterId); if(m){ m.conflictBlocked=true; touch(m,"Conflict Guard flagged: matches "+hit.where); } }
+  audit("CONFLICT GUARD: “"+name+"” matches "+hit.where+" — flagged, held from proceeding");
+  return flag;
+}
+function openConflicts(){ return S.conflicts.filter(f=>f.status==="Flagged"); }
+</script>
+
+<script>
+/* ================= views ================= */
+let currentView = "dashboard";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const cl=clientById(c.clientId);
+  return [c.title,c.caseType,c.scope,c.origin,c.notes,c.opposing,c.related, cl?cl.name:""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function monthHours(){ const m=new Date().getMonth(), y=new Date().getFullYear();
+  return S.timeEntries.filter(t=>{ const d=new Date(t.date+"T12:00:00"); return d.getMonth()===m && d.getFullYear()===y; })
+    .reduce((a,t)=>a+(Number(t.hours)||0),0); }
+
+/* ---------- dashboard ---------- */
+function stageSVG(){
+  const rows = STAGES.map(st=>{
+    const cards=S.matters.filter(c=>c.stage===st && c.degree!=="R");
+    const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+    return {label:st, n:cards.length, val};
+  });
+  const max=Math.max(1,...rows.map(r=>r.n));
+  return rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+    <span style="flex:0 0 168px;font-weight:600">${r.label}</span>
+    <div class="bar" style="flex:1"><i style="width:${Math.round(100*r.n/max)}%"></i></div>
+    <span style="flex:0 0 130px;text-align:right" class="hint">${r.n} matter${r.n===1?"":"s"} · ${money(r.val)}</span></div>`).join("");
+}
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueMatters();
+  const open=S.matters.filter(c=>c.degree!=="R" && c.stage!=="Closed");
+  const openVal=open.reduce((a,c)=>a+(Number(c.value)||0),0);
+  const dls=S.deadlines.filter(d=>d.status==="Open" && d.date>=todayStr() && d.date<=plusDays(14)).sort((a,b)=>a.date<b.date?-1:1);
+  const trust=trustBalance(null);
+  const dueSoon=S.matters.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.lawyer? S.settings.lawyer.split(" ")[0] : "counsel")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">&#9654; Advance Files</button></div>
+    <div style="height:18px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${open.length}</div><div class="k">Open matters</div><div class="d hint">${money(openVal)} in estimated fees</div></div>
+      <div class="tile"><div class="v">${monthHours().toFixed(1)} h</div><div class="k">Billable hours this month</div><div class="d hint">${S.timeEntries.length} time entries on file</div></div>
+      <div class="tile"><div class="v">${dls.length}</div><div class="k">Deadlines · next 14 days</div><div class="d ${dls.length?"warn":"hint"}">${dls.length?"court dates, filings, limitations":"clear runway"}</div></div>
+      <div class="tile"><div class="v">${money(trust)}</div><div class="k">Trust balance</div><div class="d hint">${S.trust.length} trust movements</div></div>
+      <div class="tile"><div class="v">${S.matters.filter(c=>c.degree==="C").length}</div><div class="k">At Canon</div><div class="d ok">proved &amp; gated</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Matters by stage</h3><p class="psub">Open matters and estimated fees per stage.</p>${stageSVG()}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(c.caseType)} · evidence: ${c.evidence.length} · ${esc(c.stage)}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>Deadlines — next 14 days</h3>
+          ${dls.map(d=>{ const m=matterById(d.matterId); const n=daysBetween(todayStr(), d.date);
+            return `<div class="checkitem"><span style="flex:1"><strong>${esc(d.title)}</strong><br><span class="hint">${esc(d.kind)} · ${m? esc(m.title):""}</span></span>
+            <span class="${n<=3?"bad":"warn"}" style="white-space:nowrap">${n===0?"today": n===1?"tomorrow": "in "+n+" days"}</span></div>`; }).join("") || `<p class="empty">No deadlines in the next 14 days.</p>`}
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const cl=clientById(c.clientId);
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.caseType)}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}${c.conflictBlocked?'<span class="pill tH">conflict hold</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${c.value?`<span class="amt">${money(c.value)}</span>`:""}
+      ${cl?`<span>&#9673; ${esc(cl.name)}</span>`:""}${c.opposing?`<span>opp. ${esc(c.opposing)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}
+    </div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag matters along the pipeline: Intake → Consultation → Engagement → Discovery → Negotiation/Mediation → Trial Preparation → Settlement/Judgment → Closed. Only Canon may govern filings, briefs, trust disbursements or closings.</p></div>
+    <span class="sp"></span>
+    <button class="btn primary" onclick="addMatter('Intake')">+ New matter</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${STAGES.map(st=>{ const cards=S.matters.filter(c=>c.stage===st && matchesSearch(c));
+      const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?money(val):""}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addMatter('${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`;
+  bindDrag();
+}
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=matterById(e.dataTransfer.getData("text/plain")); if(!c) return; const st=col.getAttribute("data-stage");
+      if(c.stage!==st){
+        if(st==="Closed" && !canClose(c)){ dlgAlert("File cannot close yet", "A file closes only when the Closing a File checklist is attached and complete. Open the matter, attach the checklist, and finish it first."); return; }
+        c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addMatter(stage){ const c=blankMatter(); c.isDraft=true; c.stage=stage||"Intake";
+  S.matters.unshift(c); audit("Created matter in stage "+c.stage); save(); renderAll(); openDrawer(c.id); }
+
+/* ---------- matters table ---------- */
+function renderMatters(){
+  let rows=S.matters.filter(matchesSearch).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-matters").innerHTML = `
+    <div class="rowhead"><div><h2>Matters</h2><p class="sub" style="margin-bottom:0">Every claim packet in the practice, in one table. Click a row to open it.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addMatter('Intake')">+ New matter</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Matter")}<th>Case type → Stage</th>${th("degree","Degree")}<th>Tier</th>${th("value","Fees est.")}${th("due","Due")}<th>Evidence</th><th>List</th><th>Client</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); const cl=clientById(c.clientId); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.caseType)}${c.conflictBlocked?' · <span class="bad">conflict hold</span>':""}</span></td>
+      <td>${esc(c.caseType)}<br><span class="hint">${esc(c.stage)}</span></td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${c.value?money(c.value):"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p? p.done+"/"+p.total : "—"}</td>
+      <td>${cl? esc(cl.name):"—"}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">No matters match.</td></tr>`}
+    </table></div>`;
+}
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderMatters(); }
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.matters.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.deadlines.filter(d=>d.date===ds && d.status==="Open").map(d=>{ const mm=matterById(d.matterId);
+          return `<div class="ev dl" onclick="switchView('calendar')" title="${esc(d.title)} — ${esc(d.kind)}">${esc(d.kind)}: ${esc(d.title)}${mm? " · "+esc(mm.title):""}</div>`; }).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">&#10003; ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  const lims=S.deadlines.filter(d=>d.kind==="Limitation period" && d.status==="Open").sort((a,b)=>a.date<b.date?-1:1);
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Court dates, filing deadlines and limitation periods, drawn from one clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">&#8592; Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next &#8594;</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>
+    <div class="grid2" style="margin-top:15px">
+      <div class="panel"><h3>Limitation periods — countdowns</h3>
+        ${lims.map(d=>{ const n=daysBetween(todayStr(), d.date); const mm=matterById(d.matterId);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(d.title)}</strong><br><span class="hint">${mm? esc(mm.title):""} · due ${fmtD(d.date)}</span></span>
+          <span class="${n<0?"bad": n<=14?"warn":"ok"}" style="white-space:nowrap">${n<0? "EXPIRED "+Math.abs(n)+" days ago" : n===0? "expires today" : n+" days left"}</span></div>`; }).join("") || `<p class="empty">No limitation periods tracked. Add one below.</p>`}
+        <h4>All deadlines</h4>
+        ${S.deadlines.slice().sort((a,b)=>a.date<b.date?-1:1).map(d=>{ const mm=matterById(d.matterId); const n=daysBetween(todayStr(), d.date);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(d.title)}</strong><br><span class="hint">${esc(d.kind)} · ${mm? esc(mm.title):""} · ${fmtD(d.date)} · ${esc(d.status)}</span></span>
+          <span class="${d.status==="Met"?"ok": n<0?"bad":"hint"}" style="white-space:nowrap">${d.status==="Met"?"met": n<0? "overdue" : n===0?"today": n+" days"}</span>
+          ${d.status==="Open"?`<button class="btn small" onclick="markDeadlineMet('${d.id}')">Mark met</button>`:""}
+          <button class="btn small ghost" onclick="deleteDeadline('${d.id}')">&#10005;</button></div>`; }).join("") || `<p class="empty">No deadlines yet.</p>`}
+      </div>
+      <div class="panel"><h3>Add a deadline</h3>
+        <div class="kv">
+          <div class="field full"><label>Title</label><input id="dlTitle" placeholder="e.g. Limitation period — supply agreement claim"></div>
+          <div class="field"><label>Kind</label><select id="dlKind">${DEADLINE_KINDS.map(k=>`<option>${k}</option>`).join("")}</select></div>
+          <div class="field"><label>Date</label><input id="dlDate" type="date"></div>
+          <div class="field full"><label>Matter</label><select id="dlMatter"><option value="">— none —</option>${S.matters.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.caseType)+" · "+esc(c.stage)}</option>`).join("")}</select></div>
+        </div>
+        <div style="margin-top:10px"><button class="btn primary" onclick="addDeadline()">Add deadline</button></div>
+        <p class="hint" style="margin-top:12px">Limitation periods are the one deadline that cannot be repaired after the fact. When in doubt, calendar the earliest plausible date and put the uncertainty on the Unknown Register.</p>
+      </div>
+    </div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+function addDeadline(){ const t=document.getElementById("dlTitle").value.trim(); const d=document.getElementById("dlDate").value;
+  if(!t || !d){ dlgAlert("Deadline needs a title and a date", "Both are required before a deadline can be calendared."); return; }
+  S.deadlines.unshift(Object.assign(blankDeadline(),{title:t, date:d, kind:document.getElementById("dlKind").value, matterId:document.getElementById("dlMatter").value}));
+  audit("Deadline added: "+t+" — "+d); save(); renderAll(); toast("Deadline added"); }
+function markDeadlineMet(id){ const d=S.deadlines.find(x=>x.id===id); if(!d) return; d.status="Met";
+  audit("Deadline met: "+d.title); save(); renderAll(); }
+function deleteDeadline(id){ const d=S.deadlines.find(x=>x.id===id);
+  dlgConfirm("Delete this deadline?", `“${esc(d? d.title : "")}” will be removed from the calendar.`, "Delete", ()=>{
+    S.deadlines=S.deadlines.filter(x=>x.id!==id); audit("Deadline deleted: "+(d? d.title : "")); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the matters it serves. Checklist items live inside each matter.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Call the registry about Thursday's filing">
+      <select id="taskMatter" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to matter… (optional)</option>${S.matters.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.caseType)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.matterId && matterById(t.matterId)? " · "+esc(matterById(t.matterId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">&#10005;</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, matterId:(document.getElementById("taskMatter")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+</script>
+
+<script>
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  const held=S.matters.filter(c=>c.held || c.conflictBlocked);
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional matters wait here for a recorded human decision. Approval promotes a filing or brief to
+    <strong>Canon</strong> — only with scope stated, checklist complete, evidence attached, and your name on the decision. Only Canon governs filings, briefs, trust disbursements and closings. A matter held by the Conflict Guard cannot be approved until the flag is cleared.</p>
+    ${g.length? g.map(c=>{ const p=checkProgress(c); return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(c.caseType)}</span>
+      <span class="hint">${esc(c.stage)}${c.value? " · "+money(c.value):""}${p? " · checklist "+p.done+"/"+p.total:" · no checklist attached"}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Checklist:</strong> ${p? (p.done===p.total? '<span class="ok">complete '+p.done+"/"+p.total+"</span>" : '<span class="bad">incomplete '+p.done+"/"+p.total+" — required for Canon</span>") : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.lawyer)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve &#8594; Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open file</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional matters will appear here automatically.</p></div>`}
+    ${held.length? `<div class="panel"><h3>Held matters</h3>${held.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${c.conflictBlocked? "Held by the Conflict Guard — clear the flag in Checklists &amp; Guard." : "Blocked at the gate by "+esc(c.gateName||"the gate")}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}</div>`:""}`;
+}
+function gateDecide(id, decision){
+  const c=matterById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.lawyer || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached"); if(!name) problems.push("no gate name recorded");
+    const p=checkProgress(c);
+    if(!p) problems.push("no warrant checklist attached");
+    else if(p.done<p.total) problems.push("checklist incomplete ("+p.done+"/"+p.total+")");
+    if(c.conflictBlocked) problems.push("open conflict flag — clear it in Checklists & Guard first");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the file and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.matters.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    if(!p) missing.push("no warrant checklist attached");
+    if(c.conflictBlocked) missing.push("open conflict flag");
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Closed"){ c.gateReady=false; return; }
+    if(c.conflictBlocked){ held.push({c, why:"held by the Conflict Guard"}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance Files — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- drawer: matter editor ---------- */
+let drawerCardId=null, drawerPrevStage="";
+function openDrawer(id){
+  const c=matterById(id); if(!c) return; drawerCardId=id; drawerPrevStage=c.stage;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c);
+  const clnt=clientById(c.clientId);
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New matter"}</h3><button class="btn small ghost" onclick="closeDrawer()">&#10005;</button></header>
+    <div class="body">
+      ${c.conflictBlocked? `<div class="calc-out" style="background:var(--bad-bg);margin:0 0 12px"><strong class="bad">Conflict hold.</strong> The Conflict Guard flagged a name on this file. It cannot be approved at a gate until the flag is cleared in Checklists &amp; Guard.</div>`:""}
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Case type</label><select id="f_caseType">${CASE_TYPES.map(t=>`<option ${c.caseType===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${STAGES.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Estimated fees ($)</label><input id="f_value" type="number" min="0" step="100" value="${c.value||""}"></div>
+        <div class="field"><label>Client</label><select id="f_client"><option value="">— none —</option>${S.clients.map(x=>`<option value="${x.id}" ${c.clientId===x.id?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Opposing party</label><input id="f_opposing" value="${esc(c.opposing)}" placeholder="e.g. Harlow Retail Inc."></div>
+        <div class="field full"><label>Related parties (comma-separated)</label><input id="f_related" value="${esc(c.related)}" placeholder="e.g. witnesses, co-defendants, insurers"></div>
+        <div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Breach of supply agreement; damages for non-delivery, 2024–2025"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Trust balance on this matter · ${money(trustBalance(c.id))}</h4>
+      <p class="hint" style="margin:0">Trust movements are recorded in Time &amp; Billing. A disbursement requires the Trust-Account Reconciliation checklist to be complete on this matter.</p>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — document, record, disclosure, primary source…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional matters wait in the Gate Queue. Canon requires scope stated, checklist complete, evidence attached and a named lawyer.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">&#8618; Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the file can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${p?`· ${p.done}/${p.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      <div style="margin-top:8px">${cl? cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach a checklist to track this file's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract &#8594; Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const c=collectDrawer(); if(c){ touch(c,"Checklist changed"); save(); openDrawer(c.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=matterById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostMatter(c)){ S.matters=S.matters.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; drawerPrevStage=""; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=matterById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  c.title=g("f_title").value.trim(); c.caseType=g("f_caseType").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value; c.value=Math.max(0, Number(g("f_value").value)||0);
+  c.clientId=g("f_client").value; c.opposing=g("f_opposing").value.trim(); c.related=g("f_related").value.trim();
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  c.checklistId=g("f_checklist").value;
+  const newStage=g("f_stage").value;
+  if(newStage==="Closed" && drawerPrevStage!=="Closed" && !canClose(c)){
+    dlgAlert("File cannot close yet", "A file closes only when the Closing a File checklist is attached and complete. Attach it below, finish it, then close the file.");
+    g("f_stage").value=drawerPrevStage;
+  } else { c.stage=newStage; }
+  const nd=g("f_degree").value;
+  if(nd!==c.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, checklist complete, evidence attached, and a recorded human decision. This file stays at <strong>"+DEGREES[c.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { const f=c.degree; c.degree=nd; touch(c,`Degree ${f} → ${nd}`); audit(`Degree: “${c.title}” ${f} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft;
+  if(c.opposing) flagConflict(c.opposing, c.id, "Opposing party on “"+(c.title||"(untitled)")+"”");
+  (c.related||"").split(",").forEach(r=>{ if(r.trim()) flagConflict(r.trim(), c.id, "Related party on “"+(c.title||"(untitled)")+"”"); });
+  touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||matterById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=matterById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this matter?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.matters=S.matters.filter(x=>x.id!==c.id); audit(`Deleted matter: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+</script>
+
+<script>
+/* ---------- clients ---------- */
+function renderClients(){
+  const rows=S.clients.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-clients").innerHTML = `
+    <div class="rowhead"><div><h2>Clients</h2><p class="sub" style="margin-bottom:0">Everyone the practice acts for — linked to their matters. New names are checked against the Conflict Guard automatically.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editClient('')">+ New client</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th>Matters</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.matters.filter(c=>c.clientId===x.id).length; const flagged=openConflicts().some(f=>namesMatch(f.name, x.name));
+      return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${flagged?` <span class="pill tH">conflict flag</span>`:""}${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td class="hint">${esc(x.tags)}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToMatters('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} &#8594;</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchClient('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editClient('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteClient('${x.id}')">&#10005;</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No clients yet.</td></tr>`}
+    </table></div>`;
+}
+function editClient(id){
+  const x=id? clientById(id) : blankClient(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New client":"Edit client"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="cl_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="cl_kind">${CLIENT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="cl_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="cl_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="cl_phone" value="${esc(x.phone)}"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="cl_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="cl_notes">${esc(x.notes)}</textarea></div></div>
+    <p class="hint" style="margin-top:10px">Saving runs the Conflict Guard: the name is checked against existing clients, opposing parties and related parties.</p>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveClient('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveClient(id, isNew){
+  const x=isNew? blankClient() : clientById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("cl_name").trim(); x.kind=g("cl_kind"); x.lastTouch=g("cl_touch"); x.email=g("cl_email").trim();
+  x.phone=g("cl_phone").trim(); x.tags=g("cl_tags"); x.notes=g("cl_notes");
+  if(isNew) S.clients.unshift(x);
+  audit(`${isNew?"Added client":"Edited client"}: ${x.name||"(unnamed)"}`);
+  const flag = x.name? flagConflict(x.name, "", "New client “"+x.name+"”", x.id) : null;
+  save(); closeModal(); renderAll();
+  if(flag) dlgAlert("Conflict Guard — flag raised", `“${esc(x.name)}” matches ${esc(flag.detail)}. The flag is recorded in Checklists &amp; Guard and must be cleared by a named lawyer before any matter for this client proceeds.`);
+  else toast("Saved");
+}
+function touchClient(id){ const x=clientById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToMatters(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("matters"); }
+function deleteClient(id){ const x=clientById(id); if(!x) return;
+  dlgConfirm("Delete this client?", `“${esc(x.name)}” will be removed. Linked matters keep their history but lose the link.`, "Delete", ()=>{
+    S.clients=S.clients.filter(c=>c.id!==id); S.matters.forEach(c=>{ if(c.clientId===id) c.clientId=""; });
+    audit("Deleted client: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- documents & evidence ---------- */
+function renderDocuments(){
+  const rows=S.documents.filter(x=>!searchTerm || [x.title,x.kind,x.notes].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-documents").innerHTML = `
+    <div class="rowhead"><div><h2>Documents &amp; Evidence</h2><p class="sub" style="margin-bottom:0">The file room: pleadings, briefs, evidence, contracts and correspondence, each linked to its matter. Attach a document to a matter's evidence to make it part of the warrant.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editDocument('')">+ New document</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Document</th><th>Kind</th><th>Matter</th><th>Date</th><th></th></tr>
+    ${rows.map(x=>{ const m=matterById(x.matterId); const attached=m && m.evidence.includes(x.title);
+      return `<tr>
+      <td><strong>${esc(x.title)||"(untitled)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${m? `<a href="#" onclick="openDrawer('${m.id}');return false">${esc(m.title)}</a>`:"—"}</td>
+      <td>${x.date? fmtD(x.date):"—"}</td>
+      <td style="white-space:nowrap">${m? (attached? `<span class="ok">in evidence</span>` : `<button class="btn small" onclick="attachDocEvidence('${x.id}')">Attach as evidence</button>`) : ""}
+      <button class="btn small" onclick="editDocument('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteDocument('${x.id}')">&#10005;</button></td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">No documents yet.</td></tr>`}
+    </table></div>`;
+}
+function editDocument(id){
+  const x=id? S.documents.find(d=>d.id===id) : blankDoc(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New document":"Edit document"}</h3><div class="kv">
+    <div class="field full"><label>Title</label><input id="dc_title" value="${esc(x.title)}"></div>
+    <div class="field"><label>Kind</label><select id="dc_kind">${DOC_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Date</label><input id="dc_date" type="date" value="${esc(x.date)}"></div>
+    <div class="field full"><label>Matter</label><select id="dc_matter"><option value="">— none —</option>${S.matters.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}" ${x.matterId===c.id?"selected":""}>${c.title? esc(c.title) : "(untitled) · "+esc(c.caseType)}</option>`).join("")}</select></div>
+    <div class="field full"><label>Notes</label><textarea id="dc_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveDocument('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveDocument(id, isNew){
+  const x=isNew? blankDoc() : S.documents.find(d=>d.id===id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.title=g("dc_title").trim(); x.kind=g("dc_kind"); x.date=g("dc_date"); x.matterId=g("dc_matter"); x.notes=g("dc_notes");
+  if(isNew) S.documents.unshift(x);
+  audit(`${isNew?"Added document":"Edited document"}: ${x.title||"(untitled)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function attachDocEvidence(id){ const d=S.documents.find(x=>x.id===id); if(!d || !d.matterId) return;
+  const m=matterById(d.matterId); if(!m) return;
+  if(!m.evidence.includes(d.title)){ m.evidence.push(d.title); touch(m,"Evidence attached: "+d.title); audit(`Evidence attached to “${m.title}”: ${d.title}`);
+    if(m.gateDecision==="More evidence requested"){ m.gateDecision=""; m.gateName=""; m.gateAt=""; m.held=false;
+      touch(m,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${m.title}” (new evidence supplied)`); }
+    save(); renderAll(); toast("Attached to the matter's evidence"); } }
+function deleteDocument(id){ const x=S.documents.find(d=>d.id===id); if(!x) return;
+  dlgConfirm("Delete this document?", `“${esc(x.title)}” will be removed from the register. (The underlying file, if any, is untouched.)`, "Delete", ()=>{
+    S.documents=S.documents.filter(d=>d.id!==id); audit("Deleted document: "+x.title); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- time & billing ---------- */
+function renderTimeBilling(){
+  const mh=monthHours();
+  const monthFees=S.timeEntries.filter(t=>{ const d=new Date(t.date+"T12:00:00"); const n=new Date(); return d.getMonth()===n.getMonth() && d.getFullYear()===n.getFullYear(); })
+    .reduce((a,t)=>a+(Number(t.hours)||0)*(Number(t.rate)||0),0);
+  const unbilled=S.timeEntries.filter(t=>!t.billed).reduce((a,t)=>a+(Number(t.hours)||0)*(Number(t.rate)||0),0);
+  const entries=S.timeEntries.slice().sort((a,b)=>a.date<b.date?-1:1);
+  document.getElementById("view-timebilling").innerHTML = `
+    <div class="rowhead"><div><h2>Time &amp; Billing</h2><p class="sub" style="margin-bottom:0">Time entries, fees and the trust ledger. A trust disbursement is refused until the Trust-Account Reconciliation checklist is complete on that matter.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${mh.toFixed(1)} h</div><div class="k">Billable hours this month</div><div class="d hint">${money(monthFees)} in fees this month</div></div>
+      <div class="tile"><div class="v">${money(unbilled)}</div><div class="k">Unbilled fees</div><div class="d hint">time recorded, not yet billed</div></div>
+      <div class="tile"><div class="v">${money(trustBalance(null))}</div><div class="k">Total trust balance</div><div class="d hint">${S.trust.length} trust movements</div></div>
+      <div class="tile"><div class="v">${S.matters.filter(m=>trustReconciled(m)).length}</div><div class="k">Matters reconciled</div><div class="d hint">trust reconciliation checklist complete</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Record time</h3>
+        <div class="kv">
+          <div class="field full"><label>Matter</label><select id="teMatter">${S.matters.filter(c=>c.degree!=="R" && c.stage!=="Closed").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.caseType)}</option>`).join("")}</select></div>
+          <div class="field"><label>Date</label><input id="teDate" type="date" value="${todayStr()}"></div>
+          <div class="field"><label>Hours</label><input id="teHours" type="number" step="0.25" min="0" placeholder="1.5"></div>
+          <div class="field"><label>Rate ($/hr)</label><input id="teRate" type="number" step="5" min="0" placeholder="350"></div>
+          <div class="field full"><label>Description</label><input id="teDesc" placeholder="What was done"></div>
+        </div>
+        <div style="margin-top:10px"><button class="btn primary" onclick="addTime()">Record time</button></div>
+        <h4>Time entries</h4>
+        ${entries.map(t=>{ const m=matterById(t.matterId); const amt=(Number(t.hours)||0)*(Number(t.rate)||0);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(t.desc)||"(no description)"}</strong><br><span class="hint">${m? esc(m.title):"—"} · ${fmtD(t.date)} · ${Number(t.hours)} h × ${money2(Number(t.rate))} = <strong>${money(amt)}</strong> · ${t.billed?"billed":"unbilled"}</span></span>
+          <button class="btn small" onclick="toggleBilled('${t.id}')">${t.billed?"Unbill":"Mark billed"}</button>
+          <button class="btn small ghost" onclick="deleteTime('${t.id}')">&#10005;</button></div>`; }).join("") || `<p class="empty">No time entries yet.</p>`}
+      </div>
+      <div class="panel"><h3>Trust ledger</h3>
+        <div class="kv">
+          <div class="field full"><label>Matter</label><select id="trMatter">${S.matters.filter(c=>c.degree!=="R" && c.stage!=="Closed").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.caseType)}</option>`).join("")}</select></div>
+          <div class="field"><label>Kind</label><select id="trKind"><option>Deposit</option><option>Disbursement</option></select></div>
+          <div class="field"><label>Amount ($)</label><input id="trAmt" type="number" step="1" min="0" placeholder="1000"></div>
+          <div class="field full"><label>Note</label><input id="trNote" placeholder="e.g. Retainer deposit"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" onclick="addTrust()">Record trust movement</button></div>
+        <p class="hint" style="margin-top:8px">Disbursements are refused until the matter's Trust-Account Reconciliation checklist is attached and complete. Attach it from the matter editor.</p>
+        <h4>Balances by matter</h4>
+        ${S.matters.filter(m=>trustBalance(m.id)!==0 || S.trust.some(t=>t.matterId===m.id)).map(m=>`<div class="checkitem"><span style="flex:1"><strong>${esc(m.title)}</strong><br><span class="hint">${trustReconciled(m)? '<span class="ok">reconciled</span>' : '<span class="warn">reconciliation not complete</span>'}</span></span><strong>${money(trustBalance(m.id))}</strong></div>`).join("") || `<p class="empty">No trust movements yet.</p>`}
+        <h4>Recent movements</h4>
+        ${S.trust.slice().sort((a,b)=>a.date<b.date?-1:1).slice(0,10).map(t=>{ const m=matterById(t.matterId);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(t.kind)} ${money(t.amount)}</strong> — ${esc(t.note)||""}<br><span class="hint">${m? esc(m.title):""} · ${fmtD(t.date)}</span></span>
+          <button class="btn small ghost" onclick="deleteTrust('${t.id}')">&#10005;</button></div>`; }).join("") || `<p class="empty">None.</p>`}
+      </div>
+    </div>`;
+}
+function addTime(){ const hours=Number(document.getElementById("teHours").value), rate=Number(document.getElementById("teRate").value);
+  const mid=document.getElementById("teMatter").value;
+  if(!mid || !(hours>0) || !(rate>0)){ dlgAlert("Time entry needs a matter, hours and a rate", "All three are required before time can be recorded."); return; }
+  const t=Object.assign(blankTime(),{matterId:mid, date:document.getElementById("teDate").value||todayStr(), hours, rate, desc:document.getElementById("teDesc").value.trim()});
+  S.timeEntries.unshift(t); const m=matterById(mid);
+  audit(`Time recorded: ${hours} h × ${money2(rate)} on “${m? m.title : ""}”`); save(); renderAll(); toast("Time recorded"); }
+function toggleBilled(id){ const t=S.timeEntries.find(x=>x.id===id); if(!t) return; t.billed=!t.billed;
+  audit(`Time entry ${t.billed?"billed":"unbilled"}: ${t.desc||t.hours+" h"}`); save(); renderAll(); }
+function deleteTime(id){ const t=S.timeEntries.find(x=>x.id===id); S.timeEntries=S.timeEntries.filter(x=>x.id!==id);
+  if(t) audit("Time entry deleted: "+(t.desc||t.hours+" h")); save(); renderAll(); }
+function addTrust(){ const amt=Number(document.getElementById("trAmt").value); const kind=document.getElementById("trKind").value;
+  const mid=document.getElementById("trMatter").value;
+  if(!mid || !(amt>0)){ dlgAlert("Trust movement needs a matter and an amount", "Both are required."); return; }
+  const m=matterById(mid);
+  if(kind==="Disbursement" && !trustReconciled(m)){
+    dlgAlert("Trust disbursement refused", "No trust disbursement may be made until the Trust-Account Reconciliation checklist is attached to this matter and complete. Open the matter, attach the checklist, and finish it first.");
+    audit(`Trust disbursement REFUSED on “${m? m.title : ""}” — reconciliation not complete`); save(); return; }
+  if(kind==="Disbursement" && amt>trustBalance(mid)){
+    dlgAlert("Trust disbursement refused", "The disbursement of "+money(amt)+" exceeds this matter's trust balance of "+money(trustBalance(mid))+". A trust account may never go negative.");
+    return; }
+  S.trust.unshift(Object.assign(blankTrust(),{matterId:mid, date:todayStr(), kind, amount:amt, note:document.getElementById("trNote").value.trim()}));
+  audit(`Trust ${kind.toLowerCase()}: ${money(amt)} on “${m? m.title : ""}”`); save(); renderAll(); toast("Trust movement recorded"); }
+function deleteTrust(id){ const t=S.trust.find(x=>x.id===id);
+  dlgConfirm("Delete this trust movement?", `A ${esc(t? t.kind : "")} of ${money(t? t.amount : 0)} will be removed from the ledger.`, "Delete", ()=>{
+    S.trust=S.trust.filter(x=>x.id!==id); audit("Trust movement deleted: "+(t? t.kind+" "+money(t.amount) : "")); save(); renderAll(); toast("Deleted");
+  }, true); }
+</script>
+
+<script>
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.matters.filter(c=>c.degree===d).length}));
+  const closed=S.matters.filter(c=>c.stage==="Closed");
+  const dls=S.deadlines;
+  const met=dls.filter(d=>d.status==="Met").length;
+  const overdueDl=dls.filter(d=>d.status==="Open" && d.date<todayStr()).length;
+  const openDl=dls.filter(d=>d.status==="Open" && d.date>=todayStr()).length;
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The practice, counted the way the method counts: realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${closed.length}</div><div class="k">Closed matters</div><div class="d">${money(closed.reduce((a,c)=>a+(Number(c.value)||0),0))} in fees</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved claims</div></div>
+      <div class="tile"><div class="v">${S.timeEntries.reduce((a,t)=>a+(Number(t.hours)||0),0).toFixed(1)} h</div><div class="k">Total hours recorded</div><div class="d hint">${money(S.timeEntries.reduce((a,t)=>a+(Number(t.hours)||0)*(Number(t.rate)||0),0))} in fees</div></div>
+      <div class="tile"><div class="v">${met}/${dls.length}</div><div class="k">Deadlines met</div><div class="d ${overdueDl?"bad":"ok"}">${overdueDl? overdueDl+" overdue" : "none overdue"}</div></div>
+      <div class="tile"><div class="v">${money(trustBalance(null))}</div><div class="k">Trust held</div><div class="d hint">${S.matters.filter(m=>trustReconciled(m)).length} matters reconciled</div></div>
+      <div class="tile"><div class="v">${S.audit.length}</div><div class="k">Audit entries</div><div class="d hint">append-only</div></div>
+    </div>
+    <div class="panel"><h3>Matter profitability</h3><p class="psub">Fees recorded against estimated fees, disbursements and trust held — per matter.</p>
+      <table><tr><th>Matter</th><th>Hours</th><th>Fees recorded</th><th>Fees est.</th><th>Trust held</th><th>Status</th></tr>
+      ${S.matters.filter(c=>c.degree!=="R").map(c=>{
+        const tes=S.timeEntries.filter(t=>t.matterId===c.id);
+        const hrs=tes.reduce((a,t)=>a+(Number(t.hours)||0),0);
+        const fees=tes.reduce((a,t)=>a+(Number(t.hours)||0)*(Number(t.rate)||0),0);
+        return `<tr class="clickable" onclick="openDrawer('${c.id}')"><td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.caseType)} · ${esc(c.stage)}</span></td>
+        <td>${hrs.toFixed(2)}</td><td>${money(fees)}</td><td>${money(c.value)}</td><td>${money(trustBalance(c.id))}</td><td>${degreePill(c)}</td></tr>`; }).join("") || `<tr><td colspan="6" class="empty">No matters.</td></tr>`}
+      </table></div>
+    <div class="grid2">
+      <div class="panel"><h3>Deadline compliance</h3>
+        <p class="hint">${met} met · ${openDl} open and upcoming · ${overdueDl} overdue — out of ${dls.length} deadlines.</p>
+        ${dls.slice().sort((a,b)=>a.date<b.date?-1:1).map(d=>{ const m=matterById(d.matterId);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(d.title)}</strong><br><span class="hint">${esc(d.kind)} · ${m? esc(m.title):""} · ${fmtD(d.date)}</span></span>
+          <span class="${d.status==="Met"?"ok": d.date<todayStr()?"bad":"hint"}">${d.status==="Met"?"met": d.date<todayStr()?"OVERDUE":"open"}</span></div>`; }).join("") || `<p class="empty">No deadlines tracked.</p>`}
+      </div>
+      <div class="panel"><h3>Trust reconciliation</h3>
+        <table><tr><th>Matter</th><th>Deposits</th><th>Disbursements</th><th>Balance</th><th>Reconciled</th></tr>
+        ${S.matters.filter(m=>S.trust.some(t=>t.matterId===m.id)).map(m=>{
+          const dep=S.trust.filter(t=>t.matterId===m.id && t.kind==="Deposit").reduce((a,t)=>a+(Number(t.amount)||0),0);
+          const dis=S.trust.filter(t=>t.matterId===m.id && t.kind==="Disbursement").reduce((a,t)=>a+(Number(t.amount)||0),0);
+          return `<tr><td>${esc(m.title)}</td><td>${money(dep)}</td><td>${money(dis)}</td><td>${money(dep-dis)}</td><td>${trustReconciled(m)?'<span class="ok">yes</span>':'<span class="warn">no</span>'}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">No trust movements yet.</td></tr>`}
+        </table>
+        <p class="hint" style="margin-top:8px">Total held: ${money(trustBalance(null))}. Reconciliation is per matter: attach the Trust-Account Reconciliation checklist to the matter and complete it. No disbursement is permitted before that.</p>
+        <h4>Degree distribution</h4>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.matters.length? Math.round(100*x.n/S.matters.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const flags=S.conflicts;
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The method's standard procedures as warrant checklists — attach any of them to a matter from its editor; Advance Files verifies completion. The Conflict-of-Interest Guard runs automatically on every new client and matter, and can be run by hand here.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Conflict-of-Interest Guard</h3><p class="psub">Checks a name against every client, opposing party and related party on file. A match flags the matter and holds it from proceeding until a named lawyer clears it.</p>
+        <div class="evrow"><input id="cgName" placeholder="Check a name — e.g. Harlow Retail Inc."><button class="btn primary" onclick="runGuard()">Check</button></div>
+        <div id="cgOut"></div>
+        <h4>Flags · ${openConflicts().length} open</h4>
+        ${flags.map(f=>`<div class="checkitem"><span style="flex:1"><strong>${esc(f.name)}</strong><br><span class="hint">${esc(f.detail)} · ${esc(f.context)} · ${fmtDT(f.createdAt)} · ${esc(f.status)}${f.clearedBy? " · cleared by "+esc(f.clearedBy):""}</span></span>
+        ${f.status==="Flagged"?`<button class="btn small primary" onclick="clearConflict('${f.id}')">Clear</button>`:""}</div>`).join("") || `<p class="empty">No flags. The guard has nothing to hold.</p>`}
+        <p class="hint">A heuristic name match, not a legal opinion: similar names, related companies and former clients all deserve a human look before clearance.</p></div>
+      <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists</h3>
+        ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+      </div>
+    </div>`;
+}
+function runGuard(){
+  const name=document.getElementById("cgName").value.trim();
+  if(!name){ dlgAlert("Enter a name to check", "The guard needs a name — a person, a company, a party."); return; }
+  const hit=findConflict(name);
+  const out=document.getElementById("cgOut");
+  if(hit){
+    out.innerHTML=`<div class="calc-out" style="background:var(--bad-bg)"><strong class="bad">Match found.</strong> “${esc(name)}” matches ${esc(hit.where)}. <span class="hint">Do not proceed with this client or matter until the flag is cleared by a named lawyer.</span></div>`;
+    flagConflict(name, "", "Manual guard check");
+    audit("Guard check — MATCH: “"+name+"” matches "+hit.where);
+  } else {
+    out.innerHTML=`<div class="calc-out"><strong class="ok">No match found.</strong> <span class="hint">“${esc(name)}” does not match any client, opposing party or related party on file. Record the check in your notes.</span></div>`;
+    audit("Guard check — clear: “"+name+"”");
+  }
+  save(); renderAll();
+}
+function clearConflict(id){ const f=S.conflicts.find(x=>x.id===id); if(!f) return;
+  dlgPrompt("Clear this conflict flag?", "Your name is recorded as the lawyer who cleared it. The hold on the matter is released.", S.settings.lawyer||"", "Clear flag", (name)=>{
+    name=(name||"").trim();
+    if(!name){ dlgAlert("A name is required", "Clearance must be recorded under a named lawyer."); return; }
+    f.status="Cleared"; f.clearedBy=name; f.clearedAt=nowISO();
+    if(f.matterId){ const m=matterById(f.matterId);
+      if(m && !S.conflicts.some(x=>x.matterId===m.id && x.status==="Flagged")){ m.conflictBlocked=false; touch(m,"Conflict flag cleared by "+name); } }
+    audit(`Conflict flag CLEARED: “${f.name}” by ${name}`); save(); renderAll(); toast("Flag cleared");
+  }); }
+
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">Working arithmetic for the numbers a practice actually computes. Estimates only — the retainer, the settlement documents and the trust ledger govern.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Billable Fees</h3><div class="kv">
+        <div class="field"><label>Hours</label><input type="number" id="bfHours" step="0.25" min="0"></div>
+        <div class="field"><label>Hourly rate ($)</label><input type="number" id="bfRate" step="5" min="0"></div>
+        <div class="field"><label>Disbursements ($)</label><input type="number" id="bfDisb" min="0"></div>
+        <div class="field"><label>Tax / HST % (optional)</label><input type="number" id="bfTax" step="0.1" placeholder="0"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcBF()">Compute fees</button><div id="bfOut"></div></div>
+      <div class="panel"><h3>Contingency Fee</h3><div class="kv">
+        <div class="field"><label>Settlement / award ($)</label><input type="number" id="cfAmt" min="0"></div>
+        <div class="field"><label>Contingency %</label><input type="number" id="cfPct" step="0.5" placeholder="30"></div>
+        <div class="field"><label>Disbursements ($)</label><input type="number" id="cfDisb" min="0"></div>
+        <div class="field"><label>Other costs ($)</label><input type="number" id="cfCosts" min="0"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcCF()">Compute fee</button><div id="cfOut"></div></div>
+      <div class="panel"><h3>Trust Balance</h3><div class="kv">
+        <div class="field"><label>Opening balance ($)</label><input type="number" id="tbOpen" min="0"></div>
+        <div class="field"><label>Deposits this period ($)</label><input type="number" id="tbDep" min="0"></div>
+        <div class="field"><label>Disbursements this period ($)</label><input type="number" id="tbDis" min="0"></div>
+        <div class="field"><label>Ledger balance to agree ($)</label><input type="number" id="tbLedger" min="0" placeholder="optional"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcTB()">Compute balance</button><div id="tbOut"></div>
+        <p class="hint">Cross-check against the trust ledger in Time &amp; Billing: total held is ${money(trustBalance(null))}.</p></div>
+      <div class="panel"><h3>Deadline Calculator</h3><div class="kv">
+        <div class="field"><label>Trigger date</label><input type="date" id="dcTrigger" value="${todayStr()}"></div>
+        <div class="field"><label>Days</label><input type="number" id="dcDays" min="0" placeholder="30"></div>
+        <div class="field full"><label>Day count</label><select id="dcMode"><option value="calendar">Calendar days</option><option value="business">Business days (exclude weekends)</option><option value="court">Court-rule days (exclude weekends; day 1 is the day after the trigger)</option></select></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcDC()">Compute deadline</button><div id="dcOut"></div></div>
+      <div class="panel"><h3>Settlement Net Proceeds</h3><div class="kv">
+        <div class="field"><label>Gross settlement ($)</label><input type="number" id="snGross" min="0"></div>
+        <div class="field"><label>Contingency fee %</label><input type="number" id="snPct" step="0.5" placeholder="30"></div>
+        <div class="field"><label>Disbursements ($)</label><input type="number" id="snDisb" min="0"></div>
+        <div class="field"><label>Other deductions ($)</label><input type="number" id="snOther" min="0"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcSN()">Compute net to client</button><div id="snOut"></div>
+        <p class="hint">The settlement documents govern; this is the number to check them against.</p></div>
+      <div class="panel"><h3>How the numbers are checked</h3>
+        <p class="hint">Every calculator shows its working, not just its answer. A fee is hours × rate + disbursements; a contingency fee is a percentage of the recovery, never of the disbursements; a trust balance is opening + deposits − disbursements, and must agree to the ledger to the dollar. If a number cannot be shown with its working, it is not a number — it is a guess, and it does not go on a file.</p></div>
+    </div>`;
+}
+function calcBF(){ const fees=num("bfHours")*num("bfRate"), disb=num("bfDisb"), tax=(fees+disb)*num("bfTax")/100, total=fees+disb+tax;
+  document.getElementById("bfOut").innerHTML=`<div class="calc-out"><div class="big">${money2(total)}</div>
+  <div>Fees ${money2(fees)} (${num("bfHours")} h × ${money2(num("bfRate"))}) + disbursements ${money2(disb)}${num("bfTax")? " + tax "+money2(tax):""}</div></div>`; }
+function calcCF(){ const amt=num("cfAmt"), fee=amt*num("cfPct")/100, net=amt-fee-num("cfDisb")-num("cfCosts");
+  document.getElementById("cfOut").innerHTML=`<div class="calc-out"><div class="big">Fee: ${money2(fee)}</div>
+  <div>Recovery ${money2(amt)} × ${num("cfPct")}% = ${money2(fee)} · client receives ${money2(net)} after fee ${money2(fee)}, disbursements ${money2(num("cfDisb"))} and other costs ${money2(num("cfCosts"))}</div>
+  <div class="hint">Contingency percentages are governed by your retainer and your jurisdiction's rules.</div></div>`; }
+function calcTB(){ const bal=num("tbOpen")+num("tbDep")-num("tbDis");
+  const led=num("tbLedger"); const agree = led? (Math.abs(bal-led)<0.005) : null;
+  document.getElementById("tbOut").innerHTML=`<div class="calc-out"><div class="big">${money2(bal)}</div>
+  <div>Opening ${money2(num("tbOpen"))} + deposits ${money2(num("tbDep"))} − disbursements ${money2(num("tbDis"))}</div>
+  ${agree===true? '<div class="ok">Agrees to the ledger balance.</div>' : agree===false? '<div class="bad">Does NOT agree to the ledger balance of '+money2(led)+' — investigate before any disbursement.</div>' : '<div class="hint">Enter a ledger balance to check agreement.</div>'}</div>`; }
+function addDaysMode(start, n, mode){
+  const d=new Date(start+"T12:00:00");
+  if(mode==="calendar"){ d.setDate(d.getDate()+n); return d; }
+  let added=0;
+  while(added<n){ d.setDate(d.getDate()+1); const day=d.getDay(); if(day!==0 && day!==6) added++; }
+  return d;
+}
+function calcDC(){ const trig=document.getElementById("dcTrigger").value; const n=Math.round(num("dcDays")); const mode=document.getElementById("dcMode").value;
+  if(!trig || !(n>=0)){ document.getElementById("dcOut").innerHTML=`<div class="calc-out"><span class="warn">Enter a trigger date and a number of days.</span></div>`; return; }
+  const d=addDaysMode(trig, n, mode);
+  const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const left=daysBetween(todayStr(), ds);
+  document.getElementById("dcOut").innerHTML=`<div class="calc-out"><div class="big">${fmtD(ds)}</div>
+  <div>${n} ${mode==="calendar"?"calendar":mode==="business"?"business":"court-rule"} day${n===1?"":"s"} from ${fmtD(trig)} · ${left<0? Math.abs(left)+" days ago" : left===0? "today" : left+" days from today"}</div>
+  <div class="hint">Court-rule counting varies by jurisdiction and by rule — confirm against the applicable rule before relying on it, and calendar the earliest plausible date.</div>
+  <div style="margin-top:8px"><button class="btn small" onclick="addDeadlineFromCalc('${ds}')">Add to Calendar as a deadline</button></div></div>`; }
+function addDeadlineFromCalc(ds){ const title="Deadline — computed from trigger ("+fmtD(ds)+")";
+  S.deadlines.unshift(Object.assign(blankDeadline(),{title, date:ds, kind:"Filing deadline"}));
+  audit("Deadline added from calculator: "+ds); save(); renderAll(); toast("Added to Calendar"); }
+function calcSN(){ const gross=num("snGross"), fee=gross*num("snPct")/100, net=gross-fee-num("snDisb")-num("snOther");
+  document.getElementById("snOut").innerHTML=`<div class="calc-out"><div class="big">Net to client: ${money2(net)}</div>
+  <div>Gross ${money2(gross)} − fee ${money2(fee)} (${num("snPct")}%) − disbursements ${money2(num("snDisb"))} − other ${money2(num("snOther"))}</div></div>`; }
+</script>
+
+<script>
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Limitation period not yet confirmed"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { matters:data.matters.length, canon:data.matters.filter(c=>c.degree==="C").length,
+  gates:data.matters.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole practice", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({matters:S.matters, clients:S.clients, documents:S.documents, timeEntries:S.timeEntries, deadlines:S.deadlines, tasks:S.tasks, trust:S.trust, conflicts:S.conflicts, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole practice — “the file as filed”, “before the settlement conference”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.matters} matters · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">&#10005;</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.matters.map(c=>c.id)), nowIds=new Set(S.matters.map(c=>c.id));
+  const added=S.matters.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.matters.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.matters.filter(c=>{ const o=cp.data.matters.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · matters ${then.matters} → ${nowS.matters} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current practice. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.matters=d.matters; S.clients=d.clients||[]; S.documents=d.documents||[]; S.timeEntries=d.timeEntries||[];
+    S.deadlines=d.deadlines||[]; S.tasks=d.tasks||[]; S.trust=d.trust||[]; S.conflicts=d.conflicts||[]; S.unknowns=d.unknowns;
+    S.matters=S.matters.map(c=> Object.assign(blankMatter(), c));
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setLawyer" value="${esc(S.settings.lawyer)}"></div>
+        <div class="field"><label>Firm</label><input id="setFirm" value="${esc(S.settings.firm)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire practice as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties matters, clients, documents, time entries, deadlines, tasks, trust movements and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the dashboard to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.lawyer=document.getElementById("setLawyer").value.trim();
+  S.settings.firm=document.getElementById("setFirm").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-matter-os-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported practice backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.matters)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current practice.", "Import", ()=>{
+      S=s; S.clients=S.clients||[]; S.documents=S.documents||[]; S.timeEntries=S.timeEntries||[]; S.deadlines=S.deadlines||[];
+      S.tasks=S.tasks||[]; S.trust=S.trust||[]; S.conflicts=S.conflicts||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({lawyer:"",firm:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.matters=S.matters.map(c=> Object.assign(blankMatter(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported practice backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Matter OS backup", "That file is not a Keystone Matter OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All matters, clients, documents, time entries, deadlines, tasks, trust movements and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.matters=[]; S.clients=[]; S.documents=[]; S.timeEntries=[]; S.deadlines=[]; S.tasks=[]; S.trust=[]; S.conflicts=[]; S.unknowns=[];
+  S.audit=[{t:nowISO(), msg:"Practice cleared — fresh start."}]; save(); renderAll(); toast("Fresh practice");
+}, true); }
+function emptyState(){ return { version:1, matters:[], clients:[], documents:[], timeEntries:[], deadlines:[], tasks:[],
+  trust:[], conflicts:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Matter OS erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ lawyer:"", firm:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every matter, client, document, time entry, deadline, task, trust movement, unknown, checkpoint and your profile will be permanently removed. The dashboard returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every matter is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), its <strong>checklist</strong>, and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs filings / briefs / trust / closings?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The day loop</h4><p>Intake as Hypothesis → Conflict check → Verify (evidence + checklist) → Gate (your recorded decision) → Execute &amp; record → Correct if needed. <strong>Advance</strong> runs Verify across the whole practice at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>The gates, enforced</h4><p>No filing or brief is Canon until its checklist is complete, evidence is attached, and a named lawyer approves at the Gate Queue. No trust disbursement until the Trust-Account Reconciliation checklist is complete on the matter. No file closes until the Closing a File checklist is Canon-complete. A matter held by the Conflict Guard cannot be approved at all until the flag is cleared.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a fee estimate is a range with its working shown).</p>
+    <h4>Shortcuts</h4><p><kbd>&#8984;K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add matters, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, matters, clients and documents.</p></div>`;
+}
+
+/* ---------- in-app dialogs ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Matter OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free work dashboard for lawyers. Every matter, deadline, document and trust movement —
+    organized as claims with evidence and a trust degree, so nothing consequential ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Matters that prove themselves</strong><br><span class="hint">One pipeline from Intake to Closed — with gates only Canon may pass.</span></div>
+      <div><strong>Checklists that close files</strong><br><span class="hint">Intake and conflict check, discovery, trial preparation, closing, trust reconciliation, filing.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample business</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press &#8984;K anytime — the whole practice is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample practice loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample practice loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank practice — add your first matter from the Board"); }
+
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Matters", run:()=>switchView("matters")}, {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to Clients", run:()=>switchView("clients")}, {label:"Go to Documents & Evidence", run:()=>switchView("documents")},
+    {label:"Go to Time & Billing", run:()=>switchView("timebilling")}, {label:"Go to Reports", run:()=>switchView("reports")},
+    {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"&#9654; Advance Files — run verification", run:()=>advanceFiles()},
+    {label:"+ New matter", run:()=>addMatter("Intake")},
+    {label:"+ New client", run:()=>{ switchView("clients"); editClient(""); }},
+    {label:"+ New document", run:()=>{ switchView("documents"); editDocument(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.matters.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:"Matter · "+c.caseType, run:()=>openDrawer(c.id)}));
+  const people=S.clients.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Client · "+x.kind, run:()=>{ switchView("clients"); editClient(x.id); }}));
+  const docs=S.documents.filter(x=>!q || x.title.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.title, kind:"Document · "+x.kind, run:()=>{ switchView("documents"); editDocument(x.id); }}));
+  palItems=[...acts, ...cards, ...people, ...docs].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, matters:renderMatters, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, clients:renderClients, documents:renderDocuments, timebilling:renderTimeBilling, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","matters","clients","documents"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

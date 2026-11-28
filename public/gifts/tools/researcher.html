@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Researcher OS — The PhD Researcher's Workbench</title>
+<!--
+  KEYSTONE RESEARCHER OS · v1
+  The free research-management workbench for PhD researchers.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every paper and experiment is a claim packet
+  with scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional ·
+  Canon · Retracted). Only Canon, admitted at a recorded human gate, may govern
+  a thesis argument, a submission, or a published claim.
+  Free to use, copy and give away. Companion manual: Keystone-Researcher-OS-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px}.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}.btn:hover{background:var(--hover)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{opacity:.88}.btn.ghost{border-color:transparent;background:transparent}.btn.small{padding:4.5px 11px;font-size:12.5px}.btn.danger{color:var(--bad);border-color:var(--bad)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.storewarn{display:none;background:var(--bad-bg);color:var(--bad);padding:8px 18px;font-size:13px;font-weight:600;text-align:center}.storewarn.show{display:block}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}nav.side button:hover{background:var(--hover)}nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}nav.side button .ic{width:19px;text-align:center;opacity:.85}nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}.view{display:none;animation:fade .18s ease}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}table.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line)}table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.tbl tr:hover td{background:var(--hover)}table.tbl th{cursor:pointer}
+.deg{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;color:#fff;background:var(--mut)}
+.deg.H{background:#86868b}.deg.P{background:#2456c8}.deg.C{background:#248a3d}.deg.R{background:#d70015}
+html[data-theme="black"] .deg.P{background:#409cff}html[data-theme="black"] .deg.C{background:#30d158}html[data-theme="black"] .deg.R{background:#ff453a}
+.pill{display:inline-block;border-radius:999px;background:var(--chip);padding:2px 10px;font-size:12px;font-weight:600}
+.flag{color:var(--bad);font-weight:700}.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}.mut{color:var(--mut)}.empty{color:var(--mut);font-style:italic}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:13px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:11px;min-height:200px}.col h4{margin:2px 4px 4px;font-size:13px}.col .tot{color:var(--mut);font-size:12px;margin:0 4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 12px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow)}.card:hover{border-color:var(--line2)}.card .t{font-weight:650;line-height:1.3}.card .m{font-size:12.5px;color:var(--mut);margin-top:3px}
+.bar{height:6px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--ok)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.38);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:90px 16px 16px}.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow-lg);max-width:560px;width:100%;padding:24px 26px;max-height:80vh;overflow-y:auto}.modal .box.wide{max-width:760px}
+.modal h3{margin:0 0 8px;font-size:19px}.modal p{margin:0 0 12px}.modal .acts{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.drawer{position:fixed;inset:0;z-index:90;display:none}.drawer.open{display:block}.drawer .scrim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+.drawer .sheet{position:absolute;top:0;right:0;bottom:0;width:min(620px,94vw);background:var(--panel);box-shadow:var(--shadow-lg);overflow-y:auto;padding:24px 26px 40px}
+.fld{margin-bottom:13px}.fld label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:var(--panel2);outline:none}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink);background:var(--panel)}
+.fld textarea{min-height:74px;resize:vertical}.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.chk input{margin-top:3px}
+.palette{position:fixed;inset:0;background:rgba(0,0,0,.38);display:none;align-items:flex-start;justify-content:center;z-index:110;padding:110px 16px 16px}.palette.open{display:flex}
+.about-ov{position:fixed;inset:0;z-index:120;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.palette .box{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:min(560px,94vw);overflow:hidden}.palette input{width:100%;border:none;outline:none;padding:15px 18px;font-size:16px;background:var(--panel)}
+.palette .res{max-height:340px;overflow-y:auto;border-top:1px solid var(--line)}.palette .res button{display:block;width:100%;text-align:left;border:none;background:none;padding:11px 18px;font-size:14px}.palette .res button.sel{background:var(--active);font-weight:650}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mut);text-align:center;padding:4px}.cal .cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:86px;padding:6px 7px;font-size:12.5px}.cal .cell.today{border-color:var(--ink);border-width:2px}.cal .cell .d{font-weight:700}.cal .ev{margin-top:3px;line-height:1.3}.cal .ev a{color:var(--info);text-decoration:none}
+.tag{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:1px 9px;font-size:12px;margin:0 4px 4px 0}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:14px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+@media(max-width:900px){nav.side{flex-basis:64px}nav.side button span.lbl,nav.side .grp{display:none}.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Researcher OS</div><div class="tag">The PhD researcher's workbench</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">⌕</span><input id="globalSearch" placeholder="Search papers, experiments, people…" oninput="renderCurrent()"><kbd>⌘K</kbd></div>
+  <div class="topacts">
+    <div class="seg" id="themeSeg"><button onclick="setTheme('silver')" id="thSilver">Silver</button><button onclick="setTheme('black')" id="thBlack">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="advanceFiles()">Advance</button>
+    <span class="saved" id="savedInd"><span class="dot"></span>Saved</span>
+  </div>
+</header>
+<div class="storewarn" id="storeWarn">Could not save to this browser — export a backup from Settings &amp; Data before you close this tab.</div>
+<div class="layout">
+  <nav class="side" id="sideNav"></nav>
+  <main id="main"></main>
+</div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="drawer" id="drawer"><div class="scrim" onclick="closeDrawer()"></div><div class="sheet" id="drawerBox"></div></div>
+<div class="palette" id="palette"><div class="box"><input id="paletteInput" placeholder="Type a command, a paper, an experiment, a person…" autocomplete="off"><div class="res" id="paletteRes"></div></div></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Keystone Researcher OS v1 ================= */
+var KEY = "keystoneResearcher.v1";
+var PAPER_STAGES = ["Reading", "Notes", "Cited"];
+var EXP_STAGES = ["Designed", "Run", "Analysed", "Written"];
+var DEGREES = ["H", "P", "C", "R"];
+var DEGREE_NAMES = { H: "Hypothesis", P: "Provisional", C: "Canon", R: "Retracted" };
+var NAV = [
+  ["Work", [["dashboard", "Dashboard", "▦"], ["board", "Board", "▤"], ["papers", "Papers", "▭"], ["experiments", "Experiments", "⚗"], ["calendar", "Calendar", "▦"], ["tasks", "Tasks", "✓"]]],
+  ["Govern", [["gates", "Gate Queue", "⚖"], ["people", "People", "◉"], ["reports", "Reports", "▮"], ["checklists", "Checklists & Guard", "☰"]]],
+  ["Tools", [["calculators", "Calculators", "∑"], ["audit", "Audit & Unknowns", "≣"], ["checkpoints", "Checkpoints", "◆"], ["settings", "Settings & Data", "⚙"], ["help", "How it works", "?"]]]
+];
+var CHECKLISTS = {
+  lit: { name: "Literature review", items: [["l1", "Review scope and research question defined in writing"], ["l2", "Databases and search terms recorded"], ["l3", "Inclusion and exclusion criteria written"], ["l4", "Screening log kept (included / excluded, with reasons)"], ["l5", "Key papers read in full, not just abstracts"], ["l6", "Claims extracted with a citation attached to each"], ["l7", "Contradictions between papers noted, not smoothed over"], ["l8", "Synthesis written in your own words"], ["l9", "Gaps in the literature identified explicitly"], ["l10", "Review filed where the thesis can cite it"]] },
+  protocol: { name: "Experiment protocol", items: [["p1", "Hypothesis stated in testable form"], ["p2", "Independent and dependent variables defined"], ["p3", "Controls included in the design"], ["p4", "Safety assessment filed"], ["p5", "Equipment calibrated and calibration logged"], ["p6", "Data plan written before the run (what, where, how often)"], ["p7", "Replication planned (how many repeats, and why)"], ["p8", "Analysis method chosen before seeing the data"], ["p9", "Ethics approval recorded where required"], ["p10", "Protocol peer-checked by a second person"]] },
+  draft: { name: "Paper draft", items: [["d1", "Outline approved by supervisor"], ["d2", "Every claim in the draft carries a citation"], ["d3", "Figures captioned with their data source"], ["d4", "Methods written so the work is reproducible"], ["d5", "Results in the text match the filed data"], ["d6", "Limitations stated honestly"], ["d7", "References formatted to the journal style"], ["d8", "Supervisor read-through completed"], ["d9", "Plagiarism / similarity check run"], ["d10", "Word count within the journal or thesis limit"]] },
+  submission: { name: "Submission", items: [["s1", "Target journal or venue chosen"], ["s2", "Author list and order agreed"], ["s3", "Cover letter written"], ["s4", "Data deposited in the repository"], ["s5", "Supplementary files attached"], ["s6", "Formatting checked against the author guide"], ["s7", "Conflicts of interest declared"], ["s8", "Funding acknowledged"], ["s9", "Submission portal complete, every field filled"], ["s10", "Submission confirmation received and filed"]] }
+};
+var ALL_CHECK_IDS = [];
+Object.keys(CHECKLISTS).forEach(function (k) { CHECKLISTS[k].items.forEach(function (it) { ALL_CHECK_IDS.push(it[0]); }); });
+function uid() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function fmtDate(d) { if (!d) return "—"; var x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+function todayISO() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function daysFromNow(iso) { if (!iso) return null; return Math.round((new Date(iso + "T12:00:00") - new Date(todayISO() + "T12:00:00")) / 86400000); }
+function addDays(iso, n) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function checkedCount(it) { var n = 0; ALL_CHECK_IDS.forEach(function (id) { if (it.checks && it.checks[id]) n++; }); return n; }
+function checklistTotal(it) { var c = CHECKLISTS[it.checklistKind || (it.kind === "experiment" ? "protocol" : "lit")]; return c ? c.items.length : 0; }
+function personName(id) { var p = S.people.find(function (x) { return x.id === id; }); return p ? p.name : "—"; }
+function blankState() { return { settings: { agent: "", thesis: "", theme: "silver", welcomed: false }, papers: [], experiments: [], people: [], tasks: [], unknowns: [], checkpoints: [], audit: [] }; }
+function newPaper(o) { var p = { id: uid(), kind: "paper", title: "", stage: "Reading", degree: "H", tier: "Low", scope: "", origin: "", evidence: [], due: "", personId: "", notes: "", checklistKind: "lit", checks: {}, claims: [], gateDecision: "", gateMissing: "", lineage: [] }; Object.keys(o || {}).forEach(function (k) { p[k] = o[k]; }); return p; }
+function newExp(o) { var e = { id: uid(), kind: "experiment", title: "", stage: "Designed", degree: "H", tier: "Low", scope: "", origin: "", evidence: [], dataFile: "", analysisFiled: false, due: "", personId: "", notes: "", checklistKind: "protocol", checks: {}, gateDecision: "", gateMissing: "", lineage: [] }; Object.keys(o || {}).forEach(function (k) { e[k] = o[k]; }); return e; }
+function seed() {
+  var s = blankState();
+  s.settings.thesis = "A smoothly growing field model for decarbonised process design";
+  s.settings.agent = "Mohsen";
+  var sup = { id: uid(), name: "Dr. Elena Marsh", kind: "Supervisor", role: "PhD supervisor", email: "e.marsh@university.example", phone: "(555) 011-4001", notes: "Thesis supervisor. Fortnightly meetings, Fridays.", lastTouch: todayISO() };
+  var c1 = { id: uid(), name: "Dr. Priya Nair", kind: "Collaborator", role: "Modelling collaborator", email: "p.nair@university.example", phone: "(555) 011-4002", notes: "Co-develops the trajectory model.", lastTouch: todayISO() };
+  var c2 = { id: uid(), name: "Tom Okafor", kind: "Collaborator", role: "Lab collaborator", email: "t.okafor@university.example", phone: "(555) 011-4003", notes: "Runs the pilot reactor with me.", lastTouch: todayISO() };
+  var c3 = { id: uid(), name: "Dr. Sofia Lindqvist", kind: "Collaborator", role: "Writing collaborator", email: "s.lindqvist@university.example", phone: "(555) 011-4004", notes: "Reads drafts for argument, not just grammar.", lastTouch: todayISO() };
+  s.people = [sup, c1, c2, c3];
+  var mkP = function (o, checks, claims) { var p = newPaper(o); (checks || []).forEach(function (c) { p.checks[c] = true; }); p.claims = claims || []; p.lineage.push({ ts: todayISO(), msg: "Created as " + p.degree + " in " + p.stage }); return p; };
+  var mkE = function (o, checks) { var e = newExp(o); (checks || []).forEach(function (c) { e.checks[c] = true; }); e.lineage.push({ ts: todayISO(), msg: "Created as " + e.degree + " in " + e.stage }); return e; };
+  var allLit = CHECKLISTS.lit.items.map(function (i) { return i[0]; });
+  var allDraft = CHECKLISTS.draft.items.map(function (i) { return i[0]; });
+  s.papers = [
+    mkP({ title: "Trajectory models for road networks: a review", stage: "Cited", degree: "C", tier: "High", scope: "Review of trajectory and road models for the thesis literature chapter, 2015–2026.", origin: "Supervisor recommendation", evidence: ["Annotated bibliography (42 papers)", "Synthesis note filed"], due: addDays(todayISO(), 30), personId: sup.id, checklistKind: "lit", notes: "The foundation review. Fully cited." }, allLit, [{ id: uid(), text: "Trajectory models eliminate overlap as a modelling property, not by contact.", citation: "Marsh & Nair (2025), J. Process Modelling 41(3)", canonical: "Trajectory models eliminate overlap as a modelling property", usedInDraft: true, restatements: [{ where: "Literature chapter, section 2", stated: "Trajectory models eliminate overlap as a modelling property" }] }]),
+    mkP({ title: "Decarbonisation pathways for heavy industry", stage: "Notes", degree: "P", tier: "High", scope: "Evidence base for the thesis chapter on industrial decarbonisation options.", origin: "Literature search, Oct 2026", evidence: ["Reading notes, 18 papers"], due: addDays(todayISO(), 14), personId: c1.id, checklistKind: "lit", notes: "One claim is already in the draft with no citation — fix before it spreads." }, ["l1", "l2", "l3", "l4", "l5"], [{ id: uid(), text: "Electrified steam can cut heavy-industry emissions by 40% by 2035.", citation: "", canonical: "Electrified steam can cut heavy-industry emissions by 40% by 2035", usedInDraft: true, restatements: [{ where: "Draft chapter 4", stated: "Electrified steam can cut heavy-industry emissions by 40% by 2035" }] }]),
+    mkP({ title: "Smoothly growing fields in process simulation", stage: "Notes", degree: "P", tier: "High", scope: "Core method paper for the thesis — the field model itself.", origin: "Own derivation, with Nair", evidence: ["Derivation notebook", "Simulation run 12 output"], due: addDays(todayISO(), 21), personId: c1.id, checklistKind: "draft", notes: "The claim below is restated differently in chapter 5 — the numbers must agree." }, ["d1", "d2", "d3"], [{ id: uid(), text: "Catalyst bed B raises conversion by 12%.", citation: "Pilot reactor run 7, data file run7-bedB.csv", canonical: "12%", usedInDraft: true, restatements: [{ where: "Draft chapter 3", stated: "12%" }, { where: "Draft chapter 5", stated: "14%" }] }]),
+    mkP({ title: "Carbon capture costs: a 2026 update", stage: "Reading", degree: "H", tier: "Medium", scope: "Cost figures for the economics section.", origin: "Journal alert", evidence: [], due: addDays(todayISO(), 10), personId: "", checklistKind: "lit", notes: "" }, ["l1"], []),
+    mkP({ title: "Hydrogen blending in existing gas networks", stage: "Reading", degree: "H", tier: "Low", scope: "Background for the fuels section.", origin: "Conference proceedings", evidence: [], due: addDays(todayISO(), 25), personId: "", checklistKind: "lit", notes: "" }, [], []),
+    mkP({ title: "Life-cycle assessment methods compared", stage: "Notes", degree: "P", tier: "Medium", scope: "Choose the LCA method the thesis will use.", origin: "Supervisor recommendation", evidence: ["Comparison table"], due: addDays(todayISO(), 7), personId: sup.id, checklistKind: "lit", notes: "" }, ["l1", "l2", "l3", "l4", "l5", "l6"], [{ id: uid(), text: "Attributional LCA understates system-level effects of fuel switching.", citation: "Finnveden et al. (2024)", canonical: "Attributional LCA understates system-level effects", usedInDraft: false, restatements: [] }]),
+    mkP({ title: "Heat integration in chemical plants", stage: "Reading", degree: "H", tier: "Low", scope: "Background for the process-design chapter.", origin: "Library search", evidence: [], due: addDays(todayISO(), 40), personId: "", checklistKind: "lit", notes: "" }, [], []),
+    mkP({ title: "Writing the thesis argument: structure and voice", stage: "Cited", degree: "P", tier: "Medium", scope: "A short guide on thesis argument, used while drafting.", origin: "Writing centre workshop", evidence: ["Workshop handout"], due: addDays(todayISO(), 5), personId: c3.id, checklistKind: "draft", notes: "" }, ["d1", "d2"], [{ id: uid(), text: "A thesis chapter argues one claim, with evidence, per section.", citation: "Lindqvist (2023), On Thesis Writing", canonical: "One claim per section", usedInDraft: false, restatements: [] }])
+  ];
+  var allProto = CHECKLISTS.protocol.items.map(function (i) { return i[0]; });
+  s.experiments = [
+    mkE({ title: "Pilot reactor run 7 — catalyst bed B", stage: "Analysed", degree: "P", tier: "High", scope: "Measure conversion across catalyst bed B at 3 flow rates.", origin: "Protocol v3, approved by Marsh", evidence: ["Protocol v3"], due: addDays(todayISO(), 3), personId: c2.id, checklistKind: "protocol", notes: "Analysis is written but no data file is recorded — the Guard is right to flag this.", dataFile: "", analysisFiled: true }, ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]),
+    mkE({ title: "Pilot reactor run 6 — baseline bed A", stage: "Written", degree: "C", tier: "High", scope: "Baseline conversion for bed A, the control for run 7.", origin: "Protocol v2", evidence: ["Protocol v2", "Data file run6-bedA.csv", "Analysis memo"], due: addDays(todayISO(), -2), personId: c2.id, checklistKind: "protocol", notes: "Canon. Data and analysis both filed.", dataFile: "run6-bedA.csv", analysisFiled: true }, allProto),
+    mkE({ title: "Field-growth simulation sweep 3", stage: "Run", degree: "P", tier: "Medium", scope: "Sweep the field growth rate across 5 values; record overlap metric.", origin: "Simulation plan, with Nair", evidence: ["Simulation plan"], due: addDays(todayISO(), 12), personId: c1.id, checklistKind: "protocol", notes: "" }, ["p1", "p2", "p3", "p6"]),
+    mkE({ title: "Calorimetry check — heat of reaction", stage: "Designed", degree: "H", tier: "Low", scope: "Verify the heat of reaction before the next reactor run.", origin: "Lab meeting, Nov 2026", evidence: [], due: addDays(todayISO(), 18), personId: c2.id, checklistKind: "protocol", notes: "" }, ["p1"])
+  ];
+  s.tasks = [
+    { id: uid(), title: "Email supervisor the chapter 3 draft", done: false, due: addDays(todayISO(), 1), priority: "High", linkId: s.papers[2].id },
+    { id: uid(), title: "File run 7 data before Friday group meeting", done: false, due: addDays(todayISO(), 4), priority: "High", linkId: s.experiments[0].id },
+    { id: uid(), title: "Book the library thesis-writing room", done: false, due: addDays(todayISO(), 6), priority: "Medium", linkId: "" },
+    { id: uid(), title: "Read the two new CCS papers", done: true, due: addDays(todayISO(), -1), priority: "Low", linkId: s.papers[3].id }
+  ];
+  s.unknowns = [
+    { id: uid(), text: "Whether the 12% or the 14% conversion figure is the true run-7 result", status: "Open", owner: "Mohsen" },
+    { id: uid(), text: "Which LCA method the examiners will expect", status: "Open", owner: "Dr. Elena Marsh" },
+    { id: uid(), text: "Journal target for the field-model paper", status: "Open", owner: "Mohsen" }
+  ];
+  s.checkpoints = [{ id: uid(), name: "End of term 1", ts: todayISO(), snap: "" }];
+  s.audit = [{ ts: todayISO(), msg: "Sample thesis seeded: 8 papers, 4 experiments, 4 people." }];
+  return s;
+}
+var S = blankState();
+var currentView = "dashboard";
+var sortKey = "title", sortDir = 1;
+var calCursor = new Date();
+var drawerKind = "", drawerId = "", drawerIsNew = false, drawerPrevDegree = "H";
+var paletteIdx = 0, paletteItems = [];
+var dlgCb = null;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); $("storeWarn").classList.remove("show"); }
+  catch (e) { $("storeWarn").classList.add("show"); }
+  var el = $("savedInd"); if (el) el.innerHTML = '<span class="dot"></span>Saved ' + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+}
+function logAudit(msg) { S.audit.push({ ts: new Date().toISOString().slice(0, 10), msg: msg }); }
+function isBlankItem(it) { return !(it.title || "").trim() && !(it.scope || "").trim() && !(it.evidence || []).length && !(it.notes || "").trim(); }
+function load() {
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+  if (raw) {
+    try { S = JSON.parse(raw); } catch (e) { S = seed(); }
+  } else { S = seed(); }
+  S.settings = Object.assign(blankState().settings, S.settings || {});
+  ["papers", "experiments", "people", "tasks", "unknowns", "checkpoints", "audit"].forEach(function (k) { if (!Array.isArray(S[k])) S[k] = []; });
+  S.papers.forEach(function (p) { p.kind = "paper"; if (!Array.isArray(p.claims)) p.claims = []; if (!Array.isArray(p.evidence)) p.evidence = []; if (!p.checks) p.checks = {}; });
+  S.experiments.forEach(function (e) { e.kind = "experiment"; if (!Array.isArray(e.evidence)) e.evidence = []; if (!e.checks) e.checks = {}; });
+  var before = S.papers.length + S.experiments.length;
+  var seen = {};
+  var collapse = function (arr) { return arr.filter(function (it) { if (!isBlankItem(it)) return true; var k = (it.kind || "") + "|" + (it.stage || ""); if (seen[k]) return false; seen[k] = true; return true; }); };
+  S.papers = collapse(S.papers); S.experiments = collapse(S.experiments);
+  if (S.papers.length + S.experiments.length < before) logAudit("Collapsed duplicate blank items on load.");
+}
+function allItems() { return S.papers.concat(S.experiments); }
+function itemById(id) { return allItems().find(function (x) { return x.id === id; }); }
+/* ---------- Guards ---------- */
+function uncitedFindings() {
+  var out = [];
+  S.papers.forEach(function (p) { (p.claims || []).forEach(function (c) { if (c.usedInDraft && !(c.citation || "").trim()) out.push({ paper: p, claim: c }); }); });
+  return out;
+}
+function missingDataFindings() { return S.experiments.filter(function (e) { return (e.stage === "Analysed" || e.stage === "Written") && !(e.dataFile || "").trim(); }); }
+function continuityFindings() {
+  var out = [];
+  S.papers.forEach(function (p) { (p.claims || []).forEach(function (c) { (c.restatements || []).forEach(function (r) { if ((r.stated || "") !== (c.canonical || "")) out.push({ paper: p, claim: c, restatement: r }); }); }); });
+  return out;
+}
+function guardCount() { return uncitedFindings().length + missingDataFindings().length + continuityFindings().length; }
+/* ---------- Gate rulebook (per-kind evidence rules) ---------- */
+function gateMissing(it) {
+  var miss = [];
+  if (!(it.scope || "").trim()) miss.push("scope not stated");
+  if (!(it.evidence || []).length) miss.push("no evidence attached");
+  if (it.kind === "paper") { var cited = (it.claims || []).some(function (c) { return (c.citation || "").trim(); }); if (!cited) miss.push("no claim with a citation attached"); }
+  if (it.kind === "experiment") { if (!(it.dataFile || "").trim()) miss.push("no data file recorded"); if (!it.analysisFiled) miss.push("analysis not filed"); }
+  if (!(S.settings.agent || "").trim()) miss.push("no decision-maker name recorded");
+  return miss;
+}
+/* ---------- Modal / dialog ---------- */
+function openModal(html, wide) { $("modalBox").className = "box" + (wide ? " wide" : ""); $("modalBox").innerHTML = html; $("modal").classList.add("open"); }
+function closeModal() { $("modal").classList.remove("open"); $("modalBox").innerHTML = ""; dlgCb = null; }
+function dlgRun() { var cb = dlgCb; dlgCb = null; closeModal(); if (cb) cb(); }
+function showAlert(title, body) { openModal("<h3>" + esc(title) + "</h3><p>" + body + "</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>"); }
+function showConfirm(title, body, onYes, yesLabel) {
+  dlgCb = onYes;
+  openModal("<h3>" + esc(title) + "</h3><p>" + body + "</p><div class='acts'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick='dlgRun()'>" + esc(yesLabel || "Confirm") + "</button></div>");
+}
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { if ($("aboutOv").classList.contains("open")) { closeAbout(); return; } if ($("palette").classList.contains("open")) { closePalette(); return; } if ($("modal").classList.contains("open")) { closeModal(); return; } if ($("drawer").classList.contains("open")) { closeDrawer(); return; } }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+});
+$("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
+$("palette").addEventListener("click", function (e) { if (e.target === $("palette")) closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+/* ---------- Navigation ---------- */
+function renderNav() {
+  var openTasks = S.tasks.filter(function (t) { return !t.done; }).length;
+  var gateCount = allItems().filter(function (f) { return f.degree === "P" && f.tier === "High" && !f.gateDecision; }).length;
+  var g = guardCount();
+  $("sideNav").innerHTML = NAV.map(function (grp) {
+    return "<div class='grp'>" + grp[0] + "</div>" + grp[1].map(function (n) {
+      var badge = "";
+      if (n[0] === "tasks" && openTasks) badge = "<span class='n grey'>" + openTasks + "</span>";
+      if (n[0] === "gates" && gateCount) badge = "<span class='n'>" + gateCount + "</span>";
+      if (n[0] === "checklists" && g) badge = "<span class='n'>" + g + "</span>";
+      return "<button class='" + (currentView === n[0] ? "active" : "") + "' onclick=\"switchView('" + n[0] + "')\"><span class='ic'>" + n[2] + "</span><span class='lbl'>" + n[1] + "</span>" + badge + "</button>";
+    }).join("");
+  }).join("");
+}
+function switchView(v) { currentView = v; document.querySelectorAll(".view").forEach(function (el) { el.classList.remove("active"); }); renderNav(); renderView(v); var el = $("view-" + v); if (el) el.classList.add("active"); }
+function renderCurrent() { renderView(currentView); }
+function searchFilter() { return ($("globalSearch").value || "").trim().toLowerCase(); }
+function matchQ(it, q) { if (!q) return true; return ((it.title || "") + " " + (it.scope || "") + " " + (it.notes || "") + " " + personName(it.personId)).toLowerCase().indexOf(q) !== -1; }
+function degChip(d) { return '<span class="deg ' + d + '" title="' + esc(DEGREE_NAMES[d] || d) + '">' + d + "</span>"; }
+function stagePill(stage) { return '<span class="pill">' + esc(stage) + "</span>"; }
+function tile(v, k, d) { return '<div class="tile"><div class="v">' + v + '</div><div class="k">' + esc(k) + '</div><div class="d">' + d + "</div></div>"; }
+function cardHtml(it) {
+  var d = daysFromNow(it.due);
+  var due = it.due ? (d < 0 ? "<span class='flag'>overdue " + (-d) + "d</span>" : "due " + fmtDate(it.due)) : "no due date";
+  return "<div class='card' onclick=\"openDrawer('" + it.id + "')\"><div class='t'>" + degChip(it.degree) + " " + esc(it.title || "(untitled)") + "</div><div class='m'>" + esc(it.kind === "paper" ? "Paper" : "Experiment") + " · " + esc(it.tier) + " · " + due + "<br>" + personName(it.personId) + " · " + (it.evidence || []).length + " evidence · " + checkedCount(it) + "/" + checklistTotal(it) + " checklist</div><div class='bar'><i style='width:" + (checklistTotal(it) ? Math.round(100 * checkedCount(it) / checklistTotal(it)) : 0) + "%'></i></div></div>";
+}
+function renderView(v) {
+  var fn = { dashboard: renderDashboard, board: renderBoard, papers: renderPapers, experiments: renderExperiments, calendar: renderCalendar, tasks: renderTasks, gates: renderGates, people: renderPeople, reports: renderReports, checklists: renderChecklists, calculators: renderCalculators, audit: renderAudit, checkpoints: renderCheckpoints, settings: renderSettings, help: renderHelp }[v];
+  if (fn) fn();
+}
+function renderDashboard() {
+  var canon = allItems().filter(function (f) { return f.degree === "C"; }).length;
+  var uncited = uncitedFindings(), missing = missingDataFindings(), cont = continuityFindings();
+  var overdue = allItems().filter(function (f) { var d = daysFromNow(f.due); return d !== null && d < 0 && f.stage !== "Cited" && f.stage !== "Written"; }).length;
+  var openUnk = S.unknowns.filter(function (u) { return u.status === "Open"; }).length;
+  var gates = allItems().filter(function (f) { return f.degree === "P" && f.tier === "High" && !f.gateDecision; });
+  var dueSoon = allItems().filter(function (f) { var d = daysFromNow(f.due); return d !== null && d >= 0 && d <= 7; });
+  var cited = S.papers.filter(function (p) { return p.stage === "Cited"; }).length;
+  $("view-dashboard").innerHTML =
+    "<h2>Dashboard</h2><p class='sub'>Thesis: " + esc(S.settings.thesis || "No thesis title set — add one in Settings &amp; Data.") + "</p>" +
+    "<div class='tiles'>" +
+    tile(S.papers.length, "Papers", cited + " cited of " + S.papers.length) +
+    tile(S.experiments.length, "Experiments", S.experiments.filter(function (e) { return e.stage === "Written"; }).length + " written") +
+    tile(canon, "Canon items", "only Canon governs the thesis") +
+    tile(gates.length, "Gates awaiting you", gates.length ? "decide or defer, consciously" : "queue clear") +
+    tile(guardCount(), "Guard flags", guardCount() ? "see Checklists &amp; Guard" : "all Guards clear") +
+    tile(overdue, "Overdue", overdue ? "work past its date" : "nothing overdue") +
+    tile(openUnk, "Open unknowns", "questions as first-class work") +
+    "</div><div class='grid2'>" +
+    "<div class='panel'><h3>Reading progress</h3><p class='psub'>Papers by stage</p>" + PAPER_STAGES.map(function (s) { var n = S.papers.filter(function (p) { return p.stage === s; }).length; return "<div style='padding:4px 0'>" + esc(s) + ": <b>" + n + "</b></div>"; }).join("") + "<h4>Experiment status</h4>" + EXP_STAGES.map(function (s) { var n = S.experiments.filter(function (e) { return e.stage === s; }).length; return "<div style='padding:4px 0'>" + esc(s) + ": <b>" + n + "</b></div>"; }).join("") + "</div>" +
+    "<div class='panel'><h3>Guards</h3><p class='psub'>Guard flags: " + guardCount() + "</p>" +
+    (uncited.length ? uncited.map(function (r) { return "<div style='padding:6px 0;border-bottom:1px solid var(--line)'><span class='flag'>Uncited claim</span> — <b>" + esc(r.paper.title) + "</b>: “" + esc(r.claim.text) + "” is used in a draft with no citation.</div>"; }).join("") : "") +
+    (missing.length ? missing.map(function (e) { return "<div style='padding:6px 0;border-bottom:1px solid var(--line)'><span class='flag'>Missing data</span> — <b>" + esc(e.title) + "</b> is Analysed with no data file recorded.</div>"; }).join("") : "") +
+    (cont.length ? cont.map(function (r) { return "<div style='padding:6px 0;border-bottom:1px solid var(--line)'><span class='flag'>Continuity</span> — <b>" + esc(r.paper.title) + "</b>: “" + esc(r.claim.text) + "” is " + esc(r.claim.canonical) + " on the claim sheet but " + esc(r.restatement.stated) + " in " + esc(r.restatement.where) + ".</div>"; }).join("") : "") +
+    (!guardCount() ? "<p class='empty'>Guard clear.</p>" : "") + "</div>" +
+    "</div><div class='grid2'>" +
+    "<div class='panel'><h3>Gates awaiting you</h3>" + (gates.length ? gates.map(function (f) { return "<div style='padding:6px 0;border-bottom:1px solid var(--line)'><b>" + esc(f.title || "(untitled)") + "</b><br><span style='color:var(--mut)'>" + (f.evidence || []).length + " evidence · " + checkedCount(f) + "/" + checklistTotal(f) + " checklist</span> <button class='btn small' onclick=\"switchView('gates')\">Decide</button></div>"; }).join("") : "<p class='empty'>No gates awaiting a decision.</p>") + "</div>" +
+    "<div class='panel'><h3>Due in the next 7 days</h3>" + (dueSoon.length ? dueSoon.map(function (f) { var d = daysFromNow(f.due); return "<div style='padding:6px 0;border-bottom:1px solid var(--line)'><b>" + esc(f.title || "(untitled)") + "</b> — due " + fmtDate(f.due) + (d === 0 ? " (today)" : " (in " + d + " day" + (d === 1 ? "" : "s") + ")") + "</div>"; }).join("") : "<p class='empty'>Nothing due in the next 7 days.</p>") + "</div>" +
+    "</div><div class='panel'><h3>Recent audit</h3>" + (S.audit.slice(-6).reverse().map(function (a) { return "<div style='padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px'><span style='color:var(--mut)'>" + esc(String(a.ts).slice(0, 10)) + "</span> — " + esc(a.msg) + "</div>"; }).join("") || "<p class='empty'>No audit entries yet.</p>") + "</div>";
+}
+function renderBoard() {
+  var q = searchFilter();
+  var mkCol = function (stages, items, kindLabel) {
+    return stages.map(function (s) {
+      var list = items.filter(function (f) { return f.stage === s && matchQ(f, q); });
+      return "<div class='col'><h4>" + esc(s) + "</h4><p class='tot'>" + list.length + " item" + (list.length === 1 ? "" : "s") + "</p>" + list.map(cardHtml).join("") + "<button class='btn small ghost' onclick=\"addCard('" + kindLabel + "','" + s + "')\">+ New</button></div>";
+    }).join("");
+  };
+  $("view-board").innerHTML = "<h2>Board</h2><p class='sub'>Two pipelines, one discipline. Papers move Reading → Notes → Cited; experiments move Designed → Run → Analysed → Written. Canon is granted only at the Gate Queue.</p>" +
+    "<h3 style='margin:0 0 8px'>Papers</h3><div class='board'>" + mkCol(PAPER_STAGES, S.papers, "papers") + "</div>" +
+    "<h3 style='margin:18px 0 8px'>Experiments</h3><div class='board'>" + mkCol(EXP_STAGES, S.experiments, "experiments") + "</div>";
+}
+function sortItems(arr) { return arr.slice().sort(function (a, b) { var av = a[sortKey], bv = b[sortKey]; if (sortKey === "due") { av = av || "9999"; bv = bv || "9999"; } if (av < bv) return -sortDir; if (av > bv) return sortDir; return 0; }); }
+function renderPapers() {
+  var q = searchFilter();
+  var list = sortItems(S.papers.filter(function (p) { return matchQ(p, q); }));
+  $("view-papers").innerHTML = "<div class='rowhead'><div><h2>Papers</h2><p class='sub'>Every paper is a claim packet: claims, citations, evidence, degree.</p></div><div class='sp'></div><button class='btn primary' onclick=\"addCard('papers','Reading')\">+ New paper</button></div>" +
+    "<div class='panel'><table class='tbl'><tr><th onclick=\"sortBy('title')\">Title</th><th>Degree</th><th onclick=\"sortBy('stage')\">Stage</th><th>Claims</th><th>Cited</th><th onclick=\"sortBy('due')\">Due</th><th>Person</th></tr>" +
+    list.map(function (p) { var cited = p.claims.filter(function (c) { return (c.citation || "").trim(); }).length; return "<tr onclick=\"openDrawer('" + p.id + "')\" style='cursor:pointer'><td><b>" + esc(p.title || "(untitled)") + "</b></td><td>" + degChip(p.degree) + "</td><td>" + stagePill(p.stage) + "</td><td>" + p.claims.length + "</td><td>" + cited + " / " + p.claims.length + "</td><td>" + fmtDate(p.due) + "</td><td>" + esc(personName(p.personId)) + "</td></tr>"; }).join("") + "</table>" + (list.length ? "" : "<p class='empty'>No papers yet.</p>") + "</div>";
+}
+function renderExperiments() {
+  var q = searchFilter();
+  var list = sortItems(S.experiments.filter(function (e) { return matchQ(e, q); }));
+  $("view-experiments").innerHTML = "<div class='rowhead'><div><h2>Experiments</h2><p class='sub'>Every experiment is a claim packet: data, analysis, evidence, degree.</p></div><div class='sp'></div><button class='btn primary' onclick=\"addCard('experiments','Designed')\">+ New experiment</button></div>" +
+    "<div class='panel'><table class='tbl'><tr><th onclick=\"sortBy('title')\">Title</th><th>Degree</th><th onclick=\"sortBy('stage')\">Stage</th><th>Data file</th><th>Analysis</th><th onclick=\"sortBy('due')\">Due</th><th>Person</th></tr>" +
+    list.map(function (e) { return "<tr onclick=\"openDrawer('" + e.id + "')\" style='cursor:pointer'><td><b>" + esc(e.title || "(untitled)") + "</b></td><td>" + degChip(e.degree) + "</td><td>" + stagePill(e.stage) + "</td><td>" + (e.dataFile ? esc(e.dataFile) : "<span class='flag'>none recorded</span>") + "</td><td>" + (e.analysisFiled ? "<span class='ok'>filed</span>" : "not filed") + "</td><td>" + fmtDate(e.due) + "</td><td>" + esc(personName(e.personId)) + "</td></tr>"; }).join("") + "</table>" + (list.length ? "" : "<p class='empty'>No experiments yet.</p>") + "</div>";
+}
+function sortBy(k) { if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; } renderCurrent(); }
+function renderCalendar() {
+  var y = calCursor.getFullYear(), m = calCursor.getMonth();
+  var first = new Date(y, m, 1), startPad = first.getDay(), days = new Date(y, m + 1, 0).getDate();
+  var iso = function (dd) { return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(dd).padStart(2, "0"); };
+  var itemsOn = function (ds) { var out = []; allItems().forEach(function (f) { if (f.due === ds) out.push({ t: (f.kind === "paper" ? "Paper due: " : "Experiment due: ") + (f.title || "(untitled)"), id: f.id }); }); S.tasks.forEach(function (t) { if (!t.done && t.due === ds) out.push({ t: "Task: " + t.title, id: null }); }); return out; };
+  var cells = [];
+  for (var i = 0; i < startPad; i++) cells.push("<div class='cell' style='visibility:hidden'></div>");
+  for (var d = 1; d <= days; d++) { var ds = iso(d); var evs = itemsOn(ds); cells.push("<div class='cell" + (ds === todayISO() ? " today" : "") + "'><div class='d'>" + d + "</div>" + evs.map(function (e) { return e.id ? "<div class='ev'><a href='#' onclick=\"openDrawer('" + e.id + "');return false;\">" + esc(e.t) + "</a></div>" : "<div class='ev'>" + esc(e.t) + "</div>"; }).join("") + "</div>"); }
+  $("view-calendar").innerHTML = "<div class='rowhead'><div><h2>Calendar</h2><p class='sub'>" + first.toLocaleDateString("en-US", { month: "long", year: "numeric" }) + " — paper and experiment deadlines and tasks, one clock.</p></div><div class='sp'></div><button class='btn' onclick='calMove(-1)'>‹ Prev</button><button class='btn' onclick='calMove(1)'>Next ›</button></div><div class='cal'>" + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(function (d) { return "<div class='dow'>" + d + "</div>"; }).join("") + cells.join("") + "</div>";
+}
+function calMove(dir) { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + dir, 1); renderCalendar(); }
+function renderTasks() {
+  var open = S.tasks.filter(function (t) { return !t.done; }), done = S.tasks.filter(function (t) { return t.done; });
+  var row = function (t) { var linked = t.linkId ? itemById(t.linkId) : null; return "<div style='padding:8px 0;border-bottom:1px solid var(--line)'><input type='checkbox' " + (t.done ? "checked" : "") + " onchange=\"toggleTask('" + t.id + "')\"> <b>" + esc(t.title) + "</b> <span class='pill'>" + esc(t.priority) + "</span> <span style='color:var(--mut)'>due " + fmtDate(t.due) + (linked ? " · linked: " + esc(linked.title || "(untitled)") : "") + "</span> <button class='btn small ghost' onclick=\"deleteTask('" + t.id + "')\">Delete</button></div>"; };
+  $("view-tasks").innerHTML = "<h2>Tasks</h2><p class='sub'>Standalone work, next to the papers and experiments it serves.</p><div class='panel'><h3>Open (" + open.length + ")</h3>" + (open.map(row).join("") || "<p class='empty'>No open tasks.</p>") + "<h4>Add a task</h4><div class='frow'><div class='fld'><label>Title</label><input id='taskTitle' placeholder='Task title'></div><div class='fld'><label>Due</label><input id='taskDue' type='date'></div></div><button class='btn primary' onclick='addTask()'>Add task</button></div><div class='panel'><h3>Done (" + done.length + ")</h3>" + (done.map(row).join("") || "<p class='empty'>Nothing done yet.</p>") + "</div>";
+}
+function toggleTask(id) { var t = S.tasks.find(function (x) { return x.id === id; }); if (t) { t.done = !t.done; logAudit((t.done ? "Completed task: " : "Reopened task: ") + t.title); save(); renderTasks(); renderNav(); } }
+function deleteTask(id) { S.tasks = S.tasks.filter(function (x) { return x.id !== id; }); save(); renderTasks(); renderNav(); }
+function addTask() { var t = ($("taskTitle").value || "").trim(); if (!t) { showAlert("Title needed", "Give the task a title first."); return; } S.tasks.push({ id: uid(), title: t, done: false, due: $("taskDue").value || "", priority: "Medium", linkId: "" }); logAudit("Added task: " + t); save(); renderTasks(); renderNav(); }
+function renderGates() {
+  var pending = allItems().filter(function (f) { return f.degree === "P" && f.tier === "High" && !f.gateDecision; });
+  var decided = allItems().filter(function (f) { return f.gateDecision; });
+  var name = S.settings.agent || "";
+  var entry = function (f) {
+    var miss = gateMissing(f);
+    return "<div class='panel'><h3>" + degChip(f.degree) + " " + esc(f.title || "(untitled)") + " <span class='pill'>" + esc(f.kind) + "</span></h3><dl class='kv'><dt>Scope</dt><dd>" + esc(f.scope || "— not stated —") + "</dd><dt>Origin</dt><dd>" + esc(f.origin || "—") + "</dd><dt>Evidence</dt><dd>" + ((f.evidence || []).length ? f.evidence.map(esc).join(", ") : "— none —") + "</dd>" + (f.kind === "paper" ? "<dt>Citations</dt><dd>" + (f.claims.filter(function (c) { return (c.citation || "").trim(); }).length + " of " + f.claims.length + " claims cited") + "</dd>" : "<dt>Data file</dt><dd>" + esc(f.dataFile || "— none recorded —") + "</dd><dt>Analysis</dt><dd>" + (f.analysisFiled ? "filed" : "not filed") + "</dd>") + "<dt>Checklist</dt><dd>" + checkedCount(f) + " / " + checklistTotal(f) + "</dd></dl>" +
+      (miss.length ? "<p class='flag'>Not yet gate-ready: " + miss.map(esc).join("; ") + ".</p>" : "<p class='ok'>Gate-ready on evidence — a named decision is still required.</p>") +
+      "<div class='fld' style='max-width:320px'><label>Decision-maker name</label><input id='gateName_" + f.id + "' value='" + esc(name) + "' placeholder='Your name'></div>" +
+      "<div style='display:flex;gap:9px;flex-wrap:wrap'><button class='btn primary' onclick=\"gateDecide('" + f.id + "','Approved')\">Approve → Canon</button><button class='btn' onclick=\"gateDecide('" + f.id + "','More evidence requested')\">Ask for more</button><button class='btn danger' onclick=\"gateDecide('" + f.id + "','Blocked')\">Block</button></div></div>";
+  };
+  $("view-gates").innerHTML = "<h2>Gate Queue</h2><p class='sub'>Canon is granted only here, by a named human, with scope stated and evidence attached. A paper also needs a cited claim; an experiment needs its data file and a filed analysis. A refusal names the gap — that is the product working as designed.</p>" +
+    (pending.length ? pending.map(entry).join("") : "<div class='panel'><p class='empty'>No High + Provisional items awaiting a gate decision.</p></div>") +
+    (decided.length ? "<h3 style='margin:18px 0 8px'>Decided</h3>" + decided.map(function (f) { return "<div class='panel'><b>" + esc(f.title || "(untitled)") + "</b> — " + esc(f.gateDecision) + (f.gateMissing ? " (" + esc(f.gateMissing) + ")" : "") + " <button class='btn small' onclick=\"returnToGate('" + f.id + "')\">Return to Gate Queue</button></div>"; }).join("") : "");
+}
+function gateDecide(id, decision) {
+  var it = itemById(id); if (!it) return;
+  var nameInput = $("gateName_" + id);
+  var name = nameInput ? nameInput.value.trim() : (S.settings.agent || "").trim();
+  if (decision === "Approved") {
+    var miss = [];
+    if (!(it.scope || "").trim()) miss.push("scope not stated");
+    if (!(it.evidence || []).length) miss.push("no evidence attached");
+    if (it.kind === "paper" && !(it.claims || []).some(function (c) { return (c.citation || "").trim(); })) miss.push("no claim with a citation attached");
+    if (it.kind === "experiment") { if (!(it.dataFile || "").trim()) miss.push("no data file recorded"); if (!it.analysisFiled) miss.push("analysis not filed"); }
+    if (!name) miss.push("no decision-maker name recorded");
+    if (miss.length) {
+      it.gateDecision = ""; it.gateMissing = miss.join("; ");
+      save();
+      showAlert("Gate refuses Canon", "Approval is refused: " + miss.map(esc).join("; ") + ". Fix the gap and decide again — the refusal is the product working as designed.");
+      renderGates(); renderNav(); return;
+    }
+    it.degree = "C"; it.gateDecision = "Approved"; it.gateMissing = "";
+    if (it.kind === "paper") it.stage = "Cited"; else it.stage = "Written";
+    it.lineage.push({ ts: todayISO(), msg: "Approved to Canon at the gate by " + name });
+    logAudit("Gate approved to Canon: " + (it.title || "(untitled)") + " — decided by " + name);
+    save(); renderGates(); renderNav();
+    showAlert("Canon granted", "<b>" + esc(it.title || "(untitled)") + "</b> is now Canon, decided by " + esc(name) + ". Only Canon may govern the thesis argument.");
+    return;
+  }
+  if (decision === "More evidence requested") {
+    it.gateDecision = "More evidence requested"; it.gateMissing = "evidence requested by " + (name || "the gate");
+    it.lineage.push({ ts: todayISO(), msg: "Gate asked for more evidence" });
+    logAudit("Gate asked for more evidence: " + (it.title || "(untitled)"));
+    save(); renderGates(); renderNav();
+    showAlert("More evidence requested", "The item stays Provisional. When the requested evidence is added, it returns to the Gate Queue automatically.");
+    return;
+  }
+  if (decision === "Blocked") {
+    it.gateDecision = "Blocked"; it.gateMissing = "blocked at the gate by " + (name || "the gate");
+    it.lineage.push({ ts: todayISO(), msg: "Blocked at the gate" });
+    logAudit("Gate blocked: " + (it.title || "(untitled)"));
+    save(); renderGates(); renderNav();
+    showAlert("Blocked", "The item is held at the gate. Advance will report it as blocked, never as gate-ready.");
+    return;
+  }
+}
+function returnToGate(id) { var it = itemById(id); if (!it) return; it.gateDecision = ""; it.gateMissing = ""; logAudit("Returned to Gate Queue: " + (it.title || "(untitled)")); save(); renderGates(); renderNav(); }
+function renderPeople() {
+  $("view-people").innerHTML = "<div class='rowhead'><div><h2>People</h2><p class='sub'>Supervisor and collaborators — the humans behind every claim.</p></div><div class='sp'></div><button class='btn primary' onclick='addPerson()'>+ New person</button></div>" +
+    "<div class='grid2'>" + S.people.map(function (p) {
+      var linked = allItems().filter(function (f) { return f.personId === p.id; });
+      return "<div class='panel'><h3>" + esc(p.name) + "</h3><p class='psub'>" + esc(p.kind) + " · " + esc(p.role || "") + "</p><dl class='kv'><dt>Email</dt><dd>" + esc(p.email || "—") + "</dd><dt>Phone</dt><dd>" + esc(p.phone || "—") + "</dd><dt>Last touch</dt><dd>" + fmtDate(p.lastTouch) + " <button class='btn small' onclick=\"touchPerson('" + p.id + "')\">Touched today</button></dd><dt>Linked work</dt><dd>" + linked.length + " item" + (linked.length === 1 ? "" : "s") + "</dd></dl><p>" + esc(p.notes || "") + "</p><button class='btn small' onclick=\"editPerson('" + p.id + "')\">Edit</button> <button class='btn small danger' onclick=\"deletePerson('" + p.id + "')\">Delete</button></div>";
+    }).join("") + "</div>" + (S.people.length ? "" : "<p class='empty'>No people yet.</p>");
+}
+function addPerson() { S.people.push({ id: uid(), name: "New collaborator", kind: "Collaborator", role: "", email: "", phone: "", notes: "", lastTouch: todayISO() }); save(); renderPeople(); }
+function editPerson(id) {
+  var p = S.people.find(function (x) { return x.id === id; }); if (!p) return;
+  openModal("<h3>Edit person</h3><div class='fld'><label>Name</label><input id='peName' value='" + esc(p.name) + "'></div><div class='frow'><div class='fld'><label>Kind</label><select id='peKind'><option" + (p.kind === "Supervisor" ? " selected" : "") + ">Supervisor</option><option" + (p.kind === "Collaborator" ? " selected" : "") + ">Collaborator</option><option" + (p.kind === "Examiner" ? " selected" : "") + ">Examiner</option><option" + (p.kind === "Editor" ? " selected" : "") + ">Editor</option></select></div><div class='fld'><label>Role</label><input id='peRole' value='" + esc(p.role || "") + "'></div></div><div class='fld'><label>Email</label><input id='peEmail' value='" + esc(p.email || "") + "'></div><div class='fld'><label>Notes</label><textarea id='peNotes'>" + esc(p.notes || "") + "</textarea></div><div class='acts'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick=\"savePerson('" + p.id + "')\">Save</button></div>");
+}
+function savePerson(id) { var p = S.people.find(function (x) { return x.id === id; }); if (!p) return; p.name = $("peName").value.trim() || p.name; p.kind = $("peKind").value; p.role = $("peRole").value; p.email = $("peEmail").value; p.notes = $("peNotes").value; save(); closeModal(); renderPeople(); }
+function deletePerson(id) { showConfirm("Delete person?", "This removes the person from the directory. Linked work keeps its record but loses the link.", function () { S.people = S.people.filter(function (x) { return x.id !== id; }); allItems().forEach(function (f) { if (f.personId === id) f.personId = ""; }); save(); renderPeople(); }, "Delete"); }
+function touchPerson(id) { var p = S.people.find(function (x) { return x.id === id; }); if (p) { p.lastTouch = todayISO(); save(); renderPeople(); } }
+function renderReports() {
+  var totalClaims = 0, citedClaims = 0;
+  S.papers.forEach(function (p) { p.claims.forEach(function (c) { totalClaims++; if ((c.citation || "").trim()) citedClaims++; }); });
+  var uncited = uncitedFindings(), missing = missingDataFindings(), cont = continuityFindings();
+  $("view-reports").innerHTML = "<h2>Reports</h2><p class='sub'>The thesis counted the method's way.</p><div class='grid2'>" +
+    "<div class='panel'><h3>Reading progress</h3>" + PAPER_STAGES.map(function (s) { var n = S.papers.filter(function (p) { return p.stage === s; }).length; return "<div style='padding:4px 0'>" + esc(s) + ": <b>" + n + "</b> of " + S.papers.length + "</div>"; }).join("") + "<p>Claims cited: <b>" + citedClaims + " / " + totalClaims + "</b></p></div>" +
+    "<div class='panel'><h3>Experiment status</h3>" + EXP_STAGES.map(function (s) { var n = S.experiments.filter(function (e) { return e.stage === s; }).length; return "<div style='padding:4px 0'>" + esc(s) + ": <b>" + n + "</b> of " + S.experiments.length + "</div>"; }).join("") + "<p>Experiments with data filed: <b>" + S.experiments.filter(function (e) { return (e.dataFile || "").trim(); }).length + " / " + S.experiments.length + "</b></p></div>" +
+    "<div class='panel'><h3>Degree distribution</h3>" + DEGREES.map(function (d) { var n = allItems().filter(function (f) { return f.degree === d; }).length; return "<div style='padding:4px 0'>" + esc(DEGREE_NAMES[d]) + " (" + d + "): <b>" + n + "</b></div>"; }).join("") + "</div>" +
+    "<div class='panel'><h3>Guard summary</h3><p>Uncited claims: <b>" + uncited.length + "</b></p><p>Experiments missing data: <b>" + missing.length + "</b></p><p>Continuity mismatches: <b>" + cont.length + "</b></p>" + (guardCount() ? "<button class='btn' onclick=\"switchView('checklists')\">Open Checklists &amp; Guard</button>" : "<p class='ok'>All Guards clear.</p>") + "</div>" +
+    "</div><div class='panel'><h3>Per-item health</h3><table class='tbl'><tr><th>Item</th><th>Kind</th><th>Degree</th><th>Stage</th><th>Checklist</th><th>Evidence</th><th>Gate</th></tr>" + allItems().map(function (f) { return "<tr><td><b>" + esc(f.title || "(untitled)") + "</b></td><td>" + esc(f.kind) + "</td><td>" + degChip(f.degree) + "</td><td>" + esc(f.stage) + "</td><td>" + checkedCount(f) + "/" + checklistTotal(f) + "</td><td>" + (f.evidence || []).length + "</td><td>" + esc(f.gateDecision || "—") + "</td></tr>"; }).join("") + "</table><br><button class='btn' onclick='window.print()'>Print weekly report</button></div>";
+}
+function renderChecklists() {
+  var uncited = uncitedFindings(), missing = missingDataFindings(), cont = continuityFindings();
+  $("view-checklists").innerHTML = "<h2>Checklists &amp; Guard</h2><p class='sub'>Warrant checklists drawn from real research practice, and the three Guards that catch the slips before they reach a supervisor or an examiner.</p>" +
+    "<div class='panel'><h3>Guards — " + guardCount() + " flag" + (guardCount() === 1 ? "" : "s") + "</h3>" +
+    (uncited.length ? "<h4>Uncited-Claim Guard</h4>" + uncited.map(function (r) { return "<p><span class='flag'>Uncited claim</span> — <b>" + esc(r.paper.title) + "</b>: “" + esc(r.claim.text) + "” is used in the draft with no citation attached. Add the citation in the paper editor.</p>"; }).join("") : "<p class='ok'>Uncited-Claim Guard clear: every claim used in a draft carries a citation.</p>") +
+    (missing.length ? "<h4>Missing-Data Guard</h4>" + missing.map(function (e) { return "<p><span class='flag'>Missing data</span> — <b>" + esc(e.title) + "</b> is marked " + esc(e.stage) + " with no data file recorded. Record the data file in the experiment editor.</p>"; }).join("") : "<p class='ok'>Missing-Data Guard clear: every Analysed or Written experiment has its data file.</p>") +
+    (cont.length ? "<h4>Continuity Guard</h4>" + cont.map(function (r) { return "<p><span class='flag'>Continuity mismatch</span> — <b>" + esc(r.paper.title) + "</b>: the claim “" + esc(r.claim.text) + "” is <b>" + esc(r.claim.canonical) + "</b> on the claim sheet but <b>" + esc(r.restatement.stated) + "</b> in " + esc(r.restatement.where) + ". Correct one of the two, on the record.</p>"; }).join("") : "<p class='ok'>Continuity Guard clear: every restatement matches its claim sheet.</p>") +
+    "</div>" +
+    Object.keys(CHECKLISTS).map(function (k) { var c = CHECKLISTS[k]; return "<div class='panel'><h3>" + esc(c.name) + "</h3><p class='psub'>Attach in the item editor; tick only what is truly done.</p>" + c.items.map(function (it) { return "<div class='chk'>• " + esc(it[1]) + "</div>"; }).join("") + "</div>"; }).join("");
+}
+function renderCalculators() {
+  $("view-calculators").innerHTML = "<h2>Calculators</h2><p class='sub'>Live numbers for the research week. Every result is computed from the values you type.</p><div class='grid2'>" +
+    "<div class='panel'><h3>Reading pace</h3><p class='psub'>Pages ÷ pages per hour = hours to finish.</p><div class='frow'><div class='fld'><label>Pages</label><input id='rpPages' type='number' value='240'></div><div class='fld'><label>Pages per hour</label><input id='rpRate' type='number' value='20'></div></div><button class='btn primary' onclick='calcPace()'>Calculate</button><p id='rpOut' style='margin-top:10px'></p></div>" +
+    "<div class='panel'><h3>Experiment timeline</h3><p class='psub'>Design + run + analysis days = total, and the end date.</p><div class='frow'><div class='fld'><label>Start date</label><input id='tlStart' type='date' value='" + todayISO() + "'></div><div class='fld'><label>Design (days)</label><input id='tlDesign' type='number' value='5'></div></div><div class='frow'><div class='fld'><label>Run (days)</label><input id='tlRun' type='number' value='7'></div><div class='fld'><label>Analysis (days)</label><input id='tlAnalysis' type='number' value='4'></div></div><button class='btn primary' onclick='calcTimeline()'>Calculate</button><p id='tlOut' style='margin-top:10px'></p></div>" +
+    "<div class='panel'><h3>Word count</h3><p class='psub'>Words written against the target.</p><div class='frow'><div class='fld'><label>Words written</label><input id='wcWritten' type='number' value='8500'></div><div class='fld'><label>Target words</label><input id='wcTarget' type='number' value='12000'></div></div><button class='btn primary' onclick='calcWords()'>Calculate</button><p id='wcOut' style='margin-top:10px'></p></div>" +
+    "<div class='panel'><h3>Citation count</h3><p class='psub'>Citations across sources — density of the argument.</p><div class='frow'><div class='fld'><label>Citations</label><input id='ccCite' type='number' value='42'></div><div class='fld'><label>Sources</label><input id='ccSrc' type='number' value='18'></div></div><button class='btn primary' onclick='calcCite()'>Calculate</button><p id='ccOut' style='margin-top:10px'></p></div>" +
+    "</div>";
+}
+function calcPace() { var p = Number($("rpPages").value), r = Number($("rpRate").value); if (!r) { $("rpOut").textContent = "Enter a reading rate above zero."; return; } var h = p / r; $("rpOut").textContent = p + " pages at " + r + " pages/hour = " + h.toFixed(1) + " hours (" + Math.round(h * 60) + " minutes)."; }
+function calcTimeline() { var d = Number($("tlDesign").value) || 0, r = Number($("tlRun").value) || 0, a = Number($("tlAnalysis").value) || 0; var total = d + r + a; var end = $("tlStart").value ? addDays($("tlStart").value, total) : "—"; $("tlOut").textContent = "Total: " + total + " days (" + d + " design + " + r + " run + " + a + " analysis). End date: " + fmtDate(end) + "."; }
+function calcWords() { var w = Number($("wcWritten").value) || 0, t = Number($("wcTarget").value) || 0; if (!t) { $("wcOut").textContent = "Enter a target above zero."; return; } var rem = t - w, pctv = (100 * w / t); $("wcOut").textContent = w.toLocaleString("en-US") + " of " + t.toLocaleString("en-US") + " words — " + rem.toLocaleString("en-US") + " remaining, " + pctv.toFixed(1) + "% done."; }
+function calcCite() { var c = Number($("ccCite").value) || 0, s = Number($("ccSrc").value) || 0; if (!s) { $("ccOut").textContent = "Enter a source count above zero."; return; } $("ccOut").textContent = c + " citations across " + s + " sources = " + (c / s).toFixed(2) + " citations per source."; }
+function renderAudit() {
+  $("view-audit").innerHTML = "<h2>Audit &amp; Unknowns</h2><p class='sub'>Append-only audit, and the open questions treated as first-class work.</p><div class='grid2'>" +
+    "<div class='panel'><h3>Audit (" + S.audit.length + " entries)</h3>" + (S.audit.slice().reverse().map(function (a) { return "<div style='padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px'><span style='color:var(--mut)'>" + esc(String(a.ts).slice(0, 10)) + "</span> — " + esc(a.msg) + "</div>"; }).join("") || "<p class='empty'>No audit entries yet.</p>") + "<h4>Add an audit note</h4><div class='fld'><input id='auditNote' placeholder='e.g. Supervisor meeting — chapter 3 agreed'></div><button class='btn' onclick='addAuditNote()'>Add note</button></div>" +
+    "<div class='panel'><h3>Unknown Register (" + S.unknowns.filter(function (u) { return u.status === "Open"; }).length + " open)</h3>" + S.unknowns.map(function (u) { return "<div style='padding:8px 0;border-bottom:1px solid var(--line)'><b>" + esc(u.text) + "</b><br><span style='color:var(--mut)'>Owner: " + esc(u.owner || "—") + " · " + esc(u.status) + "</span> " + (u.status === "Open" ? "<button class='btn small' onclick=\"resolveUnknown('" + u.id + "')\">Resolve</button>" : "") + "</div>"; }).join("") + "<h4>Add an unknown</h4><div class='fld'><input id='unkText' placeholder='What is not yet known?'></div><button class='btn primary' onclick='addUnknown()'>Add unknown</button></div>" +
+    "</div>";
+}
+function addAuditNote() { var t = ($("auditNote").value || "").trim(); if (!t) return; logAudit(t); save(); renderAudit(); }
+function addUnknown() { var t = ($("unkText").value || "").trim(); if (!t) { showAlert("Text needed", "Write the unknown down first."); return; } S.unknowns.push({ id: uid(), text: t, status: "Open", owner: S.settings.agent || "" }); logAudit("Unknown added: " + t); save(); renderAudit(); renderNav(); }
+function resolveUnknown(id) { var u = S.unknowns.find(function (x) { return x.id === id; }); if (u) { u.status = "Resolved"; logAudit("Unknown resolved: " + u.text); save(); renderAudit(); renderNav(); } }
+function renderCheckpoints() {
+  $("view-checkpoints").innerHTML = "<h2>Checkpoints</h2><p class='sub'>Named, lossless snapshots of everything — “as submitted”, “before the rewrite”.</p><div class='panel'><div class='frow'><div class='fld'><label>Checkpoint name</label><input id='cpName' placeholder='e.g. Before chapter 4 rewrite'></div></div><button class='btn primary' onclick='saveCheckpoint()'>Save checkpoint</button></div>" +
+    S.checkpoints.map(function (c) { return "<div class='panel'><h3>" + esc(c.name) + "</h3><p class='psub'>Saved " + fmtDate(c.ts) + "</p><button class='btn' onclick=\"compareCheckpoint('" + c.id + "')\">Compare</button> <button class='btn' onclick=\"restoreCheckpoint('" + c.id + "')\">Restore</button> <button class='btn danger' onclick=\"deleteCheckpoint('" + c.id + "')\">Delete</button></div>"; }).join("") + (S.checkpoints.length ? "" : "<p class='empty'>No checkpoints yet.</p>");
+}
+function saveCheckpoint() {
+  var name = ($("cpName").value || "").trim() || ("Checkpoint " + fmtDate(todayISO()));
+  var snap = JSON.stringify({ papers: S.papers, experiments: S.experiments, people: S.people, tasks: S.tasks, unknowns: S.unknowns });
+  S.checkpoints.push({ id: uid(), name: name, ts: todayISO(), snap: snap });
+  logAudit("Checkpoint saved: " + name); save(); renderCheckpoints();
+}
+function compareCheckpoint(id) {
+  var c = S.checkpoints.find(function (x) { return x.id === id; }); if (!c || !c.snap) { showAlert("Nothing to compare", "This checkpoint has no snapshot stored."); return; }
+  var old = JSON.parse(c.snap);
+  var diffs = [];
+  if (old.papers.length !== S.papers.length) diffs.push("Papers: " + old.papers.length + " then, " + S.papers.length + " now");
+  if (old.experiments.length !== S.experiments.length) diffs.push("Experiments: " + old.experiments.length + " then, " + S.experiments.length + " now");
+  if (old.tasks.length !== S.tasks.length) diffs.push("Tasks: " + old.tasks.length + " then, " + S.tasks.length + " now");
+  var canonThen = old.papers.concat(old.experiments).filter(function (f) { return f.degree === "C"; }).length;
+  var canonNow = allItems().filter(function (f) { return f.degree === "C"; }).length;
+  if (canonThen !== canonNow) diffs.push("Canon items: " + canonThen + " then, " + canonNow + " now");
+  showAlert("Compare: " + c.name, diffs.length ? diffs.map(esc).join("<br>") : "No count changes since this checkpoint.");
+}
+function restoreCheckpoint(id) {
+  var c = S.checkpoints.find(function (x) { return x.id === id; }); if (!c || !c.snap) return;
+  showConfirm("Restore checkpoint?", "Your current papers, experiments, people, tasks and unknowns will be replaced by the snapshot “" + c.name + "”. The checkpoint itself is kept.", function () { var old = JSON.parse(c.snap); S.papers = old.papers; S.experiments = old.experiments; S.people = old.people; S.tasks = old.tasks; S.unknowns = old.unknowns; logAudit("Restored checkpoint: " + c.name); save(); renderCheckpoints(); renderNav(); }, "Restore");
+}
+function deleteCheckpoint(id) { S.checkpoints = S.checkpoints.filter(function (x) { return x.id !== id; }); save(); renderCheckpoints(); }
+function renderSettings() {
+  $("view-settings").innerHTML = "<h2>Settings &amp; Data</h2><p class='sub'>Profile, thesis, theme, and your data.</p><div class='grid2'>" +
+    "<div class='panel'><h3>Profile</h3><div class='fld'><label>Your name (recorded at gates)</label><input id='setAgent' value='" + esc(S.settings.agent || "") + "'></div><div class='fld'><label>Thesis title</label><input id='setThesis' value='" + esc(S.settings.thesis || "") + "'></div><button class='btn primary' onclick='saveSettings()'>Save profile</button></div>" +
+    "<div class='panel'><h3>Data</h3><p class='psub'>" + S.papers.length + " papers · " + S.experiments.length + " experiments · " + S.people.length + " people · " + S.tasks.length + " tasks</p><button class='btn' onclick='exportData()'>Export backup (JSON)</button> <button class='btn' onclick=\"$('importFile').click()\">Import backup</button><input type='file' id='importFile' accept='.json,application/json' style='display:none' onchange='importData(this)'><br><br><button class='btn' onclick='startEmptyConfirm()'>Clear samples &amp; start fresh</button> <button class='btn danger' onclick='resetAll()'>Erase everything</button></div>" +
+    "</div><div class='panel'><h3>About this file</h3><p>Keystone Researcher OS v1. One self-contained HTML file; your data lives in this browser under the key <code>keystoneResearcher.v1</code>. Export a backup every Friday — auto-save protects you from a closed tab, only Export protects you from a cleared browser.</p></div>";
+}
+function saveSettings() { S.settings.agent = $("setAgent").value.trim(); S.settings.thesis = $("setThesis").value.trim(); logAudit("Profile updated."); save(); renderSettings(); renderNav(); }
+function exportData() {
+  var blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "keystone-researcher-backup.json"; a.click();
+  logAudit("Exported backup."); save();
+}
+function importData(input) {
+  var f = input.files && input.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () { try { var d = JSON.parse(r.result); if (!d.papers || !d.experiments) throw new Error("bad file"); S = d; logAudit("Imported backup."); save(); load(); renderNav(); renderCurrent(); showAlert("Import complete", "Your backup has been imported."); } catch (e) { showAlert("Import failed", "That file is not a Keystone Researcher backup."); } };
+  r.readAsText(f);
+}
+function startEmptyConfirm() { showConfirm("Start fresh?", "This clears the sample thesis and all current work. Export a backup first if you want to keep it.", function () { startEmpty(); }, "Start fresh"); }
+function startSample() { S = seed(); S.settings.welcomed = true; logAudit("Sample thesis loaded."); save(); closeModal(); renderNav(); renderCurrent(); }
+function startEmpty() { S = blankState(); S.settings.welcomed = true; save(); closeModal(); renderNav(); renderCurrent(); }
+function resetAll() {
+  showConfirm("Erase everything?", "This is a true factory reset: every paper, experiment, person, task, unknown, checkpoint and audit entry is deleted, your profile is blanked, and the welcome screen returns. Nothing is reseeded.", function () {
+    S = blankState(); save(); renderNav(); renderCurrent(); showWelcome();
+  }, "Erase everything");
+}
+function setTheme(t) { S.settings.theme = t; document.documentElement.setAttribute("data-theme", t); $("thSilver").classList.toggle("on", t === "silver"); $("thBlack").classList.toggle("on", t === "black"); save(); }
+function renderHelp() {
+  $("view-help").innerHTML = "<h2>How it works</h2><p class='sub'>The method in plain language.</p><div class='panel'>" +
+    "<h3>Claim packets and degrees</h3><p>Every paper and experiment is a claim packet: claim, scope, origin, evidence, checklist, degree. <b>H — Hypothesis</b>: an idea, unverified. <b>P — Provisional</b>: evidence arriving; fine for drafts. <b>C — Canon</b>: admitted at a gate — scope stated, evidence attached, a named human decided. Only Canon may govern the thesis argument, a submission, or a published claim. <b>R — Retracted</b>: withdrawn, with the reason in the record.</p>" +
+    "<h3>Gates</h3><p>High + Provisional work waits in the Gate Queue. Approval needs scope, at least one evidence item, a named decision-maker — plus, for a paper, a cited claim; for an experiment, a data file and a filed analysis. The editor refuses Canon: choose it there and you will be told to use the gate.</p>" +
+    "<h3>Guards</h3><p>The Uncited-Claim Guard flags a claim used in a draft with no citation. The Missing-Data Guard flags an experiment marked Analysed with no data file. The Continuity Guard keeps a canonical claim sheet per claim and a restatement ledger per appearance, and names the fact, the values, and where each was stated when they disagree.</p>" +
+    "<h3>Advance</h3><p>Advance (top right, or Cmd-K) verifies the whole thesis: gate-ready, blocked, held at gate, refused. Every run is written to the audit.</p>" +
+    "<h3>Daily routine</h3><p>Dashboard first: decide every gate, clear the overdue list, fix one Guard flag completely rather than three partially. Run Advance once a week. Checkpoint before a rewrite. Export every Friday.</p>" +
+    "<h3>Shortcuts</h3><p>Cmd-K / Ctrl-K opens the command palette — every workspace, action, paper, experiment and person is one search away. Arrow keys move, Enter runs. Escape closes any dialog; a confirmation closed by Escape can never fire later.</p>" +
+    "<h3>Limits, honestly</h3><p>One researcher, one browser at a time. No sync between devices (Export/Import is the bridge), no sending, no reference-manager or lab-system connections. What it does — completely, and for free — is keep every claim in your thesis evidenced, gated, calendared and auditable.</p></div>";
+}
+/* ---------- Drawer editor ---------- */
+function addCard(kind, stage) {
+  var it = kind === "papers" ? newPaper({ stage: stage }) : newExp({ stage: stage });
+  if (kind === "papers") S.papers.push(it); else S.experiments.push(it);
+  it._draft = true;
+  save();
+  openDrawer(it.id);
+}
+function openDrawer(id) {
+  var it = itemById(id); if (!it) return;
+  drawerKind = it.kind; drawerId = id; drawerIsNew = !!it._draft; drawerPrevDegree = it.degree;
+  renderDrawer(it);
+  $("drawer").classList.add("open");
+}
+function renderDrawer(it) {
+  var stages = it.kind === "paper" ? PAPER_STAGES : EXP_STAGES;
+  var cl = CHECKLISTS[it.checklistKind] || CHECKLISTS.lit;
+  var claimsHtml = "";
+  if (it.kind === "paper") {
+    claimsHtml = "<h4>Claims &amp; citations (Continuity Guard sheet)</h4>" + (it.claims || []).map(function (c, i) {
+      return "<div class='panel' style='padding:12px 14px'><div class='fld'><label>Claim " + (i + 1) + "</label><input id='clText_" + c.id + "' value='" + esc(c.text) + "'></div><div class='fld'><label>Citation (empty = uncited)</label><input id='clCite_" + c.id + "' value='" + esc(c.citation || "") + "' placeholder='Author (year), Journal'></div><div class='frow'><div class='fld'><label>Canonical value</label><input id='clCanon_" + c.id + "' value='" + esc(c.canonical || "") + "'></div><div class='fld'><label>Used in draft?</label><select id='clUsed_" + c.id + "'><option value='yes'" + (c.usedInDraft ? " selected" : "") + ">Yes</option><option value='no'" + (!c.usedInDraft ? " selected" : "") + ">No</option></select></div></div><p class='mut' style='font-size:12.5px'>Restatements: " + ((c.restatements || []).map(function (r) { return esc(r.where) + " — “" + esc(r.stated) + "”"; }).join("; ") || "none recorded") + "</p><div class='frow'><div class='fld'><label>Restated where</label><input id='clWhere_" + c.id + "' placeholder='e.g. Draft chapter 5'></div><div class='fld'><label>Restated as</label><input id='clStated_" + c.id + "' placeholder='e.g. 14%'></div></div><button class='btn small' onclick=\"addRestatement('" + it.id + "','" + c.id + "')\">Add restatement</button></div>";
+    }).join("") + "<button class='btn small' onclick=\"addClaim('" + it.id + "')\">+ Add claim</button>";
+  }
+  $("drawerBox").innerHTML =
+    "<div class='rowhead'><div><h2 style='font-size:21px'>" + (drawerIsNew ? "New " : "") + (it.kind === "paper" ? "Paper" : "Experiment") + "</h2></div><div class='sp'></div><button class='btn ghost' onclick='closeDrawer()'>✕ Close</button></div>" +
+    "<div class='fld'><label>Title — the claim in plain language</label><input id='f_title' value='" + esc(it.title || "") + "'></div>" +
+    "<div class='frow'><div class='fld'><label>Stage</label><select id='f_stage'>" + stages.map(function (s) { return "<option" + (it.stage === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
+    "<div class='fld'><label>Degree</label><select id='f_degree'>" + DEGREES.map(function (d) { return "<option value='" + d + "'" + (it.degree === d ? " selected" : "") + ">" + d + " — " + DEGREE_NAMES[d] + "</option>"; }).join("") + "</select></div></div>" +
+    "<div class='frow'><div class='fld'><label>Consequence tier</label><select id='f_tier'>" + ["Low", "Medium", "High"].map(function (t) { return "<option" + (it.tier === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div>" +
+    "<div class='fld'><label>Due date</label><input id='f_due' type='date' value='" + esc(it.due || "") + "'></div></div>" +
+    "<div class='fld'><label>Person</label><select id='f_person'><option value=''>— none —</option>" + S.people.map(function (p) { return "<option value='" + p.id + "'" + (it.personId === p.id ? " selected" : "") + ">" + esc(p.name) + " (" + esc(p.kind) + ")</option>"; }).join("") + "</select></div>" +
+    "<div class='fld'><label>Scope — domain, time, intended use (required for Canon)</label><textarea id='f_scope'>" + esc(it.scope || "") + "</textarea></div>" +
+    "<div class='fld'><label>Origin — where the claim came from</label><input id='f_origin' value='" + esc(it.origin || "") + "'></div>" +
+    (it.kind === "experiment" ? "<div class='frow'><div class='fld'><label>Data file</label><input id='f_dataFile' value='" + esc(it.dataFile || "") + "' placeholder='e.g. run7-bedB.csv'></div><div class='fld'><label>Analysis filed?</label><select id='f_analysis'><option value='yes'" + (it.analysisFiled ? " selected" : "") + ">Yes</option><option value='no'" + (!it.analysisFiled ? " selected" : "") + ">No</option></select></div></div>" : "") +
+    "<h4>Evidence / warrant</h4><div id='evList'>" + (it.evidence || []).map(function (e, i) { return "<div style='padding:4px 0;border-bottom:1px solid var(--line)'>" + esc(e) + " <button class='btn small ghost' onclick=\"removeEvidence('" + it.id + "'," + i + ")\">Remove</button></div>"; }).join("") + "</div><div class='frow'><div class='fld'><input id='evNew' placeholder='Add evidence, e.g. Data file run7-bedB.csv'></div><div class='fld'><button class='btn' onclick=\"addEvidence('" + it.id + "')\">Add evidence</button></div></div>" +
+    "<div class='fld'><label>Warrant checklist</label><select id='f_checklist' onchange='rerenderDrawerChecklist()'>" + Object.keys(CHECKLISTS).map(function (k) { return "<option value='" + k + "'" + (it.checklistKind === k ? " selected" : "") + ">" + CHECKLISTS[k].name + "</option>"; }).join("") + "</select></div>" +
+    "<div id='chkList'>" + cl.items.map(function (pt) { return "<label class='chk'><input type='checkbox' data-point='" + pt[0] + "'" + (it.checks && it.checks[pt[0]] ? " checked" : "") + "> " + esc(pt[1]) + "</label>"; }).join("") + "</div>" +
+    claimsHtml +
+    "<div class='fld' style='margin-top:14px'><label>Notes</label><textarea id='f_notes'>" + esc(it.notes || "") + "</textarea></div>" +
+    (it.gateDecision ? "<p class='mut'>Gate decision: " + esc(it.gateDecision) + (it.gateMissing ? " — " + esc(it.gateMissing) : "") + " <button class='btn small' onclick=\"returnToGate('" + it.id + "');closeDrawer()\">Return to Gate Queue</button></p>" : "") +
+    "<h4>Lineage</h4>" + ((it.lineage || []).map(function (l) { return "<div style='font-size:13px;padding:3px 0'><span style='color:var(--mut)'>" + esc(String(l.ts).slice(0, 10)) + "</span> — " + esc(l.msg) + "</div>"; }).join("") || "<p class='empty'>No lineage yet.</p>") +
+    "<div style='display:flex;gap:9px;margin-top:18px;flex-wrap:wrap'><button class='btn primary' onclick='saveDrawer()'>Save</button><button class='btn' onclick='closeDrawer()'>Close</button>" + (drawerIsNew ? "" : "<button class='btn danger' onclick=\"deleteItem('" + it.id + "')\">Delete</button>") + "</div>";
+}
+function rerenderDrawerChecklist() { var it = itemById(drawerId); if (!it) return; collectDrawer(true); renderDrawer(it); }
+function collectDrawer(silent) {
+  var it = itemById(drawerId); if (!it) return null;
+  var prevDegree = it.degree;
+  it.title = $("f_title").value.trim();
+  it.stage = $("f_stage").value;
+  var wantDegree = $("f_degree").value;
+  if (wantDegree === "C" && prevDegree !== "C") {
+    $("f_degree").value = prevDegree;
+    if (!silent) showAlert("Canon is granted at the gate", "The editor refuses Canon. Take this item to the Gate Queue: scope stated, evidence attached, and a named human decides. That refusal is the product working as designed.");
+    return it;
+  }
+  it.degree = wantDegree;
+  it.tier = $("f_tier").value;
+  it.due = $("f_due").value;
+  it.personId = $("f_person").value;
+  it.scope = $("f_scope").value.trim();
+  it.origin = $("f_origin").value.trim();
+  it.notes = $("f_notes").value;
+  it.checklistKind = $("f_checklist").value;
+  if (it.kind === "experiment") { it.dataFile = $("f_dataFile").value.trim(); it.analysisFiled = $("f_analysis").value === "yes"; }
+  document.querySelectorAll("#chkList input[data-point]").forEach(function (cb) { if (!it.checks) it.checks = {}; it.checks[cb.getAttribute("data-point")] = cb.checked; });
+  if (it.kind === "paper") {
+    (it.claims || []).forEach(function (c) {
+      var t = $("clText_" + c.id), ci = $("clCite_" + c.id), ca = $("clCanon_" + c.id), u = $("clUsed_" + c.id);
+      if (t) c.text = t.value.trim();
+      if (ci) c.citation = ci.value.trim();
+      if (ca) c.canonical = ca.value.trim();
+      if (u) c.usedInDraft = u.value === "yes";
+    });
+  }
+  return it;
+}
+function saveDrawer() {
+  var it = collectDrawer(false); if (!it) return;
+  it._draft = false;
+  var wasAsked = it.gateDecision === "More evidence requested";
+  if (wasAsked) { it.gateDecision = ""; it.gateMissing = ""; logAudit("Re-queued to Gate Queue after evidence added: " + (it.title || "(untitled)")); }
+  logAudit("Saved " + it.kind + ": " + (it.title || "(untitled)"));
+  save(); closeDrawer(); renderNav(); renderCurrent();
+}
+function closeDrawer() {
+  var it = drawerId ? itemById(drawerId) : null;
+  $("drawer").classList.remove("open");
+  if (it && it._draft) {
+    var touched = !isBlankItem(it);
+    if (!touched) {
+      if (it.kind === "paper") S.papers = S.papers.filter(function (x) { return x.id !== it.id; });
+      else S.experiments = S.experiments.filter(function (x) { return x.id !== it.id; });
+      save(); renderNav(); renderCurrent();
+    }
+  }
+  drawerId = ""; drawerKind = "";
+}
+function deleteItem(id) {
+  var it = itemById(id); if (!it) return;
+  showConfirm("Delete this " + it.kind + "?", "“" + (it.title || "(untitled)") + "” will be erased. The audit will still note the deletion. For anything that ever mattered, retract instead — set the degree to Retracted and save.", function () {
+    if (it.kind === "paper") S.papers = S.papers.filter(function (x) { return x.id !== id; }); else S.experiments = S.experiments.filter(function (x) { return x.id !== id; });
+    logAudit("Deleted " + it.kind + ": " + (it.title || "(untitled)")); save(); closeDrawer(); renderNav(); renderCurrent();
+  }, "Delete");
+}
+function addEvidence(id) {
+  var it = itemById(id || drawerId); if (!it) return;
+  collectDrawer(true);
+  var v = ($("evNew").value || "").trim(); if (!v) return;
+  it.evidence.push(v);
+  if (it.gateDecision === "More evidence requested") { it.gateDecision = ""; it.gateMissing = ""; logAudit("Re-queued to Gate Queue after evidence added: " + (it.title || "(untitled)")); }
+  it.lineage.push({ ts: todayISO(), msg: "Evidence added: " + v });
+  save(); renderDrawer(it);
+}
+function removeEvidence(id, i) { var it = itemById(id); if (!it) return; collectDrawer(true); it.evidence.splice(i, 1); save(); renderDrawer(it); }
+function addClaim(id) { var it = itemById(id); if (!it) return; collectDrawer(true); it.claims.push({ id: uid(), text: "", citation: "", canonical: "", usedInDraft: false, restatements: [] }); save(); renderDrawer(it); }
+function addRestatement(paperId, claimId) {
+  var it = itemById(paperId); if (!it) return;
+  collectDrawer(true);
+  var where = ($("clWhere_" + claimId).value || "").trim(), stated = ($("clStated_" + claimId).value || "").trim();
+  if (!where || !stated) { showAlert("Both fields needed", "Give the restatement a place and a value."); renderDrawer(it); return; }
+  var c = it.claims.find(function (x) { return x.id === claimId; });
+  if (c) { c.restatements.push({ where: where, stated: stated }); }
+  save(); renderDrawer(it);
+}
+/* ---------- Advance ---------- */
+function advanceFiles() {
+  var ready = [], blocked = [], held = [], refused = [];
+  allItems().forEach(function (f) {
+    if (f.degree === "C" && !(f.evidence || []).length) { refused.push(f); return; }
+    if (f.gateDecision === "Blocked") { held.push(f); return; }
+    if (f.stage === "Cited" || f.stage === "Written") return;
+    var miss = gateMissing(f);
+    var chkMiss = checklistTotal(f) - checkedCount(f);
+    if (miss.length === 0 && chkMiss === 0 && f.degree === "P" && f.tier === "High") ready.push(f);
+    else if (miss.length || chkMiss) blocked.push({ f: f, miss: miss, chkMiss: chkMiss });
+  });
+  var row = function (f, note) { return "<div style='padding:5px 0;border-bottom:1px solid var(--line)'><b>" + esc(f.title || "(untitled)") + "</b> — " + note + "</div>"; };
+  logAudit("Advance run: " + ready.length + " gate-ready, " + blocked.length + " blocked, " + held.length + " held, " + refused.length + " refused.");
+  save();
+  openModal("<h3>Run Report — Advance</h3><p>Verification pass over " + allItems().length + " items.</p>" +
+    "<h4>Gate-ready (" + ready.length + ")</h4>" + (ready.map(function (f) { return row(f, "checklist complete, evidence attached"); }).join("") || "<p class='empty'>None.</p>") +
+    "<h4>Blocked (" + blocked.length + ")</h4>" + (blocked.map(function (b) { return row(b.f, "missing: " + (b.miss.length ? b.miss.join("; ") : "") + (b.chkMiss ? (b.miss.length ? "; " : "") + b.chkMiss + " checklist item(s) unchecked" : "")); }).join("") || "<p class='empty'>None.</p>") +
+    "<h4>Held at gate (" + held.length + ")</h4>" + (held.map(function (f) { return row(f, "blocked at the gate — held for a human decision"); }).join("") || "<p class='empty'>None.</p>") +
+    "<h4>Refused (" + refused.length + ")</h4>" + (refused.map(function (f) { return row(f, "Canon with no evidence — policy violation"); }).join("") || "<p class='empty'>None.</p>") +
+    "<div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>", true);
+}
+/* ---------- Command palette ---------- */
+function paletteCommands() {
+  var cmds = [
+    { label: "Advance — run verification", run: function () { closePalette(); advanceFiles(); } },
+    { label: "Go to Dashboard", run: function () { switchView("dashboard"); } },
+    { label: "Go to Board", run: function () { switchView("board"); } },
+    { label: "Go to Papers", run: function () { switchView("papers"); } },
+    { label: "Go to Experiments", run: function () { switchView("experiments"); } },
+    { label: "Go to Calendar", run: function () { switchView("calendar"); } },
+    { label: "Go to Tasks", run: function () { switchView("tasks"); } },
+    { label: "Go to Gate Queue", run: function () { switchView("gates"); } },
+    { label: "Go to People", run: function () { switchView("people"); } },
+    { label: "Go to Reports", run: function () { switchView("reports"); } },
+    { label: "Go to Checklists & Guard", run: function () { switchView("checklists"); } },
+    { label: "Go to Calculators", run: function () { switchView("calculators"); } },
+    { label: "Go to Audit & Unknowns", run: function () { switchView("audit"); } },
+    { label: "Go to Checkpoints", run: function () { switchView("checkpoints"); } },
+    { label: "Go to Settings & Data", run: function () { switchView("settings"); } },
+    { label: "New paper", run: function () { addCard("papers", "Reading"); } },
+    { label: "New experiment", run: function () { addCard("experiments", "Designed"); } }
+  ];
+  allItems().forEach(function (f) { cmds.push({ label: (f.kind === "paper" ? "Paper: " : "Experiment: ") + (f.title || "(untitled)"), run: function () { openDrawer(f.id); } }); });
+  S.people.forEach(function (p) { cmds.push({ label: "Person: " + p.name, run: function () { switchView("people"); } }); });
+  return cmds;
+}
+function openPalette() { $("palette").classList.add("open"); paletteIdx = 0; renderPalette(""); var pi = $("paletteInput"); pi.value = ""; pi.focus(); }
+function closePalette() { $("palette").classList.remove("open"); }
+function renderPalette(q) {
+  var items = paletteCommands().filter(function (c) { return c.label.toLowerCase().indexOf(q.toLowerCase()) !== -1; });
+  paletteItems = items;
+  if (paletteIdx >= items.length) paletteIdx = Math.max(0, items.length - 1);
+  $("paletteRes").innerHTML = items.map(function (c, i) { return "<button class='" + (i === paletteIdx ? "sel" : "") + "' data-i='" + i + "'>" + esc(c.label) + "</button>"; }).join("") || "<button disabled>No matches</button>";
+  document.querySelectorAll("#paletteRes button[data-i]").forEach(function (b) { b.addEventListener("click", function () { var it = paletteItems[Number(b.getAttribute("data-i"))]; closePalette(); if (it) it.run(); }); });
+}
+$("paletteInput").addEventListener("input", function () { paletteIdx = 0; renderPalette($("paletteInput").value); });
+$("paletteInput").addEventListener("keydown", function (e) {
+  if (e.key === "ArrowDown") { e.preventDefault(); if (paletteIdx < paletteItems.length - 1) paletteIdx++; renderPalette($("paletteInput").value); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (paletteIdx > 0) paletteIdx--; renderPalette($("paletteInput").value); }
+  else if (e.key === "Enter") { e.preventDefault(); var it = paletteItems[paletteIdx]; closePalette(); if (it) it.run(); }
+});
+/* ---------- Welcome / init ---------- */
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+function showWelcome() {
+  openModal("<h3>Welcome to Keystone Researcher OS</h3><p>Your thesis, run on proved claims. Every paper and experiment is a claim packet — Hypothesis, Provisional, Canon or Retracted — and only Canon, admitted at a human gate, may govern your argument.</p><p>Start with the sample thesis to explore: 8 papers, 4 experiments, a supervisor and three collaborators, with two Guards already firing so you can see them work. Or start empty and build your own.</p><div class='acts'><button class='btn' onclick='startEmpty()'>Start empty</button><button class='btn primary' onclick='startSample()'>Start with the sample thesis</button></div>");
+}
+(function init() {
+  load();
+  var views = ["dashboard", "board", "papers", "experiments", "calendar", "tasks", "gates", "people", "reports", "checklists", "calculators", "audit", "checkpoints", "settings", "help"];
+  $("main").innerHTML = views.map(function (v) { return '<section class="view" id="view-' + v + '"></section>'; }).join("");
+  setTheme(S.settings.theme || "silver");
+  renderNav();
+  switchView("dashboard");
+  if (!S.settings.welcomed) showWelcome();
+})();
+</script>
+</body>
+</html>

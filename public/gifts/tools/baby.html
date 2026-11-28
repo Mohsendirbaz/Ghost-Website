@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Baby OS — The Baby Canvas</title>
+<!--
+  KEYSTONE BABY OS · v1
+  The free baby canvas for a new parent tracking a baby's first year.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every log and milestone is a claim packet
+  with scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional ·
+  Canon · Retracted). Only Canon, admitted at a recorded human gate, may govern
+  the first-year record. A milestone is Canon only when observed and recorded
+  with a date and a witness — the "Recorded" stage is the evidence of that
+  observation. The Missed-Feeding Guard flags any feeding due and not logged;
+  the Overdue-Checkup Guard flags any checkup due within 14 days or past due.
+  One clock, one memory, one audit. Free to use, copy and give away.
+  Companion manual: Keystone-Baby-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.guard{background:var(--bad-bg);border:1px solid var(--bad);border-radius:var(--radius);padding:15px 18px;margin-bottom:15px}
+.guard h3{color:var(--bad);margin:0 0 4px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">B</div>
+    <div><div class="name">Keystone Baby OS</div><div class="tag">The baby canvas — one baby, proved</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search logs, milestones, people…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">&#9635;</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">&#9638;</span><span class="lbl">Board</span></button>
+    <button data-view="logs"><span class="ic">&#9776;</span><span class="lbl">Logs</span></button>
+    <button data-view="milestones"><span class="ic">&#9998;</span><span class="lbl">Milestones</span></button>
+    <button data-view="calendar"><span class="ic">&#9646;</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">&#10003;</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">&#9878;</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Year</div>
+    <button data-view="contacts"><span class="ic">&#9673;</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">&#8767;</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">&#9745;</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">&#65309;</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">&#8801;</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">&#8635;</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">&#9881;</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-logs"></section>
+    <section class="view" id="view-milestones"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Baby OS</strong> is free software for new parents — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A planning tool, not a medical or parenting authority: your pediatrician's advice governs.
+  Nothing here is legal, tax, medical or financial advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search logs, milestones, people…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneBaby.v1";
+const PIPELINES = {
+  routines: { label:"Routines", stages:["Feed","Sleep","Play","Care"] },
+  milestones: { label:"Milestones", stages:["Expected","Observed","Recorded"] }
+};
+const DIVISIONS = { FEED:"Feeding", SLEEP:"Sleep", PLAY:"Play & development", CARE:"Care & nappy", HEALTH:"Health & checkups", DEV:"Milestones & development" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Routine log","Feeding","Sleep","Play","Care","Milestone","Checkup","Other"];
+const CONTACT_KINDS = ["Mum","Dad","Grandmother","Grandfather","Caregiver","Pediatrician","Other"];
+
+const CHECKLISTS = {
+  feeding:{label:"Feeding", items:["Hands washed before the feed","Feed amount / duration noted","Burped during and after","Nappy checked after the feed","Time of the feed logged","Left/right side or bottle noted","Baby settled after the feed","Next feed time estimated"]},
+  diaper:{label:"Diaper", items:["Nappy changed promptly","Skin checked for redness","Barrier cream applied if needed","Change logged with time","Wet/dirty noted","Supplies restocked","Hands washed after"]},
+  bedtime:{label:"Bedtime", items:["Room darkened","White noise or quiet","Sleep sack or swaddle on","Last feed finished","Nappy fresh","Bedtime routine followed (bath, book, song)","Baby put down drowsy but awake","Wake time noted next morning"]},
+  checkup:{label:"Checkup", items:["Appointment booked","Health book / records brought","Questions written down beforehand","Weight and length recorded","Vaccinations given or scheduled","Feeding and sleep discussed","Next appointment booked","Notes written up the same day"]},
+  outing:{label:"Outing", items:["Nappy bag packed","Spare clothes packed","Feeding supplies packed","Sun / weather protection","Pram or carrier checked","Outing logged with time out and back","Baby settled on return"]},
+  milestone:{label:"Milestone", items:["Milestone seen clearly, not guessed","Date of first observation recorded","Witness named (who saw it)","Photo or video evidence attached","Noted in the health book","Milestone recorded in Baby OS"]}
+};
+/* Confirmation-Stage Gate: a milestone is Canon only when it sits in
+   "Recorded" — observed and recorded with a date and a witness — plus scope
+   stated, evidence attached, the Milestone checklist complete, and a named
+   human deciding at the Gate Queue. The editor cannot grant Canon. */
+function bundleKeys(c){
+  if(c.pipeline==="milestones") return ["milestone"];
+  return [{Feed:"feeding", Sleep:"bedtime", Play:"outing", Care:"diaper"}[c.stage] || "feeding"];
+}
+function confirmingStage(c){ return c.pipeline==="milestones" ? "Recorded" : "Care"; }
+
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankCard(){ return { id:uid("card"), title:"", type:"Routine log", pipeline:"routines", stage:"Feed", division:"FEED",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, contactId:"", checklistId:"", checks:{}, notes:"", gateReady:false, held:false,
+  observedDate:"", witness:"",
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Mum", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+/* ---- Gate Bundle helpers ---- */
+function bundleProgress(c){
+  let done=0, total=0;
+  bundleKeys(c).forEach(k=>{ CHECKLISTS[k].items.forEach(i=>{ total++; if(c.checks[i]) done++; }); });
+  return { done, total, pct: total? Math.round(100*done/total) : 0 };
+}
+function bundleComplete(c){ const p=bundleProgress(c); return p.total>0 && p.done===p.total; }
+function bundleMissing(c){
+  const out=[];
+  bundleKeys(c).forEach(k=>{ const miss=CHECKLISTS[k].items.filter(i=>!c.checks[i]);
+    if(miss.length) out.push({ list:CHECKLISTS[k].label, missing:miss }); });
+  return out;
+}
+function listProgress(c, key){ const items=CHECKLISTS[key].items;
+  const done=items.filter(i=>c.checks[i]).length; return { done, total:items.length, pct:Math.round(100*done/items.length) }; }
+function missedFeedingHits(){
+  return S.cards.filter(c=> c.pipeline==="routines" && c.stage==="Feed" && c.degree!=="R" && c.due && c.due<todayStr());
+}
+function overdueCheckupHits(windowDays){
+  const win = windowDays==null ? 14 : windowDays;
+  return S.checkups.filter(x=> !x.done && x.due && x.due<=plusDays(win));
+}
+function checkupDaysLeft(x){
+  return Math.round((new Date(x.due+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/86400000);
+}
+/* Growth percentile sketch — reference medians (kg) by age in months, SD 0.8 kg.
+   A sketch for tracking, not a medical assessment. */
+const GROWTH_MEDIAN = {0:3.3, 1:4.5, 2:5.6, 3:6.4, 4:7.0, 5:7.5, 6:7.9, 9:8.9, 12:9.6};
+function growthMedian(ageMonths){
+  const ages=Object.keys(GROWTH_MEDIAN).map(Number).sort((a,b)=>a-b);
+  if(ageMonths<=ages[0]) return GROWTH_MEDIAN[ages[0]];
+  if(ageMonths>=ages[ages.length-1]) return GROWTH_MEDIAN[ages[ages.length-1]];
+  for(let i=0;i<ages.length-1;i++){
+    if(ageMonths>=ages[i] && ageMonths<=ages[i+1]){
+      const a=ages[i], b=ages[i+1], f=(ageMonths-a)/(b-a);
+      return GROWTH_MEDIAN[a] + f*(GROWTH_MEDIAN[b]-GROWTH_MEDIAN[a]);
+    }
+  }
+  return GROWTH_MEDIAN[4];
+}
+function erfApprox(x){
+  const t=1/(1+0.3275911*Math.abs(x));
+  const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return x>=0? y : -y;
+}
+function growthPercentile(ageMonths, weightKg){
+  const median=growthMedian(ageMonths);
+  const z=(weightKg-median)/0.8;
+  const pct=50*(1+erfApprox(z/Math.SQRT2));
+  return { median:Math.round(median*100)/100, z:Math.round(z*100)/100, pct:Math.round(pct) };
+}
+function milestoneAge(dob, observed){
+  const d0=new Date(dob+"T12:00:00"), d1=new Date(observed+"T12:00:00");
+  const days=Math.round((d1-d0)/86400000);
+  const weeks=Math.floor(days/7), rem=days-weeks*7;
+  return { days, weeks, rem, months:Math.round(days/30.44*10)/10 };
+}
+
+function seedState(){
+  const s = { version:1, cards:[], contacts:[], checkups:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"Maya Hart", institution:"The Hart family", babyName:"Nora Hart", babyDob:plusDays(-120), theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankContact(),o); s.contacts.push(c); return c; };
+  const maya = C({name:"Maya Hart", kind:"Mum", email:"maya@hart-family.test", phone:"555-0101", tags:"primary caregiver", lastTouch:plusDays(-1), notes:"Mum. Primary caregiver for Nora; records most feeds and milestones."});
+  const daniel = C({name:"Daniel Hart", kind:"Dad", email:"daniel@hart-family.test", phone:"555-0102", tags:"evening feeds, bath time", lastTouch:plusDays(-1), notes:"Dad. Evening feeds, bath time and bedtime routine."});
+  const rosa = C({name:"Rosa Hart", kind:"Grandmother", email:"", phone:"555-0103", tags:"caregiver, daytime", lastTouch:plusDays(-2), notes:"Grandmother. Daytime caregiver two days a week; witnesses milestones."});
+  const elena = C({name:"Dr. Elena Ruiz", kind:"Pediatrician", email:"clinic@hart-family.test", phone:"555-0104", tags:"pediatrician", lastTouch:plusDays(-7), notes:"Nora's pediatrician. Sees Nora at the 2, 4 and 6-month checkups."});
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  const chk=(items)=>{ const m={}; items.forEach(i=>{ m[i]=true; }); return m; };
+  const allMilestone=chk(CHECKLISTS.milestone.items);
+  const allDiaper=chk(CHECKLISTS.diaper.items);
+  const lg=(o)=>mk(Object.assign({type:"Routine log", pipeline:"routines", degree:"P", tier:"Medium", value:20}, o));
+  // Routines: 20 logs covering the last 30 days — Feed 5, Sleep 5, Play 5, Care 5.
+  lg({title:"Morning feed — 6:30", stage:"Feed", degree:"H", tier:"Low", division:"FEED", contactId:maya.id, value:20, due:plusDays(-1), checks:{}, evidence:[], origin:"Daily log", scope:"First feed of the day, logged with time and amount", notes:"Sample. Due yesterday and still in Feed — the Missed-Feeding Guard fires on this feed."});
+  lg({title:"Midday feed", stage:"Feed", degree:"P", tier:"Medium", division:"FEED", contactId:maya.id, value:20, due:todayStr(), checks:chk(CHECKLISTS.feeding.items.slice(0,4)), evidence:["Feed logged: 120 ml at 12:10"], origin:"Daily log", scope:"Midday feed, logged with time and amount"});
+  lg({title:"Evening feed", stage:"Feed", degree:"P", tier:"Medium", division:"FEED", contactId:daniel.id, value:25, due:todayStr(), checks:chk(CHECKLISTS.feeding.items.slice(0,6)), evidence:["Feed logged: 140 ml at 18:30"], origin:"Daily log", scope:"Evening feed before the bedtime routine"});
+  lg({title:"Night feed", stage:"Feed", degree:"P", tier:"Low", division:"FEED", contactId:maya.id, value:15, due:plusDays(-2), checks:chk(CHECKLISTS.feeding.items), evidence:["Feed logged: 100 ml at 02:15"], origin:"Daily log", scope:"Night feed, baby settled straight back to sleep"});
+  lg({title:"Early feed", stage:"Feed", degree:"P", tier:"Low", division:"FEED", contactId:rosa.id, value:20, due:plusDays(-5), checks:chk(CHECKLISTS.feeding.items.slice(0,5)), evidence:[], origin:"Daily log", scope:"Early morning feed while Mum slept"});
+  lg({title:"Afternoon nap", stage:"Sleep", degree:"P", tier:"Medium", division:"SLEEP", contactId:maya.id, value:90, due:plusDays(-1), checks:chk(CHECKLISTS.bedtime.items.slice(0,4)), evidence:["Nap logged: 14:00–15:30"], origin:"Daily log", scope:"Afternoon nap in the cot, room darkened"});
+  lg({title:"Night sleep", stage:"Sleep", degree:"P", tier:"Medium", division:"SLEEP", contactId:maya.id, value:570, due:plusDays(-1), checks:chk(CHECKLISTS.bedtime.items), evidence:["Sleep logged: 19:30–05:00"], origin:"Daily log", scope:"Night sleep, one night feed at 02:15"});
+  lg({title:"Morning nap", stage:"Sleep", degree:"P", tier:"Low", division:"SLEEP", contactId:rosa.id, value:60, due:plusDays(-3), checks:chk(CHECKLISTS.bedtime.items.slice(0,5)), evidence:[], origin:"Daily log", scope:"Morning nap after the midday feed"});
+  lg({title:"Evening wind-down", stage:"Sleep", degree:"P", tier:"Low", division:"SLEEP", contactId:daniel.id, value:30, due:todayStr(), checks:chk(CHECKLISTS.bedtime.items.slice(0,6)), evidence:["Bath and book done"], origin:"Daily log", scope:"Wind-down: bath, book, song, then down drowsy but awake"});
+  lg({title:"Night sleep — settled", stage:"Sleep", degree:"P", tier:"Medium", division:"SLEEP", contactId:maya.id, value:600, due:plusDays(-4), checks:chk(CHECKLISTS.bedtime.items), evidence:["Sleep logged: 19:00–05:00"], origin:"Daily log", scope:"Night sleep with no waking between feeds"});
+  lg({title:"Tummy time", stage:"Play", degree:"P", tier:"Medium", division:"PLAY", contactId:maya.id, value:15, due:plusDays(-2), checks:chk(CHECKLISTS.outing.items.slice(0,3)), evidence:["Photo of tummy time"], origin:"Daily log", scope:"Tummy time on the play mat, 15 minutes"});
+  lg({title:"Rattle play", stage:"Play", degree:"P", tier:"Low", division:"PLAY", contactId:daniel.id, value:20, due:plusDays(-3), checks:{}, evidence:[], origin:"Daily log", scope:"Rattle and grasping play in the afternoon"});
+  lg({title:"Outdoor walk", stage:"Play", degree:"P", tier:"Medium", division:"PLAY", contactId:rosa.id, value:40, due:plusDays(-1), checks:chk(CHECKLISTS.outing.items.slice(0,5)), evidence:["Walk logged: 10:00–10:40"], origin:"Daily log", scope:"Walk in the pram, sun protection on"});
+  lg({title:"Peekaboo", stage:"Play", degree:"H", tier:"Low", division:"PLAY", contactId:maya.id, value:10, due:todayStr(), checks:{}, evidence:[], origin:"Daily log", scope:"Peekaboo and face games after the midday feed"});
+  lg({title:"Reading time", stage:"Play", degree:"P", tier:"Low", division:"PLAY", contactId:daniel.id, value:15, due:plusDays(-6), checks:{}, evidence:[], origin:"Daily log", scope:"Board book before the evening feed"});
+  lg({title:"Nappy change", stage:"Care", degree:"P", tier:"Low", division:"CARE", contactId:maya.id, value:5, due:todayStr(), checks:chk(CHECKLISTS.diaper.items.slice(0,4)), evidence:[], origin:"Daily log", scope:"Nappy change after the midday feed"});
+  lg({title:"Bath time", stage:"Care", degree:"P", tier:"Medium", division:"CARE", contactId:daniel.id, value:20, due:plusDays(-1), checks:chk(CHECKLISTS.diaper.items.slice(0,5)), evidence:["Photo of bath time"], origin:"Daily log", scope:"Bath, dry, fresh nappy and sleep sack"});
+  lg({title:"Nappy change — evening", stage:"Care", degree:"P", tier:"Low", division:"CARE", contactId:maya.id, value:5, due:plusDays(-2), checks:chk(CHECKLISTS.diaper.items.slice(0,3)), evidence:[], origin:"Daily log", scope:"Evening nappy change before bed"});
+  lg({title:"Night feed routine — settled", stage:"Care", degree:"P", tier:"High", division:"FEED", contactId:maya.id, value:15, due:todayStr(), checks:allDiaper, evidence:["Feed logged: 100 ml at 02:15, settled by 02:30"], origin:"Daily log", scope:"Night feed routine: feed, burp, fresh nappy, settled — the routine that gates the night"});
+  lg({title:"Weigh-in", stage:"Care", degree:"P", tier:"Medium", division:"HEALTH", contactId:rosa.id, value:10, due:plusDays(-7), checks:chk(CHECKLISTS.checkup.items.slice(0,4)), evidence:["Weight 7.0 kg noted"], origin:"Health book", scope:"Home weigh-in, weight and length noted in the health book"});
+  // Milestones: 12 across Expected / Observed / Recorded.
+  const ms=(o)=>mk(Object.assign({type:"Milestone", pipeline:"milestones", degree:"P", tier:"Medium", value:0, division:"DEV"}, o));
+  ms({title:"Crawls", stage:"Expected", degree:"H", tier:"Low", due:plusDays(60), checks:{}, evidence:[], origin:"Development guide", scope:"Moves on hands and knees, expected around 7–10 months"});
+  ms({title:"Pulls to stand", stage:"Expected", degree:"H", tier:"Low", due:plusDays(90), checks:{}, evidence:[], origin:"Development guide", scope:"Pulls to standing holding furniture, expected around 8–10 months"});
+  ms({title:"First words", stage:"Expected", degree:"H", tier:"Low", due:plusDays(180), checks:{}, evidence:[], origin:"Development guide", scope:"First recognisable word beyond mama/dada, expected around 12 months"});
+  ms({title:"Walks alone", stage:"Expected", degree:"H", tier:"Low", due:plusDays(240), checks:{}, evidence:[], origin:"Development guide", scope:"Walks without support, expected around 12–15 months"});
+  ms({title:"Rolls over", stage:"Observed", degree:"P", tier:"Medium", due:plusDays(-10), observedDate:plusDays(-10), witness:"Maya Hart", contactId:maya.id, checks:chk(CHECKLISTS.milestone.items.slice(0,3)), evidence:["Video of the roll"], origin:"Observed at home", scope:"Rolled from tummy to back during tummy time"});
+  ms({title:"Babbles", stage:"Observed", degree:"P", tier:"Medium", due:plusDays(-8), observedDate:plusDays(-8), witness:"Daniel Hart", contactId:daniel.id, checks:chk(CHECKLISTS.milestone.items.slice(0,2)), evidence:["Note: babbling 'ba-ba' at breakfast"], origin:"Observed at home", scope:"Babbling with repeated syllables"});
+  ms({title:"Reaches for toys", stage:"Observed", degree:"P", tier:"Medium", due:plusDays(-15), observedDate:plusDays(-15), witness:"Maya Hart", contactId:maya.id, checks:chk(CHECKLISTS.milestone.items.slice(0,3)), evidence:["Photo reaching for the rattle"], origin:"Observed at home", scope:"Reaches and grasps a toy on purpose"});
+  ms({title:"Transfers objects hand to hand", stage:"Observed", degree:"P", tier:"Low", due:plusDays(-6), observedDate:plusDays(-6), witness:"Rosa Hart", contactId:rosa.id, checks:chk(CHECKLISTS.milestone.items.slice(0,2)), evidence:[], origin:"Observed at home", scope:"Passes a toy from one hand to the other"});
+  ms({title:"Smiles socially", stage:"Recorded", degree:"C", tier:"Medium", due:plusDays(-90), observedDate:plusDays(-90), witness:"Maya Hart", contactId:maya.id, checks:allMilestone, evidence:["Photo of the first social smile"], gateName:"Maya Hart", gateDecision:"Approved", gateAt:nowISO(), origin:"Observed at home", scope:"First social smile in response to a face"});
+  ms({title:"Lifts head during tummy time", stage:"Recorded", degree:"C", tier:"Medium", due:plusDays(-80), observedDate:plusDays(-80), witness:"Daniel Hart", contactId:daniel.id, checks:allMilestone, evidence:["Photo of head lifted at 45 degrees"], gateName:"Maya Hart", gateDecision:"Approved", gateAt:nowISO(), origin:"Observed at home", scope:"Lifts head to 45 degrees during tummy time"});
+  ms({title:"Coos", stage:"Recorded", degree:"P", tier:"High", due:plusDays(-20), observedDate:plusDays(-20), witness:"Maya Hart", contactId:maya.id, checks:allMilestone, evidence:["Note: cooing 'ah-goo' after the morning feed"], origin:"Observed at home", scope:"Cooing vowel sounds in response to talking"});
+  ms({title:"Sits without support", stage:"Recorded", degree:"P", tier:"High", due:plusDays(-12), observedDate:plusDays(-12), witness:"Daniel Hart", contactId:daniel.id, checks:allMilestone, evidence:["Video of sitting unsupported for 30 seconds"], origin:"Observed at home", scope:"Sits without support for 30 seconds"});
+  s.checkups.push({id:uid("ck"), title:"4-month checkup", due:plusDays(-3), done:false, kind:"Checkup", createdAt:nowISO()});
+  s.checkups.push({id:uid("ck"), title:"6-month checkup", due:plusDays(4), done:false, kind:"Checkup", createdAt:nowISO()});
+  s.checkups.push({id:uid("ck"), title:"2-month checkup", due:plusDays(-60), done:true, kind:"Checkup", createdAt:nowISO()});
+  s.tasks.push(Object.assign(blankTask(),{title:"Book the 6-month checkup", due:plusDays(4), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Buy nappies size 2", due:todayStr(), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Wash the sleep sacks", due:plusDays(2), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Call the pediatrician about the rash", due:plusDays(1), priority:"High"}));
+  s.unknowns.push({id:uid("unk"), text:"Is the rash on Nora's cheek eczema or heat rash?", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Which vitamin D drops did the pediatrician recommend?", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Baby OS initialized with sample data — Nora Hart, twenty routine logs covering thirty days, twelve milestones and three checkups. Replace it with your own baby whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.contactId && !c.propertyId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank item(s) left by untouched “New item” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1){ if(!Array.isArray(s.checkups)) s.checkups=[]; return dedupeGhosts(s); } } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ return bundleProgress(c); }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Recorded"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+
+
+
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "routines";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const who=contactById(c.contactId);
+  return [c.title,c.type,c.scope,c.origin,c.notes,c.division, who?who.name:""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+
+/* ---------- dashboard ---------- */
+function funnelSVG(){
+  return Object.entries(PIPELINES).map(([k,p])=>{
+    const rows = p.stages.map(st=>{
+      const cards=S.cards.filter(c=>c.pipeline===k && c.stage===st && c.degree!=="R");
+      return {label:st, n:cards.length};
+    });
+    const max=Math.max(1,...rows.map(r=>r.n));
+    return `<h4>${esc(p.label)}</h4>` + rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+    <span style="flex:0 0 108px;font-weight:600">${r.label}</span>
+    <div class="bar" style="flex:1"><i style="width:${Math.round(100*r.n/max)}%"></i></div>
+    <span style="flex:0 0 60px;text-align:right" class="hint">${r.n} item${r.n===1?"":"s"}</span></div>`).join("");
+  }).join("");
+}
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function guardBanner(){
+  const missed=missedFeedingHits(), over=overdueCheckupHits(14);
+  if(!missed.length && !over.length) return "";
+  let h="";
+  if(missed.length) h+=`<h3>Missed-Feeding Guard — ${missed.length} feeding${missed.length===1?"":"s"} due and not logged</h3>` +
+    missed.map(c=>{ const days=Math.round((new Date(todayStr()+"T12:00:00")-new Date(c.due+"T12:00:00"))/86400000);
+      const who=contactById(c.contactId);
+      return `<div><strong>${esc(c.title)}</strong>${who? " · "+esc(who.name):""} — due ${fmtD(c.due)} (${days} day${days===1?"":"s"} overdue), <strong>still in Feed — not logged</strong>.</div>
+      <div style="margin-top:6px"><button class="btn small" onclick="openDrawer('${c.id}')">Open log</button>
+      <button class="btn small" onclick="switchView('checklists')">Guard details</button></div>`; }).join("");
+  if(over.length) h+=`<h3 style="margin-top:10px">Overdue-Checkup Guard — ${over.length} checkup${over.length===1?"":"s"} due within 14 days or past due</h3>` +
+    over.map(x=>{ const d=checkupDaysLeft(x);
+      return `<div>${esc(x.title)} — due ${fmtD(x.due)} · ${d<0? `<strong>${-d} day${-d===1?"":"s"} overdue</strong>` : d===0? "<strong>due today</strong>" : `${d} day${d===1?"":"s"} left`}</div>`; }).join("");
+  return `<div class="guard">${h}
+    <p class="hint" style="margin:8px 0 0">A missed feed is a gap in the day, not a failure — log it now, even late, so the pattern stays honest. A checkup past due needs booking today.</p></div>`;
+}
+
+function renderDashboard(){
+  const gates=pendingGates(), missed=missedFeedingHits(), over=overdueCheckupHits(14);
+  const canon=S.cards.filter(c=>c.degree==="C").length;
+  const recorded=S.cards.filter(c=>c.pipeline==="milestones" && c.stage==="Recorded").length;
+  const logs=S.cards.filter(c=>c.pipeline==="routines").length;
+  const feeds7=S.cards.filter(c=>c.pipeline==="routines" && c.stage!=="Feed" && c.due && c.due>=plusDays(-7) && c.due<=todayStr()).length;
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  const babyAge=S.settings.babyDob? milestoneAge(S.settings.babyDob, todayStr()) : null;
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "parent")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · ${esc(S.settings.babyName||"Your baby")}${babyAge? ` · ${babyAge.days} days old (${babyAge.months} months)`:""} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">Advance</button></div>
+    <div style="height:18px"></div>
+    ${guardBanner()}
+    <div class="tiles">
+      <div class="tile"><div class="v">${canon}</div><div class="k">Milestones at Canon</div><div class="d hint">${recorded} of ${S.cards.filter(c=>c.pipeline==="milestones").length} milestones recorded</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"milestones to decide":"all decided"}</div></div>
+      <div class="tile"><div class="v">${missed.length}</div><div class="k">Missed feedings</div><div class="d ${missed.length?"bad":"hint"}">${missed.length?"due and not logged":"none missed"}</div></div>
+      <div class="tile"><div class="v">${over.length}</div><div class="k">Checkups due / overdue</div><div class="d ${over.length?"bad":"hint"}">${over.length?"inside the 14-day window":"nothing due"}</div></div>
+      <div class="tile"><div class="v">${logs}</div><div class="k">Routine logs</div><div class="d hint">${feeds7} logs in the last 7 days</div></div>
+      <div class="tile"><div class="v">${S.unknowns.filter(u=>u.status==="Open").length}</div><div class="k">Open unknowns</div><div class="d hint">named, not lurking</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Routines &amp; milestones by stage</h3><p class="psub">Feed → Sleep → Play → Care for the day; Expected → Observed → Recorded for the year. Only Recorded milestones, observed with a date and a witness, can become Canon.</p>${funnelSVG()}
+        <h4>Checkups</h4>
+        ${S.checkups.map(x=>{ const d=checkupDaysLeft(x);
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:1;font-weight:600">${esc(x.title)}</span>
+          <span class="hint">${x.done? "done" : d<0? `<span class="bad">${-d} day${-d===1?"":"s"} overdue</span>` : d===0? "<span class='warn'>due today</span>" : `due ${fmtD(x.due)} · ${d} day${d===1?"":"s"} left`}</span></div>`; }).join("") || `<p class="empty">No checkups yet.</p>`}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(DIVISIONS[c.division])} · evidence: ${c.evidence.length} · checklist ${bundleProgress(c).done}/${bundleProgress(c).total} · needs stage “${confirmingStage(c)}”</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>Next 72 hours</h3>
+          ${missed.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">missed feeding — due ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${over.map(x=>`<div class="checkitem"><span style="flex:1"><strong>${esc(x.title)}</strong> <span class="bad">checkup ${checkupDaysLeft(x)<0? "overdue "+fmtD(x.due) : "due "+fmtD(x.due)}</span></span><button class="btn small" onclick="switchView('checklists')">Checkups</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !missed.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const who=contactById(c.contactId);
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(DIVISIONS[c.division]||c.division)}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${c.value?`<span class="amt">${c.value} min</span>`:""}
+      ${who?`<span>◉ ${esc(who.name)}</span>`:""}
+      ${c.stage==="Recorded" && c.gateName?`<span>recorded by ${esc(c.gateName)}</span>`:""}${c.witness?`<span>witness: ${esc(c.witness)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span><span>checklist ${p.done}/${p.total}</span>
+    </div>
+    <div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>
+  </article>`;
+}
+
+function renderBoard(){
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Two pipelines: the day's Routines (Feed → Sleep → Play → Care) and the year's Milestones (Expected → Observed → Recorded). Only Recorded milestones, observed with a date and a witness, can become Canon. The bar under each card is the warrant checklist that gates Canon.</p></div>
+    <span class="sp"></span>
+    <button class="btn primary" onclick="addCard('routines','Feed')">+ New log</button></div>
+    <div style="height:16px"></div>
+    ${Object.entries(PIPELINES).map(([k,p])=>`
+    <h3 style="margin:4px 0 10px">${esc(p.label)}</h3>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===k && c.stage===st && matchesSearch(c));
+      return `<div class="col" data-pipe="${k}" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${k}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`).join("")}
+    <div class="panel"><h3>Checkups</h3><p class="psub">The checkup list, with the Deadline-Window Guard: anything due within 14 days or already past due is flagged. Manage the list in Checklists &amp; Guard.</p>
+    ${S.checkups.map(x=>{ const d=checkupDaysLeft(x);
+      return `<div class="checkitem"><span style="flex:1"><strong>${esc(x.title)}</strong><br><span class="hint">${x.done? "done" : d<0? `<span class="bad">${-d} day${-d===1?"":"s"} overdue</span>` : `due ${fmtD(x.due)} · ${d} day${d===1?"":"s"} left`}</span></span>
+      ${x.done? '<span class="pill ready">done</span>' : d<0? '<span class="pill held">overdue</span>' : '<span class="pill soft">due</span>'}
+      <button class="btn small" onclick="switchView('checklists')">Open checkups</button></div>`; }).join("") || `<p class="empty">No checkups yet.</p>`}
+    </div>`;
+  bindDrag();
+}
+
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return;
+      const pipe=col.getAttribute("data-pipe"); if(c.pipeline!==pipe) return;
+      const st=col.getAttribute("data-stage");
+      if(c.stage!==st){ c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.type = pipeline==="milestones" ? "Milestone" : "Routine log";
+  S.cards.unshift(c); audit("Created "+c.type.toLowerCase()+" in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+/* ---------- logs & milestones tables ---------- */
+function renderLogs(){
+  let rows=S.cards.filter(c=>c.pipeline==="routines" && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-logs").innerHTML = `
+    <div class="rowhead"><div><h2>Logs</h2><p class="sub" style="margin-bottom:0">Every routine log in the first year, in one table — thirty days of feeds, sleeps, play and care in the sample. Click a row to open it. A feed still in “Feed” past its date is a missed feeding until it is logged.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('routines','Feed')">+ New log</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Log")}<th>Caregiver</th><th>Stage</th>${th("degree","Degree")}<th>Tier</th>${th("value","Minutes")}${th("due","Date")}<th>Evidence</th><th>Checklist</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); const who=contactById(c.contactId); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division]||c.division)}</span></td>
+      <td>${who? esc(who.name):"—"}</td>
+      <td>${esc(c.stage)}${c.pipeline==="routines" && c.stage==="Feed" && c.due && c.due<todayStr()? ' <span class="bad">· missed feeding</span>':""}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${c.value||"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p.done}/${p.total}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">No logs match.</td></tr>`}
+    </table></div>`;
+}
+
+function addCheckup(){ const t=document.getElementById("ckTitle").value.trim(); const d=document.getElementById("ckDue").value; if(!t||!d) return;
+  S.checkups.push({id:uid("ck"), title:t, due:d, done:false, kind:"Checkup", createdAt:nowISO()});
+  audit("Checkup added: "+t+" (due "+d+")"); save(); renderAll(); }
+function deleteCheckup(id){ const x=S.checkups.find(v=>v.id===id); if(!x) return;
+  dlgConfirm("Delete this checkup?", `“${esc(x.title)}” will be removed from the checkup list.`, "Delete", ()=>{
+    S.checkups=S.checkups.filter(v=>v.id!==id); audit("Deleted checkup: "+x.title); save(); renderAll(); toast("Deleted");
+  }, true); }
+function toggleCheckup(id){ const x=S.checkups.find(v=>v.id===id); if(!x) return;
+  x.done=!x.done; audit(`Checkup ${x.done?"done":"reopened"}: ${x.title}`); save(); renderAll(); }
+
+function renderMilestones(){
+  let rows=S.cards.filter(c=>c.pipeline==="milestones" && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1,
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-milestones").innerHTML = `
+    <div class="rowhead"><div><h2>Milestones</h2><p class="sub" style="margin-bottom:0">The first year, claimed one milestone at a time: Expected → Observed → Recorded. A milestone is Canon only when observed and recorded with a date and a witness, decided at the Gate Queue.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('milestones','Expected')">+ New milestone</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Milestone")}<th>Witness</th><th>Stage</th>${th("degree","Degree")}<th>Tier</th><th>Observed</th>${th("due","Date")}<th>Evidence</th><th>Checklist</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division]||c.division)}</span></td>
+      <td>${c.witness? esc(c.witness):"—"}</td>
+      <td>${esc(c.stage)}${c.stage==="Observed"? ' <span class="warn">· not yet recorded</span>':""}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${c.observedDate?fmtD(c.observedDate):"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p.done}/${p.total}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">No milestones match.</td></tr>`}
+    </table></div>`;
+}
+
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderAll(); }
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.checkups.filter(x=>x.due===ds && !x.done).map(x=>`<div class="ev" onclick="switchView('checklists')" title="${esc(x.title)}">Checkup · ${esc(x.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from logs, milestones, checkups and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the logs and milestones it serves. Checklist items live inside each log or milestone.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Buy washing powder">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to log… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional items wait here for a recorded human decision. Approval promotes an item to
+    <strong>Canon</strong> — only with scope stated, evidence attached, its warrant checklist complete, the confirming stage reached (<strong>“Recorded”</strong> for milestones — observed and recorded with a date and a witness; <strong>“Care”</strong> for routine logs), and your name on the decision. Only Canon counts as a proved milestone of the first year.</p>
+    ${g.length? g.map(c=>{ const bp=bundleProgress(c); const miss=bundleMissing(c);
+      const needStage=confirmingStage(c);
+      return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(DIVISIONS[c.division])}</span>
+      <span class="hint">${esc(c.type)} · ${esc(PIPELINES[c.pipeline].label)} → ${esc(c.stage)}${c.value? " · "+c.value+" h":""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Checklist (${bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")}):</strong> ${bp.done}/${bp.total} complete${miss.length? ' — <span class="bad">incomplete: '+esc(miss.map(m=>m.list+" ("+m.missing.length+" left)").join("; "))+'</span>' : ' — <span class="ok">complete</span>'}<br>
+      <strong>Confirming stage:</strong> ${c.stage===needStage? '<span class="ok">'+esc(needStage)+' — reached</span>' : '<span class="bad">needs stage “'+esc(needStage)+'” — currently “'+esc(c.stage)+'”</span>'}<br>
+      ${c.pipeline==="milestones"? `<strong>Observed:</strong> ${c.observedDate? fmtD(c.observedDate) : '<span class="bad">no observed date recorded — required for Canon</span>'} · <strong>Witness:</strong> ${c.witness? esc(c.witness) : '<span class="bad">no witness recorded — required for Canon</span>'}<br>`:""}
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open item</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional items will appear here automatically.</p></div>`}`;
+}
+
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached");
+    if(c.pipeline==="milestones"){ if(!c.observedDate) problems.push("no observed date recorded");
+      if(!String(c.witness||"").trim()) problems.push("no witness recorded"); }
+    bundleMissing(c).forEach(m=> problems.push(m.list+" checklist incomplete ("+m.missing.length+" item"+(m.missing.length===1?"":"s")+" left)"));
+    if(c.stage!==confirmingStage(c)) problems.push("confirming stage not reached — needs stage “"+confirmingStage(c)+"” (currently “"+c.stage+"”)");
+    if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the item and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    bundleMissing(c).forEach(m=> missing.push(m.list+" checklist "+(CHECKLISTS[bundleKeys(c).find(k=>CHECKLISTS[k].label===m.list)].items.length - m.missing.length)+"/"+CHECKLISTS[bundleKeys(c).find(k=>CHECKLISTS[k].label===m.list)].items.length+" — next: "+m.missing[0]));
+    if(c.pipeline==="milestones"){ if(!c.observedDate) missing.push("no observed date recorded");
+      if(!String(c.witness||"").trim()) missing.push("no witness recorded"); }
+    if(c.pipeline==="routines" && c.stage==="Feed" && c.due && c.due<todayStr())
+      missing.push("Missed-Feeding Guard: feed due and not logged");
+    if(c.degree==="C" && !bundleComplete(c)){ refused.push({c, reason:"Canon without a complete checklist — demote or complete the checklist"}); c.gateReady=false; return; }
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Recorded" || c.stage==="Care"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  const checkupsDue=overdueCheckupHits(14);
+  audit(`Advance — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length} · checkups due or overdue ${checkupsDue.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <h4 style="color:var(--warn)">Checkups due or overdue (14-day window) · ${checkupsDue.length}</h4>${li(checkupsDue,x=>`<li><strong>${esc(x.title)}</strong> — due ${fmtD(x.due)} · ${checkupDaysLeft(x)<0? (-checkupDaysLeft(x))+" days overdue" : checkupDaysLeft(x)+" days left"}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- drawer: item editor ---------- */
+let drawerCardId=null;
+function checklistSection(c, key){
+  const cl=CHECKLISTS[key]; const p=listProgress(c,key);
+  const inBundle=bundleKeys(c).includes(key);
+  return `<h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">${esc(cl.label)} · ${p.done}/${p.total}${inBundle?' · Gates Canon':''}</h4>
+  ${cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("")}`;
+}
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const bp=bundleProgress(c);
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New log"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Observed date (milestones)</label><input id="f_observed" type="date" value="${esc(c.observedDate||"")}"></div>
+        <div class="field"><label>Witness (milestones — who saw it)</label><input id="f_witness" value="${esc(c.witness||"")}" placeholder="e.g. Maya Hart"></div>
+        <div class="field"><label>Area</label><select id="f_division">${Object.entries(DIVISIONS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Duration (minutes)</label><input id="f_value" type="number" min="0" step="1" value="${c.value||""}"></div>
+        <div class="field"><label>Caregiver</label><select id="f_contact"><option value="">— none —</option>${S.contacts.map(x=>`<option value="${x.id}" ${c.contactId===x.id?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></div>
+        <div class="field full"><label>Scope — what “done” means, and by when (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Vacuum the whole living room, including under the sofa"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — photo, note, confirmation…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional items wait in the Gate Queue.</p>
+      <p class="hint" style="margin:6px 0 0">Gating checklist (${bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")}): <strong>${bp.done}/${bp.total}</strong>${bundleComplete(c)?' — <span class="ok">complete</span>':' — incomplete'} · Confirming stage: <strong>“${confirmingStage(c)}”</strong>${c.stage===confirmingStage(c)?' — <span class="ok">reached</span>':' — not reached'}</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the item can be decided again.</span></div>`:""}
+      ${checklistSection(c, bundleKeys(c)[0])}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_pipeline").addEventListener("change", e=>{
+    document.getElementById("f_stage").innerHTML = PIPELINES[e.target.value].stages.map(s=>`<option>${esc(s)}</option>`).join(""); });
+}
+
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  c.title=g("f_title").value.trim(); c.type=g("f_type").value; c.division=g("f_division").value;
+  c.pipeline=g("f_pipeline").value; c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value; c.value=Math.max(0, Number(g("f_value").value)||0);
+  c.contactId=g("f_contact").value;
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  c.observedDate=g("f_observed").value; c.witness=g("f_witness").value.trim();
+  const nd=g("f_degree").value;
+  if(nd!==c.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, the "+bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")+" checklist complete, the confirming stage (“"+confirmingStage(c)+"”) reached, and a recorded human decision — and for a milestone, an observed date and a named witness. This item stays at <strong>"+DEGREES[c.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { const f=c.degree; c.degree=nd; touch(c,`Degree ${f} → ${nd}`); audit(`Degree: “${c.title}” ${f} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this item?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted item: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people ---------- */
+function renderContacts(){
+  const rows=S.contacts.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Caregivers and the pediatrician — linked to their logs and milestones.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th>Items</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.contactId===x.id).length; return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td class="hint">${esc(x.tags)}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToLogs('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editContact(id){
+  const x=id? contactById(id) : blankContact(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="ct_kind">${CONTACT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="ct_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveContact('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveContact(id, isNew){
+  const x=isNew? blankContact() : contactById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("ct_name").trim(); x.kind=g("ct_kind"); x.lastTouch=g("ct_touch"); x.email=g("ct_email").trim();
+  x.phone=g("ct_phone").trim(); x.tags=g("ct_tags"); x.notes=g("ct_notes");
+  if(isNew) S.contacts.unshift(x);
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToLogs(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("logs"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed. Linked logs and milestones keep their history but lose the link.`, "Delete", ()=>{
+    S.contacts=S.contacts.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.contactId===id) c.contactId=""; });
+    audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const logs=S.cards.filter(c=>c.pipeline==="routines");
+  const miles=S.cards.filter(c=>c.pipeline==="milestones");
+  const recorded=miles.filter(c=>c.stage==="Recorded");
+  const feeds7=logs.filter(c=>c.due && c.due>=plusDays(-7) && c.due<=todayStr()).length;
+  const missed=missedFeedingHits().length;
+  const checkupsDue=overdueCheckupHits(14).length;
+  const due14=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(14) && c.degree!=="R").length;
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The first year counted the way the method counts: feeding, sleep and growth from the logs themselves — realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Milestones at Canon</div><div class="d ok">proved milestones</div></div>
+      <div class="tile"><div class="v">${recorded.length}/${miles.length}</div><div class="k">Milestones recorded</div><div class="d">${miles.filter(c=>c.stage==="Observed").length} observed, not yet recorded</div></div>
+      <div class="tile"><div class="v">${feeds7}</div><div class="k">Logs in the last 7 days</div><div class="d ${missed?"bad":"hint"}">${missed} missed feeding${missed===1?"":"s"}</div></div>
+      <div class="tile"><div class="v">${checkupsDue}</div><div class="k">Checkups due / overdue</div><div class="d ${checkupsDue?"warn":"hint"}">14-day window</div></div>
+      <div class="tile"><div class="v">${logs.length}</div><div class="k">Routine logs</div><div class="d hint">covering 30 days in the sample</div></div>
+      <div class="tile"><div class="v">${due14}</div><div class="k">Due in 14 days</div><div class="d hint">logs and milestones</div></div>
+    </div>
+    <div class="panel"><h3>Logs and milestones by stage</h3>
+    ${Object.entries(PIPELINES).map(([k,p])=>`<h4>${esc(p.label)}</h4><div style="overflow-x:auto"><table>
+      <tr>${p.stages.map(s=>`<th>${esc(s)}</th>`).join("")}</tr>
+      <tr>${p.stages.map(st=>{ const n=S.cards.filter(c=>c.pipeline===k && c.stage===st && c.degree!=="R").length; return `<td>${n? `<strong>${n}</strong>`:"·"}</td>`; }).join("")}</tr>
+    </table></div>`).join("")}
+    <p class="hint">First-year targets from the method: every milestone Canon-gated only after observation with a date and a witness · no feeding due and unlogged · every checkup booked before its due date · every unknown named with an owner. Track them here as your counts grow.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Feeding, sleep, growth</h3>
+        <p class="hint">Feeds logged in the last 7 days: <strong>${feeds7}</strong> · missed feedings: <strong class="${missed?"bad":"ok"}">${missed}</strong></p>
+        ${["Feed","Sleep","Play","Care"].map(st=>{ const n=logs.filter(c=>c.stage===st && c.degree!=="R").length;
+          const mins=logs.filter(c=>c.stage===st).reduce((a,c)=>a+(Number(c.value)||0),0);
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px;font-weight:600">${st}</span>
+          <div class="bar" style="flex:1"><i style="width:${logs.length? Math.round(100*n/logs.length):0}%"></i></div><span class="hint">${n} logs · ${mins} min</span></div>`; }).join("")}
+        <p class="hint">Growth: use the Growth percentile sketch in Calculators with the latest weigh-in. The sample weigh-in is 7.0 kg at 4 months — the 50th percentile. A sketch for tracking, not a medical assessment; your pediatrician's charts govern.</p>
+        <p class="hint">Checkups: ${S.checkups.filter(x=>x.done).length} done · ${checkupsDue} due or overdue inside the 14-day window.</p>
+        <p class="hint">${missed? `<span class="bad">${missed} missed feeding(s) — log them, even late, so the pattern stays honest.</span>` : `<span class="ok">No missed feedings.</span>`}</p>
+      </div>
+      <div class="panel"><h3>Completion &amp; degree distribution</h3>
+        <p class="hint">${S.cards.filter(c=>c.degree!=="R").length} items · ${S.checkups.length} checkups · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints</p>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>Milestone progress</h4>
+        ${miles.map(c=>{ const p=bundleProgress(c); return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:1">${esc(c.title)} · ${esc(c.stage)}${c.witness? " · witness "+esc(c.witness):""}</span><div class="bar" style="flex:0 0 120px"><i style="width:${p.pct}%"></i></div><span class="hint">${p.done}/${p.total}${c.degree==="C"?' · <span class="ok">Canon</span>':''}</span></div>`; }).join("") || `<p class="empty">No milestones.</p>`}
+      </div>
+    </div>`;
+}
+
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const missed=missedFeedingHits(), over=overdueCheckupHits(14);
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The first year's standard procedures as warrant checklists — tick them in each log or milestone's editor; Advance verifies the gating checklist. The Guards run here and on the Dashboard.</p>
+    ${missed.length? `<div class="guard"><h3>Missed-Feeding Guard — ${missed.length} feeding${missed.length===1?"":"s"} due and not logged</h3>
+      ${missed.map(c=>{ const days=Math.round((new Date(todayStr()+"T12:00:00")-new Date(c.due+"T12:00:00"))/86400000);
+        const who=contactById(c.contactId);
+        return `<div style="margin-bottom:10px"><strong>${esc(c.title)}</strong>${who? " · "+esc(who.name):""} — due ${fmtD(c.due)} (${days} day${days===1?"":"s"} overdue), <strong>still in Feed — not logged</strong>.<br>
+        <span class="hint">Next step: log the feed now, even late, with its time and amount — a late log keeps the pattern honest; a missing log invents one.</span><br>
+        <button class="btn small" style="margin-top:6px" onclick="openDrawer('${c.id}')">Open log</button></div>`; }).join("")}
+      <p class="hint" style="margin:4px 0 0">A feeding due and not logged is a gap in the day. Log it before the next feed, or the day's pattern is guesswork.</p></div>`
+    : `<div class="panel"><p><strong class="ok">Missed-Feeding Guard: clear.</strong> <span class="hint">No feeding is due and unlogged.</span></p></div>`}
+    ${over.length? `<div class="guard"><h3>Overdue-Checkup Guard — ${over.length} checkup${over.length===1?"":"s"} due within 14 days or past due</h3>
+      ${over.map(x=>{ const d=checkupDaysLeft(x);
+        return `<div>${esc(x.title)} — due ${fmtD(x.due)} · ${d<0? `<strong>${-d} day${-d===1?"":"s"} overdue</strong>` : d===0? "<strong>due today</strong>" : `${d} day${d===1?"":"s"} left`}</div>`; }).join("")}
+      <p class="hint" style="margin:4px 0 0">The Deadline-Window Guard: 14 days' warning, then overdue. Book the appointment today.</p></div>`
+    : `<div class="panel"><p><strong class="ok">Overdue-Checkup Guard: clear.</strong> <span class="hint">No checkup is due within 14 days or past due.</span></p></div>`}
+    <div class="panel"><h3>Checkups</h3><p class="psub">The checkup list. Tick a checkup done when it happens; Advance reports every checkup due or overdue inside the 14-day window.</p>
+      ${S.checkups.map(x=>{ const d=checkupDaysLeft(x);
+        return `<div class="checkitem"><input type="checkbox" ${x.done?"checked":""} onchange="toggleCheckup('${x.id}')">
+        <span class="ct" style="flex:1"><strong>${esc(x.title)}</strong><br><span class="hint">${x.done? "done" : d<0? `<span class="bad">${-d} day${-d===1?"":"s"} overdue</span>` : `due ${fmtD(x.due)} · ${d} day${d===1?"":"s"} left`}</span></span>
+        <button class="btn small ghost" onclick="deleteCheckup('${x.id}')">✕</button></div>`; }).join("") || `<p class="empty">No checkups yet.</p>`}
+      <h4>Add a checkup</h4>
+      <div class="evrow"><input id="ckTitle" placeholder="Checkup — e.g. 9-month checkup">
+      <input id="ckDue" type="date" style="flex:0 0 160px">
+      <button class="btn primary" onclick="addCheckup()">Add checkup</button></div></div>
+    <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists · ${Object.values(CHECKLISTS).reduce((a,v)=>a+v.items.length,0)} items</h3>
+      ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items${k==="milestone"?" · Gates Canon":""}</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+    </div>`;
+}
+
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function parseHM(v){ const m=String(v||"").match(/^(\d{1,2}):(\d{2})$/); if(!m) return null; return Number(m[1])*60+Number(m[2]); }
+function fmtHM(mins){ mins=((mins%1440)+1440)%1440; return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0"); }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">The four numbers a new parent runs on: when the next feed is due, how much sleep the day held, where growth sits against the reference, and how old the baby was when a milestone happened.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Feeding interval</h3><p class="psub">Last feed time + interval = next feed time. Reference: last feed 06:00, interval 3 h, now 08:00 → next feed 09:00, 2 hours since the last feed.</p><div class="kv">
+        <div class="field"><label>Last feed time</label><input type="time" id="fdLast" value="06:00"></div>
+        <div class="field"><label>Interval (hours)</label><input type="number" id="fdInterval" step="0.5" value="3"></div>
+        <div class="field"><label>Time now</label><input type="time" id="fdNow" value="08:00"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcFeed()">Compute next feed</button><div id="fdOut"></div>
+        <p class="hint">If the next feed has already passed, the feed is due — log it before the next one, or the Missed-Feeding Guard will say so.</p></div>
+      <div class="panel"><h3>Sleep total</h3><p class="psub">Night sleep + naps, in hours. Reference: night 9.5 + naps 1.5 + 1 + 0.5 = 12.5 hours total.</p><div class="kv">
+        <div class="field"><label>Night sleep (hours)</label><input type="number" id="slNight" step="0.5" value="9.5"></div>
+        <div class="field"><label>Nap 1 (hours)</label><input type="number" id="slNap1" step="0.25" value="1.5"></div>
+        <div class="field"><label>Nap 2 (hours)</label><input type="number" id="slNap2" step="0.25" value="1"></div>
+        <div class="field"><label>Nap 3 (hours)</label><input type="number" id="slNap3" step="0.25" value="0.5"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcSleep()">Compute sleep total</button><div id="slOut"></div>
+        <p class="hint">Total sleep is the day's rest, not a target — the pattern across a week matters more than any single day.</p></div>
+      <div class="panel"><h3>Growth percentile sketch</h3><p class="psub">Weight against the built-in reference medians for the baby's age (SD 0.8 kg). Reference: 4 months, 7.0 kg → median 7.0 kg, z = 0 → 50th percentile.</p><div class="kv">
+        <div class="field"><label>Age (months)</label><input type="number" id="grAge" step="0.5" value="4"></div>
+        <div class="field"><label>Weight (kg)</label><input type="number" id="grWeight" step="0.1" value="7"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcGrowth()">Compute percentile</button><div id="grOut"></div>
+        <p class="hint">A sketch for tracking, not a medical assessment. Your pediatrician's growth charts govern — bring this number to the checkup, don't decide by it.</p></div>
+      <div class="panel"><h3>Milestone age</h3><p class="psub">Age at an observed date, from the date of birth. Reference: born 2026-06-01, observed 2026-09-01 → 92 days, 13 weeks 1 day, 3.0 months.</p><div class="kv">
+        <div class="field"><label>Date of birth</label><input type="date" id="agDob" value="${esc(S.settings.babyDob||"")}"></div>
+        <div class="field"><label>Observed date</label><input type="date" id="agObs" value="2026-09-01"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcAge()">Compute age</button><div id="agOut"></div>
+        <p class="hint">The age a milestone happened at is part of its record — the gate wants the date and the witness, and this is the arithmetic between them.</p></div>
+    </div>`;
+}
+function calcFeed(){
+  const last=parseHM(document.getElementById("fdLast").value), now=parseHM(document.getElementById("fdNow").value);
+  const interval=num("fdInterval");
+  if(last==null || now==null){ document.getElementById("fdOut").innerHTML=`<div class="calc-out">Enter a last feed time and the time now (HH:MM).</div>`; return; }
+  const next=last+interval*60;
+  let since=(now-last)/60; if(since<0) since+=24;
+  const sinceTxt=(Math.round(since*10)/10)+" hours since the last feed";
+  document.getElementById("fdOut").innerHTML=`<div class="calc-out"><div class="big">Next feed ${fmtHM(next)}</div>
+  <div>${sinceTxt} · interval ${interval} hours</div>
+  <div class="hint">${next<=now? "That feed is due now — log it." : "Not due yet."}</div></div>`;
+}
+function calcSleep(){
+  const total=num("slNight")+num("slNap1")+num("slNap2")+num("slNap3");
+  document.getElementById("slOut").innerHTML=`<div class="calc-out"><div class="big">${total} hours total</div>
+  <div>Night ${num("slNight")} h + naps ${num("slNap1")} + ${num("slNap2")} + ${num("slNap3")} h</div>
+  <div class="hint">${total<10? "A short day — watch the pattern across the week." : total>16? "A long day of sleep — note it in the log." : "Within the usual range for the first year."}</div></div>`;
+}
+function calcGrowth(){
+  const age=num("grAge"), weight=num("grWeight");
+  const r=growthPercentile(age, weight);
+  document.getElementById("grOut").innerHTML=`<div class="calc-out"><div class="big">${r.pct}th percentile</div>
+  <div>Age ${age} months · weight ${weight} kg · reference median ${r.median} kg · z-score ${r.z}</div>
+  <div class="hint">A sketch for tracking, not a medical assessment. Your pediatrician's growth charts govern.</div></div>`;
+}
+function calcAge(){
+  const dob=document.getElementById("agDob").value, obs=document.getElementById("agObs").value;
+  if(!dob || !obs){ document.getElementById("agOut").innerHTML=`<div class="calc-out">Enter both dates.</div>`; return; }
+  const a=milestoneAge(dob, obs);
+  document.getElementById("agOut").innerHTML=`<div class="calc-out"><div class="big">${a.days} days · ${a.weeks} weeks ${a.rem} day${a.rem===1?"":"s"} · ${a.months.toFixed(1)} months</div>
+  <div>Born ${fmtD(dob)} · observed ${fmtD(obs)}</div></div>`;
+}
+
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Is the rash eczema or heat rash?"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole first year", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, contacts:S.contacts, checkups:S.checkups, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole first year — “the year as submitted”, “before the 4-month checkup”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} items · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · items ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current first-year record. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.contacts=d.contacts||[]; S.checkups=d.checkups||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Family name</label><input id="setInst" value="${esc(S.settings.institution)}"></div>
+        <div class="field"><label>Baby's name</label><input id="setBaby" value="${esc(S.settings.babyName||"")}"></div>
+        <div class="field"><label>Date of birth</label><input id="setDob" type="date" value="${esc(S.settings.babyDob||"")}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire first year as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties logs, milestones, checkups, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the baby's record to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.institution=document.getElementById("setInst").value.trim();
+  S.settings.babyName=document.getElementById("setBaby").value.trim();
+  S.settings.babyDob=document.getElementById("setDob").value; save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-baby-os-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported Baby OS backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current first-year record.", "Import", ()=>{
+      S=s; S.contacts=S.contacts||[]; S.checkups=S.checkups||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[];       S.settings=Object.assign({agent:"",institution:"",babyName:"",babyDob:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported Baby OS backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Baby OS backup", "That file is not a Keystone Baby OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All logs, milestones, checkups, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.contacts=[]; S.checkups=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Baby record cleared — fresh start."}]; save(); renderAll(); toast("Fresh baby record");
+}, true); }
+function emptyState(){ return { version:1, cards:[], contacts:[], checkups:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Baby record erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", institution:"", babyName:"", babyDob:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every log, milestone, checkup, person, task, unknown, checkpoint and your profile will be permanently removed. The baby's record returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every log and milestone is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Counts as a proved milestone?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea, a plan, an unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The Confirmation-Stage Gate</h4><p>A milestone becomes Canon only when it sits in the <strong>“Recorded”</strong> stage — observed and recorded with a date and a witness — plus scope stated, evidence attached, the Milestone checklist complete, and a named human deciding at the Gate Queue. The editor cannot grant Canon.</p>
+    <h4>The Guards</h4><p>The <strong>Missed-Feeding Guard</strong> flags any feeding due and not logged — a log still in “Feed” past its date. The <strong>Overdue-Checkup Guard</strong> flags any checkup due within 14 days or already past due, showing days remaining (negative when expired). Both show on the Dashboard and in Checklists &amp; Guard, with the exact items named.</p>
+    <h4>Checkups</h4><p>Checkups are a named list with due dates, managed in Checklists &amp; Guard and shown on the Calendar. Tick one done when it happens; the Guard watches the rest.</p>
+    <h4>The first-year loop</h4><p>Log the day as it happens (Feed → Sleep → Play → Care) → Notice a milestone → Record it with its date and witness (Expected → Observed → Recorded) → Gate (a recorded decision) → Canon. <strong>Advance</strong> runs Verify across the whole first year at once and reports gate-ready / blocked / held / refused, plus checkups due.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a milestone counts when it was observed and recorded, not when it was guessed).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add logs and milestones, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, logs and people.</p></div>`;
+}
+
+/* ---------- in-app dialogs (native alert/confirm/prompt are never used) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">B</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Baby OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free baby canvas for a new parent tracking a baby's first year. Every feed, sleep, play and care log — and every milestone — organized as claims with evidence and a trust degree, so nothing counts as a milestone until it was observed, recorded with a date and a witness.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>A first year that proves itself</strong><br><span class="hint">Two pipelines — Routines for the day, Milestones for the year — with a gate only Canon may pass.</span></div>
+      <div><strong>Guards that watch the day</strong><br><span class="hint">The Missed-Feeding Guard flags any feeding due and not logged; the Overdue-Checkup Guard watches every checkup inside 14 days.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample baby</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole first year is one keystroke away.</p>`);
+}
+
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample baby loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample baby loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank baby record — add your first log from the Board"); }
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Logs", run:()=>switchView("logs")}, {label:"Go to Milestones", run:()=>switchView("milestones")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("contacts")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"Advance — run verification", run:()=>advanceFiles()},
+    {label:"+ New log", run:()=>addCard("routines","Feed")},
+    {label:"+ New milestone", run:()=>addCard("milestones","Expected")},
+    {label:"+ New person", run:()=>{ switchView("contacts"); editContact(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:(c.pipeline==="milestones"?"Milestone":"Log")+" · "+c.stage, run:()=>openDrawer(c.id)}));
+  const people=S.contacts.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("contacts"); editContact(x.id); }}));
+  const checkups=S.checkups.filter(x=>!q || x.title.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.title, kind:"Checkup · due "+x.due, run:()=>{ switchView("checklists"); }}));
+  palItems=[...acts, ...cards, ...people, ...checkups].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, logs:renderLogs, milestones:renderMilestones, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, contacts:renderContacts, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","logs","milestones","contacts"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

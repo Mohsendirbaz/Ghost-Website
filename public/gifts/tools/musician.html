@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Musician OS — The Musician's Work Canvas</title>
+<!--
+  KEYSTONE MUSICIAN OS · v1
+  The free work canvas for working musicians.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every song and gig is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or binding commitments. A song is Canon only when Mixed with mix/master
+  evidence; a gig is Canon only when Played with payment evidence. Free to use, copy and give away.
+  Companion manual: Keystone-Musician-OS-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:var(--hover)}
+tbody tr{cursor:pointer}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.chip.deg-H{background:var(--info-bg);color:var(--info)}
+.chip.deg-P{background:var(--warn-bg);color:var(--warn)}
+.chip.deg-C{background:var(--ok-bg);color:var(--ok)}
+.chip.deg-R{background:var(--bad-bg);color:var(--bad)}
+.chip.tier-High{background:var(--bad-bg);color:var(--bad)}
+.chip.tier-Medium{background:var(--warn-bg);color:var(--warn)}
+.chip.tier-Low{background:var(--chip);color:var(--ink2)}
+.banner{border-radius:var(--radius);padding:13px 16px;margin-bottom:15px;font-size:14px;border:1px solid}
+.banner.bad{background:var(--bad-bg);border-color:rgba(215,0,21,.25);color:var(--ink)}
+.banner.warn{background:var(--warn-bg);border-color:rgba(178,94,9,.25);color:var(--ink)}
+.banner b{font-weight:750}
+.board{display:flex;gap:13px;overflow-x:auto;padding-bottom:10px}
+.col{flex:0 0 268px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:11px}
+.col h3{margin:2px 4px 3px;font-size:14px}
+.col .tot{font-size:12px;color:var(--mut);margin:0 4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 12px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--line2)}
+.card .t{font-weight:650;font-size:14px;line-height:1.3}
+.card .m{font-size:12.5px;color:var(--mut);margin-top:4px}
+.card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:90px 16px 16px}
+.modal.open{display:flex}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);max-width:560px;width:100%;padding:22px 24px}
+.modalbox h3{margin:0 0 8px;font-size:19px}
+.modalbox p{color:var(--ink2);margin:0 0 10px}
+.modalbox .acts{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,96vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:90;transform:translateX(102%);transition:transform .2s ease;overflow-y:auto;padding:22px 24px 40px}
+.drawer.open{transform:none}
+.drawer label{display:block;font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+.drawer input[type=text],.drawer input[type=date],.drawer input[type=number],.drawer select,.drawer textarea{width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;outline:none}
+.drawer textarea{min-height:74px;resize:vertical}
+.drawer .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkline{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.checkline input{margin-top:3px}
+.checkline.done{color:var(--mut);text-decoration:line-through}
+.palette{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;z-index:110;padding:110px 16px 16px;justify-content:center;align-items:flex-start}
+.palette.open{display:flex}
+.about-ov{position:fixed;inset:0;z-index:120;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.palbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);width:min(620px,94vw);overflow:hidden}
+.palbox input{width:100%;border:none;background:var(--panel);padding:15px 18px;font-size:16px;outline:none;border-bottom:1px solid var(--line)}
+.palres{max-height:340px;overflow-y:auto;padding:6px}
+.palres button{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 12px;border-radius:9px;font-size:14px}
+.palres button.sel{background:var(--active);font-weight:650}
+.palres button .cat{float:right;color:var(--mut);font-size:12px}
+.kbd{font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel);color:var(--mut)}
+.muted{color:var(--mut)}
+.small{font-size:12.5px}
+.mt{margin-top:14px}
+.warnbox{background:var(--warn-bg);border:1px solid rgba(178,94,9,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.badbox{background:var(--bad-bg);border:1px solid rgba(215,0,21,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.okbox{background:var(--ok-bg);border:1px solid rgba(36,138,61,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.calcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
+.calc input{width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;margin:3px 0 8px}
+.calc label{font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.calc .out{font-size:16px;font-weight:700;margin-top:6px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.calcell{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:86px;padding:7px 8px;font-size:12.5px}
+.calcell .dnum{font-weight:700}
+.calcell.today{border-color:var(--ink)}
+.calcell .ev{margin-top:3px;font-size:12px;line-height:1.25}
+footer.foot{color:var(--mut);font-size:12.5px;padding:30px 4px 10px}
+a{color:var(--info)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Musician OS</div><div class="tag">The musician's work canvas</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">Search</span><input id="globalSearch" type="text" placeholder="Search songs, gigs, people…" autocomplete="off"><kbd>Cmd-K</kbd></div>
+  <div class="topacts">
+    <span class="saved" id="saveState"><span class="dot"></span>Saved</span>
+    <div class="seg" role="group" aria-label="Theme"><button id="themeSilver" onclick="setTheme('silver')">Silver</button><button id="themeBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn small" onclick="runAdvance()">Advance</button>
+    <button class="btn primary small" onclick="addCard()">+ New song</button>
+  </div>
+</header>
+<div id="saveWarn" style="display:none;background:var(--bad-bg);color:var(--ink);padding:8px 18px;font-size:13px;text-align:center">Could not save to this browser — export a backup from Settings &amp; Data.</div>
+<div class="layout">
+<nav class="side" id="sideNav"></nav>
+<main id="main">
+  <section class="view" id="view-dashboard"></section>
+  <section class="view" id="view-board"></section>
+  <section class="view" id="view-songs"></section>
+  <section class="view" id="view-gigs"></section>
+  <section class="view" id="view-calendar"></section>
+  <section class="view" id="view-tasks"></section>
+  <section class="view" id="view-gates"></section>
+  <section class="view" id="view-people"></section>
+  <section class="view" id="view-reports"></section>
+  <section class="view" id="view-checklists"></section>
+  <section class="view" id="view-calculators"></section>
+  <section class="view" id="view-audit"></section>
+  <section class="view" id="view-versions"></section>
+  <section class="view" id="view-settings"></section>
+  <section class="view" id="view-help"></section>
+</main>
+</div>
+<div class="drawer" id="drawer"></div>
+<div class="modal" id="modal"><div class="modalbox" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="palbox"><input id="paletteInput" type="text" placeholder="Type a command or search…" autocomplete="off"><div class="palres" id="paletteRes"></div></div></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= Keystone Musician OS — state, seed, helpers ================= */
+const KEY = "keystoneMusician.v1";
+const DEGREE_LABEL = { H: "Hypothesis", P: "Provisional", C: "Canon", R: "Retracted" };
+const SONG_STAGES = ["Idea", "Demo", "Recorded", "Mixed", "Released"];
+const GIG_STAGES = ["Booked", "Played", "Paid"];
+const CHECKLISTS = {
+  recording: ["Song charted (chords, structure, key)", "Click track / tempo set", "Scratch track recorded", "Takes comped to one performance", "Tuning checked on every take", "Room noise checked", "Stems labelled by instrument", "Backup made before leaving the session"],
+  mixing: ["Levels balanced across the mix", "EQ cleaned (mud and harshness removed)", "Vocals sit in the mix, not on top of it", "Mix checked on headphones", "Mix checked on a phone speaker", "Mix checked in the car", "Master file attached as evidence"],
+  gigprep: ["Setlist finalised and shared with the band", "Charts printed or on tablet", "Gear packed and tested", "Spares packed (strings, batteries, cables)", "Venue confirmed (load-in, soundcheck time)", "Travel planned", "Merch packed", "Payment terms confirmed in writing"],
+  release: ["Master file final", "Artwork ready", "Metadata complete (writers, ISRC)", "Distributor upload done", "Release date set", "Announcement drafted", "Streaming links checked after release"]
+};
+const CHECKLIST_LABEL = { recording: "Recording", mixing: "Mixing", gigprep: "Gig prep", release: "Release" };
+/* Per-kind gate evidence rulebook: Canon needs the required stage plus evidence
+   matching the aliases, plus scope, a complete warrant checklist and a human name. */
+const GATE_RULES = {
+  song: { requiredStage: "Mixed", evidenceAliases: ["mix", "master"], checklist: "mixing", label: "song" },
+  gig: { requiredStage: "Played", evidenceAliases: ["payment", "receipt", "paid"], checklist: "gigprep", label: "gig" }
+};
+const UNPAID_WINDOW_DAYS = 7;   /* Deadline-Window Guard: payment due inside window or past */
+const MIX_WINDOW_DAYS = 14;     /* Unfinished-Mix Guard: Recorded longer than this with no mix started */
+let state = null;
+let currentView = "dashboard";
+let drawerId = null;
+let armed = null;
+let palList = [], palSel = 0;
+
+function uid() { return "id" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function dISO(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function fmtDate(s) { if (!s) return "—"; const d = new Date(s + "T12:00:00"); return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function normTitle(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+function daysBetween(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000); }
+function listProgress(item, key) { const list = CHECKLISTS[key] || []; const arr = (item.checks && item.checks[key]) || []; let done = 0; list.forEach((_, i) => { if (arr[i]) done++; }); return { done: done, total: list.length }; }
+function isBlankItem(it) { return !String(it.title || "").trim() && !String(it.scope || "").trim() && !String(it.notes || "").trim() && !(it.evidence || []).length; }
+function blankChecks(it) { const c = it.checks || {}; return Object.keys(c).every(k => (c[k] || []).every(v => !v)); }
+function evMatches(ev, aliases) { const n = String(ev || "").toLowerCase(); return aliases.some(a => n.includes(a)); }
+function gateMissing(item) {
+  const m = [];
+  const rule = GATE_RULES[item.kind];
+  if (!rule) return m;
+  if (item.stage !== rule.requiredStage) m.push("must be in stage " + rule.requiredStage + " (now " + item.stage + ")");
+  if (!String(item.scope || "").trim()) m.push("scope not stated");
+  if (!(item.evidence || []).length) m.push("no evidence attached");
+  else if (!(item.evidence || []).some(e => evMatches(e, rule.evidenceAliases))) m.push("no " + (item.kind === "song" ? "mix/master" : "payment") + " evidence attached");
+  const p = listProgress(item, item.checklist || rule.checklist);
+  if (p.done < p.total) m.push(CHECKLIST_LABEL[item.checklist || rule.checklist] + " checklist incomplete (" + p.done + "/" + p.total + ")");
+  return m;
+}
+/* Deadline-Window Guard: Played gig whose paymentDue is inside the window or past. */
+function unpaidGigs() {
+  const t = todayISO();
+  return state.items.filter(i => i.kind === "gig" && i.stage === "Played" && i.paymentDue && daysBetween(t, i.paymentDue) <= UNPAID_WINDOW_DAYS);
+}
+/* Unfinished-Mix Guard: Recorded song, no mix evidence, recorded longer than the window ago. */
+function unfinishedMixes() {
+  const t = todayISO();
+  return state.items.filter(i => i.kind === "song" && i.stage === "Recorded" && i.recordedDate && daysBetween(i.recordedDate, t) > MIX_WINDOW_DAYS && !(i.evidence || []).some(e => evMatches(e, ["mix", "master"])));
+}
+function guardItems() { return unpaidGigs().map(g => ({ type: "unpaid", item: g })).concat(unfinishedMixes().map(s => ({ type: "mix", item: s }))); }
+
+function seedState() {
+  const p = (name, kind, org, email, notes) => ({ id: uid(), name: name, kind: kind, org: org, email: email, notes: notes, lastTouch: "" });
+  const people = [
+    p("Maya Okafor", "Bandmate — drums", "", "maya@example.com", "Drums. Prefers in-ear mix, no wedge."),
+    p("Jonas Lindqvist", "Bandmate — bass", "", "jonas@example.com", "Bass. Brings the spare DI."),
+    p("Priya Raman", "Bandmate — keys", "", "priya@example.com", "Keys and backing vocals."),
+    p("The Copper Room", "Venue", "14 Copper Lane", "bookings@copperroom.example", "Capacity 180. Load-in from the side door, 5 PM."),
+    p("Harbourside Hall", "Venue", "2 Quay Street", "events@harbourside.example", "Capacity 400. House PA, soundcheck 4 PM.")
+  ];
+  const copper = people[3].id, harbour = people[4].id;
+  const chk = (key, done) => { const o = {}; o[key] = CHECKLISTS[key].map((_, i) => i < done); return o; };
+  const song = (title, stage, o) => Object.assign({ id: uid(), kind: "song", title: title, stage: stage, degree: "P", tier: "Medium", due: dISO(14), value: 0, fee: 0, scope: "", origin: "Writer's room", evidence: [], checks: {}, checklist: "recording", personId: "", albumId: "", notes: "", gateDecision: "", gateNote: "", recordedDate: "", paymentDue: "", setlistOrder: 0 }, o);
+  const gig = (title, stage, o) => Object.assign({ id: uid(), kind: "gig", title: title, stage: stage, degree: "P", tier: "Medium", due: dISO(10), value: 0, fee: 0, scope: "", origin: "Venue booking", evidence: [], checks: {}, checklist: "gigprep", personId: "", albumId: "", notes: "", gateDecision: "", gateNote: "", recordedDate: "", paymentDue: "", setlistOrder: 0 }, o);
+  const album = { id: uid(), title: "Static Bloom", status: "In progress", releaseDate: dISO(60), notes: "Five-song EP. Title track is the single." };
+  const songs = [
+    song("Static Bloom", "Released", { degree: "C", tier: "High", due: dISO(-30), value: 1200, scope: "Title track of the Static Bloom EP; single release, all streaming platforms.", evidence: ["Final mix — Static Bloom.wav", "Master — Static Bloom master.wav", "Distributor receipt"], checks: chk("mixing", 7), checklist: "mixing", recordedDate: dISO(-70), gateDecision: "Approved", gateNote: "Approved by Mohsen" }),
+    song("Harbour Lights", "Mixed", { tier: "High", due: dISO(7), value: 0, scope: "Second single; mix approved by the band, master pending.", evidence: ["Mix v3 — Harbour Lights.wav"], checks: chk("mixing", 7), checklist: "mixing", recordedDate: dISO(-40) }),
+    song("Paper Lanterns", "Recorded", { due: dISO(21), scope: "Ballad for the EP; recorded, mix not yet started.", evidence: ["Scratch vocal take"], checks: chk("recording", 8), checklist: "recording", recordedDate: dISO(-21) }),
+    song("Night Bus Home", "Recorded", { due: dISO(28), scope: "Up-tempo closer; recorded last week.", evidence: ["Comped takes — Night Bus Home"], checks: chk("recording", 6), checklist: "recording", recordedDate: dISO(-6) }),
+    song("Copper Kettle", "Demo", { due: dISO(10), scope: "New groove idea from the Copper Room soundcheck.", evidence: ["Phone demo — Copper Kettle.m4a"], checks: chk("recording", 3), checklist: "recording" }),
+    song("Low Tide", "Demo", { due: dISO(17), scope: "Slow waltz; demo recorded at home.", evidence: ["Home demo — Low Tide.m4a"], checks: chk("recording", 2), checklist: "recording" }),
+    song("Glasshouse", "Idea", { due: dISO(35), scope: "Chorus hook only; no verse yet.", evidence: [], checks: {}, checklist: "recording" }),
+    song("Winter Oranges", "Idea", { due: dISO(42), scope: "Title and a chord loop; needs a lyric.", evidence: [], checks: {}, checklist: "recording" })
+  ];
+  const gigs = [
+    gig("The Copper Room — Friday set", "Played", { tier: "High", due: dISO(-3), value: 600, fee: 600, scope: "Two 45-minute sets, originals plus two covers, 9 PM.", evidence: ["Setlist — Copper Room Friday"], checks: chk("gigprep", 8), checklist: "gigprep", personId: copper, paymentDue: dISO(-3), notes: "Fee $600 agreed in writing. Not yet received." }),
+    gig("Harbourside Hall — album launch", "Booked", { tier: "High", due: dISO(12), value: 1200, fee: 1200, scope: "EP launch show, full band, 90 minutes.", evidence: ["Booking confirmation — Harbourside Hall"], checks: chk("gigprep", 5), checklist: "gigprep", personId: harbour, paymentDue: dISO(19) }),
+    gig("The Copper Room — acoustic night", "Booked", { due: dISO(4), value: 350, fee: 350, scope: "Solo acoustic, 60 minutes, opening slot.", evidence: [], checks: chk("gigprep", 3), checklist: "gigprep", personId: copper, paymentDue: dISO(11) }),
+    gig("Street Festival — main stage", "Paid", { degree: "C", tier: "High", due: dISO(-14), value: 900, fee: 900, scope: "Festival main stage, 60 minutes, full band.", evidence: ["Payment receipt — Street Festival $900", "Signed performance agreement"], checks: chk("gigprep", 8), checklist: "gigprep", paymentDue: dISO(-14), gateDecision: "Approved", gateNote: "Approved by Mohsen" })
+  ];
+  songs.forEach((s, i) => { if (i < 5) s.albumId = album.id; });
+  return {
+    items: songs.concat(gigs), albums: [album], people: people,
+    tasks: [
+      { id: uid(), title: "Chase Copper Room payment ($600, 3 days overdue)", due: dISO(0), done: false, priority: "High", linkId: "" },
+      { id: uid(), title: "Book mixing session for Paper Lanterns", due: dISO(2), done: false, priority: "High", linkId: "" },
+      { id: uid(), title: "Send Harbourside Hall stage plot", due: dISO(5), done: false, priority: "Medium", linkId: "" },
+      { id: uid(), title: "Renew distributor subscription", due: dISO(9), done: false, priority: "Low", linkId: "" }
+    ],
+    unknowns: [
+      { id: uid(), text: "Does the Copper Room pay by bank transfer or cheque?", owner: "Mohsen", status: "Open" },
+      { id: uid(), text: "ISRC codes for the EP — assigned yet?", owner: "Mohsen", status: "Open" }
+    ],
+    audit: [{ t: new Date().toISOString(), txt: "Sample business seeded: 8 songs, 4 gigs, 1 album, 5 people" }],
+    checkpoints: [],
+    settings: { agent: "Mohsen", theme: "silver", welcomed: false }
+  };
+}
+function S() { return state; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); document.getElementById("saveWarn").style.display = "none"; const el = document.getElementById("saveState"); if (el) el.innerHTML = '<span class="dot"></span>Saved'; }
+  catch (e) { document.getElementById("saveWarn").style.display = "block"; }
+}
+function audit(txt) { state.audit.push({ t: new Date().toISOString(), txt: txt }); if (state.audit.length > 800) state.audit = state.audit.slice(-800); }
+function load() {
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (raw) {
+    try { state = JSON.parse(raw); } catch (e) { state = seedState(); }
+  } else { state = seedState(); }
+  /* Collapse duplicate completely blank items on load; note the cleanup. */
+  const seen = new Set(); let removed = 0;
+  state.items = state.items.filter(it => {
+    if (!isBlankItem(it) || !blankChecks(it)) return true;
+    const k = normTitle(it.title) + "|" + it.kind + "|" + it.stage;
+    if (seen.has(k)) { removed++; return false; }
+    seen.add(k); return true;
+  });
+  if (removed) { audit("Collapsed " + removed + " duplicate blank item(s) on load"); }
+  document.documentElement.setAttribute("data-theme", state.settings.theme || "silver");
+  save();
+}
+function setTheme(t) { state.settings.theme = t; save(); document.documentElement.setAttribute("data-theme", t); syncThemeSeg(); renderNav(); }
+function syncThemeSeg() { const s = document.getElementById("themeSilver"), b = document.getElementById("themeBlack"); if (s) s.classList.toggle("on", state.settings.theme === "silver"); if (b) b.classList.toggle("on", state.settings.theme === "black"); }
+function showModal(html) { const m = document.getElementById("modal"); document.getElementById("modalBox").innerHTML = html; m.classList.add("open"); }
+function closeModal() { armed = null; document.getElementById("modal").classList.remove("open"); document.getElementById("modalBox").innerHTML = ""; }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function confirmDialog(title, body, confirmLabel, onYes) {
+  armed = onYes;
+  showModal("<h3>" + esc(title) + "</h3><p>" + body + "</p><div class='acts'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' id='confirmYes'> " + esc(confirmLabel) + "</button></div>");
+  document.getElementById("confirmYes").addEventListener("click", function () { const f = armed; closeModal(); if (f) f(); });
+}
+function infoDialog(title, body) { showModal("<h3>" + esc(title) + "</h3><p>" + body + "</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>"); }
+function renderNav() {
+  const gates = gateQueue().length, guards = guardItems().length, openTasks = state.tasks.filter(t => !t.done).length;
+  const rows = [
+    ["WORK", [["dashboard", "Dashboard", ""], ["board", "Board", ""], ["songs", "Songs", ""], ["gigs", "Gigs", ""], ["calendar", "Calendar", ""], ["tasks", "Tasks", openTasks ? String(openTasks) : ""]]],
+    ["DECIDE", [["gates", "Gate Queue", gates ? String(gates) : ""], ["reports", "Reports", ""], ["checklists", "Checklists & Guard", guards ? String(guards) : ""], ["calculators", "Calculators", ""]]],
+    ["RECORD", [["people", "People", ""], ["audit", "Audit & Unknowns", ""], ["versions", "Checkpoints", ""], ["settings", "Settings & Data", ""], ["help", "How it works", ""]]]
+  ];
+  document.getElementById("sideNav").innerHTML = rows.map(g =>
+    "<div class='grp'>" + g[0] + "</div>" + g[1].map(v =>
+      "<button class='" + (currentView === v[0] ? "active" : "") + "' onclick='switchView(\"" + v[0] + "\")'><span class='ic'>·</span>" + v[1] + (v[2] ? "<span class='n'>" + v[2] + "</span>" : "") + "</button>").join("")
+  ).join("");
+}
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+  const el = document.getElementById("view-" + v);
+  if (el) el.classList.add("active");
+  ({ dashboard: renderDashboard, board: renderBoard, songs: renderSongs, gigs: renderGigs, calendar: renderCalendar, tasks: renderTasks, gates: renderGates, people: renderPeople, reports: renderReports, checklists: renderChecklists, calculators: renderCalculators, audit: renderAudit, versions: renderVersions, settings: renderSettings, help: renderHelp })[v]();
+  renderNav();
+}
+function gateQueue() { return state.items.filter(i => i.degree === "P" && (i.tier === "High" || i.gateDecision)); }
+function personName(id) { const p = state.people.find(x => x.id === id); return p ? p.name : "—"; }
+function albumTitle(id) { const a = state.albums.find(x => x.id === id); return a ? a.title : "—"; }
+function degChip(d) { return "<span class='chip deg-" + d + "'>" + d + " · " + DEGREE_LABEL[d] + "</span>"; }
+function dueTxt(it) {
+  if (!it.due) return "—";
+  const t = todayISO();
+  const closed = it.kind === "song" ? it.stage === "Released" : it.stage === "Paid";
+  if (it.due < t && !closed) return "<span style='color:var(--bad);font-weight:650'>Overdue · " + fmtDate(it.due) + "</span>";
+  return fmtDate(it.due);
+}
+function advanceReport() {
+  const ready = [], blocked = [], held = [], refused = [];
+  state.items.forEach(it => {
+    const closed = it.kind === "song" ? it.stage === "Released" : it.stage === "Paid";
+    if (it.degree === "C" && !(it.evidence || []).length) { refused.push([it, "Canon with no evidence"]); return; }
+    if (it.degree === "C" || closed) return;
+    if (it.gateDecision === "Blocked") { held.push([it, "Blocked at gate"]); return; }
+    const miss = gateMissing(it);
+    if (!miss.length) ready.push(it); else blocked.push([it, miss.join("; ")]);
+  });
+  return { ready: ready, blocked: blocked, held: held, refused: refused };
+}
+function runAdvance() {
+  const r = advanceReport();
+  audit("Advance run: " + r.ready.length + " gate-ready, " + r.blocked.length + " blocked, " + r.held.length + " held, " + r.refused.length + " refused");
+  save();
+  let h = "<h3>Advance — Run Report</h3>";
+  h += "<p><b>" + r.ready.length + "</b> gate-ready · <b>" + r.blocked.length + "</b> blocked · <b>" + r.held.length + "</b> held at gate · <b>" + r.refused.length + "</b> refused.</p>";
+  h += "<h4>Gate-ready</h4>" + (r.ready.map(i => "<p>· " + esc(i.title) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<h4>Blocked</h4>" + (r.blocked.map(b => "<p>· <b>" + esc(b[0].title) + "</b> — " + esc(b[1]) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<h4>Held at gate</h4>" + (r.held.map(b => "<p>· <b>" + esc(b[0].title) + "</b> — " + esc(b[1]) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<h4>Refused</h4>" + (r.refused.map(b => "<p>· <b>" + esc(b[0].title) + "</b> — " + esc(b[1]) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<div class='acts'><button class='btn primary' onclick='closeModal()'>Done</button></div>";
+  showModal(h);
+  renderNav();
+}
+
+/* ================= renders: dashboard, board, songs, gigs, calendar, tasks ================= */
+function guardBanner() {
+  const u = unpaidGigs(), m = unfinishedMixes();
+  let h = "";
+  u.forEach(g => {
+    const days = daysBetween(todayISO(), g.paymentDue);
+    h += "<div class='banner bad'><b>Unpaid-Gig Guard:</b> “" + esc(g.title) + "” was played and payment of " + money(g.fee || g.value || 0) + " is " + (days < 0 ? Math.abs(days) + " days overdue" : "due in " + days + " days") + " (due " + fmtDate(g.paymentDue) + "). Chase it before the next booking with this venue.</div>";
+  });
+  m.forEach(s => {
+    h += "<div class='banner warn'><b>Unfinished-Mix Guard:</b> “" + esc(s.title) + "” was recorded " + daysBetween(s.recordedDate, todayISO()) + " days ago and no mix has been started. Book the mix or the recording goes stale.</div>";
+  });
+  return h;
+}
+function renderDashboard() {
+  const songs = state.items.filter(i => i.kind === "song"), gigs = state.items.filter(i => i.kind === "gig");
+  const canon = state.items.filter(i => i.degree === "C").length;
+  const paid = gigs.filter(g => g.stage === "Paid").reduce((a, g) => a + (g.fee || 0), 0);
+  const pipeline = gigs.filter(g => g.stage !== "Paid").reduce((a, g) => a + (g.fee || 0), 0);
+  const released = songs.filter(s => s.stage === "Released").length;
+  const openUnk = state.unknowns.filter(u => u.status === "Open").length;
+  const dueSoon = state.items.filter(i => i.due && daysBetween(todayISO(), i.due) >= 0 && daysBetween(todayISO(), i.due) <= 3 && !(i.kind === "song" && i.stage === "Released") && !(i.kind === "gig" && i.stage === "Paid"));
+  let h = "<div class='rowhead'><div><h2>Dashboard</h2><p class='sub'>Your music business this morning: songs moving, gigs paying, and the two things that must not slip.</p></div><div class='sp'></div><button class='btn' onclick='runAdvance()'>Advance</button></div>";
+  h += guardBanner();
+  h += "<div class='tiles'>"
+    + "<div class='tile'><div class='v'>" + songs.length + "</div><div class='k'>Songs</div><div class='d'>" + released + " released · " + songs.filter(s => s.stage === "Recorded").length + " recorded</div></div>"
+    + "<div class='tile'><div class='v'>" + gigs.length + "</div><div class='k'>Gigs</div><div class='d'>" + gigs.filter(g => g.stage === "Booked").length + " booked · " + gigs.filter(g => g.stage === "Played").length + " played</div></div>"
+    + "<div class='tile'><div class='v'>" + money(paid) + "</div><div class='k'>Gig income received</div><div class='d'>" + money(pipeline) + " in the pipeline</div></div>"
+    + "<div class='tile'><div class='v'>" + canon + "</div><div class='k'>At Canon</div><div class='d'>of " + state.items.length + " items</div></div>"
+    + "<div class='tile'><div class='v'>" + gateQueue().length + "</div><div class='k'>Awaiting a gate</div><div class='d'>High + Provisional items</div></div>"
+    + "<div class='tile'><div class='v'>" + openUnk + "</div><div class='k'>Open unknowns</div><div class='d'>questions without an owner</div></div></div>";
+  h += "<div class='grid2'><div class='panel'><h3>Due in the next 3 days</h3>" + (dueSoon.map(i => "<p>· <b>" + esc(i.title) + "</b> — " + fmtDate(i.due) + " (" + esc(i.stage) + ")</p>").join("") || "<p class='muted'>Nothing due in the next 3 days.</p>") + "</div>";
+  h += "<div class='panel'><h3>Albums</h3>" + state.albums.map(a => "<p><b>" + esc(a.title) + "</b> — " + esc(a.status) + " · release " + fmtDate(a.releaseDate) + "<br><span class='muted small'>" + state.items.filter(i => i.albumId === a.id).length + " songs attached · " + state.items.filter(i => i.albumId === a.id && i.stage === "Released").length + " released</span></p>").join("") + "<p class='small'><button class='btn small' onclick='addAlbum()'>+ New album</button></p></div></div>";
+  h += "<div class='panel'><h3>Latest audit</h3>" + state.audit.slice(-6).reverse().map(a => "<div class='small' style='padding:3px 0'><span class='muted'>" + esc(a.t.slice(0, 16).replace("T", " ")) + "</span> — " + esc(a.txt) + "</div>").join("") + "</div>";
+  document.getElementById("view-dashboard").innerHTML = h;
+}
+function addAlbum() {
+  state.albums.push({ id: uid(), title: "New album", status: "In progress", releaseDate: dISO(90), notes: "" });
+  audit("Album added"); save(); renderDashboard();
+}
+function cardHtml(it) {
+  const p = listProgress(it, it.checklist);
+  return "<div class='card' onclick='openDrawer(\"" + it.id + "\")'><div class='t'>" + esc(it.title || "(untitled)") + "</div><div class='m'>" + (it.kind === "song" ? "Song" : "Gig") + " · " + esc(it.stage) + (it.value ? " · " + money(it.value) : "") + "</div><div class='row'>" + degChip(it.degree) + "<span class='chip tier-" + it.tier + "'>" + it.tier + "</span><span class='chip'>" + p.done + "/" + p.total + " " + CHECKLIST_LABEL[it.checklist] + "</span></div></div>";
+}
+function renderBoard() {
+  let h = "<div class='rowhead'><div><h2>Board</h2><p class='sub'>Two pipelines: songs from idea to release, gigs from booking to payment. Click a card to open it.</p></div><div class='sp'></div><button class='btn primary small' onclick='addCard()'>+ New song</button> <button class='btn small' onclick='addGig()'>+ New gig</button></div>";
+  h += "<h3 style='margin:6px 0 10px'>Songs</h3><div class='board'>";
+  SONG_STAGES.forEach(st => {
+    const col = state.items.filter(i => i.kind === "song" && i.stage === st);
+    h += "<div class='col'><h3>" + st + "</h3><div class='tot'>" + col.length + " song(s)</div>" + col.map(cardHtml).join("") + "<button class='btn small ghost' onclick='addCard(\"" + st + "\")'>+ Add</button></div>";
+  });
+  h += "</div><h3 style='margin:18px 0 10px'>Gigs</h3><div class='board'>";
+  GIG_STAGES.forEach(st => {
+    const col = state.items.filter(i => i.kind === "gig" && i.stage === st);
+    h += "<div class='col'><h3>" + st + "</h3><div class='tot'>" + col.length + " gig(s) · " + money(col.reduce((a, g) => a + (g.fee || 0), 0)) + "</div>" + col.map(cardHtml).join("") + "<button class='btn small ghost' onclick='addGig(\"" + st + "\")'>+ Add</button></div>";
+  });
+  h += "</div>";
+  document.getElementById("view-board").innerHTML = h;
+}
+function itemTable(list) {
+  return "<table><thead><tr><th>Title</th><th>Kind</th><th>Stage</th><th>Degree</th><th>Tier</th><th>Fee / value</th><th>Due</th><th>Person</th></tr></thead><tbody>"
+    + list.map(i => "<tr onclick='openDrawer(\"" + i.id + "\")'><td><b>" + esc(i.title || "(untitled)") + "</b></td><td>" + (i.kind === "song" ? "Song" : "Gig") + "</td><td>" + esc(i.stage) + "</td><td>" + degChip(i.degree) + "</td><td>" + i.tier + "</td><td>" + (i.value ? money(i.value) : "—") + "</td><td>" + dueTxt(i) + "</td><td>" + esc(personName(i.personId)) + "</td></tr>").join("")
+    + "</tbody></table>";
+}
+function visibleItems(kind) {
+  const q = (document.getElementById("globalSearch").value || "").trim().toLowerCase();
+  let list = state.items.filter(i => i.kind === kind);
+  if (q) list = list.filter(i => (i.title + " " + i.stage + " " + (i.scope || "") + " " + personName(i.personId)).toLowerCase().includes(q));
+  return list;
+}
+function renderSongs() {
+  const list = visibleItems("song");
+  let h = "<div class='rowhead'><div><h2>Songs</h2><p class='sub'>Every song as a claim packet: scope, evidence, checklist, degree. Canon needs Mixed stage plus mix/master evidence, decided at the gate.</p></div><div class='sp'></div><button class='btn primary small' onclick='addCard()'>+ New song</button></div>";
+  h += "<div class='panel'>" + (list.length ? itemTable(list) : "<p class='muted'>No songs match.</p>") + "</div>";
+  h += "<div class='panel'><h3>Albums</h3>" + state.albums.map(a => {
+    const songs = state.items.filter(i => i.albumId === a.id);
+    return "<p><b>" + esc(a.title) + "</b> — " + esc(a.status) + " · release " + fmtDate(a.releaseDate) + "<br><span class='muted small'>" + songs.map(s => esc(s.title) + " (" + s.stage + ")").join(" · ") + "</span></p>";
+  }).join("") + "<button class='btn small' onclick='addAlbum()'>+ New album</button></div>";
+  document.getElementById("view-songs").innerHTML = h;
+}
+function renderGigs() {
+  const list = visibleItems("gig");
+  let h = "<div class='rowhead'><div><h2>Gigs</h2><p class='sub'>Booked → Played → Paid. A gig is Canon only when played and payment evidence is attached, decided at the gate.</p></div><div class='sp'></div><button class='btn small' onclick='addGig()'>+ New gig</button></div>";
+  h += guardBanner();
+  h += "<div class='panel'>" + (list.length ? itemTable(list) : "<p class='muted'>No gigs match.</p>") + "</div>";
+  document.getElementById("view-gigs").innerHTML = h;
+}
+function renderCalendar() {
+  const now = new Date(); const y = now.getFullYear(), mo = now.getMonth();
+  const first = new Date(y, mo, 1); const startDow = first.getDay(); const daysIn = new Date(y, mo + 1, 0).getDate();
+  const evs = {};
+  state.items.forEach(i => { if (i.due) (evs[i.due] = evs[i.due] || []).push(i); });
+  state.tasks.forEach(t => { if (t.due && !t.done) (evs[t.due] = evs[t.due] || []).push({ title: "Task: " + t.title, kind: "task" }); });
+  let h = "<div class='rowhead'><div><h2>Calendar</h2><p class='sub'>" + now.toLocaleDateString(undefined, { month: "long", year: "numeric" }) + " — every song and gig deadline and open task, from the same single clock.</p></div></div><div class='calgrid'>";
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(d => { h += "<div class='small muted' style='font-weight:700'>" + d + "</div>"; });
+  for (let i = 0; i < startDow; i++) h += "<div class='calcell'></div>";
+  for (let d = 1; d <= daysIn; d++) {
+    const iso = y + "-" + String(mo + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    const list = evs[iso] || [];
+    h += "<div class='calcell" + (iso === todayISO() ? " today" : "") + "'><div class='dnum'>" + d + "</div>" + list.map(e => "<div class='ev'>" + esc(e.title) + "</div>").join("") + "</div>";
+  }
+  h += "</div>";
+  document.getElementById("view-calendar").innerHTML = h;
+}
+function renderTasks() {
+  let h = "<div class='rowhead'><div><h2>Tasks</h2><p class='sub'>Standalone work next to the songs and gigs it serves. Checklist items live inside items; tasks are everything else.</p></div><div class='sp'></div><button class='btn small' onclick='addTask()'>+ New task</button></div><div class='panel'>";
+  h += state.tasks.map(t => "<div class='checkline" + (t.done ? " done" : "") + "'><input type='checkbox' " + (t.done ? "checked" : "") + " onchange='toggleTask(\"" + t.id + "\",this.checked)'><div style='flex:1'><b>" + esc(t.title) + "</b> <span class='muted small'>· " + t.priority + " · due " + fmtDate(t.due) + "</span></div><button class='btn small ghost' onclick='deleteTask(\"" + t.id + "\")'>Delete</button></div>").join("") || "<p class='muted'>No tasks.</p>";
+  h += "</div>";
+  document.getElementById("view-tasks").innerHTML = h;
+}
+function addTask() { state.tasks.push({ id: uid(), title: "New task", due: dISO(3), done: false, priority: "Medium", linkId: "" }); audit("Task added"); save(); renderTasks(); renderNav(); }
+function toggleTask(id, checked) { const t = state.tasks.find(x => x.id === id); if (t) { t.done = checked; audit("Task " + (checked ? "done" : "reopened") + ": " + t.title); save(); renderTasks(); renderNav(); } }
+function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); audit("Task deleted"); save(); renderTasks(); renderNav(); }
+
+/* ================= gates, people, reports, checklists, calculators ================= */
+function renderGates() {
+  const q = gateQueue();
+  let h = "<div class='rowhead'><div><h2>Gate Queue</h2><p class='sub'>Canon is granted here and nowhere else. Approval needs: the required stage, scope stated, matching evidence attached, the warrant checklist complete, and your name on the decision.</p></div></div>";
+  if (!q.length) { h += "<div class='panel'><p class='muted'>Nothing awaits a gate. High + Provisional items appear here automatically.</p></div>"; }
+  q.forEach(it => {
+    const rule = GATE_RULES[it.kind];
+    const miss = gateMissing(it);
+    h += "<div class='panel'><h3>" + esc(it.title || "(untitled)") + " " + degChip(it.degree) + "</h3>"
+      + "<p class='psub'>" + (it.kind === "song" ? "Song" : "Gig") + " · stage " + esc(it.stage) + " · Canon requires stage <b>" + rule.requiredStage + "</b> plus " + (it.kind === "song" ? "mix/master" : "payment") + " evidence.</p>"
+      + "<p><b>Scope:</b> " + esc(it.scope || "— not stated —") + "</p>"
+      + "<p><b>Evidence:</b> " + ((it.evidence || []).map(esc).join(", ") || "— none —") + "</p>"
+      + (miss.length ? "<div class='warnbox'><b>Not yet gate-ready:</b> " + esc(miss.join("; ")) + "</div>" : "<div class='okbox'><b>Gate-ready.</b> All preconditions met except your name.</div>")
+      + (it.gateDecision ? "<p class='small'><b>Last decision:</b> " + esc(it.gateDecision) + (it.gateNote ? " — " + esc(it.gateNote) : "") + "</p>" : "")
+      + "<div class='frow' style='display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px'><div><label class='small muted'>Decided by (your name)</label><input type='text' id='gateName_" + it.id + "' value='" + esc(state.settings.agent || "") + "' style='width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'></div></div>"
+      + "<div class='acts' style='display:flex;gap:9px;margin-top:12px;flex-wrap:wrap'><button class='btn primary' onclick='gateDecide(\"" + it.id + "\",\"Approved\")'>Approve → Canon</button><button class='btn' onclick='gateDecide(\"" + it.id + "\",\"More evidence requested\")'>Ask for more</button><button class='btn danger' onclick='gateDecide(\"" + it.id + "\",\"Blocked\")'>Block</button><button class='btn ghost' onclick='openDrawer(\"" + it.id + "\")'>Open file</button></div></div>";
+  });
+  document.getElementById("view-gates").innerHTML = h;
+}
+function gateDecide(id, decision) {
+  const it = state.items.find(x => x.id === id); if (!it) return;
+  const nameInput = document.getElementById("gateName_" + id);
+  const name = (nameInput ? nameInput.value : state.settings.agent || "").trim();
+  if (decision === "Approved") {
+    const miss = gateMissing(it);
+    if (!name) miss.push("no decision-maker name");
+    if (miss.length) {
+      infoDialog("Gate refuses approval", "Approval is refused: " + miss.join("; ") + ". Fix the gaps and try again — the refusal is the product working as designed.");
+      audit("Gate refused: " + (it.title || "(untitled)") + " — " + miss.join("; "));
+      save(); return;
+    }
+    it.degree = "C"; it.gateDecision = "Approved"; it.gateNote = "Approved by " + name;
+    audit("Gate approved → Canon: " + it.title + " by " + name);
+    infoDialog("Canon granted", "“" + esc(it.title) + "” is now Canon, decided by " + esc(name) + ". Only Canon may govern money or binding commitments.");
+  } else if (decision === "More evidence requested") {
+    it.gateDecision = "More evidence requested"; it.gateNote = "Asked by " + (name || state.settings.agent || "you");
+    audit("Gate asked for more: " + it.title); save(); renderGates(); renderNav(); return;
+  } else if (decision === "Blocked") {
+    it.gateDecision = "Blocked"; it.gateNote = "Blocked by " + (name || state.settings.agent || "you");
+    audit("Gate blocked: " + it.title); save(); renderGates(); renderNav(); return;
+  }
+  save(); renderGates(); renderNav();
+}
+function renderPeople() {
+  let h = "<div class='rowhead'><div><h2>People</h2><p class='sub'>Bandmates and venues. “Touched today” stamps the last-touch date — last-touch is your nurture conscience.</p></div><div class='sp'></div><button class='btn small' onclick='addPerson()'>+ New person</button></div><div class='panel'><table><thead><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Linked items</th><th>Last touch</th><th></th></tr></thead><tbody>";
+  h += state.people.map(p => {
+    const n = state.items.filter(i => i.personId === p.id).length;
+    return "<tr><td><b>" + esc(p.name) + "</b><br><span class='muted small'>" + esc(p.notes || "") + "</span></td><td>" + esc(p.kind) + "</td><td>" + esc(p.org || "") + "<br><span class='muted small'>" + esc(p.email || "") + "</span></td><td>" + n + "</td><td>" + (p.lastTouch ? fmtDate(p.lastTouch) : "—") + "</td><td><button class='btn small' onclick='touchPerson(\"" + p.id + "\")'>Touched today</button> <button class='btn small ghost' onclick='deletePerson(\"" + p.id + "\")'>Delete</button></td></tr>";
+  }).join("") + "</tbody></table></div>";
+  document.getElementById("view-people").innerHTML = h;
+}
+function addPerson() { state.people.push({ id: uid(), name: "New person", kind: "Bandmate", org: "", email: "", notes: "", lastTouch: "" }); audit("Person added"); save(); renderPeople(); }
+function touchPerson(id) { const p = state.people.find(x => x.id === id); if (p) { p.lastTouch = todayISO(); audit("Touched: " + p.name); save(); renderPeople(); } }
+function deletePerson(id) {
+  const p = state.people.find(x => x.id === id);
+  confirmDialog("Delete person", "Delete " + esc(p ? p.name : "this person") + "? Linked items keep their history but lose the link.", "Delete", () => {
+    state.people = state.people.filter(x => x.id !== id);
+    state.items.forEach(i => { if (i.personId === id) i.personId = ""; });
+    audit("Person deleted: " + (p ? p.name : id)); save(); renderPeople();
+  });
+}
+function renderReports() {
+  const gigs = state.items.filter(i => i.kind === "gig"), songs = state.items.filter(i => i.kind === "song");
+  const paid = gigs.filter(g => g.stage === "Paid").reduce((a, g) => a + (g.fee || 0), 0);
+  const unpaid = unpaidGigs().reduce((a, g) => a + (g.fee || g.value || 0), 0);
+  const byStage = {};
+  state.items.forEach(i => { byStage[i.kind + " · " + i.stage] = (byStage[i.kind + " · " + i.stage] || 0) + 1; });
+  let h = "<div class='rowhead'><div><h2>Reports</h2><p class='sub'>The business counted the method's way: income, release progress, and per-item health.</p></div><div class='sp'></div><button class='btn' onclick='window.print()'>Print weekly report</button></div>";
+  h += guardBanner();
+  h += "<div class='tiles'>"
+    + "<div class='tile'><div class='v'>" + money(paid) + "</div><div class='k'>Gig income received</div><div class='d'>" + money(unpaid) + " unpaid and flagged</div></div>"
+    + "<div class='tile'><div class='v'>" + songs.filter(s => s.stage === "Released").length + "/" + songs.length + "</div><div class='k'>Songs released</div><div class='d'>" + songs.filter(s => s.stage === "Mixed").length + " mixed, awaiting release</div></div>"
+    + "<div class='tile'><div class='v'>" + state.items.filter(i => i.degree === "C").length + "</div><div class='k'>At Canon</div><div class='d'>of " + state.items.length + " items</div></div></div>";
+  h += "<div class='panel'><h3>Pipeline by stage</h3>" + Object.keys(byStage).map(k => "<p>· " + esc(k) + ": <b>" + byStage[k] + "</b></p>").join("") + "</div>";
+  h += "<div class='panel'><h3>Per-item health</h3><table><thead><tr><th>Item</th><th>Stage</th><th>Degree</th><th>Checklist</th><th>Evidence</th><th>Gate state</th></tr></thead><tbody>"
+    + state.items.map(i => { const p = listProgress(i, i.checklist); return "<tr onclick='openDrawer(\"" + i.id + "\")'><td><b>" + esc(i.title || "(untitled)") + "</b></td><td>" + esc(i.stage) + "</td><td>" + degChip(i.degree) + "</td><td>" + p.done + "/" + p.total + "</td><td>" + (i.evidence || []).length + "</td><td>" + esc(i.gateDecision || "—") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  document.getElementById("view-reports").innerHTML = h;
+}
+function renderChecklists() {
+  let h = "<div class='rowhead'><div><h2>Checklists &amp; Guard</h2><p class='sub'>Warrant checklists drawn from real studio and stage procedure — plus the two Guards that flag the characteristic risks before they reach a client or a venue.</p></div></div>";
+  h += guardBanner();
+  h += "<div class='panel'><h3>Unpaid-Gig Guard</h3><p class='psub'>A gig in stage Played whose payment due date has passed or falls within " + UNPAID_WINDOW_DAYS + " days is flagged, with days remaining (negative when overdue).</p>"
+    + (unpaidGigs().map(g => { const d = daysBetween(todayISO(), g.paymentDue); return "<p>· <b>" + esc(g.title) + "</b> — " + money(g.fee || g.value || 0) + " · " + (d < 0 ? Math.abs(d) + " days overdue" : "due in " + d + " days") + " (due " + fmtDate(g.paymentDue) + ")</p>"; }).join("") || "<p class='muted'>No unpaid gigs inside the window.</p>") + "</div>";
+  h += "<div class='panel'><h3>Unfinished-Mix Guard</h3><p class='psub'>A song in stage Recorded with no mix started and a recording date more than " + MIX_WINDOW_DAYS + " days ago is flagged.</p>"
+    + (unfinishedMixes().map(s => "<p>· <b>" + esc(s.title) + "</b> — recorded " + daysBetween(s.recordedDate, todayISO()) + " days ago (" + fmtDate(s.recordedDate) + "), no mix started</p>").join("") || "<p class='muted'>No unfinished mixes past the window.</p>") + "</div>";
+  Object.keys(CHECKLISTS).forEach(k => {
+    h += "<div class='panel'><h3>" + CHECKLIST_LABEL[k] + " checklist</h3><p class='psub'>Attach it to a song or gig in the editor; tick items only as they are truly done.</p>"
+      + CHECKLISTS[k].map((c, i) => "<div class='checkline'><span class='muted small'>" + (i + 1) + ".</span><div>" + esc(c) + "</div></div>").join("") + "</div>";
+  });
+  document.getElementById("view-checklists").innerHTML = h;
+}
+function num(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+function calcPractice() {
+  const mins = num("prMin"), days = num("prDays"), weeks = num("prWeeks");
+  const totalMin = mins * days * weeks;
+  document.getElementById("prOut").innerHTML = (totalMin / 60).toFixed(2) + " hours total · " + ((mins * days) / 60).toFixed(2) + " hours/week · " + totalMin.toLocaleString("en-US") + " minutes";
+}
+function calcSetlist() {
+  const songs = num("slSongs"), avg = num("slAvg"), breaks = num("slBreaks"), blen = num("slBreakLen");
+  const music = songs * avg, brk = breaks * blen;
+  document.getElementById("slOut").innerHTML = (music + brk).toFixed(2) + " minutes total (" + music.toFixed(2) + " music + " + brk.toFixed(2) + " breaks)";
+}
+function calcGig() {
+  const fee = num("giFee"), tips = num("giTips"), exp = num("giExp"), hrs = num("giHours");
+  const net = fee + tips - exp;
+  document.getElementById("giOut").innerHTML = "Net: " + money(net) + " (fee " + money(fee) + " + tips " + money(tips) + " − expenses " + money(exp) + ")" + (hrs ? " · " + money(net / hrs) + "/hour over " + hrs + " hours" : "");
+}
+function calcStream() {
+  const streams = num("stStreams"), rate = num("stRate"), share = num("stShare");
+  const gross = streams * rate, net = gross * (1 - share / 100);
+  document.getElementById("stOut").innerHTML = "Gross: $" + gross.toFixed(2) + " · Net after " + share + "% distributor share: $" + net.toFixed(2);
+}
+function renderCalculators() {
+  const c = (id, label, val, fn) => "<label>" + label + "</label><input type='number' id='" + id + "' value='" + val + "' oninput='" + fn + "()'>";
+  let h = "<div class='rowhead'><div><h2>Calculators</h2><p class='sub'>The musician's real numbers, live. Planning estimates — the settlement sheet, the venue contract and the distributor statement govern.</p></div></div><div class='calcgrid'>";
+  h += "<div class='panel calc'><h3>Practice hours</h3><p class='psub'>Minutes a day, days a week, weeks in the block.</p>"
+    + c("prMin", "Minutes per day", 45, "calcPractice") + c("prDays", "Days per week", 5, "calcPractice") + c("prWeeks", "Weeks", 4, "calcPractice")
+    + "<div class='out' id='prOut'>—</div></div>";
+  h += "<div class='panel calc'><h3>Setlist time</h3><p class='psub'>Songs, average song length, breaks and break length.</p>"
+    + c("slSongs", "Songs in the set", 12, "calcSetlist") + c("slAvg", "Average song length (minutes)", 3.75, "calcSetlist") + c("slBreaks", "Breaks", 2, "calcSetlist") + c("slBreakLen", "Break length (minutes)", 10, "calcSetlist")
+    + "<div class='out' id='slOut'>—</div></div>";
+  h += "<div class='panel calc'><h3>Gig income</h3><p class='psub'>Fee plus tips, less expenses — and what that means per hour.</p>"
+    + c("giFee", "Fee ($)", 450, "calcGig") + c("giTips", "Tips ($)", 60, "calcGig") + c("giExp", "Expenses ($)", 85, "calcGig") + c("giHours", "Set length (hours)", 3, "calcGig")
+    + "<div class='out' id='giOut'>—</div></div>";
+  h += "<div class='panel calc'><h3>Streaming sketch</h3><p class='psub'>Streams at your per-stream rate, less the distributor's share.</p>"
+    + c("stStreams", "Streams", 25000, "calcStream") + c("stRate", "Rate per stream ($)", 0.004, "calcStream") + c("stShare", "Distributor share (%)", 15, "calcStream")
+    + "<div class='out' id='stOut'>—</div></div>";
+  h += "</div>";
+  document.getElementById("view-calculators").innerHTML = h;
+  calcPractice(); calcSetlist(); calcGig(); calcStream();
+}
+
+/* ================= audit, checkpoints, settings, help ================= */
+function renderAudit() {
+  let h = "<div class='rowhead'><div><h2>Audit &amp; Unknowns</h2><p class='sub'>Append-only and timestamped. Unknowns are open questions as first-class work items.</p></div><div class='sp'></div><button class='btn small' onclick='addUnknown()'>+ New unknown</button></div>";
+  h += "<div class='panel'><h3>Unknown Register</h3>" + state.unknowns.map(u => "<div class='checkline'><input type='checkbox' " + (u.status === "Closed" ? "checked" : "") + " onchange='toggleUnknown(\"" + u.id + "\",this.checked)'><div style='flex:1'><b>" + esc(u.text) + "</b> <span class='muted small'>· owner " + esc(u.owner) + " · " + u.status + "</span></div></div>").join("") + "</div>";
+  h += "<div class='panel'><h3>Audit</h3><input type='text' id='auditFilter' placeholder='Filter audit…' oninput='renderAuditList()' style='width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;margin-bottom:8px'><div id='auditList'></div><p class='small'><button class='btn small' onclick='addAuditNote()'>Add note</button> <button class='btn small' onclick='copyAudit()'>Copy audit</button></p></div>";
+  document.getElementById("view-audit").innerHTML = h;
+  renderAuditList();
+}
+function renderAuditList() {
+  const el = document.getElementById("auditList"); if (!el) return;
+  const q = (document.getElementById("auditFilter") ? document.getElementById("auditFilter").value : "").toLowerCase();
+  const list = state.audit.slice().reverse().filter(a => !q || a.txt.toLowerCase().includes(q));
+  el.innerHTML = list.map(a => "<div class='small' style='padding:4px 0;border-bottom:1px solid var(--line)'><span class='muted'>" + esc(a.t.slice(0, 16).replace("T", " ")) + "</span> — " + esc(a.txt) + "</div>").join("") || "<p class='muted'>No audit entries match.</p>";
+}
+function addUnknown() { state.unknowns.push({ id: uid(), text: "New open question", owner: state.settings.agent || "Musician", status: "Open" }); audit("Unknown added"); save(); renderAudit(); }
+function toggleUnknown(id, closed) { const u = state.unknowns.find(x => x.id === id); if (u) { u.status = closed ? "Closed" : "Open"; audit("Unknown " + (closed ? "closed" : "reopened") + ": " + u.text); save(); renderAudit(); } }
+function addAuditNote() { audit("Manual note (added from Audit view)"); save(); renderAudit(); }
+function copyAudit() { const txt = state.audit.map(a => a.t + " — " + a.txt).join("\n"); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt); }
+function renderVersions() {
+  let h = "<div class='rowhead'><div><h2>Checkpoints</h2><p class='sub'>Named, lossless snapshots of everything. Compare shows what changed since; Restore asks first.</p></div><div class='sp'></div><button class='btn small' onclick='saveCheckpoint()'>Save checkpoint</button></div><div class='panel'>";
+  h += state.checkpoints.map(c => "<div class='checkline'><div style='flex:1'><b>" + esc(c.name) + "</b> <span class='muted small'>· " + esc(c.t.slice(0, 16).replace("T", " ")) + " · " + c.items + " items</span></div><button class='btn small' onclick='restoreCheckpoint(\"" + c.id + "\")'>Restore</button> <button class='btn small ghost' onclick='deleteCheckpoint(\"" + c.id + "\")'>Delete</button></div>").join("") || "<p class='muted'>No checkpoints yet.</p>";
+  h += "</div>";
+  document.getElementById("view-versions").innerHTML = h;
+}
+function saveCheckpoint() {
+  const name = "Checkpoint " + new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  state.checkpoints.push({ id: uid(), name: name, t: new Date().toISOString(), items: state.items.length, data: JSON.stringify(state) });
+  audit("Checkpoint saved: " + name); save(); renderVersions();
+}
+function restoreCheckpoint(id) {
+  const c = state.checkpoints.find(x => x.id === id); if (!c) return;
+  confirmDialog("Restore checkpoint", "Restore “" + esc(c.name) + "”? Current work will be replaced by the snapshot.", "Restore", () => {
+    const keep = state.checkpoints; state = JSON.parse(c.data); state.checkpoints = keep;
+    audit("Restored checkpoint: " + c.name); save(); renderVersions(); renderNav();
+  });
+}
+function deleteCheckpoint(id) { state.checkpoints = state.checkpoints.filter(x => x.id !== id); audit("Checkpoint deleted"); save(); renderVersions(); }
+function renderSettings() {
+  let h = "<div class='rowhead'><div><h2>Settings &amp; Data</h2><p class='sub'>Profile, theme, backup, and the honest reset.</p></div></div><div class='panel'><h3>Profile</h3><p class='psub'>Your name is recorded when you decide gates.</p><label class='small muted'>Your name</label><input type='text' id='setAgent' value='" + esc(state.settings.agent || "") + "' style='width:100%;max-width:320px;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><p class='small'><button class='btn small' onclick='saveProfile()'>Save profile</button></p></div>";
+  h += "<div class='panel'><h3>Backup</h3><p class='psub'>One JSON file is your whole business. Export every Friday; only Export protects you from a cleared browser or a dead laptop.</p><p><button class='btn small' onclick='exportData()'>Export backup</button> <button class='btn small' onclick='document.getElementById(\"importFile\").click()'>Import backup</button><input type='file' id='importFile' accept='.json' style='display:none' onchange='importData(event)'></p></div>";
+  h += "<div class='panel'><h3>Start fresh</h3><p class='psub'>Clear the samples and start with an empty business. Export a backup first if you want to keep them.</p><p><button class='btn small' onclick='startEmpty()'>Clear samples &amp; start fresh</button></p></div>";
+  h += "<div class='panel'><h3>Erase everything</h3><p class='psub'>True factory reset: clears every collection, blanks the profile, shows the welcome screen again, and reseeds nothing.</p><p><button class='btn danger' onclick='resetAll()'>Erase everything</button></p></div>";
+  document.getElementById("view-settings").innerHTML = h;
+}
+function saveProfile() { state.settings.agent = document.getElementById("setAgent").value.trim(); audit("Profile saved"); save(); renderSettings(); }
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "keystone-musician-backup.json"; a.click();
+  audit("Exported backup"); save();
+}
+function importData(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { state = JSON.parse(r.result); audit("Imported backup"); save(); switchView("dashboard"); } catch (e) { infoDialog("Import failed", "That file could not be read as a Keystone Musician backup."); } };
+  r.readAsText(f);
+}
+function resetAll() {
+  confirmDialog("Erase everything", "Erase everything? All songs, gigs, albums, people, tasks, unknowns, checkpoints and audit entries will be deleted, the profile blanked, and the welcome screen shown again. Nothing is reseeded. This cannot be undone — export a backup first if you want one.", "Erase everything", () => {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state = { items: [], albums: [], people: [], tasks: [], unknowns: [], audit: [], checkpoints: [], settings: { agent: "", theme: state.settings.theme, welcomed: false } };
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    closeDrawer(); showWelcome(); renderNav();
+  });
+}
+function startEmpty() {
+  state = { items: [], albums: [], people: [], tasks: [], unknowns: [], audit: [{ t: new Date().toISOString(), txt: "Started empty" }], checkpoints: [], settings: { agent: state.settings.agent, theme: state.settings.theme, welcomed: true } };
+  save(); closeModal(); switchView("dashboard"); renderNav();
+}
+function loadSamples() {
+  state = seedState(); state.settings.welcomed = true; save(); closeModal(); switchView("dashboard"); renderNav();
+}
+function renderHelp() {
+  document.getElementById("view-help").innerHTML = "<div class='rowhead'><div><h2>How it works</h2><p class='sub'>The Keystone method for a working musician, in one page.</p></div></div>"
+    + "<div class='panel'><h3>Claim packets and degrees</h3><p>Every song and gig is a claim packet: the claim (title), its scope, its origin, its evidence (the warrant), its checklist, its value, its people, and its degree.</p>"
+    + "<p><b>H — Hypothesis.</b> An idea, a riff, an unverified claim. <b>P — Provisional.</b> Evidence is arriving. Fine for demos, rehearsals and bookings. <b>C — Canon.</b> Admitted at a gate: required stage, matching evidence, checklist complete, a named human decided. Only Canon may govern money or binding commitments. <b>R — Retracted.</b> Withdrawn, with the reason written into the record.</p></div>"
+    + "<div class='panel'><h3>Gates</h3><p>A song becomes Canon only in stage <b>Mixed</b> with mix/master evidence attached. A gig becomes Canon only in stage <b>Played</b> with payment evidence attached. Both need scope stated, a complete warrant checklist, and your name. The editor will not grant Canon — only the Gate Queue can.</p></div>"
+    + "<div class='panel'><h3>Guards</h3><p><b>Unpaid-Gig Guard:</b> a played gig whose payment is due within 7 days or already past. <b>Unfinished-Mix Guard:</b> a song recorded more than 14 days ago with no mix started. Both fire on the Dashboard, in Reports, and in Checklists &amp; Guard.</p></div>"
+    + "<div class='panel'><h3>Daily routine</h3><p>Dashboard: decide every gate. Chase any unpaid gig the same day. Run Advance once. Checkpoints every Friday, then Export a backup.</p></div>"
+    + "<div class='panel'><h3>Keys</h3><p>Cmd-K / Ctrl-K opens the command palette. Escape closes dialogs. Arrow keys move through palette results; Enter runs the selection.</p></div>"
+    + "<div class='panel'><h3>Limits, honestly</h3><p>One musician, one browser at a time. No sync between devices (Export/Import is the bridge), no sending, no distributor or venue connections. Calculator figures are planning estimates; contracts and distributor statements govern.</p></div>";
+}
+
+/* ================= drawer (editor), palette, welcome, init ================= */
+function newItem(kind, stage) {
+  return { id: uid(), kind: kind, title: "", stage: stage || (kind === "song" ? "Idea" : "Booked"), degree: "P", tier: "Medium", due: dISO(7), value: 0, fee: 0, scope: "", origin: kind === "song" ? "Writer's room" : "Venue booking", evidence: [], checks: {}, checklist: kind === "song" ? "recording" : "gigprep", personId: "", albumId: "", notes: "", gateDecision: "", gateNote: "", recordedDate: "", paymentDue: "", setlistOrder: 0 };
+}
+function addCard(stage) { const it = newItem("song", stage); state.items.push(it); save(); openDrawer(it.id); }
+function addGig(stage) { const it = newItem("gig", stage); state.items.push(it); save(); openDrawer(it.id); }
+function openDrawer(id) { drawerId = id; renderDrawer(state.items.find(x => x.id === id)); document.getElementById("drawer").classList.add("open"); }
+function renderDrawer(it) {
+  if (!it) return;
+  const rule = GATE_RULES[it.kind];
+  const stages = it.kind === "song" ? SONG_STAGES : GIG_STAGES;
+  const checklistKeys = it.kind === "song" ? ["recording", "mixing", "release"] : ["gigprep"];
+  const p = listProgress(it, it.checklist);
+  let h = "<div class='rowhead'><div><h3 style='margin:0'>" + (it.kind === "song" ? "Song" : "Gig") + " editor</h3></div><div class='sp'></div><button class='btn ghost small' onclick='closeDrawer()'>Close</button></div>";
+  h += "<label>Title</label><input type='text' id='f_title' value='" + esc(it.title) + "'>";
+  h += "<div class='frow'><div><label>Stage</label><select id='f_stage'>" + stages.map(s => "<option " + (it.stage === s ? "selected" : "") + ">" + s + "</option>").join("") + "</select></div>"
+    + "<div><label>Degree</label><select id='f_degree' onchange='degreeChanged(this)'>" + Object.keys(DEGREE_LABEL).map(d => "<option value='" + d + "' " + (it.degree === d ? "selected" : "") + ">" + d + " · " + DEGREE_LABEL[d] + "</option>").join("") + "</select></div></div>";
+  h += "<div class='frow'><div><label>Consequence tier</label><select id='f_tier'>" + ["Low", "Medium", "High"].map(t => "<option " + (it.tier === t ? "selected" : "") + ">" + t + "</option>").join("") + "</select></div>"
+    + "<div><label>Fee / value ($)</label><input type='number' id='f_value' value='" + (it.value || 0) + "'></div></div>";
+  h += "<div class='frow'><div><label>Due date</label><input type='date' id='f_due' value='" + (it.due || "") + "'></div>"
+    + "<div><label>" + (it.kind === "song" ? "Recorded date" : "Payment due date") + "</label><input type='date' id='f_special' value='" + (it.kind === "song" ? (it.recordedDate || "") : (it.paymentDue || "")) + "'></div></div>";
+  h += "<label>Person (bandmate / venue)</label><select id='f_person'><option value=''>— none —</option>" + state.people.map(pp => "<option value='" + pp.id + "' " + (it.personId === pp.id ? "selected" : "") + ">" + esc(pp.name) + " (" + esc(pp.kind) + ")</option>").join("") + "</select>";
+  if (it.kind === "song") h += "<label>Album</label><select id='f_album'><option value=''>— none —</option>" + state.albums.map(a => "<option value='" + a.id + "' " + (it.albumId === a.id ? "selected" : "") + ">" + esc(a.title) + "</option>").join("") + "</select>";
+  h += "<label>Scope (required for Canon)</label><textarea id='f_scope'>" + esc(it.scope) + "</textarea>";
+  h += "<label>Origin</label><input type='text' id='f_origin' value='" + esc(it.origin) + "'>";
+  h += "<h4 style='margin:18px 0 6px'>Evidence / warrant</h4><p class='small muted'>Canon needs " + (it.kind === "song" ? "mix/master" : "payment") + " evidence. Add evidence by name (keep the files themselves in your file system).</p>"
+    + (it.evidence || []).map((e, i) => "<div class='checkline'><div style='flex:1'>" + esc(e) + "</div><button class='btn small ghost' onclick='removeEvidence(" + i + ")'>Remove</button></div>").join("")
+    + "<div style='display:flex;gap:8px;margin-top:8px'><input type='text' id='evNew' placeholder='e.g. Final mix — song.wav' style='flex:1;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><button class='btn small' onclick='addEvidence()'>Add evidence</button></div>";
+  h += "<h4 style='margin:18px 0 6px'>Warrant checklist — " + CHECKLIST_LABEL[it.checklist] + " (" + p.done + "/" + p.total + ")</h4>"
+    + "<label>Checklist</label><select id='f_checklist' onchange='collectDrawer();renderDrawer(state.items.find(x=>x.id===drawerId))'>" + checklistKeys.map(k => "<option value='" + k + "' " + (it.checklist === k ? "selected" : "") + ">" + CHECKLIST_LABEL[k] + "</option>").join("") + "</select>"
+    + CHECKLISTS[it.checklist].map((c, i) => "<div class='checkline" + ((it.checks[it.checklist] || [])[i] ? " done" : "") + "'><input type='checkbox' data-check='" + i + "' " + ((it.checks[it.checklist] || [])[i] ? "checked" : "") + "><div>" + esc(c) + "</div></div>").join("");
+  h += "<label>Notes</label><textarea id='f_notes'>" + esc(it.notes) + "</textarea>";
+  if (it.gateDecision) h += "<p class='small'><b>Last gate decision:</b> " + esc(it.gateDecision) + (it.gateNote ? " — " + esc(it.gateNote) : "") + "</p>";
+  h += "<div class='acts' style='display:flex;gap:9px;margin-top:18px;flex-wrap:wrap'><button class='btn primary' onclick='saveDrawer()'>Save</button>"
+    + (it.gateDecision && it.degree === "P" ? "<button class='btn' onclick='returnToGate()'>Return to Gate Queue</button>" : "")
+    + "<button class='btn' onclick='retractItem()'>Retract</button><button class='btn danger' onclick='deleteItem()'>Delete</button></div>";
+  h += "<p class='small muted' style='margin-top:14px'>Canon is granted at the gate, never here. " + (it.kind === "song" ? "A song needs stage Mixed plus mix/master evidence." : "A gig needs stage Played plus payment evidence.") + "</p>";
+  document.getElementById("drawer").innerHTML = h;
+}
+function degreeChanged(sel) {
+  if (sel.value === "C") {
+    sel.value = "P";
+    infoDialog("Canon is granted at the gate", "The editor cannot grant Canon. Send this file to the Gate Queue: it needs stage " + (state.items.find(x => x.id === drawerId) || {}).stage + " → the required stage, scope stated, matching evidence, a complete warrant checklist, and your name on the decision.");
+  }
+}
+function collectDrawer() {
+  const it = state.items.find(x => x.id === drawerId); if (!it) return null;
+  it.title = document.getElementById("f_title").value;
+  it.stage = document.getElementById("f_stage").value;
+  const deg = document.getElementById("f_degree").value;
+  if (deg === "C") { it.degree = "P"; } else { it.degree = deg; }
+  it.tier = document.getElementById("f_tier").value;
+  it.value = parseFloat(document.getElementById("f_value").value) || 0;
+  if (it.kind === "gig") it.fee = it.value;
+  it.due = document.getElementById("f_due").value;
+  const sp = document.getElementById("f_special").value;
+  if (it.kind === "song") it.recordedDate = sp; else it.paymentDue = sp;
+  it.personId = document.getElementById("f_person").value;
+  const fa = document.getElementById("f_album"); if (fa) it.albumId = fa.value;
+  it.scope = document.getElementById("f_scope").value;
+  it.origin = document.getElementById("f_origin").value;
+  it.notes = document.getElementById("f_notes").value;
+  const ck = document.getElementById("f_checklist").value;
+  it.checklist = ck;
+  if (!it.checks[ck]) it.checks[ck] = CHECKLISTS[ck].map(() => false);
+  document.querySelectorAll("#drawer [data-check]").forEach(cb => { it.checks[ck][parseInt(cb.getAttribute("data-check"), 10)] = cb.checked; });
+  return it;
+}
+function saveDrawer() {
+  const it = collectDrawer(); if (!it) return;
+  audit("Saved: " + (it.title || "(untitled)")); save(); closeDrawer(); switchView(currentView);
+}
+function closeDrawer() {
+  if (drawerId) {
+    const it = state.items.find(x => x.id === drawerId);
+    if (it && isBlankItem(it) && blankChecks(it) && !it.gateDecision) {
+      state.items = state.items.filter(x => x.id !== it.id);
+      save();
+    }
+  }
+  drawerId = null;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawer").innerHTML = "";
+  switchView(currentView);
+}
+function addEvidence() {
+  const it = collectDrawer(); if (!it) return;
+  const v = document.getElementById("evNew").value.trim();
+  if (!v) return;
+  it.evidence.push(v);
+  if (it.gateDecision === "More evidence requested") { it.gateDecision = ""; it.gateNote = ""; audit("Evidence added — re-queued to Gate Queue: " + it.title); }
+  else audit("Evidence added: " + it.title);
+  save(); renderDrawer(it);
+}
+function removeEvidence(idx) { const it = collectDrawer(); if (!it) return; it.evidence.splice(idx, 1); audit("Evidence removed: " + it.title); save(); renderDrawer(it); }
+function returnToGate() {
+  const it = collectDrawer(); if (!it) return;
+  it.gateDecision = ""; it.gateNote = ""; it.tier = "High";
+  audit("Returned to Gate Queue: " + it.title); save(); closeDrawer(); switchView("gates");
+}
+function retractItem() {
+  const it = collectDrawer(); if (!it) return;
+  it.degree = "R"; audit("Retracted: " + it.title); save(); closeDrawer();
+}
+function deleteItem() {
+  const it = state.items.find(x => x.id === drawerId); if (!it) return;
+  confirmDialog("Delete item", "Delete “" + esc(it.title || "(untitled)") + "”? The audit still notes it. For anything that ever mattered, retract instead of deleting.", "Delete", () => {
+    state.items = state.items.filter(x => x.id !== drawerId);
+    audit("Deleted: " + it.title); save(); closeDrawer();
+  });
+}
+function paletteCommands() {
+  const cmds = [
+    ["Go to Dashboard", "View", () => switchView("dashboard")],
+    ["Go to Board", "View", () => switchView("board")],
+    ["Go to Songs", "View", () => switchView("songs")],
+    ["Go to Gigs", "View", () => switchView("gigs")],
+    ["Go to Calendar", "View", () => switchView("calendar")],
+    ["Go to Tasks", "View", () => switchView("tasks")],
+    ["Go to Gate Queue", "View", () => switchView("gates")],
+    ["Go to People", "View", () => switchView("people")],
+    ["Go to Reports", "View", () => switchView("reports")],
+    ["Go to Checklists & Guard", "View", () => switchView("checklists")],
+    ["Go to Calculators", "View", () => switchView("calculators")],
+    ["Go to Audit & Unknowns", "View", () => switchView("audit")],
+    ["Go to Checkpoints", "View", () => switchView("versions")],
+    ["Go to Settings & Data", "View", () => switchView("settings")],
+    ["Go to How it works", "View", () => switchView("help")],
+    ["Run Advance", "Action", () => runAdvance()],
+    ["New song", "Action", () => addCard()],
+    ["New gig", "Action", () => addGig()],
+    ["New task", "Action", () => addTask()],
+    ["Save checkpoint", "Action", () => saveCheckpoint()]
+  ];
+  state.items.forEach(i => cmds.push(["Open: " + (i.title || "(untitled)"), i.kind === "song" ? "Song" : "Gig", () => openDrawer(i.id)]));
+  state.people.forEach(p => cmds.push(["Person: " + p.name, "People", () => switchView("people")]));
+  return cmds;
+}
+function openPalette() {
+  document.getElementById("palette").classList.add("open");
+  const inp = document.getElementById("paletteInput"); inp.value = ""; renderPalette(""); inp.focus();
+}
+function closePalette() { document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q) {
+  const all = paletteCommands();
+  palList = all.filter(c => !q || c[0].toLowerCase().includes(q.toLowerCase()));
+  if (palSel >= palList.length) palSel = 0;
+  document.getElementById("paletteRes").innerHTML = palList.map((c, i) => "<button class='" + (i === palSel ? "sel" : "") + "' onclick='runPal(" + i + ")'>" + esc(c[0]) + "<span class='cat'>" + esc(c[1]) + "</span></button>").join("") || "<p class='muted' style='padding:10px'>No matches.</p>";
+}
+function runPal(i) { const c = palList[i]; closePalette(); if (c) c[2](); }
+function showWelcome() {
+  showModal("<h3>Welcome to Keystone Musician OS</h3><p>Your whole music business in one file: songs from idea to release, gigs from booking to payment, and a gate that keeps unproved claims away from money. Free — no account, no server, nothing to install.</p><p><b>Start with the sample business</b> to explore eight songs, four gigs, one album and five people. <b>Start empty</b> for a clean slate.</p><div class='acts'><button class='btn' onclick='startEmpty()'>Start empty</button><button class='btn primary' onclick='loadSamples()'>Start with the sample business</button></div>");
+}
+document.addEventListener("keydown", function (e) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); return; }
+  if (e.key === "Escape") {
+    if (document.getElementById("aboutOv").classList.contains("open")) { closeAbout(); return; }
+    if (document.getElementById("palette").classList.contains("open")) { closePalette(); return; }
+    if (document.getElementById("modal").classList.contains("open")) { closeModal(); return; }
+  }
+});
+document.addEventListener("DOMContentLoaded", function () {
+  load();
+  document.getElementById("globalSearch").addEventListener("input", () => switchView(currentView));
+  document.getElementById("paletteInput").addEventListener("input", function () { palSel = 0; renderPalette(this.value); });
+  document.getElementById("paletteInput").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (palList.length) palSel = Math.min(palSel + 1, palList.length - 1); renderPalette(this.value); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (palList.length) palSel = Math.max(palSel - 1, 0); renderPalette(this.value); }
+    else if (e.key === "Enter") { e.preventDefault(); runPal(palSel); }
+    else if (e.key === "Escape") { closePalette(); }
+  });
+  document.getElementById("modal").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+  document.getElementById("palette").addEventListener("click", function (e) { if (e.target === this) closePalette(); });
+  document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+  syncThemeSeg();
+  switchView("dashboard");
+  if (!state.settings.welcomed) showWelcome();
+});
+
+</script>
+</body>
+</html>

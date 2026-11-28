@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Creator OS — The Content Creator's Work Canvas</title>
+<!--
+  KEYSTONE CREATOR OS · v1
+  The free work canvas for content creators active on many platforms.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every post is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or brand commitments. One idea becomes many platform variants
+  through the Repurposing Matrix; every media asset carries a licence state
+  in the Rights Ledger. Free to use, copy and give away.
+  Companion manual: Keystone-Creator-OS-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:var(--hover)}
+tbody tr{cursor:pointer}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.chip.deg-H{background:var(--info-bg);color:var(--info)}
+.chip.deg-P{background:var(--warn-bg);color:var(--warn)}
+.chip.deg-C{background:var(--ok-bg);color:var(--ok)}
+.chip.deg-R{background:var(--bad-bg);color:var(--bad)}
+.chip.tier-High{background:var(--bad-bg);color:var(--bad)}
+.chip.tier-Medium{background:var(--warn-bg);color:var(--warn)}
+.chip.tier-Low{background:var(--chip);color:var(--ink2)}
+.banner{border-radius:var(--radius);padding:13px 16px;margin-bottom:15px;font-size:14px;border:1px solid}
+.banner.bad{background:var(--bad-bg);border-color:rgba(215,0,21,.25);color:var(--ink)}
+.banner.warn{background:var(--warn-bg);border-color:rgba(178,94,9,.25);color:var(--ink)}
+.banner b{font-weight:750}
+.board{display:flex;gap:13px;overflow-x:auto;padding-bottom:10px}
+.col{flex:0 0 268px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:11px}
+.col h3{margin:2px 4px 3px;font-size:14px}
+.col .tot{font-size:12px;color:var(--mut);margin:0 4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 12px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--line2)}
+.card .t{font-weight:650;font-size:14px;line-height:1.3}
+.card .m{font-size:12.5px;color:var(--mut);margin-top:4px}
+.card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:90px 16px 16px}
+.modal.open{display:flex}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);max-width:560px;width:100%;padding:22px 24px}
+.modalbox h3{margin:0 0 8px;font-size:19px}
+.modalbox p{color:var(--ink2);margin:0 0 10px}
+.modalbox .acts{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,96vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:90;transform:translateX(102%);transition:transform .2s ease;overflow-y:auto;padding:22px 24px 40px}
+.drawer.open{transform:none}
+.drawer label{display:block;font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+.drawer input[type=text],.drawer input[type=date],.drawer input[type=number],.drawer select,.drawer textarea{width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;outline:none}
+.drawer textarea{min-height:74px;resize:vertical}
+.drawer .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkline{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.checkline input{margin-top:3px}
+.checkline.done{color:var(--mut);text-decoration:line-through}
+.palette{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;z-index:110;padding:110px 16px 16px;justify-content:center;align-items:flex-start}
+.palette.open{display:flex}
+.about-ov{position:fixed;inset:0;z-index:120;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.palbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);width:min(620px,94vw);overflow:hidden}
+.palbox input{width:100%;border:none;background:var(--panel);padding:15px 18px;font-size:16px;outline:none;border-bottom:1px solid var(--line)}
+.palres{max-height:340px;overflow-y:auto;padding:6px}
+.palres button{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 12px;border-radius:9px;font-size:14px}
+.palres button.sel{background:var(--active);font-weight:650}
+.palres button .cat{float:right;color:var(--mut);font-size:12px}
+.kbd{font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel);color:var(--mut)}
+.muted{color:var(--mut)}
+.small{font-size:12.5px}
+.mt{margin-top:14px}
+.warnbox{background:var(--warn-bg);border:1px solid rgba(178,94,9,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.badbox{background:var(--bad-bg);border:1px solid rgba(215,0,21,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.okbox{background:var(--ok-bg);border:1px solid rgba(36,138,61,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.calcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
+.calc input{width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;margin:3px 0 8px}
+.calc label{font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.calc .out{font-size:16px;font-weight:700;margin-top:6px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.calcell{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:86px;padding:7px 8px;font-size:12.5px}
+.calcell .dnum{font-weight:700}
+.calcell.today{border-color:var(--ink)}
+.calcell .ev{margin-top:3px;font-size:12px;line-height:1.25}
+footer.foot{color:var(--mut);font-size:12.5px;padding:30px 4px 10px}
+a{color:var(--info)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Creator OS</div><div class="tag">The creator's work canvas</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">Search</span><input id="globalSearch" type="text" placeholder="Search content, people, deals…" autocomplete="off"><kbd>Cmd-K</kbd></div>
+  <div class="topacts">
+    <span class="saved" id="saveState"><span class="dot"></span>Saved</span>
+    <div class="seg" role="group" aria-label="Theme"><button id="themeSilver" onclick="setTheme('silver')">Silver</button><button id="themeBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn small" onclick="runAdvance()">Advance</button>
+    <button class="btn primary small" onclick="addCard()">+ New content</button>
+  </div>
+</header>
+<div id="saveWarn" style="display:none;background:var(--bad-bg);color:var(--ink);padding:8px 18px;font-size:13px;text-align:center">Could not save to this browser — export a backup from Settings &amp; Data.</div>
+<div class="layout">
+<nav class="side" id="sideNav"></nav>
+<main id="main">
+  <section class="view" id="view-dashboard"></section>
+  <section class="view" id="view-board"></section>
+  <section class="view" id="view-content"></section>
+  <section class="view" id="view-platforms"></section>
+  <section class="view" id="view-calendar"></section>
+  <section class="view" id="view-tasks"></section>
+  <section class="view" id="view-gates"></section>
+  <section class="view" id="view-people"></section>
+  <section class="view" id="view-reports"></section>
+  <section class="view" id="view-checklists"></section>
+  <section class="view" id="view-calculators"></section>
+  <section class="view" id="view-audit"></section>
+  <section class="view" id="view-versions"></section>
+  <section class="view" id="view-settings"></section>
+  <section class="view" id="view-help"></section>
+</main>
+</div>
+<div class="drawer" id="drawer"></div>
+<div class="modal" id="modal"><div class="modalbox" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="palbox"><input id="paletteInput" type="text" placeholder="Type a command or search…" autocomplete="off"><div class="palres" id="paletteRes"></div></div></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Keystone Creator OS — state, seed, helpers ================= */
+const KEY = "keystoneCreator.v1";
+const STAGES = ["Idea","Draft","Produced","Scheduled","Published","Repurposed"];
+const FORMATS = ["video","short","post","newsletter"];
+const PLATFORM_NAMES = ["YouTube","TikTok","Instagram","X","Substack","LinkedIn"];
+const CHECKLISTS = {
+  video: ["Concept and hook written","Script or outline approved","Footage recorded","Edit locked","Thumbnail designed","Title and description written","Captions / subtitles added","Rights check passed on all media"],
+  short: ["Hook in first 3 seconds","Vertical format verified","Captions burned in","Trending audio licensed","End card / call to action added","Platform-specific caption written","Rights check passed"],
+  post: ["Claim checked against sources","Links verified","Image or graphic attached with licence","Copy proofread","Hashtags chosen","Scheduled time confirmed"],
+  newsletter: ["Subject line written","Draft proofread","Links tested","Sponsor disclosure included where required","Send list segmented","Preview sent to self"],
+  deal: ["Brief received in writing","Deliverables listed","Fee and payment terms agreed","Usage rights agreed in writing","Disclosure wording agreed","Draft approved by sponsor","Post live and link sent","Invoice sent and payment tracked"],
+  repurpose: ["Source idea identified","Variants planned per platform","Each variant adapted, not copy-pasted","Each variant linked to the source","Each variant's rights re-checked","Performance of each variant logged"]
+};
+const DEGREE_LABEL = {H:"Hypothesis",P:"Provisional",C:"Canon",R:"Retracted"};
+function uid(){return "id" + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);}
+function dISO(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function fmtDate(s){if(!s)return "—";const d=new Date(s+"T12:00:00");return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}
+function money(n){return "$" + Math.round(n).toLocaleString("en-US");}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function normTitle(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ");}
+function listProgress(item,key){const list=CHECKLISTS[key]||[];const arr=(item.checks&&item.checks[key])||[];let done=0;list.forEach((_,i)=>{if(arr[i])done++;});return{done:done,total:list.length};}
+function rightsIssues(item){return (item.media||[]).filter(m=>m.licence!=="licensed");}
+function rightsPass(item){return rightsIssues(item).length===0;}
+function isBlankItem(it){return !String(it.title||"").trim() && !String(it.scope||"").trim() && !String(it.notes||"").trim() && !(it.evidence||[]).length && !(it.media||[]).length;}
+function blankChecks(it){const c=it.checks||{};return Object.keys(c).every(k=>(c[k]||[]).every(v=>!v));}
+function gateMissing(item){const m=[];if(!String(item.scope||"").trim())m.push("scope not stated");if(!(item.evidence||[]).length)m.push("no evidence attached");const p=listProgress(item,item.format);if(p.done<p.total)m.push(item.format+" checklist incomplete ("+p.done+"/"+p.total+")");const ri=rightsIssues(item);if(ri.length)m.push("rights check failed: "+ri.map(r=>r.name).join(", "));return m;}
+function doublePostPairs(items){const pairs=[];const sched=items.filter(i=>i.stage==="Scheduled");for(let a=0;a<sched.length;a++)for(let b=a+1;b<sched.length;b++){if(sched[a].platform===sched[b].platform && normTitle(sched[a].title) && normTitle(sched[a].title)===normTitle(sched[b].title))pairs.push([sched[a],sched[b]]);}return pairs;}
+function seedState(){
+  const now=new Date().toISOString();
+  const mk=(o)=>Object.assign({id:uid(),degree:"P",tier:"Medium",value:0,scope:"",origin:"",evidence:[],media:[],checks:{},personId:"",dealId:"",sourceId:"",notes:"",gateDecision:"",gateNote:"",blocked:false,lineage:[{t:now,txt:"Created as seed item"}],updated:now},o);
+  const p1=mk({title:"Why the sky is a simulation",platform:"YouTube",format:"video",stage:"Published",degree:"C",tier:"High",due:dISO(-2),value:1200,scope:"Explain the road-and-trajectory model to a general audience in under 12 minutes.",origin:"Research notes, road model paper",evidence:["Script with cited sources","Published video link"],personId:"",notes:"Flagship explainer; the source idea for six variants.",checks:{video:[true,true,true,true,true,true,true,true]}});
+  const p2=mk({title:"Morning routine, but make it science",platform:"TikTok",format:"short",stage:"Scheduled",tier:"High",due:dISO(2),value:0,scope:"60-second short: the science behind a morning routine.",origin:"Audience request in comments",evidence:["Routine outline"],checks:{short:[true,true,true,false,false,false,false]}});
+  const p3=mk({title:"Morning routine, but make it science",platform:"TikTok",format:"short",stage:"Scheduled",tier:"High",due:dISO(3),value:0,scope:"60-second short: the science behind a morning routine.",origin:"Audience request in comments",evidence:["Routine outline"],checks:{short:[true,true,false,false,false,false,false]}});
+  const p4=mk({title:"The one chart that explains decarbonisation",platform:"Instagram",format:"post",stage:"Produced",tier:"High",due:dISO(1),value:0,scope:"One chart, one claim: where emissions actually come from.",origin:"Energy data review",evidence:["Chart draft"],media:[{name:"chart-stock-photo.jpg",licence:"unlicensed",source:"Stock site, no licence purchased"}],checks:{post:[true,true,false,false,false,false]}});
+  const p5=mk({title:"How I plan a week of content in 40 minutes",platform:"YouTube",format:"video",stage:"Idea",degree:"H",tier:"Low",due:dISO(7),value:0,scope:"Process video: planning a week of posts in one sitting.",origin:"Creator's own workflow",evidence:[],checks:{}});
+  const p6=mk({title:"Newsletter: the repurposing playbook",platform:"Substack",format:"newsletter",stage:"Draft",tier:"Medium",due:dISO(5),value:0,scope:"Subscribers learn the one-idea, six-variants method.",origin:"Repurposing Matrix",evidence:["Draft outline"],checks:{newsletter:[true,true,false,false,false,false]}});
+  const p7=mk({title:"Thread: five modelling myths",platform:"X",format:"post",stage:"Scheduled",tier:"Medium",due:dISO(1),value:0,scope:"Five-post thread correcting common modelling myths.",origin:"Comments and questions",evidence:["Myth list with sources"],checks:{post:[true,true,true,true,true,false]}});
+  const p8=mk({title:"LinkedIn: what chemical engineers get wrong about energy",platform:"LinkedIn",format:"post",stage:"Published",tier:"Medium",due:dISO(-1),value:0,scope:"Professional post on energy misconceptions in engineering.",origin:"Conference talk",evidence:["Talk slides"],checks:{post:[true,true,true,true,true,true]}});
+  const p9=mk({title:"Short: one idea, six videos",platform:"Instagram",format:"short",stage:"Repurposed",tier:"Medium",due:dISO(-3),value:0,scope:"Short-form variant of the sky simulation explainer.",origin:"Repurposing Matrix",evidence:["Variant script"],sourceId:p1.id,checks:{short:[true,true,true,true,true,true,true]}});
+  const p10=mk({title:"Video essay: the road that bends space",platform:"YouTube",format:"video",stage:"Produced",tier:"High",due:dISO(4),value:900,scope:"Long-form essay on the smoothly growing field model.",origin:"Research notes",evidence:["Essay outline","Field model diagrams"],checks:{video:[true,true,true,false,false,false,false,false]}});
+  const people=[
+    {id:uid(),name:"Mara Ellison",kind:"Sponsor",org:"Northwind Energy",email:"mara@northwind.example",notes:"Sponsor contact for the energy series.",lastTouch:dISO(-6)},
+    {id:uid(),name:"Jonas Feld",kind:"Sponsor",org:"Field Notes App",email:"jonas@fieldnotes.example",notes:"Newsletter placement sponsor.",lastTouch:dISO(-12)},
+    {id:uid(),name:"Priya Nair",kind:"Collaborator",org:"Independent",email:"priya@example.com",notes:"Research collaborator; checks claims.",lastTouch:dISO(-2)},
+    {id:uid(),name:"Sam Ortiz",kind:"Collaborator",org:"Independent",email:"sam@example.com",notes:"Editor; cuts long-form video.",lastTouch:dISO(-4)},
+    {id:uid(),name:"Ruth Adler",kind:"Editor",org:"Independent",email:"ruth@example.com",notes:"Newsletter editor and proofreader.",lastTouch:dISO(-9)}
+  ];
+  const deals=[
+    {id:uid(),brand:"Northwind Energy",personId:people[0].id,title:"Northwind Energy — sponsored video",value:4500,deliverable:"YouTube video, 90-second integration",due:dISO(6),status:"Active",degree:"P",checks:[true,true,true,false,false,false,false,false],evidence:["Signed brief"],scope:"Sponsored video in the energy series.",notes:"Usage-rights term still unconfirmed — see Unknowns.",lineage:[{t:now,txt:"Deal created"}]},
+    {id:uid(),brand:"Field Notes App",personId:people[1].id,title:"Field Notes App — newsletter placement",value:1200,deliverable:"Substack mention + link",due:dISO(9),status:"Active",degree:"P",checks:[true,true,false,false,false,false,false,false],evidence:["Brief email"],scope:"One newsletter placement with tracked link.",notes:"",lineage:[{t:now,txt:"Deal created"}]}
+  ];
+  p10.dealId=deals[0].id; p6.dealId=deals[1].id; p1.personId=people[2].id; p4.personId=people[2].id;
+  return {settings:{theme:"silver",welcomed:false,agent:""},
+    items:[p1,p2,p3,p4,p5,p6,p7,p8,p9,p10],
+    platforms:[
+      {id:uid(),name:"YouTube",kind:"Long-form video",followers:48200,cadence:2,notes:"Home of essays and explainers."},
+      {id:uid(),name:"TikTok",kind:"Short video",followers:31400,cadence:4,notes:"Shorts and hooks."},
+      {id:uid(),name:"Instagram",kind:"Short video + images",followers:22800,cadence:4,notes:"Reels and carousels."},
+      {id:uid(),name:"X",kind:"Text threads",followers:9600,cadence:5,notes:"Threads and quick takes."},
+      {id:uid(),name:"Substack",kind:"Newsletter",followers:4150,cadence:1,notes:"Weekly newsletter."},
+      {id:uid(),name:"LinkedIn",kind:"Professional posts",followers:12300,cadence:2,notes:"Professional audience."}
+    ],
+    deals:deals, people:people,
+    tasks:[
+      {id:uid(),title:"Licence or replace chart-stock-photo.jpg",due:dISO(1),done:false,priority:"High",linkId:p4.id},
+      {id:uid(),title:"Confirm Northwind usage-rights term in writing",due:dISO(3),done:false,priority:"High",linkId:deals[0].id},
+      {id:uid(),title:"Record voiceover for the road essay",due:dISO(4),done:false,priority:"Medium",linkId:p10.id},
+      {id:uid(),title:"Write next newsletter draft",due:dISO(5),done:false,priority:"Medium",linkId:p6.id}
+    ],
+    unknowns:[
+      {id:uid(),text:"Northwind usage-rights term unconfirmed — 6 months or 12?",owner:"Creator",status:"Open"},
+      {id:uid(),text:"Source of the decarbonisation chart unverified",owner:"Priya Nair",status:"Open"}
+    ],
+    checkpoints:[], audit:[{t:now,txt:"Sample business loaded (10 content items, 6 platforms, 2 brand deals)."}]};
+}
+let state=null;
+function S(){return state;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));document.getElementById("saveWarn").style.display="none";const el=document.getElementById("saveState");if(el)el.innerHTML='<span class="dot"></span>Saved';}catch(e){document.getElementById("saveWarn").style.display="block";}}
+function audit(txt){state.audit.push({t:new Date().toISOString(),txt:txt});if(state.audit.length>800)state.audit=state.audit.slice(-800);}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){}
+  if(raw){try{state=JSON.parse(raw);}catch(e){state=seedState();}}
+  else state=seedState();
+  if(!state.settings)state.settings={theme:"silver",welcomed:false,agent:""};
+  if(!state.platforms)state.platforms=seedState().platforms;
+  if(!state.deals)state.deals=[];
+  // collapse duplicate completely blank items on load
+  const seen={};let removed=0;
+  state.items=state.items.filter(it=>{if(isBlankItem(it)&&blankChecks(it)){if(seen.blank){removed++;return false;}seen.blank=true;}return true;});
+  if(removed>0){state.audit.push({t:new Date().toISOString(),txt:"Collapsed "+removed+" duplicate blank item(s) on load."});}
+  document.documentElement.setAttribute("data-theme",state.settings.theme||"silver");
+  save();
+}
+function setTheme(t){state.settings.theme=t;save();document.documentElement.setAttribute("data-theme",t);syncThemeSeg();renderNav();}
+function syncThemeSeg(){const s=document.getElementById("themeSilver"),b=document.getElementById("themeBlack");if(s)s.classList.toggle("on",state.settings.theme==="silver");if(b)b.classList.toggle("on",state.settings.theme==="black");}
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ================= dialogs (in-app only; Escape clears armed callbacks) ================= */
+let armed=null;
+function showModal(html){const m=document.getElementById("modal");document.getElementById("modalBox").innerHTML=html;m.classList.add("open");}
+function closeModal(){armed=null;document.getElementById("modal").classList.remove("open");document.getElementById("modalBox").innerHTML="";}
+function confirmDialog(title,body,confirmLabel,onYes){
+  armed=onYes;
+  showModal("<h3>"+esc(title)+"</h3><p>"+body+"</p><div class='acts'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn danger' id='confirmYes'>"+esc(confirmLabel)+"</button></div>");
+  document.getElementById("confirmYes").addEventListener("click",()=>{const f=armed;armed=null;closeModal();if(f)f();});
+}
+function infoDialog(title,body){showModal("<h3>"+esc(title)+"</h3><p>"+body+"</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>");}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")){ closeAbout(); return; }
+    if(document.getElementById("palette").classList.contains("open")){closePalette();return;}
+    if(document.getElementById("modal").classList.contains("open")){closeModal();return;}
+    if(document.getElementById("drawer").classList.contains("open")){closeDrawer();return;}
+    closeAbout();
+  }
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette();}
+});
+
+/* ================= navigation ================= */
+const VIEWS=[["dashboard","Dashboard","Work"],["board","Board","Work"],["content","Content","Work"],["platforms","Platforms","Work"],["calendar","Calendar","Plan"],["tasks","Tasks","Plan"],["gates","Gate Queue","Decide"],["people","People","Decide"],["reports","Reports","Review"],["checklists","Checklists & Guard","Review"],["calculators","Calculators","Review"],["audit","Audit & Unknowns","Review"],["versions","Checkpoints","Review"],["settings","Settings & Data","System"],["help","How it works","System"]];
+let currentView="dashboard";
+function renderNav(){
+  const gates=gateQueue().length;
+  const guards=rightsFlagged().length+doublePostPairs(state.items).length;
+  const openTasks=state.tasks.filter(t=>!t.done).length;
+  let html="",lastGrp="";
+  VIEWS.forEach(v=>{
+    if(v[2]!==lastGrp){html+="<div class='grp'>"+v[2]+"</div>";lastGrp=v[2];}
+    let badge="";
+    if(v[0]==="gates"&&gates)badge="<span class='n'>"+gates+"</span>";
+    if(v[0]==="checklists"&&guards)badge="<span class='n'>"+guards+"</span>";
+    if(v[0]==="tasks"&&openTasks)badge="<span class='n grey'>"+openTasks+"</span>";
+    html+="<button data-view='"+v[0]+"' class='"+(currentView===v[0]?"active":"")+"' onclick=\"switchView('"+v[0]+"')\"><span class='ic'>·</span>"+v[1]+badge+"</button>";
+  });
+  document.getElementById("sideNav").innerHTML=html;
+}
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  const el=document.getElementById("view-"+v);if(el)el.classList.add("active");
+  const fn={dashboard:renderDashboard,board:renderBoard,content:renderContent,platforms:renderPlatforms,calendar:renderCalendar,tasks:renderTasks,gates:renderGates,people:renderPeople,reports:renderReports,checklists:renderChecklists,calculators:renderCalculators,audit:renderAudit,versions:renderVersions,settings:renderSettings,help:renderHelp}[v];
+  if(fn)fn();
+  renderNav();
+}
+function gateQueue(){return state.items.filter(i=>i.degree==="P"&&(i.tier==="High"||i.gateDecision));}
+function rightsFlagged(){return state.items.filter(i=>rightsIssues(i).length>0&&(i.stage==="Produced"||i.stage==="Scheduled"||i.stage==="Published"||i.stage==="Repurposed"));}
+function personName(id){const p=state.people.find(x=>x.id===id);return p?p.name:"—";}
+function dealTitle(id){const d=state.deals.find(x=>x.id===id);return d?d.title:"—";}
+function degChip(d){return "<span class='chip deg-"+d+"'>"+d+" · "+DEGREE_LABEL[d]+"</span>";}
+function dueTxt(it){if(!it.due)return "—";const t=todayISO();if(it.due<t&&it.stage!=="Published"&&it.stage!=="Repurposed")return "<span style='color:var(--bad);font-weight:650'>Overdue · "+fmtDate(it.due)+"</span>";return fmtDate(it.due);}
+function advanceReport(){
+  const ready=[],blocked=[],held=[],refused=[];
+  state.items.forEach(it=>{
+    if(it.degree==="C"&&!it.evidence.length){refused.push(it);return;}
+    if(it.stage==="Published"||it.stage==="Repurposed")return;
+    if(it.blocked||it.gateDecision==="Blocked"){held.push(it);return;}
+    const missing=gateMissing(it);
+    if(!missing.length)ready.push(it);else blocked.push({it:it,missing:missing});
+  });
+  return{ready:ready,blocked:blocked,held:held,refused:refused};
+}
+function runAdvance(){
+  const r=advanceReport();
+  audit("Advance run: "+r.ready.length+" gate-ready, "+r.blocked.length+" blocked, "+r.held.length+" held at gate, "+r.refused.length+" refused.");
+  save();
+  showModal("<h3>Advance — Run Report</h3><p><b>"+r.ready.length+"</b> gate-ready · <b>"+r.blocked.length+"</b> blocked · <b>"+r.held.length+"</b> held at gate · <b>"+r.refused.length+"</b> refused.</p>"
+    +(r.blocked.length?"<p><b>Blocked:</b><br>"+r.blocked.map(b=>esc(b.it.title)+" — "+esc(b.missing.join("; "))).join("<br>")+"</p>":"")
+    +(r.held.length?"<p><b>Held at gate:</b><br>"+r.held.map(i=>esc(i.title)).join("<br>")+"</p>":"")
+    +(r.refused.length?"<p><b>Refused:</b><br>"+r.refused.map(i=>esc(i.title)+" — Canon with no evidence").join("<br>")+"</p>":"")
+    +"<div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>");
+  if(currentView==="dashboard")renderDashboard();
+}
+
+/* ================= Dashboard ================= */
+function renderDashboard(){
+  const items=state.items, canon=items.filter(i=>i.degree==="C").length;
+  const gates=gateQueue().length, rights=rightsFlagged(), dups=doublePostPairs(items);
+  const overdue=items.filter(i=>i.due&&i.due<todayISO()&&i.stage!=="Published"&&i.stage!=="Repurposed").length;
+  const pubValue=items.filter(i=>i.stage==="Published").reduce((a,i)=>a+i.value,0);
+  const soon=items.filter(i=>i.due&&i.due>=todayISO()&&i.due<=dISO(3)).sort((a,b)=>a.due.localeCompare(b.due));
+  const r=advanceReport();
+  let html="<div class='rowhead'><div><h2>Dashboard</h2><p class='sub'>Your morning in one screen: what is ready, what is gated, and what must not go out.</p></div><div class='sp'></div><button class='btn' onclick='runAdvance()'>Run Advance</button></div>";
+  if(rights.length)html+="<div class='banner bad'><b>Rights Guard:</b> "+rights.map(i=>esc(i.title)+" — unlicensed: "+esc(rightsIssues(i).map(m=>m.name).join(", "))).join("; ")+". <a href='#' onclick=\"switchView('checklists');return false;\">Open the Guard</a></div>";
+  if(dups.length)html+="<div class='banner warn'><b>Double-Post Guard:</b> "+dups.map(p=>esc(p[0].title)+" scheduled twice on "+esc(p[0].platform)).join("; ")+". <a href='#' onclick=\"switchView('checklists');return false;\">Open the Guard</a></div>";
+  html+="<div class='tiles'>"
+    +"<div class='tile'><div class='v'>"+items.length+"</div><div class='k'>Content items</div><div class='d'>"+canon+" at Canon</div></div>"
+    +"<div class='tile'><div class='v'>"+gates+"</div><div class='k'>Gates awaiting you</div><div class='d'>"+r.ready.length+" gate-ready</div></div>"
+    +"<div class='tile'><div class='v'>"+(rights.length+dups.length)+"</div><div class='k'>Guard flags</div><div class='d'>"+rights.length+" rights · "+dups.length+" double-post</div></div>"
+    +"<div class='tile'><div class='v'>"+overdue+"</div><div class='k'>Overdue</div><div class='d'>"+state.tasks.filter(t=>!t.done).length+" open tasks</div></div>"
+    +"<div class='tile'><div class='v'>"+money(pubValue)+"</div><div class='k'>Published value</div><div class='d'>"+state.deals.filter(d=>d.status==="Active").length+" active brand deals · "+money(state.deals.reduce((a,d)=>a+d.value,0))+" deal value</div></div>"
+    +"<div class='tile'><div class='v'>"+state.unknowns.filter(u=>u.status==="Open").length+"</div><div class='k'>Open unknowns</div><div class='d'>"+state.platforms.length+" platforms</div></div></div>";
+  html+="<div class='grid2'><div class='panel'><h3>Pipeline</h3><p class='psub'>Content items per stage.</p>";
+  STAGES.forEach(s=>{const n=items.filter(i=>i.stage===s).length;const pct=items.length?Math.round(n/items.length*100):0;html+="<div class='small'><b>"+s+"</b> — "+n+"</div><div class='bar'><i style='width:"+pct+"%'></i></div>";});
+  html+="</div><div class='panel'><h3>Due in the next 3 days</h3><p class='psub'>Decide these first.</p>";
+  html+=soon.length?soon.map(i=>"<div class='small' style='padding:5px 0;border-bottom:1px solid var(--line)'><b>"+esc(i.title)+"</b> · "+esc(i.platform)+" · "+dueTxt(i)+" <a href='#' onclick=\"openDrawer('"+i.id+"');return false;\">Open</a></div>").join(""):"<p class='muted'>Nothing due in the next 3 days.</p>";
+  html+="<h4>Latest audit</h4>"+state.audit.slice(-4).reverse().map(a=>"<div class='small muted'>"+esc(a.t.slice(0,10))+" — "+esc(a.txt)+"</div>").join("")+"</div></div>";
+  document.getElementById("view-dashboard").innerHTML=html;
+}
+
+/* ================= Board ================= */
+function visibleItems(){const q=(document.getElementById("globalSearch").value||"").trim().toLowerCase();if(!q)return state.items;return state.items.filter(i=>(i.title+" "+i.platform+" "+i.format+" "+i.stage+" "+(i.scope||"")).toLowerCase().includes(q));}
+function renderBoard(){
+  const items=visibleItems();
+  let html="<div class='rowhead'><div><h2>Board</h2><p class='sub'>Content pipeline: Idea → Draft → Produced → Scheduled → Published → Repurposed. Cards show degree, tier, platform, value, due, evidence and checklist progress.</p></div><div class='sp'></div><button class='btn primary' onclick=\"addCard()\">+ New content</button></div><div class='board'>";
+  STAGES.forEach(s=>{
+    const col=items.filter(i=>i.stage===s);
+    const val=col.reduce((a,i)=>a+i.value,0);
+    html+="<div class='col'><h3>"+s+"</h3><p class='tot'>"+col.length+" item(s) · "+money(val)+"</p>";
+    col.forEach(it=>{
+      const p=listProgress(it,it.format);
+      html+="<div class='card' onclick=\"openDrawer('"+it.id+"')\"><div class='t'>"+esc(it.title||"(untitled)")+"</div><div class='m'>"+esc(it.platform)+" · "+esc(it.format)+" · "+dueTxt(it)+"</div><div class='row'>"+degChip(it.degree)+"<span class='chip tier-"+it.tier+"'>"+it.tier+"</span>"+(it.value?"<span class='chip'>"+money(it.value)+"</span>":"")+"</div><div class='m'>Checklist "+p.done+"/"+p.total+" · Evidence "+(it.evidence||[]).length+(rightsIssues(it).length?" · <span style='color:var(--bad);font-weight:650'>Rights flag</span>":"")+(it.sourceId?" · Variant of source":"")+"</div></div>";
+    });
+    html+="<button class='btn small ghost' onclick=\"addCard('"+s+"')\">+ Add to "+s+"</button></div>";
+  });
+  html+="</div>";
+  document.getElementById("view-board").innerHTML=html;
+}
+
+/* ================= Content table ================= */
+function renderContent(){
+  const items=visibleItems().slice().sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  let html="<div class='rowhead'><div><h2>Content</h2><p class='sub'>Every claim packet in one sortable table. Click a row to open the file.</p></div><div class='sp'></div><button class='btn primary' onclick=\"addCard()\">+ New content</button></div><div class='panel'><table><thead><tr><th>Title</th><th>Platform</th><th>Format</th><th>Stage</th><th>Degree</th><th>Tier</th><th>Value</th><th>Due</th></tr></thead><tbody>";
+  items.forEach(it=>{html+="<tr onclick=\"openDrawer('"+it.id+"')\"><td><b>"+esc(it.title||"(untitled)")+"</b></td><td>"+esc(it.platform)+"</td><td>"+esc(it.format)+"</td><td>"+esc(it.stage)+"</td><td>"+degChip(it.degree)+"</td><td>"+it.tier+"</td><td>"+(it.value?money(it.value):"—")+"</td><td>"+dueTxt(it)+"</td></tr>";});
+  html+="</tbody></table>"+(items.length?"":"<p class='muted'>No content yet. Start with the sample business or add your first item.</p>")+"</div>";
+  document.getElementById("view-content").innerHTML=html;
+}
+
+/* ================= Platforms + Repurposing Matrix ================= */
+function variantsOf(sourceId){return state.items.filter(i=>i.sourceId===sourceId);}
+function renderPlatforms(){
+  let html="<div class='rowhead'><div><h2>Platforms</h2><p class='sub'>Where you publish, how often, and how one idea becomes many variants.</p></div><div class='sp'></div><button class='btn' onclick=\"addPlatform()\">+ Add platform</button></div>";
+  html+="<div class='panel'><table><thead><tr><th>Platform</th><th>Kind</th><th>Followers</th><th>Target / week</th><th>Items</th><th>Published</th></tr></thead><tbody>";
+  state.platforms.forEach(p=>{
+    const items=state.items.filter(i=>i.platform===p.name);
+    html+="<tr><td><b>"+esc(p.name)+"</b></td><td>"+esc(p.kind)+"</td><td>"+p.followers.toLocaleString("en-US")+"</td><td>"+p.cadence+"</td><td>"+items.length+"</td><td>"+items.filter(i=>i.stage==="Published").length+"</td></tr>";
+  });
+  html+="</tbody></table></div>";
+  html+="<div class='panel'><h3>Repurposing Matrix</h3><p class='psub'>One source idea, many platform variants — each variant tracked separately from the single source.</p>";
+  const sources=state.items.filter(i=>!i.sourceId);
+  sources.forEach(src=>{
+    const vars=variantsOf(src.id);
+    if(!vars.length)return;
+    html+="<h4>Source: "+esc(src.title)+" ("+esc(src.platform)+" · "+esc(src.stage)+")</h4>";
+    html+="<table><thead><tr><th>Variant</th><th>Platform</th><th>Format</th><th>Stage</th><th>Degree</th></tr></thead><tbody>";
+    vars.forEach(v=>{html+="<tr onclick=\"openDrawer('"+v.id+"')\"><td><b>"+esc(v.title)+"</b></td><td>"+esc(v.platform)+"</td><td>"+esc(v.format)+"</td><td>"+esc(v.stage)+"</td><td>"+degChip(v.degree)+"</td></tr>";});
+    html+="</tbody></table>";
+  });
+  if(!sources.some(s=>variantsOf(s.id).length))html+="<p class='muted'>No variants yet. Open an item, set its source, or create a variant from a source idea.</p>";
+  html+="</div>";
+  document.getElementById("view-platforms").innerHTML=html;
+}
+function addPlatform(){
+  const name="New platform";state.platforms.push({id:uid(),name:name,kind:"",followers:0,cadence:1,notes:""});
+  audit("Platform added: "+name);save();renderPlatforms();
+}
+
+/* ================= Calendar ================= */
+function renderCalendar(){
+  const now=new Date();const y=now.getFullYear(),m=now.getMonth();
+  const first=new Date(y,m,1);const startDay=first.getDay();const days=new Date(y,m+1,0).getDate();
+  const monthName=first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  let html="<div class='rowhead'><div><h2>Calendar</h2><p class='sub'>"+monthName+" — every content deadline and task, drawn from the same single clock.</p></div></div><div class='calgrid'>";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{html+="<div class='small muted' style='text-align:center;font-weight:700'>"+d+"</div>";});
+  for(let i=0;i<startDay;i++)html+="<div></div>";
+  for(let day=1;day<=days;day++){
+    const iso=new Date(y,m,day).toISOString().slice(0,10);
+    const evs=state.items.filter(i=>i.due===iso).map(i=>"<div class='ev'><a href='#' onclick=\"openDrawer('"+i.id+"');return false;\">"+esc(i.title)+"</a> · "+esc(i.platform)+"</div>").join("");
+    const tevs=state.tasks.filter(t=>t.due===iso&&!t.done).map(t=>"<div class='ev muted'>Task: "+esc(t.title)+"</div>").join("");
+    html+="<div class='calcell"+(iso===todayISO()?" today":"")+"'><div class='dnum'>"+day+"</div>"+evs+tevs+"</div>";
+  }
+  html+="</div>";
+  document.getElementById("view-calendar").innerHTML=html;
+}
+
+/* ================= Tasks ================= */
+function renderTasks(){
+  const open=state.tasks.filter(t=>!t.done),done=state.tasks.filter(t=>t.done);
+  let html="<div class='rowhead'><div><h2>Tasks</h2><p class='sub'>Standalone work next to the content it serves.</p></div><div class='sp'></div><button class='btn primary' onclick=\"addTask()\">+ New task</button></div><div class='panel'><h3>Open ("+open.length+")</h3>";
+  html+=open.length?open.map(t=>"<div class='checkline'><input type='checkbox' onchange=\"toggleTask('"+t.id+"',this.checked)\"><span><b>"+esc(t.title)+"</b> · "+t.priority+" · due "+fmtDate(t.due)+(t.linkId?" · linked":"")+"</span></div>").join(""):"<p class='muted'>No open tasks.</p>";
+  html+="<h4>Done ("+done.length+")</h4>"+done.map(t=>"<div class='checkline done'><input type='checkbox' checked onchange=\"toggleTask('"+t.id+"',this.checked)\"><span>"+esc(t.title)+"</span></div>").join("")+"</div>";
+  document.getElementById("view-tasks").innerHTML=html;
+}
+function addTask(){state.tasks.push({id:uid(),title:"New task",due:dISO(3),done:false,priority:"Medium",linkId:""});audit("Task added");save();renderTasks();}
+function toggleTask(id,checked){const t=state.tasks.find(x=>x.id===id);if(t){t.done=checked;audit("Task "+(checked?"done":"reopened")+": "+t.title);save();renderTasks();renderNav();}}
+
+/* ================= Gate Queue ================= */
+function renderGates(){
+  const q=gateQueue();
+  let html="<div class='rowhead'><div><h2>Gate Queue</h2><p class='sub'>Canon is granted here, by a named human, with scope stated, evidence attached, the format checklist complete, and the rights check passed. The editor cannot grant Canon.</p></div></div>";
+  if(!q.length)html+="<div class='panel'><p class='muted'>Nothing waiting at the gate. High-tier Provisional items appear here.</p></div>";
+  q.forEach(it=>{
+    const p=listProgress(it,it.format);const missing=gateMissing(it);
+    html+="<div class='panel'><h3>"+esc(it.title||"(untitled)")+"</h3><p class='psub'>"+esc(it.platform)+" · "+esc(it.format)+" · "+esc(it.stage)+" · "+degChip(it.degree)+" · "+it.tier+" tier</p>"
+      +"<p><b>Scope:</b> "+(esc(it.scope)||"<span class='muted'>Not stated</span>")+"</p>"
+      +"<p><b>Evidence ("+(it.evidence||[]).length+"):</b> "+((it.evidence||[]).map(esc).join("; ")||"<span class='muted'>None attached</span>")+"</p>"
+      +"<p><b>"+esc(it.format)+" checklist:</b> "+p.done+"/"+p.total+(p.done<p.total?" — incomplete":" — complete")+"</p>"
+      +"<p><b>Rights check:</b> "+(rightsPass(it)?"Passed":"Failed — "+esc(rightsIssues(it).map(m=>m.name+" ("+m.licence+")").join(", ")))+"</p>"
+      +(it.gateDecision?"<p><b>Gate decision:</b> "+esc(it.gateDecision)+(it.gateNote?" — "+esc(it.gateNote):"")+"</p>":"")
+      +(missing.length?"<p class='muted'><b>Missing for Canon:</b> "+esc(missing.join("; "))+"</p>":"<p><b>Ready for Canon.</b></p>")
+      +"<div class='rowhead'><label class='small'>Decision-maker name <input type='text' id='gateName_"+it.id+"' placeholder='Your name' value='"+esc(state.settings.agent||"")+"' style='border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:7px 10px;margin-left:6px'></label><div class='sp'></div>"
+      +"<button class='btn primary small' onclick=\"gateDecide('"+it.id+"','Approved')\">Approve → Canon</button>"
+      +"<button class='btn small' onclick=\"gateDecide('"+it.id+"','More evidence requested')\">Ask for more</button>"
+      +"<button class='btn danger small' onclick=\"gateDecide('"+it.id+"','Blocked')\">Block</button></div></div>";
+  });
+  html+="<div class='panel'><h3>Decided items</h3><p class='psub'>Canon items and Retracted items, with who decided.</p>"
+    +state.items.filter(i=>i.degree==="C"||i.degree==="R").map(i=>"<div class='small'>"+degChip(i.degree)+" <b>"+esc(i.title)+"</b> · "+esc(i.platform)+"</div>").join("")+"</div>";
+  document.getElementById("view-gates").innerHTML=html;
+}
+function gateDecide(id,decision){
+  const it=state.items.find(x=>x.id===id);if(!it)return;
+  const nameEl=document.getElementById("gateName_"+id);
+  const name=nameEl?nameEl.value.trim():"";
+  if(decision==="Approved"){
+    const missing=gateMissing(it);
+    if(!name)missing.push("no decision-maker name recorded");
+    if(missing.length){showModal("<h3>Gate refuses approval</h3><p>Canon is refused for <b>"+esc(it.title||"(untitled)")+"</b> because:</p><p>• "+missing.map(esc).join("<br>• ")+"</p><p>Fix each item, then return to the Gate Queue.</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>");return;}
+    it.degree="C";it.gateDecision="Approved";it.gateNote="Approved by "+name;it.blocked=false;
+    if(name)state.settings.agent=name;
+    it.lineage.push({t:new Date().toISOString(),txt:"Approved at gate by "+name+" → Canon"});
+    audit("Gate approved: "+it.title+" → Canon by "+name);save();renderGates();renderNav();
+    infoDialog("Approved — Canon","“"+it.title+"” is now Canon, decided by "+name+". Only Canon may govern money, signatures or brand commitments.");
+    return;
+  }
+  if(decision==="More evidence requested"){
+    if(!name){showModal("<h3>Name required</h3><p>Record the decision-maker's name before asking for more evidence.</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>");return;}
+    it.gateDecision="More evidence requested";it.gateNote="Requested by "+name;
+    if(name)state.settings.agent=name;
+    it.lineage.push({t:new Date().toISOString(),txt:"Gate asked for more evidence ("+name+")"});
+    audit("Gate asked for more evidence: "+it.title);save();renderGates();return;
+  }
+  if(decision==="Blocked"){
+    if(!name){showModal("<h3>Name required</h3><p>Record the decision-maker's name before blocking.</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>");return;}
+    it.gateDecision="Blocked";it.blocked=true;it.gateNote="Blocked by "+name;
+    if(name)state.settings.agent=name;
+    it.lineage.push({t:new Date().toISOString(),txt:"Blocked at gate by "+name});
+    audit("Gate blocked: "+it.title);save();renderGates();renderNav();return;
+  }
+}
+
+/* ================= People ================= */
+function renderPeople(){
+  let html="<div class='rowhead'><div><h2>People</h2><p class='sub'>Sponsors, collaborators and editors — the humans behind the content and the deals.</p></div><div class='sp'></div><button class='btn primary' onclick=\"addPerson()\">+ Add person</button></div><div class='panel'><table><thead><tr><th>Name</th><th>Kind</th><th>Organisation</th><th>Email</th><th>Last touch</th><th>Linked items</th><th></th></tr></thead><tbody>";
+  state.people.forEach(p=>{
+    const n=state.items.filter(i=>i.personId===p.id).length+state.deals.filter(d=>d.personId===p.id).length;
+    html+="<tr><td><b>"+esc(p.name)+"</b></td><td>"+esc(p.kind)+"</td><td>"+esc(p.org||"")+"</td><td>"+esc(p.email||"")+"</td><td>"+(p.lastTouch?fmtDate(p.lastTouch):"—")+" <button class='btn small ghost' onclick=\"touchPerson('"+p.id+"')\">Touched today</button></td><td>"+n+"</td><td><button class='btn small danger' onclick=\"deletePerson('"+p.id+"')\">Delete</button></td></tr>";
+  });
+  html+="</tbody></table></div>";
+  document.getElementById("view-people").innerHTML=html;
+}
+function addPerson(){state.people.push({id:uid(),name:"New person",kind:"Collaborator",org:"",email:"",notes:"",lastTouch:""});audit("Person added");save();renderPeople();}
+function touchPerson(id){const p=state.people.find(x=>x.id===id);if(p){p.lastTouch=todayISO();audit("Touched: "+p.name);save();renderPeople();}}
+function deletePerson(id){const p=state.people.find(x=>x.id===id);confirmDialog("Delete person","Delete "+esc(p?p.name:"this person")+"? Linked items keep their history but lose the link.", "Delete",()=>{state.people=state.people.filter(x=>x.id!==id);state.items.forEach(i=>{if(i.personId===id)i.personId="";});audit("Person deleted: "+(p?p.name:id));save();renderPeople();});}
+
+/* ================= Reports ================= */
+function renderReports(){
+  const items=state.items;
+  const published=items.filter(i=>i.stage==="Published"||i.stage==="Repurposed");
+  let html="<div class='rowhead'><div><h2>Reports</h2><p class='sub'>The business counted the method's way: cadence, engagement, repurposing, and per-item health.</p></div><div class='sp'></div><button class='btn' onclick='window.print()'>Print weekly report</button></div>";
+  html+="<div class='tiles'><div class='tile'><div class='v'>"+published.length+"</div><div class='k'>Published / repurposed</div><div class='d'>of "+items.length+" items</div></div>"
+    +"<div class='tile'><div class='v'>"+items.filter(i=>i.degree==="C").length+"</div><div class='k'>At Canon</div><div class='d'>"+items.filter(i=>i.degree==="P").length+" Provisional</div></div>"
+    +"<div class='tile'><div class='v'>"+money(state.deals.reduce((a,d)=>a+d.value,0))+"</div><div class='k'>Brand-deal value</div><div class='d'>"+state.deals.length+" deals</div></div>"
+    +"<div class='tile'><div class='v'>"+state.items.filter(i=>i.sourceId).length+"</div><div class='k'>Repurposed variants</div><div class='d'>from "+state.items.filter(i=>!i.sourceId&&variantsOf(i.id).length).length+" sources</div></div></div>";
+  html+="<div class='panel'><h3>Cadence by platform</h3><p class='psub'>Items per platform against the weekly target.</p><table><thead><tr><th>Platform</th><th>Target / week</th><th>Items</th><th>Published</th></tr></thead><tbody>";
+  state.platforms.forEach(p=>{const its=items.filter(i=>i.platform===p.name);html+="<tr><td><b>"+esc(p.name)+"</b></td><td>"+p.cadence+"</td><td>"+its.length+"</td><td>"+its.filter(i=>i.stage==="Published").length+"</td></tr>";});
+  html+="</tbody></table></div>";
+  html+="<div class='panel'><h3>Repurposing Matrix</h3><p class='psub'>Each source and its variants, tracked separately.</p>";
+  state.items.filter(i=>!i.sourceId&&variantsOf(i.id).length).forEach(src=>{html+="<p><b>"+esc(src.title)+"</b> → "+variantsOf(src.id).map(v=>esc(v.title)+" ("+esc(v.platform)+", "+esc(v.stage)+")").join(" · ")+"</p>";});
+  html+="</div>";
+  html+="<div class='panel'><h3>Per-item health</h3><table><thead><tr><th>Item</th><th>Checklist</th><th>Evidence</th><th>Rights</th><th>Gate</th></tr></thead><tbody>";
+  items.forEach(it=>{const p=listProgress(it,it.format);html+="<tr onclick=\"openDrawer('"+it.id+"')\"><td><b>"+esc(it.title||"(untitled)")+"</b></td><td>"+p.done+"/"+p.total+"</td><td>"+(it.evidence||[]).length+"</td><td>"+(rightsPass(it)?"Passed":"<span style='color:var(--bad);font-weight:650'>Flagged</span>")+"</td><td>"+(it.gateDecision||"—")+"</td></tr>";});
+  html+="</tbody></table></div>";
+  document.getElementById("view-reports").innerHTML=html;
+}
+
+/* ================= Checklists & Guard ================= */
+function renderChecklists(){
+  const rights=rightsFlagged(), dups=doublePostPairs(state.items);
+  let html="<div class='rowhead'><div><h2>Checklists &amp; Guard</h2><p class='sub'>Warrant checklists drawn from creator practice, and the two Guards that stop risky work before it reaches an audience.</p></div></div>";
+  if(rights.length)html+="<div class='badbox'><b>Rights Guard — "+rights.length+" item(s) with unlicensed media at Produced stage or beyond.</b><br>"+rights.map(i=>esc(i.title)+" ("+esc(i.platform)+") — unlicensed: "+esc(rightsIssues(i).map(m=>m.name).join(", "))+" — licence it, replace it, or remove it before publishing.").join("<br>")+"</div>";
+  else html+="<div class='okbox'><b>Rights Guard:</b> no unlicensed media on produced or published work.</div>";
+  if(dups.length)html+="<div class='badbox'><b>Double-Post Guard — "+dups.length+" duplicate scheduled pair(s).</b><br>"+dups.map(p=>esc(p[0].title)+" scheduled twice on "+esc(p[0].platform)+" (due "+fmtDate(p[0].due)+" and "+fmtDate(p[1].due)+").").join("<br>")+"</div>";
+  else html+="<div class='okbox'><b>Double-Post Guard:</b> no content scheduled twice on one platform.</div>";
+  html+="<div class='grid2'>";
+  Object.keys(CHECKLISTS).forEach(k=>{
+    html+="<div class='panel'><h3>"+esc(k.charAt(0).toUpperCase()+k.slice(1))+" checklist</h3><p class='psub'>"+CHECKLISTS[k].length+" items — attach the matching list to an item in its editor.</p>"+CHECKLISTS[k].map((c,i)=>"<div class='small' style='padding:3px 0'>"+(i+1)+". "+esc(c)+"</div>").join("")+"</div>";
+  });
+  html+="</div>";
+  document.getElementById("view-checklists").innerHTML=html;
+}
+
+/* ================= Calculators ================= */
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML=
+  "<div class='rowhead'><div><h2>Calculators</h2><p class='sub'>The creator's real numbers, live. Each reference case is hand-verified in the manual.</p></div></div><div class='calcgrid'>"
+  +"<div class='panel calc'><h3>Posting cadence</h3><label>Posts in period</label><input id='cdPosts' type='number' value='12'><label>Weeks in period</label><input id='cdWeeks' type='number' value='4'><button class='btn primary small' onclick='calcCadence()'>Calculate</button><div class='out' id='cdOut'></div></div>"
+  +"<div class='panel calc'><h3>Engagement-rate sketch</h3><label>Followers</label><input id='egFol' type='number' value='12500'><label>Likes</label><input id='egLikes' type='number' value='940'><label>Comments</label><input id='egCom' type='number' value='86'><label>Shares</label><input id='egShares' type='number' value='41'><button class='btn primary small' onclick='calcEngage()'>Calculate</button><div class='out' id='egOut'></div></div>"
+  +"<div class='panel calc'><h3>Repurposing multiplier</h3><label>Platform variants</label><input id='rpVar' type='number' value='6'><label>Average reach per variant</label><input id='rpAvg' type='number' value='1800'><label>Source reach</label><input id='rpSrc' type='number' value='2000'><button class='btn primary small' onclick='calcRepurpose()'>Calculate</button><div class='out' id='rpOut'></div></div>"
+  +"<div class='panel calc'><h3>Brand-deal value</h3><label>Flat fee ($)</label><input id='bdFee' type='number' value='2500'><label>Commission rate (%)</label><input id='bdRate' type='number' value='10'><label>Expected sales ($)</label><input id='bdSales' type='number' value='18000'><label>Costs ($)</label><input id='bdCost' type='number' value='350'><button class='btn primary small' onclick='calcDeal()'>Calculate</button><div class='out' id='bdOut'></div></div>"
+  +"</div>";
+  calcCadence();calcEngage();calcRepurpose();calcDeal();
+}
+function num(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;}
+function calcCadence(){const posts=num("cdPosts"),weeks=num("cdWeeks");if(!weeks){document.getElementById("cdOut").textContent="Enter a period length.";return;}const perWeek=posts/weeks;const perMonth=perWeek*52/12;const gap=7/perWeek;document.getElementById("cdOut").innerHTML=perWeek.toFixed(2)+" posts/week · "+perMonth.toFixed(2)+" posts/month · "+gap.toFixed(2)+" days between posts";}
+function calcEngage(){const fol=num("egFol");if(!fol){document.getElementById("egOut").textContent="Enter followers.";return;}const total=num("egLikes")+num("egCom")+num("egShares");const rate=total/fol*100;document.getElementById("egOut").innerHTML=total.toLocaleString("en-US")+" engagements · "+rate.toFixed(2)+"% engagement rate";}
+function calcRepurpose(){const src=num("rpSrc");if(!src){document.getElementById("rpOut").textContent="Enter source reach.";return;}const total=num("rpVar")*num("rpAvg");const mult=total/src;document.getElementById("rpOut").innerHTML=total.toLocaleString("en-US")+" total variant reach · "+mult.toFixed(1)+"× repurposing multiplier";}
+function calcDeal(){const total=num("bdFee")+num("bdRate")/100*num("bdSales")-num("bdCost");document.getElementById("bdOut").innerHTML="Total deal value: "+money(total)+" (fee "+money(num("bdFee"))+" + commission "+money(num("bdRate")/100*num("bdSales"))+" − costs "+money(num("bdCost"))+")";}
+
+/* ================= Audit & Unknowns ================= */
+function renderAudit(){
+  let html="<div class='rowhead'><div><h2>Audit &amp; Unknowns</h2><p class='sub'>Append-only record of everything that happened, and the open questions that must not be forgotten.</p></div><div class='sp'></div><button class='btn' onclick=\"addUnknown()\">+ Add unknown</button></div>";
+  html+="<div class='panel'><h3>Unknown Register ("+state.unknowns.filter(u=>u.status==="Open").length+" open)</h3>";
+  html+=state.unknowns.map(u=>"<div class='checkline'><input type='checkbox' "+(u.status==="Closed"?"checked":"")+" onchange=\"toggleUnknown('"+u.id+"',this.checked)\"><span><b>"+esc(u.text)+"</b> · owner "+esc(u.owner)+" · "+u.status+"</span></div>").join("")+"</div>";
+  html+="<div class='panel'><h3>Audit trail</h3><input id='auditFilter' type='text' placeholder='Filter audit…' style='width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;margin-bottom:10px' oninput='renderAuditList()'><div id='auditList'></div><div class='rowhead mt'><button class='btn small' onclick=\"addAuditNote()\">Add audit note</button><button class='btn small' onclick='copyAudit()'>Copy audit</button></div></div>";
+  document.getElementById("view-audit").innerHTML=html;renderAuditList();
+}
+function renderAuditList(){const el=document.getElementById("auditList");if(!el)return;const q=(document.getElementById("auditFilter")?document.getElementById("auditFilter").value:"").toLowerCase();const list=state.audit.slice().reverse().filter(a=>!q||a.txt.toLowerCase().includes(q));el.innerHTML=list.map(a=>"<div class='small' style='padding:4px 0;border-bottom:1px solid var(--line)'><span class='muted'>"+esc(a.t.slice(0,16).replace("T"," "))+"</span> — "+esc(a.txt)+"</div>").join("")||"<p class='muted'>No audit entries match.</p>";}
+function addUnknown(){state.unknowns.push({id:uid(),text:"New open question",owner:state.settings.agent||"Creator",status:"Open"});audit("Unknown added");save();renderAudit();}
+function toggleUnknown(id,closed){const u=state.unknowns.find(x=>x.id===id);if(u){u.status=closed?"Closed":"Open";audit("Unknown "+(closed?"closed":"reopened")+": "+u.text);save();renderAudit();}}
+function addAuditNote(){const txt="Manual note";audit(txt+" (added from Audit view)");save();renderAudit();}
+function copyAudit(){const txt=state.audit.map(a=>a.t+" — "+a.txt).join("\n");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt);}
+
+/* ================= Checkpoints ================= */
+function renderVersions(){
+  let html="<div class='rowhead'><div><h2>Checkpoints</h2><p class='sub'>Named, lossless snapshots of everything. Restore asks first.</p></div><div class='sp'></div><button class='btn primary' onclick=\"saveCheckpoint()\">Save checkpoint</button></div><div class='panel'>";
+  html+=state.checkpoints.length?state.checkpoints.map(c=>"<div class='checkline'><span style='flex:1'><b>"+esc(c.name)+"</b> · "+esc(c.t.slice(0,16).replace("T"," "))+" · "+c.items+" items, "+c.deals+" deals</span><button class='btn small' onclick=\"restoreCheckpoint('"+c.id+"')\">Restore</button><button class='btn small danger' onclick=\"deleteCheckpoint('"+c.id+"')\">Delete</button></div>").join(""):"<p class='muted'>No checkpoints yet.</p>";
+  html+="</div>";
+  document.getElementById("view-versions").innerHTML=html;
+}
+function saveCheckpoint(){const name="Checkpoint "+new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+new Date().toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});state.checkpoints.push({id:uid(),name:name,t:new Date().toISOString(),items:state.items.length,deals:state.deals.length,data:JSON.stringify(state)});audit("Checkpoint saved: "+name);save();renderVersions();}
+function restoreCheckpoint(id){const c=state.checkpoints.find(x=>x.id===id);if(!c)return;confirmDialog("Restore checkpoint","Restore “"+esc(c.name)+"”? Current unsaved work will be replaced by the snapshot.", "Restore",()=>{const keep=state.checkpoints;state=JSON.parse(c.data);state.checkpoints=keep;audit("Restored checkpoint: "+c.name);save();renderVersions();renderNav();});}
+function deleteCheckpoint(id){state.checkpoints=state.checkpoints.filter(x=>x.id!==id);audit("Checkpoint deleted");save();renderVersions();}
+
+/* ================= Settings & Data ================= */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML=
+  "<div class='rowhead'><div><h2>Settings &amp; Data</h2><p class='sub'>Your profile, your data, your backups. Nothing leaves this browser unless you export it.</p></div></div>"
+  +"<div class='panel'><h3>Profile</h3><label class='small muted'>Your name — recorded when you decide gates</label><br><input id='agentName' type='text' value='"+esc(state.settings.agent||"")+"' style='border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;width:min(340px,100%)' onchange=\"state.settings.agent=this.value;save()\"></div>"
+  +"<div class='panel'><h3>Export / Import</h3><p class='psub'>One JSON file is your whole business backup.</p><button class='btn' onclick='exportData()'>Export backup (JSON)</button> <button class='btn' onclick=\"document.getElementById('importFile').click()\">Import backup</button><input id='importFile' type='file' accept='.json' style='display:none' onchange='importData(event)'></div>"
+  +"<div class='panel'><h3>Start fresh</h3><p class='psub'>Clear the samples and start with an empty canvas. Your data is exported first if you choose.</p><button class='btn' onclick='startEmpty()'>Clear samples &amp; start fresh</button></div>"
+  +"<div class='panel'><h3>Erase everything</h3><p class='psub'>True factory reset: clears every collection, blanks the profile, resets the welcome screen, and reseeds nothing.</p><button class='btn danger' onclick='resetAll()'>Erase everything</button></div>";
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="keystone-creator-backup.json";a.click();
+  audit("Exported backup");save();
+}
+function importData(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const data=JSON.parse(r.result);if(!data.items||!data.settings)throw new Error("bad file");state=data;audit("Imported backup");save();document.documentElement.setAttribute("data-theme",state.settings.theme||"silver");syncThemeSeg();switchView("dashboard");}catch(e){infoDialog("Import failed","That file is not a Keystone Creator OS backup.");}};
+  r.readAsText(f);
+}
+function resetAll(){
+  confirmDialog("Erase everything","This clears every content item, platform, deal, person, task, unknown, checkpoint and audit entry, blanks your profile, and shows the welcome screen again. Nothing is reseeded. Export a backup first if you want to keep anything.", "Erase everything",()=>{
+    try{localStorage.removeItem(KEY);}catch(e){}
+    state={settings:{theme:state.settings.theme,welcomed:false,agent:""},items:[],platforms:[],deals:[],people:[],tasks:[],unknowns:[],checkpoints:[],audit:[]};
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    renderNav();showWelcome();
+  });
+}
+function startEmpty(){
+  state={settings:{theme:state.settings.theme,welcomed:true,agent:state.settings.agent||""},items:[],platforms:[],deals:[],people:[],tasks:[],unknowns:[],checkpoints:[],audit:[{t:new Date().toISOString(),txt:"Started empty."}]};
+  save();renderNav();switchView("dashboard");closeModal();
+}
+function loadSamples(){
+  const theme=state.settings.theme, agent=state.settings.agent;
+  state=seedState();state.settings.theme=theme;state.settings.agent=agent;state.settings.welcomed=true;
+  save();renderNav();switchView("dashboard");closeModal();
+}
+
+/* ================= How it works ================= */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML=
+  "<div class='rowhead'><div><h2>How it works</h2><p class='sub'>The Keystone method for creators, in plain language.</p></div></div>"
+  +"<div class='panel'><h3>Claim packets and degrees</h3><p>Every post is a claim packet: the claim (title), its scope, its origin, its evidence, its checklist, its value, its people and deals, and its degree.</p>"
+  +"<p><b>H — Hypothesis.</b> An idea. Useful, and labelled as such.<br><b>P — Provisional.</b> Evidence is arriving. Fine for drafts, preparation and scheduling.<br><b>C — Canon.</b> Admitted at a gate: scope stated, evidence attached, format checklist complete, rights check passed, a named human decided. Only Canon may govern money, signatures or brand commitments.<br><b>R — Retracted.</b> Withdrawn, with the reason written into the record.</p></div>"
+  +"<div class='panel'><h3>The Repurposing Matrix</h3><p>One source idea becomes many platform variants. Each variant is its own item, linked to its source, tracked separately — stage, degree and rights included. A variant is never a copy-paste: the Repurposing checklist makes adaptation explicit.</p></div>"
+  +"<div class='panel'><h3>The Rights Ledger</h3><p>Every attached media asset carries a licence state — licensed, unlicensed, or unknown. The Rights Guard, the gate rights check and Reports all read the same ledger. Fix the asset's licence; never dismiss the warning.</p></div>"
+  +"<div class='panel'><h3>The two Guards</h3><p><b>Rights Guard</b> flags unlicensed media on produced or published work. <b>Double-Post Guard</b> flags the same content scheduled twice on one platform. Both appear on the Dashboard and in Checklists &amp; Guard.</p></div>"
+  +"<div class='panel'><h3>Daily routine</h3><p>Dashboard: decide every gate. Clear the overdue list. Run Advance once. Work the Rights Guard before anything publishes. One source idea, planned into variants, beats five unrelated posts.</p></div>";
+}
+
+/* ================= Content editor (drawer) ================= */
+let drawerId=null, drawerPrevDegree="P", drawerIsNew=false, drawerSnapshot="";
+function addCard(stage){
+  const it={id:uid(),title:"",platform:"YouTube",format:"video",stage:stage||"Idea",degree:"H",tier:"Medium",due:dISO(3),value:0,scope:"",origin:"",evidence:[],media:[],checks:{},personId:"",dealId:"",sourceId:"",notes:"",gateDecision:"",gateNote:"",blocked:false,lineage:[{t:new Date().toISOString(),txt:"Created"}],updated:new Date().toISOString()};
+  state.items.unshift(it);save();
+  drawerIsNew=true;openDrawer(it.id);
+}
+function openDrawer(id){
+  const it=state.items.find(x=>x.id===id);if(!it)return;
+  drawerId=id;drawerPrevDegree=it.degree;drawerIsNew=false;
+  drawerSnapshot=JSON.stringify({t:it.title,s:it.scope,n:it.notes,e:it.evidence,m:it.media,c:it.checks});
+  renderDrawer(it);
+  document.getElementById("drawer").classList.add("open");
+}
+function renderDrawer(it){
+  const p=listProgress(it,it.format);
+  const sources=state.items.filter(x=>x.id!==it.id&&!x.sourceId);
+  let html="<div class='rowhead'><div><h2 style='font-size:21px'>"+(it.title?esc(it.title):"New content")+"</h2><p class='sub'>"+degChip(it.degree)+" · "+esc(it.stage)+"</p></div><div class='sp'></div><button class='btn ghost' onclick='closeDrawer()'>Close</button></div>";
+  html+="<label>Title</label><input type='text' id='f_title' value='"+esc(it.title)+"'>";
+  html+="<div class='frow'><div><label>Platform</label><select id='f_platform'>"+PLATFORM_NAMES.map(n=>"<option "+(it.platform===n?"selected":"")+">"+n+"</option>").join("")+"</select></div>"
+    +"<div><label>Format</label><select id='f_format' onchange='collectDrawer();renderDrawer(S().items.find(x=>x.id===drawerId))'>"+FORMATS.map(f=>"<option value='"+f+"' "+(it.format===f?"selected":"")+">"+f+"</option>").join("")+"</select></div></div>";
+  html+="<div class='frow'><div><label>Stage</label><select id='f_stage'>"+STAGES.map(s=>"<option "+(it.stage===s?"selected":"")+">"+s+"</option>").join("")+"</select></div>"
+    +"<div><label>Degree</label><select id='f_degree' onchange='degreeChanged(this)'><option value='H' "+(it.degree==="H"?"selected":"")+">H — Hypothesis</option><option value='P' "+(it.degree==="P"?"selected":"")+">P — Provisional</option><option value='C' "+(it.degree==="C"?"selected":"")+">C — Canon</option><option value='R' "+(it.degree==="R"?"selected":"")+">R — Retracted</option></select></div></div>";
+  html+="<div class='frow'><div><label>Consequence tier</label><select id='f_tier'><option "+(it.tier==="Low"?"selected":"")+">Low</option><option "+(it.tier==="Medium"?"selected":"")+">Medium</option><option "+(it.tier==="High"?"selected":"")+">High</option></select></div>"
+    +"<div><label>Due date</label><input type='date' id='f_due' value='"+(it.due||"")+"'></div></div>";
+  html+="<div class='frow'><div><label>Value ($)</label><input type='number' id='f_value' value='"+(it.value||0)+"'></div>"
+    +"<div><label>Source idea (for variants)</label><select id='f_source'><option value=''>— not a variant —</option>"+sources.map(s=>"<option value='"+s.id+"' "+(it.sourceId===s.id?"selected":"")+">"+esc(s.title)+"</option>").join("")+"</select></div></div>";
+  html+="<div class='frow'><div><label>Person</label><select id='f_person'><option value=''>— none —</option>"+state.people.map(pp=>"<option value='"+pp.id+"' "+(it.personId===pp.id?"selected":"")+">"+esc(pp.name)+"</option>").join("")+"</select></div>"
+    +"<div><label>Brand deal</label><select id='f_deal'><option value=''>— none —</option>"+state.deals.map(dd=>"<option value='"+dd.id+"' "+(it.dealId===dd.id?"selected":"")+">"+esc(dd.title)+"</option>").join("")+"</select></div></div>";
+  html+="<label>Scope (required for Canon)</label><textarea id='f_scope'>"+esc(it.scope)+"</textarea>";
+  html+="<label>Origin</label><input type='text' id='f_origin' value='"+esc(it.origin)+"'>";
+  html+="<label>Notes</label><textarea id='f_notes'>"+esc(it.notes)+"</textarea>";
+  html+="<h4 style='margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)'>"+esc(it.format)+" checklist — "+p.done+"/"+p.total+"</h4>";
+  CHECKLISTS[it.format].forEach((c,i)=>{
+    const on=(it.checks&&it.checks[it.format]&&it.checks[it.format][i]);
+    html+="<label class='checkline"+(on?" done":"")+"'><input type='checkbox' data-check='"+it.format+":"+i+"' "+(on?"checked":"")+"> <span>"+esc(c)+"</span></label>";
+  });
+  html+="<h4 style='margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)'>Evidence / warrant ("+(it.evidence||[]).length+")</h4>";
+  html+=(it.evidence||[]).map(e=>"<div class='small' style='padding:3px 0'>• "+esc(e)+"</div>").join("")||"<p class='muted small'>No evidence attached yet.</p>";
+  html+="<div class='rowhead mt'><input type='text' id='evNew' placeholder='Add evidence…' style='flex:1;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><button class='btn small' onclick='addEvidence()'>Add evidence</button></div>";
+  html+="<h4 style='margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)'>Rights Ledger — attached media</h4>";
+  html+=(it.media||[]).map((m,idx)=>"<div class='checkline'><span style='flex:1'><b>"+esc(m.name)+"</b> · "+esc(m.source||"")+"</span><select onchange=\"setMediaLicence("+idx+",this.value)\" style='border:1px solid var(--line2);background:var(--panel2);border-radius:8px;padding:5px 8px'><option value='licensed' "+(m.licence==="licensed"?"selected":"")+">licensed</option><option value='unlicensed' "+(m.licence==="unlicensed"?"selected":"")+">unlicensed</option><option value='unknown' "+(m.licence==="unknown"?"selected":"")+">unknown</option></select><button class='btn small ghost' onclick='removeMedia("+idx+")'>Remove</button></div>").join("")||"<p class='muted small'>No media attached.</p>";
+  html+="<div class='rowhead mt'><input type='text' id='mediaName' placeholder='Media file name…' style='flex:1;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><select id='mediaLicence' style='border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 10px'><option value='licensed'>licensed</option><option value='unlicensed'>unlicensed</option><option value='unknown'>unknown</option></select><button class='btn small' onclick='addMedia()'>Attach media</button></div>";
+  if(it.gateDecision)html+="<p class='mt'><b>Gate decision:</b> "+esc(it.gateDecision)+(it.gateNote?" — "+esc(it.gateNote):"")+"</p>";
+  html+="<div class='rowhead mt'><button class='btn primary' onclick='saveDrawer()'>Save</button>"
+    +(it.gateDecision&&it.degree==="P"?"<button class='btn' onclick='returnToGate()'>Return to Gate Queue</button>":"")
+    +"<button class='btn' onclick='retractItem()'>Retract</button><button class='btn danger' onclick='deleteItem()'>Delete</button></div>";
+  html+="<h4 style='margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)'>Lineage</h4>"+(it.lineage||[]).slice().reverse().map(l=>"<div class='small muted'>"+esc(l.t.slice(0,16).replace("T"," "))+" — "+esc(l.txt)+"</div>").join("");
+  document.getElementById("drawer").innerHTML=html;
+}
+function degreeChanged(sel){
+  if(sel.value==="C"){
+    sel.value=drawerPrevDegree;
+    showModal("<h3>Canon is granted at the gate</h3><p>Canon cannot be chosen in the editor. A post becomes Canon only in the Gate Queue, with scope stated, evidence attached, the "+esc(document.getElementById("f_format")?document.getElementById("f_format").value:"")+" checklist complete, the rights check passed, and a named human deciding.</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>");
+  }
+}
+function collectDrawer(){
+  const it=state.items.find(x=>x.id===drawerId);if(!it)return it;
+  const g=id=>document.getElementById(id);
+  if(g("f_title"))it.title=g("f_title").value;
+  if(g("f_platform"))it.platform=g("f_platform").value;
+  if(g("f_format"))it.format=g("f_format").value;
+  if(g("f_stage"))it.stage=g("f_stage").value;
+  if(g("f_degree")&&g("f_degree").value!=="C")it.degree=g("f_degree").value;
+  if(g("f_tier"))it.tier=g("f_tier").value;
+  if(g("f_due"))it.due=g("f_due").value;
+  if(g("f_value"))it.value=parseFloat(g("f_value").value)||0;
+  if(g("f_scope"))it.scope=g("f_scope").value;
+  if(g("f_origin"))it.origin=g("f_origin").value;
+  if(g("f_notes"))it.notes=g("f_notes").value;
+  if(g("f_person"))it.personId=g("f_person").value;
+  if(g("f_deal"))it.dealId=g("f_deal").value;
+  if(g("f_source"))it.sourceId=g("f_source").value;
+  document.querySelectorAll("#drawer [data-check]").forEach(cb=>{
+    const parts=cb.getAttribute("data-check").split(":");
+    if(!it.checks[it.format])it.checks[it.format]=[];
+    it.checks[parts[0]]=it.checks[parts[0]]||[];
+    it.checks[parts[0]][parseInt(parts[1],10)]=cb.checked;
+  });
+  it.updated=new Date().toISOString();
+  return it;
+}
+function saveDrawer(){
+  const it=collectDrawer();if(!it)return;
+  audit("Saved: "+(it.title||"(untitled)"));save();closeDrawer();switchView(currentView);
+}
+function closeDrawer(){
+  const d=document.getElementById("drawer");
+  if(drawerId){
+    const it=state.items.find(x=>x.id===drawerId);
+    if(it){
+      collectDrawer();
+      if(isBlankItem(it)&&blankChecks(it)){
+        state.items=state.items.filter(x=>x.id!==it.id);
+        audit("Discarded untouched draft.");save();
+      } else save();
+    }
+  }
+  drawerId=null;d.classList.remove("open");d.innerHTML="";
+  if(currentView)switchView(currentView);
+}
+function addEvidence(){
+  const it=collectDrawer();if(!it)return;
+  const v=(document.getElementById("evNew").value||"").trim();if(!v)return;
+  it.evidence.push(v);
+  if(it.gateDecision==="More evidence requested"){it.gateDecision="";it.gateNote="";it.lineage.push({t:new Date().toISOString(),txt:"Evidence added — returned to Gate Queue"});audit("Evidence added; re-queued at gate: "+it.title);}
+  else audit("Evidence added: "+it.title);
+  save();renderDrawer(it);
+}
+function addMedia(){
+  const it=collectDrawer();if(!it)return;
+  const name=(document.getElementById("mediaName").value||"").trim();if(!name)return;
+  it.media.push({name:name,licence:document.getElementById("mediaLicence").value,source:""});
+  audit("Media attached: "+name+" ("+it.title+")");save();renderDrawer(it);
+}
+function setMediaLicence(idx,val){const it=collectDrawer();if(!it||!it.media[idx])return;it.media[idx].licence=val;audit("Rights Ledger: "+it.media[idx].name+" → "+val);save();}
+function removeMedia(idx){const it=collectDrawer();if(!it)return;const m=it.media[idx];it.media.splice(idx,1);audit("Media removed: "+(m?m.name:""));save();renderDrawer(it);}
+function returnToGate(){
+  const it=collectDrawer();if(!it)return;
+  it.gateDecision="";it.gateNote="";it.tier="High";
+  it.lineage.push({t:new Date().toISOString(),txt:"Returned to Gate Queue"});
+  audit("Returned to Gate Queue: "+it.title);save();closeDrawer();switchView("gates");
+}
+function retractItem(){
+  const it=state.items.find(x=>x.id===drawerId);if(!it)return;
+  confirmDialog("Retract this post","Retract “"+esc(it.title||"(untitled)")+"”? It stays in the record as Retracted, with the reason in its lineage.", "Retract",()=>{
+    it.degree="R";it.lineage.push({t:new Date().toISOString(),txt:"Retracted"});audit("Retracted: "+it.title);save();closeDrawer();
+  });
+}
+function deleteItem(){
+  const it=state.items.find(x=>x.id===drawerId);if(!it)return;
+  confirmDialog("Delete this post","Delete “"+esc(it.title||"(untitled)")+"” permanently? The audit will note the deletion.", "Delete",()=>{
+    state.items=state.items.filter(x=>x.id!==it.id);audit("Deleted: "+it.title);save();closeDrawer();
+  });
+}
+
+/* ================= Command palette + global search ================= */
+let palIdx=0, palList=[];
+function paletteCommands(){
+  const cmds=VIEWS.map(v=>({label:v[1],cat:"Go to",run:()=>switchView(v[0])}));
+  cmds.push({label:"New content",cat:"Action",run:()=>addCard()});
+  cmds.push({label:"Run Advance",cat:"Action",run:()=>runAdvance()});
+  cmds.push({label:"Export backup (JSON)",cat:"Action",run:()=>exportData()});
+  state.items.forEach(i=>cmds.push({label:(i.title||"(untitled)")+" — "+i.platform,cat:"Content",run:()=>openDrawer(i.id)}));
+  state.people.forEach(p=>cmds.push({label:p.name+" — "+p.kind,cat:"Person",run:()=>switchView("people")}));
+  state.deals.forEach(d=>cmds.push({label:d.title,cat:"Brand deal",run:()=>switchView("reports")}));
+  return cmds;
+}
+function openPalette(){
+  document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput");inp.value="";renderPalette("");inp.focus();
+}
+function closePalette(){document.getElementById("palette").classList.remove("open");}
+function renderPalette(q){
+  const all=paletteCommands();
+  palList=all.filter(c=>!q||c.label.toLowerCase().includes(q.toLowerCase()));
+  if(palIdx>=palList.length)palIdx=Math.max(0,palList.length-1);
+  document.getElementById("paletteRes").innerHTML=palList.map((c,i)=>"<button class='"+(i===palIdx?"sel":"")+"' data-pal='"+i+"' onclick='runPal("+i+")'>"+esc(c.label)+"<span class='cat'>"+esc(c.cat)+"</span></button>").join("")||"<p class='muted' style='padding:10px'>No matches.</p>";
+}
+function runPal(i){const c=palList[i];closePalette();if(c)c.run();}
+document.getElementById("paletteInput").addEventListener("input",e=>{palIdx=0;renderPalette(e.target.value);});
+document.getElementById("paletteInput").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){e.preventDefault();palIdx=Math.min(palList.length-1,palIdx+1);renderPalette(e.target.value);}
+  else if(e.key==="ArrowUp"){e.preventDefault();palIdx=Math.max(0,palIdx-1);renderPalette(e.target.value);}
+  else if(e.key==="Enter"){e.preventDefault();runPal(palIdx);}
+});
+document.getElementById("palette").addEventListener("click",e=>{if(e.target.id==="palette")closePalette();});
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("globalSearch").addEventListener("input",()=>{
+  if(currentView==="board"||currentView==="content")switchView(currentView);
+});
+
+/* ================= Welcome ================= */
+function showWelcome(){
+  showModal("<h3>Welcome to Keystone Creator OS</h3><p>One file. No account, no subscription, no server. Every post is a claim packet — Hypothesis, Provisional, Canon or Retracted — and only Canon, admitted at a human gate, may govern money, signatures or brand commitments. One idea becomes many platform variants through the Repurposing Matrix, and every media asset carries its licence in the Rights Ledger.</p><p><b>Start with the sample business</b> to explore ten content items across six platforms, two brand deals, and two Guards already firing. <b>Start empty</b> to begin with a blank canvas.</p><div class='acts'><button class='btn' onclick='startEmpty()'>Start empty</button><button class='btn primary' onclick='loadSamples()'>Start with the sample business</button></div>");
+}
+
+/* ================= Init ================= */
+load();
+renderNav();
+syncThemeSeg();
+switchView("dashboard");
+if(!state.settings.welcomed)showWelcome();
+</script>
+</body>
+</html>

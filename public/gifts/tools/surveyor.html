@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Surveyor OS — The Corpus Surveyor's Workbench</title>
+<!--
+  KEYSTONE SURVEYOR OS · v1
+  The free workbench for corpus surveyors — people who survey large,
+  size-heterogeneous file corpora. One self-contained file. No account,
+  no server, no subscription, works offline.
+  Method: the Sampling and Semantic-Compression Methods Catalogue —
+  46 methods (A1–F5 sampling, G1–G12 semantic compression), degrees
+  (Hypothesis · Provisional · Canon · Retracted), human gates, HT
+  estimation, and the H8 pitfall checklist. Only Canon, admitted at a
+  recorded human gate, may govern a published survey result.
+  Free to use, copy and give away.
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+
+/* ============ chrome ============ */
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+
+/* ============ layout ============ */
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+
+/* ============ tiles / panels ============ */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+
+/* ============ board ============ */
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+
+/* ============ calendar ============ */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+
+/* ============ drawer / modal / palette ============ */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+<style>
+/* ============ Surveyor OS additions ============ */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:13px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer}
+.mcard:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.mcard .mid{font-weight:800;font-size:13px;letter-spacing:.02em}
+.mcard h4{margin:4px 0 5px;font-size:15.5px;line-height:1.3}
+.mcard .what{color:var(--ink2);font-size:13.5px;line-height:1.45}
+.mcard .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.fam{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:1.5px 9px}
+.fam.probability{background:var(--info-bg);color:var(--info)}
+.fam.sketch{background:var(--chip);color:var(--ink2)}
+.fam.compression{background:var(--ok-bg);color:var(--ok)}
+.fam.non-probability{background:var(--bad-bg);color:var(--bad)}
+.warnbox{border:1px solid var(--bad);background:var(--bad-bg);border-radius:13px;padding:12px 15px;margin:10px 0;font-size:13.5px}
+.warnbox.amber{border-color:var(--warn);background:var(--warn-bg)}
+.warnbox b{color:var(--bad)} .warnbox.amber b{color:var(--warn)}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mchip{display:inline-flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:3px 6px 3px 11px;font-size:12.5px;font-weight:600}
+.mchip button{border:none;background:none;color:var(--mut);font-size:13px;padding:0 3px}
+.resline{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.resline:last-child{border-bottom:none}
+.resline .rid{font-weight:800;flex:0 0 34px}
+.secthead{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:18px 0 6px}
+.filterrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filterrow select,.filterrow input{padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.strata input{width:100%;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">S</div>
+    <div><div class="name">Keystone Surveyor OS</div><div class="tag">The corpus surveyor's workbench — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search plans, methods…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advancePlans()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="catalogue"><span class="ic">▤</span><span class="lbl">Catalogue</span></button>
+    <button data-view="builder"><span class="ic">◈</span><span class="lbl">Strategy Builder</span></button>
+    <button data-view="lab"><span class="ic">＝</span><span class="lbl">Sample-Size Lab</span></button>
+    <button data-view="plans"><span class="ic">☰</span><span class="lbl">Survey Plans</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Pitfalls</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-catalogue"></section>
+    <section class="view" id="view-builder"></section>
+    <section class="view" id="view-lab"></section>
+    <section class="view" id="view-plans"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Surveyor OS</strong> is free software for corpus surveyors — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  The method catalogue is a survey-design reference, not a guarantee: every published result still needs its
+  weights carried, its design effects reported, and its gates pre-registered. Nothing here is legal or
+  statistical advice for a regulated decision.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search plans and methods…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= the catalogue (46 methods, verbatim from methods.json) ================= */
+const METHODS = [{"id": "A1", "name": "Simple Random Sampling (SRS)", "section": "A", "sectionName": "Foundational Equal-Probability Designs", "part": "sampling", "family": "probability", "what": "Draw n files from the frame of N so that every subset of size n is equally likely; each file has inclusion probability πi = n/N. The reference design of survey statistics.", "when": "Per-file attributes (type shares, property prevalence, class membership) • As the certified baseline against which any cleverer design is benchmarked • When no reliable auxiliary variable exists • As the within-stratum engine inside A4/B1/B2.", "scale": "Any N for which a frame can be enumerated — trivial to 10^7 paths on one machine. Precision depends on n, not N: n=100 gives +/-10 pp; n=1,000 gives +/-3 pp (95% CI).", "pitfalls": "Sampling from an incomplete frame (unindexed directories, dotfiles, archives-within-files) biases everything downstream; enumerate first, then draw. Unseeded PRNGs destroy reproducibility. Refusing FPC at large n/N overstates uncertainty.", "goals": ["composition", "duplication"], "cgoals": []}, {"id": "A2", "name": "Systematic Sampling", "section": "A", "sectionName": "Foundational Equal-Probability Designs", "part": "sampling", "family": "probability", "what": "Sort or accept the frame in some order, pick a random start r in [1, k] with k = N/n, then take every k-th file: r, r+k, r+2k, …", "when": "Frames already sorted (directory walks, manifests, database exports) • Sampling during a single sequential scan where random access is costly • Quick, auditable field procedure (“every 40th file”).", "scale": "Excellent from 10^3 to 10^8 items and for tape/stream scans; the method of choice when the corpus is visited once in fixed order.", "pitfalls": "Periodicity in the frame that resonates with k (e.g., one file per day, k a multiple of 7) can bias the sample badly. Only one random start ⇒ no unbiased variance estimator; use ≥2 interleaved starts if a CI is required.", "goals": ["composition"], "cgoals": []}, {"id": "A3", "name": "Bernoulli and Poisson Sampling", "section": "A", "sectionName": "Foundational Equal-Probability Designs", "part": "sampling", "family": "probability", "what": "Toss an independent coin for every file: include file i with probability πi (Bernoulli: all πi = π; Poisson: πi varies by file). Sample size is random with mean Σπi.", "when": "Distributed or embarrassingly parallel scans • Frames of unknown size discovered on the fly • When downstream logic must decide per-file with no shared state • As the base design underlying Poisson-PPS (B3) and byte-unit sampling (B4).", "scale": "Unbounded — the design does not need N in advance; used in production at 10^6-10^10 items.", "pitfalls": "Random sample size complicates fixed-budget planning; if n must be exact, condition on it (becomes conditional Poisson/rejective sampling) or use B5/D2. Very small π with rare y inflates weight variance — cap weights or stratify.", "goals": [], "cgoals": []}, {"id": "A4", "name": "Stratified Random Sampling (Proportional Allocation)", "section": "A", "sectionName": "Foundational Equal-Probability Designs", "part": "sampling", "family": "probability", "what": "Partition the corpus into H non-overlapping strata using metadata known for every file (size band, reduction-ratio decile, type, directory, age), then run an independent SRS in each stratum with nh = n·Wh.", "when": "Any time informative metadata exists frame-wide (it almost always does for files) • Reporting required per subgroup (per type, per size band, per project) • Insurance against a fluke sample that misses a whole class of files.", "scale": "The workhorse at 10^3-10^7 files. Overhead is one GROUP BY over metadata. Keep n_h >= 2 per stratum.", "pitfalls": "Stratifying on a variable unrelated to y buys nothing (but costs nothing either). Strata must partition the frame — overlapping or missing metadata silently drops files; audit stratum counts against the frame total.", "goals": ["composition", "change", "fidelity"], "cgoals": []}, {"id": "B1", "name": "Optimum (Neyman) Allocation Stratification", "section": "B", "sectionName": "Size-Aware and Unequal-Probability Designs", "part": "sampling", "family": "probability", "what": "Stratified sampling with the budget allocated where it reduces variance most: nh = n·NhSh / ΣkNkSk (Neyman); with unequal inspection costs ch, nh ∝ NhSh/√ch (optimum).", "when": "One priority estimand • Within-stratum dispersion demonstrably varies (large, low-reduction files almost always vary more in absolute content) • Inspection cost differs by stratum (big files cost more to read — fold that into the cost-weighted rule).", "scale": "Same regime as A4 (10^3-10^7); needs a pilot or proxy for S_h, so budget >= ~200 inspections before refinement pays.", "pitfalls": "Optimal for one y only — allocations optimal for defect totals can be poor for type shares; compromise allocations (e.g., power allocation) hedge. Bad Sh estimates misallocate: cap the deviation from proportional (e.g., within 0.5×–2×).", "goals": [], "cgoals": []}, {"id": "B2", "name": "Certainty (Take-All) and Cut-off Stratification", "section": "B", "sectionName": "Size-Aware and Unequal-Probability Designs", "part": "sampling", "family": "probability", "what": "Split the corpus at a size threshold: inspect all files above it (the certainty stratum, πi = 1) and sample below it. The standard treatment for populations where a few units carry a large share of the total.", "when": "Heavy-tailed size distributions (file systems are archetypal: FAST'09-style studies repeatedly find a few percent of files holding most bytes) • When the giants are individually decision-relevant • When worst-case misses are unacceptable.", "scale": "Any corpus where the tail is enumerable — thousands to millions of files; the certainty stratum should stay within roughly 10-30% of the inspection budget.", "pitfalls": "The cut-off is a policy decision — document it; moving it after seeing results is data dredging. Do not extrapolate sampled-stratum models into the certainty stratum (they were censused precisely because they differ).", "goals": ["content-totals"], "cgoals": []}, {"id": "B3", "name": "PPS Sampling with Horvitz–Thompson Estimation", "section": "B", "sectionName": "Size-Aware and Unequal-Probability Designs", "part": "sampling", "family": "probability", "what": "Probability-proportional-to-size: include file i with πi = n·xi/X, where xi is a known size measure (bytes, records, original size). Big files are drawn more often, and the HT weights 1/πi exactly undo the tilt.", "when": "Totals of size-correlated quantities (tokens, records, defects-per-byte, storage) • Auditing “content coverage” rather than file counts • Stage-1 selection of directories/archives in multistage designs (C2).", "scale": "10^3-10^8 files; systematic PPS costs one sort plus one pass. Guard pi <= 1 by moving oversize files into the certainty stratum (B2).", "pitfalls": "Terrible for quantities unrelated to size (weights then just add noise — deff > 1). Extreme weight ratios destabilise small samples; trim or stratify. Joint inclusion probabilities (needed for exact variance) are awkward for some schemes — Sampford/Brewer or replication variance solve this.", "goals": ["content-totals"], "cgoals": []}, {"id": "B4", "name": "Byte-Unit Sampling (Monetary-Unit Sampling Adapted to Files)", "section": "B", "sectionName": "Size-Aware and Unequal-Probability Designs", "part": "sampling", "family": "probability", "what": "The auditor's dollar-unit sampling with bytes for dollars: select n random bytes (or tokens/records) from the corpus total X; each chosen byte pulls in its containing file for inspection around that location. File selection probability becomes exactly proportional to size, with multi-hit giants inspected at several loci.", "when": "“Content coverage” audits where the estimand lives in bytes (corruption rate, defect density, semantic-drift incidence per unit content) • Corpora whose giants must be sampled within, not merely selected • Compliance contexts wanting audit-standard machinery (AICPA-style MUS plans transfer intact).", "scale": "Any corpus with a computable cumulative size index; n of 60-300 byte-hits covers most confidence/materiality settings, independent of N.", "pitfalls": "Understates when errors concentrate in small files (they are rarely hit) — the classical MUS criticism; mitigate with the SRS side-sample. Stringer bounds are conservative; report both point projection and bound.", "goals": ["content-totals"], "cgoals": []}, {"id": "B5", "name": "Sequential Poisson and Pareto (Order) Sampling", "section": "B", "sectionName": "Size-Aware and Unequal-Probability Designs", "part": "sampling", "family": "probability", "what": "Order sampling: give every file an independent uniform ui, compute a ranking variable from ui and the target probability pi ∝ xi, keep the n smallest. Sequential Poisson uses qi = ui/pi; Pareto πps uses qi = [ui/(1−ui)] / [pi/(1−pi)].", "when": "Wanting PPS and exact n and one-pass simplicity • Repeated surveys of an evolving corpus where sample overlap should be controlled (maximised for change tracking, minimised to spread audit burden) • Very large frames where Sampford-type schemes are impractical.", "scale": "10^4-10^9 items; how national statistical offices run recurring PPS surveys at scale.", "pitfalls": "Inclusion probabilities are approximate (immaterial beyond tiny n, but state it); pi near 1 should be promoted to a certainty stratum first (B2).", "goals": ["content-totals", "change"], "cgoals": []}, {"id": "B6", "name": "Balanced Sampling — the Cube Method", "section": "B", "sectionName": "Size-Aware and Unequal-Probability Designs", "part": "sampling", "family": "probability", "what": "Draw a probability sample whose HT estimates exactly reproduce known corpus totals of chosen auxiliaries — total bytes, file counts per type, mean reduction ratio, age profile — while respecting prescribed πi. The sample is forced to look like the corpus on every balanced dimension.", "when": "Small-to-moderate samples where a fluke imbalance would be costly or embarrassing • Rich frame metadata worth exploiting at design time • Estimates that must be coherent with published corpus totals (the sample 'adds up' by construction).", "scale": "Practical to ~10^6 units with fast implementations; flight phase near-linear in N for <= ~10 balancing variables.", "pitfalls": "Exact balance on many variables may be infeasible (landing phase leaves small gaps — report them); variance estimation needs residual-based or replication methods; more moving parts than A4/B3 — reserve for surveys worth the machinery.", "goals": [], "cgoals": []}, {"id": "B7", "name": "Ranked Set Sampling (RSS)", "section": "B", "sectionName": "Size-Aware and Unequal-Probability Designs", "part": "sampling", "family": "probability", "what": "Exploit a cheap ranking to make each expensive measurement count: draw m small sets of m files, rank each set by a cheap proxy (size, reduction ratio, quick heuristic score), measure the r-th ranked unit of the r-th set; repeat for cycles. The measured units are spread across the proxy's distribution by construction.", "when": "Inspection (human or LLM read) is orders of magnitude costlier than the ranking proxy • Budgets of dozens-to-hundreds of measurements • The proxy correlates decently (|ρ| ≳ 0.4) with the target.", "scale": "Designed for small measured samples from any-size corpora: n = 30-300 measurements typical; the ranking pool can be thousands of files.", "pitfalls": "Gains hinge on ranking quality; ties and judgment errors shrink them. Analysis must use RSS estimators — feeding RSS data to SRS formulas mis-states variance.", "goals": ["fidelity"], "cgoals": []}, {"id": "C1", "name": "Cluster Sampling", "section": "C", "sectionName": "Structure-Exploiting Designs: Clusters, Stages, Phases, Sub-File Units", "part": "sampling", "family": "probability", "what": "Select whole groups of files — directories, projects, archives, ingest batches — and inspect every file inside the chosen groups. One-stage clustering trades statistical efficiency for access efficiency.", "when": "Per-file frames are unavailable or expensive but group lists exist • Access cost is per-group (mounting an archive, checking out a repository, restoring a backup set) • Group-level statistics are themselves targets.", "scale": "Any corpus organised in 10^2-10^5 groups; pick many small clusters over few large ones — precision follows the number of clusters, not files.", "pitfalls": "Ignoring clustering in analysis (naive SE's can be several-fold too small); clusters of wildly unequal size without PPS or size-stratification; 'convenience clusters' (whatever was mounted) are F3 in disguise.", "goals": [], "cgoals": []}, {"id": "C2", "name": "Two-Stage and Multistage Sampling", "section": "C", "sectionName": "Structure-Exploiting Designs: Clusters, Stages, Phases, Sub-File Units", "part": "sampling", "family": "probability", "what": "Sample clusters (stage 1), then sample files within selected clusters (stage 2), optionally deeper (volumes → directories → files → blocks). The general architecture that contains C1 (take-all stage 2) and C4 (files → within-file units) as special cases.", "when": "Frames cheap at the top, expensive at the bottom (list directories instantly; enumerating millions of files inside them is the slow part) • Physical or operational access is staged (restore volume, then read files) • Budget must be spread across many groups with bounded work per group.", "scale": "The default architecture from 10^5 files upward, and at any scale when full-frame enumeration is the bottleneck; national surveys run 3-4 stages over 10^7-10^9.", "pitfalls": "Weights must chain through every stage — the most common practitioner error; within-cluster sampling needs its own frame discipline; too few stage-1 clusters (< ~20) makes variance estimation fragile.", "goals": ["frameless"], "cgoals": []}, {"id": "C3", "name": "Two-Phase (Double) Sampling", "section": "C", "sectionName": "Structure-Exploiting Designs: Clusters, Stages, Phases, Sub-File Units", "part": "sampling", "family": "probability", "what": "Phase 1: measure cheap variables (metadata, quick automated scores, header parses) on a large sample or the whole corpus. Phase 2: subsample phase-1 units — often stratified or PPS on the phase-1 measurements — for expensive inspection (human read, full parse, LLM audit).", "when": "The decisive auxiliaries are computable but not yet in the frame (predicted defect risk, semantic density, language, parse validity) • Expensive inspection must be reserved for a rational shortlist • Precursor to active learning (E4) when no model exists yet.", "scale": "Phase 1 at 10^3-10^7 files (automated), phase 2 at 10^2-10^4 (costly reads) — the natural shape of LLM-assisted corpus QA budgets.", "pitfalls": "Phase-1 measurement error propagates (a biased cheap score misdirects the expensive phase — validate it on a small SRS); phase-2 weights must reflect realised phase-1 inclusion, not design intent.", "goals": ["rare", "model-building"], "cgoals": []}, {"id": "C4", "name": "Within-File Block Sampling (Sub-File Units)", "section": "C", "sectionName": "Structure-Exploiting Designs: Clusters, Stages, Phases, Sub-File Units", "part": "sampling", "family": "probability", "what": "Treat a large file as a population of internal units — pages, paragraphs, records, fixed-size blocks, content-defined chunks — and sample those, so no single giant consumes the budget and every giant is still examined proportionally within.", "when": "Files too large for whole-file inspection (near-original members of the corpus) • Defects/properties distributed within files (corruption, format drift, embedded anomalies) • Equalising cost per sampled unit across a 10⁵× size range.", "scale": "Engages whenever single files exceed the practical read budget — typically > a few MB for human review, > model context for LLM review.", "pitfalls": "Within-file units are strongly autocorrelated (adjacent blocks alike — spread selections); unit definitions must be stable across runs for change tracking (content-defined chunking exists for exactly this); mind decompression cost when a 'block' must be decoded from a reduced file.", "goals": ["quality-gate", "fidelity"], "cgoals": []}, {"id": "D1", "name": "Reservoir Sampling (Algorithm R / Algorithm L)", "section": "D", "sectionName": "Streaming and Algorithmic Methods", "part": "sampling", "family": "probability", "what": "Maintain a uniform SRS of exactly k items from a stream of unknown, possibly unbounded length N, in one pass and O(k) memory: the canonical way to sample a corpus you discover as you walk it.", "when": "Single-pass directory walks/crawls where N is unknown until the walk ends • Ingest pipelines needing an always-ready sample • Memory-bounded agents surveying corpora larger than context or RAM.", "scale": "Unbounded N; k from tens to 10^6. The default sampler inside streaming systems.", "pitfalls": "Naive per-item RNG (Algorithm R) is needlessly slow on 10⁸-item streams — use L; the reservoir is a sample without inclusion timestamps unless you store them (needed for time-sliced analysis); seed for reproducibility.", "goals": ["composition"], "cgoals": []}, {"id": "D2", "name": "Weighted Reservoir Sampling (Efraimidis–Spirakis A-Res / A-ExpJ)", "section": "D", "sectionName": "Streaming and Algorithmic Methods", "part": "sampling", "family": "probability", "what": "Reservoir sampling where each item carries a weight wi (bytes, original size, priority): single-pass weighted sampling without replacement in O(k) memory — PPS thinking made streamable.", "when": "Streamed corpus with a natural size/importance weight known at encounter time • Fixed-k weighted samples for downstream inspection • Sampling from a walk where sorting for systematic PPS (B3) is impossible.", "scale": "Unbounded streams, k up to 10^5-10^6; the standard weighted sampler in streaming libraries and distributed engines.", "pitfalls": "Successive-draw ('without replacement by weights') inclusion probabilities differ subtly from strict πps — for design-based totals compute realised inclusion weights or prefer D3/D4; extreme weight ratios again mean a certainty stratum is cleaner (B2).", "goals": [], "cgoals": []}, {"id": "D3", "name": "Priority Sampling", "section": "D", "sectionName": "Streaming and Algorithmic Methods", "part": "sampling", "family": "probability", "what": "Duffield–Lund–Thorup's scheme: keep the k items with the largest priorities qi = wi/ui, and estimate any subset's total weight from the sample with essentially optimal variance — designed exactly for “how many bytes/tokens do files with property P hold?”.", "when": "Post-hoc slicing is the point: you will ask arbitrary subgroup questions (by type × era × reduction band) after sampling • Network-measurement-style workloads over file streams • Wanting near-optimal weighted accuracy with reservoir simplicity.", "scale": "Streams of 10^6-10^10 items; k in the thousands answers rich cross-tabs.", "pitfalls": "Estimates are for weight totals; per-file attribute shares need the companion count estimators; τ must be tracked exactly; independence claims require the ui be genuinely independent uniforms (seeded hash streams are fine).", "goals": ["content-totals"], "cgoals": []}, {"id": "D4", "name": "VarOpt Sampling (Variance-Optimal Subset Sums)", "section": "D", "sectionName": "Streaming and Algorithmic Methods", "part": "sampling", "family": "probability", "what": "Cohen–Duffield–Kaplan–Lund–Thorup's refinement of D3: a fixed-k stream sampler whose subset-sum estimates achieve exactly the optimal variance bound (VarOpt), with large weights kept deterministically and the threshold shared among small ones.", "when": "Same questions as D3 with tighter guarantees and no overshoot on heavy-tailed weights • Corpora where a few files dwarf everything (VarOpt keeps them outright — no variance wasted re-sampling giants) • Building rolling content inventories.", "scale": "Streams of any length; k from hundreds up; per-item cost O(log k). Production-proven in network monitoring at line rate.", "pitfalls": "Slightly intricate to implement correctly (threshold maintenance); estimator weights are τ-censored — feed them, not raw w, to analysis; joint-inclusion covariances are non-trivial (use provided variance estimators).", "goals": ["content-totals"], "cgoals": []}, {"id": "D5", "name": "Deterministic Hash-Based (Coordinated) Sampling", "section": "D", "sectionName": "Streaming and Algorithmic Methods", "part": "sampling", "family": "probability", "what": "Select file i iff h(keyi) < p·264 for a fixed hash h and rate p (or iff h(key) mod m == r): the 'random' draw is a pure function of the file's identity, so every run, worker, and re-survey selects the same sample without any shared state.", "when": "Multi-run frameworks where run-to-run comparability is the point (the research programme's multi-run severity analyses are the exact use case) • Distributed walkers that must agree without coordination • Privacy/consistency regimes ('always audit the same 2%') • Panel designs on evolving corpora.", "scale": "Any scale; zero memory, zero coordination; the standard trick in web-scale systems.", "pitfalls": "One fixed sample means one realisation — variance statements need several salts (replicates); adversarial or structured keys can correlate with content (use a keyed cryptographic hash); documenting salt/threshold is part of the survey record.", "goals": ["composition", "change"], "cgoals": []}, {"id": "D6", "name": "Sketch-Assisted Profiling (HyperLogLog, MinHash, SimHash, Count–Min)", "section": "D", "sectionName": "Streaming and Algorithmic Methods", "part": "sampling", "family": "sketch", "what": "Not sampling in the design sense but the same economic act — bounded summaries answering corpus-wide questions: distinct counts (HyperLogLog), near-duplicate structure and resemblance (MinHash), semantic-hash clustering (SimHash), and heavy-hitter frequencies (Count–Min). Catalogue-included because inventory-and-profiling surveys lean on them where per-item inspection is unnecessary.", "when": "Inventory questions that are aggregate by nature (how many distinct sources? how much duplication? which formats dominate?) • Pre-survey reconnaissance to design strata • Continuous corpus monitoring between full surveys.", "scale": "10^5-10^11 items; web-scale machinery.", "pitfalls": "Sketches answer their question only (no drill-down to instances — pair with a sample for exemplars); error bounds are probabilistic and per-sketch; SimHash proximity is representational, not ground-truth semantics (see G7 for the semantic tier).", "goals": ["duplication", "change"], "cgoals": ["shrink"]}, {"id": "D7", "name": "Random-Walk Sampling over File-System and Reference Graphs", "section": "D", "sectionName": "Streaming and Algorithmic Methods", "part": "sampling", "family": "probability", "what": "When no flat frame exists, sample by walking: random walks over the directory tree, hyperlink/citation structure, or cross-reference graph, with acceptance rules that correct the walk's visiting bias toward well-connected nodes.", "when": "Full enumeration is too slow or the corpus is reachable only via links/references • Early reconnaissance before investing in a frame • Sampling connected structures (wikis, code import graphs, citation networks) where membership is defined by reachability.", "scale": "10^6-10^9 nodes; budgets of 10^2-10^5 draws are practical without ever materialising the frame.", "pitfalls": "Burn-in and mixing must be verified (poorly mixing walks silently oversample neighbourhoods); degree/size metadata used for weighting must be accurate; walks correlate successive draws — thin them or account for autocorrelation.", "goals": ["frameless"], "cgoals": []}, {"id": "E1", "name": "Sequential Sampling and Wald's SPRT", "section": "E", "sectionName": "Sequential, Adaptive, and Model-Assisted Methods", "part": "sampling", "family": "probability", "what": "Inspect files one (or a batch) at a time and let a stopping rule end the survey the moment the question is answered: Wald's Sequential Probability Ratio Test for accept/reject decisions, sequential confidence intervals for estimation.", "when": "Go/no-go questions about corpus quality (release the batch? escalate the audit?) • Expensive inspections where every avoidable read matters • Monitoring a pipeline where lots arrive continually (pair with E2).", "scale": "Expected n from a handful to a few hundred — independent of corpus size; ideal when human/LLM reads cost dollars each.", "pitfalls": "Data must be inspected in the randomised order (peeking or reordering invalidates the boundaries); open-ended n needs a truncation rule for planning; estimates after optional stopping are biased without correction — report the decision, or use bias-adjusted estimators.", "goals": ["rare", "quality-gate"], "cgoals": []}, {"id": "E2", "name": "Acceptance Sampling by Attributes (ISO 2859-1 / ANSI/ASQ Z1.4)", "section": "E", "sectionName": "Sequential, Adaptive, and Model-Assisted Methods", "part": "sampling", "family": "probability", "what": "Treat batches of files (an ingest, a conversion run, a vendor delivery) as lots; published tables give sample size n and acceptance number c for a chosen AQL, with switching rules (normal ↔ tightened ↔ reduced) that reward or punish the process's track record.", "when": "Recurring deliveries of comparable batches • Contractual/compliance framing (AQL is a shared, auditable language) • Wanting a decision procedure that a non-statistician can run from a table.", "scale": "Lots of 10^2-10^5 files; corpus scale is irrelevant — the plan sees one lot at a time. Sample sizes stay in the tens-to-hundreds.", "pitfalls": "AQL protects the producer's risk at the quoted level — consumer protection comes from the LQ/LTPD point (check the OC curve, or use ISO 2859-2 for isolated lots); attributes plans waste information when severity is graded (consider variables plans, Z1.9, or the programme's severity weights).", "goals": ["quality-gate"], "cgoals": []}, {"id": "E3", "name": "Adaptive Cluster Sampling", "section": "E", "sectionName": "Sequential, Adaptive, and Model-Assisted Methods", "part": "sampling", "family": "probability", "what": "Thompson's design for rare, clumped phenomena: start with a probability sample; whenever an inspected unit satisfies the trigger condition (a defect found, a rare type present), add its neighbours; keep expanding until the condition stops — capturing whole 'patches' of the rare feature.", "when": "Rare defects that travel in packs (one corrupted conversion batch, one bad OCR run, one poisoned source) • Mapping the extent of contamination, not just its rate • Neighbourhood structure is meaningful and cheap to traverse.", "scale": "Initial samples of 10^2-10^3 over corpora of any size; expansion bounded by patch sizes — budget a cap.", "pitfalls": "Uncontrolled expansion can blow the budget (cap network size; use restricted variants); estimators are non-standard — use them, not SRS formulas; the trigger condition must be objective and stable.", "goals": ["rare"], "cgoals": []}, {"id": "E4", "name": "Active Learning — Uncertainty and Disagreement Sampling", "section": "E", "sectionName": "Sequential, Adaptive, and Model-Assisted Methods", "part": "sampling", "family": "probability", "what": "Fit a model predicting the inspection outcome from cheap features (metadata, embeddings, reduction ratio); repeatedly send for inspection the files where the model is least certain (maximum entropy, smallest margin) or where a committee of models disagrees (query-by-committee) — the programme's conflict-aware sampling is this pattern.", "when": "Building a classifier/detector over the corpus is itself the goal (then labels are the product and efficiency compounds) • Costly expert/LLM inspection with abundant cheap features • After a two-phase design (C3) has produced the first labelled seed.", "scale": "Corpora of 10^3-10^7 files; labelling budgets of 10^2-10^4; batch-mode with diversity terms at larger batches.", "pitfalls": "Sampling bias is the mechanism and the danger — never feed active-learning labels to naive population estimators; cold-start needs a seed (SRS or C3); acquisition myopia on batches without diversity terms.", "goals": ["completeness", "model-building"], "cgoals": []}, {"id": "E5", "name": "Bandit-Allocated Sampling (Thompson Sampling over Strata)", "section": "E", "sectionName": "Sequential, Adaptive, and Model-Assisted Methods", "part": "sampling", "family": "probability", "what": "Treat strata (size bands, reduction deciles, directories, sources) as bandit arms whose 'reward' is finding-rate or information gain; allocate each next batch of inspections by Thompson sampling or UCB, so the budget drifts toward the strata that are proving informative — while never quite abandoning the rest.", "when": "Long-running audit programmes where where-to-look should improve month over month • Defect hunting under a hard budget • When strata finding-rates are unknown a priori and pilot studies are too expensive.", "scale": "Hundreds-to-thousands of sequential inspections; trivial to run at any corpus size.", "pitfalls": "Exploitation biases the realised sample (as E4 — keep HT weights via the known allocation probabilities if estimates are needed); non-stationary corpora need discounted posteriors; reward definition quietly encodes policy (findings? severity-weighted findings? — use the programme's severity weights deliberately).", "goals": ["model-building"], "cgoals": []}, {"id": "E6", "name": "Importance Sampling and Calibration/Regression Estimation", "section": "E", "sectionName": "Sequential, Adaptive, and Model-Assisted Methods", "part": "sampling", "family": "probability", "what": "Two faces of one idea. Importance sampling: oversample by any informative q(i) (risk score, size, novelty), then estimate unbiasedly with weights p(i)/q(i) — bias by design, corrected by arithmetic. Calibration/GREG estimation: after any probability design, adjust weights so weighted auxiliary totals match known corpus totals; precision improves by the strength of the auxiliary–outcome regression.", "when": "A risk model exists but design-based validity must be preserved (audit defensibility) • Salvaging estimates from opportunistic-but-probabilistic collection • Squeezing final precision from frame auxiliaries (size, reduction ratio, type counts) after fieldwork.", "scale": "Estimation-layer tools costing one weighted regression. Weight diagnostics (effective sample size) tell you when q was too aggressive.", "pitfalls": "q must be strictly positive wherever y can be non-zero (zero-probability blind spots are unfixable); heavy weight tails ⇒ trim and report; calibration on many auxiliaries can produce extreme g-weights (bounded-distance methods exist).", "goals": ["rare"], "cgoals": []}, {"id": "E7", "name": "Capture–Recapture (Dual-System) Estimation", "section": "E", "sectionName": "Sequential, Adaptive, and Model-Assisted Methods", "part": "sampling", "family": "probability", "what": "Run two (or more) independent detection passes over the same corpus region — two reviewers, two detectors, two search strategies — and estimate the total number of instances, including those neither pass found, from the overlap between passes.", "when": "Completeness itself is the estimand ('how many defects remain?') • Validating automated detectors against human passes • Sizing hidden populations (undiscovered duplicates, unindexed files, latent errors) without exhaustive search.", "scale": "At the region/stratum level with dozens-to-thousands of detections; apply per stratum and roll up.", "pitfalls": "Independence between passes is the load-bearing assumption (two LLM detectors sharing a base model are not independent — pair unlike methods); matching errors (what counts as 'the same finding') propagate directly into N̂; small overlap m makes estimates unstable.", "goals": ["completeness"], "cgoals": []}, {"id": "F1", "name": "Judgment (Purposive) Sampling", "section": "F", "sectionName": "Purposive and Non-Probability Methods", "part": "sampling", "family": "non-probability", "what": "An expert deliberately selects files judged most informative, representative, critical, or suspicious. No randomisation; selection is the expertise.", "when": "Instrument design and codebook development • Hypothesis generation before a probability survey • Demonstrations and walkthroughs • Tiny budgets where 10 well-chosen files teach more than 10 random ones.", "scale": "Handfuls to low hundreds; value degrades as n grows.", "pitfalls": "No design-based inference — prevalence statements from purposive sets are anecdotes; expert blind spots replicate silently; document criteria or the sample is unreviewable.", "goals": [], "cgoals": []}, {"id": "F2", "name": "Quota Sampling", "section": "F", "sectionName": "Purposive and Non-Probability Methods", "part": "sampling", "family": "non-probability", "what": "Fix target counts per cell (by type × size band × reduction decile), then fill each quota by whatever means is convenient. Composition is controlled; within-cell selection is not random.", "when": "Fast dashboards where every cell must be populated today • Piloting instruments across the full composition space • Situations where randomised access is temporarily impossible but coverage optics matter.", "scale": "Up to ~10^3 files; beyond that, real stratified sampling (A4) costs no more and inference works.", "pitfalls": "Looks like stratified sampling, isn't — the missing randomisation is exactly where bias enters (the infamous 1948 polling failures were quota samples); interviewer/analyst discretion correlates with ease of access.", "goals": [], "cgoals": []}, {"id": "F3", "name": "Convenience (Haphazard) Sampling", "section": "F", "sectionName": "Purposive and Non-Probability Methods", "part": "sampling", "family": "non-probability", "what": "Inspect the files easiest to reach: the first directory, the most recent batch, whatever is already open, cached, or indexed. Catalogued to be named and bounded, not endorsed.", "when": "Sanity checks and tooling shakedowns • Existence questions where one counterexample decides • The first hour with an unfamiliar corpus.", "scale": "Days of effort, single digits to dozens of files; anything more deserves A1/A2 at trivial extra cost.", "pitfalls": "Every inferential use is a pitfall; the subtle one is anchoring — early convenience findings shape the hypotheses that the later real survey tests (pre-register the survey design before triage if stakes are high).", "goals": [], "cgoals": []}, {"id": "F4", "name": "Extreme-Value and Top-N (Tail) Sampling", "section": "F", "sectionName": "Purposive and Non-Probability Methods", "part": "sampling", "family": "non-probability", "what": "Deliberately inspect the tails: the N largest files, the most-reduced, the oldest, the most-referenced, the highest-risk-scored. Not representative by intent — the tails are where certain risks live.", "when": "Worst-case-driven questions (capacity, blast radius, single points of failure) • Screening before a certainty-stratum decision (B2 is this, formalised) • Outlier and anomaly review.", "scale": "Top-N of 10-10^3; the sort is free (metadata), the value density of the tail is unmatched for its questions.", "pitfalls": "Tail findings generalise to nothing but the tail (regression to the mean guarantees the middle looks better); tail variables under selection pressure invite gaming (Goodhart) — rotate criteria.", "goals": ["rare"], "cgoals": []}, {"id": "F5", "name": "Snowball and Link-Trace Sampling", "section": "F", "sectionName": "Purposive and Non-Probability Methods", "part": "sampling", "family": "non-probability", "what": "Start from seed files and follow relationships — imports, citations, shared sources, derivation edges ('reduced from'), co-directory membership — adding what the trace reaches. The frame is discovered by traversal; hidden sub-populations surface through their connections.", "when": "Reachability itself defines the population of interest (everything derived from source X; the dependency closure of a contaminated file) • No frame exists and relationships are the only handles • Contamination and provenance investigations.", "scale": "Seeds of 10^0-10^2, waves of 2-5; components of 10^1-10^5 files.", "pitfalls": "Seed bias echoes through every wave; isolated components are structurally invisible; degree recording is mandatory if any weighting correction is intended; stopping rules must be set before tracing (waves expand exponentially).", "goals": ["frameless"], "cgoals": []}, {"id": "G1", "name": "Extractive Summarization (Salience-Based Selection)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Compress by choosing: rank the document's own sentences/passages by salience and keep the top ones verbatim. Classical scorers are graph-centrality methods (TextRank, LexRank — PageRank over sentence-similarity graphs) and centroid/embedding proximity; modern scorers use encoder relevance models.", "when": "Compression must be provably faithful (quotes, evidence, audit trails) • Cheap, deterministic, model-light pipelines at corpus scale • Pre-filtering before an abstractive or LLM stage.", "scale": "CPU-cheap at 10^6+ documents; the default first pass in large-corpus distillation.", "pitfalls": "Selection myopia (top sentences may all restate one point — use MMR); anaphora breakage ('this approach' without its antecedent); salience ≠ task relevance unless the scorer is query-aware (see G4).", "goals": [], "cgoals": ["faithful"]}, {"id": "G2", "name": "Abstractive Summarization (LLM / Seq2Seq Generation)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "An LM reads the source and writes a shorter text that expresses its content — paraphrase, fusion, and generalisation included. The strongest semantic compressor for prose, and the only one that can restructure meaning (chronologies, argument outlines, decision-relevant digests).", "when": "Downstream consumers are humans or LLMs with tight context budgets • Content must be reorganised, not just shortened • Heterogeneous sources must be fused into one brief.", "scale": "Token-priced: routine at 10^3-10^5 documents, budget-bound at 10^6+ — push bulk corpora through G1/G5 first.", "pitfalls": "Confident wrong summaries read exactly like right ones — verification is not optional at high ratios; summary style drifts with model/version (pin and record); compressing already-compressed text compounds omission multiplicatively (track cumulative CR through pipelines).", "goals": [], "cgoals": ["readable"]}, {"id": "G3", "name": "Hierarchical and Recursive Summarization (RAPTOR-Style Trees)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Build a tree: chunk the source(s), summarise clusters of chunks, then summarise clusters of summaries, recursively — producing the document at every compression level at once (RAPTOR; map–reduce and refine chains are the linear cousins). The corpus's own 0–98% spectrum is, in effect, such a tree flattened.", "when": "Sources exceed any single context window • Consumers need both overview and drill-down • Corpus-of-documents synthesis where themes span files (cluster-then-summarise crosses file boundaries).", "scale": "Up to ~10^5 documents per tree build (token-cost-bound); build once, query many.", "pitfalls": "Errors compound up the tree (verify per level, not just at the root); clustering choices silently define what can be found later; rebuild cost on corpus change — pair with incremental/streaming updates or hash-coordinated re-summarisation (D5 logic).", "goals": [], "cgoals": ["readable", "multires"]}, {"id": "G4", "name": "Query-Aware Contextual Compression (Retrieve-then-Compress)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Compress relative to a query or task: retrieve candidate passages, then filter/condense them so only query-relevant content enters the context (RECOMP's extract-or-abstract compressors; LangChain-style contextual-compression retrievers; reranker-plus-trim stacks).", "when": "RAG and agent pipelines with per-call context budgets • Repeated querying of stable corpora (compress per query family and cache) • Cost/latency control where irrelevant retrieved bulk dominates.", "scale": "Per-query economics (ms-s, model-priced); corpus scale enters only via the retriever — effectively unbounded.", "pitfalls": "Compressing away the answer's supporting context (verify with held-out QA); relevance models inherit retriever biases; caches go stale when the corpus or query mix drifts (re-audit on schedule — E2 lot logic applies).", "goals": [], "cgoals": ["query"]}, {"id": "G5", "name": "Semantic Token Pruning (Selective Context / LLMLingua Family)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Compress prompts/contexts by deleting tokens, phrases, or sentences that a small 'judge' LM deems low-information, while the text remains (degraded but) readable by the target model — Selective Context (self-information filtering), LLMLingua's budget-controlled coarse-to-fine pruning, LLMLingua-2's distilled token classifier.", "when": "Long prompts with high redundancy (many-shot demos, verbose retrieved passages, chatty tool logs) • Inference-cost and latency reduction at fixed model • Feeding more evidence into a fixed window.", "scale": "Milliseconds-to-seconds with a small judge model; deployable across 10^6+ calls/day.", "pitfalls": "Judge-LM mismatch with the target model shifts what is 'safe' to drop; numerals, negations, and entity boundaries are known fragile classes (LLMLingua-2 partially addresses); compressed prompts complicate audit trails — store the pre-image or its hash.", "goals": [], "cgoals": ["query"]}, {"id": "G6", "name": "Soft Context Compression to Latent Tokens (Gist / AutoCompressor / ICAE /", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Train the model (or an adapter) to compress a context into a handful of continuous 'summary vectors' that condition generation as if the full text were present: gisting compresses prompts into gist tokens; AutoCompressors accumulate recursive summary vectors over long texts; ICAE's in-context autoencoder packs contexts into memory slots; xRAG collapses retrieved documents into single projected embedding tokens.", "when": "Owned model stacks with fine-tuning access and stable, recurring context types (system prompts, boilerplate corpora, reference manuals) • Extreme context budgets where even pruned text is too long • Latency-critical serving (KV-cache-like reuse of compressed states).", "scale": "Training-time investment (GPU hours) amortised over 10^5-10^8 inferences; not applicable through closed APIs without vendor support.", "pitfalls": "Representation lock-in (recompress everything on model change — record source lineage); out-of-distribution contexts degrade silently; compliance regimes requiring human-readable retention are not satisfied by latent forms — keep originals under B2-style certainty retention.", "goals": [], "cgoals": ["max-ratio"]}, {"id": "G7", "name": "Semantic Deduplication (SemDeDup and Embedding-Cluster Dedup)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Compress the corpus rather than the document: embed items, cluster in semantic space, and keep one representative (or a capped few) per cluster of semantic duplicates — paraphrases, re-encodings, boilerplate variants that exact/fuzzy hashing (D6) cannot see.", "when": "Corpus curation before expensive processing (training, indexing, human review) • Boilerplate-heavy collections (templated reports, near-identical exports at different reduction levels) • Shrinking inspection frames so Part I budgets go further.", "scale": "Web scale (10^8-10^9 items) with GPU embedding + ANN; comfortable at 10^4-10^6 on a workstation.", "pitfalls": "Threshold sets the lossiness and is corpus-dependent (calibrate on a labelled pair sample); embedding blind spots (numbers, code, tables) create false merges; keep tombstones/links, not silent deletion — surveys must still estimate pre-dedup quantities via the recorded multiplicities (HT logic over cluster sizes).", "goals": ["duplication"], "cgoals": ["shrink"]}, {"id": "G8", "name": "Knowledge-Graph / Triple Distillation (OpenIE, GraphRAG Community", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Extract the semantic skeleton — (subject, relation, object) triples, entities with attributes, claims with sources — and let the graph stand for the text. GraphRAG extends this with LLM-written community summaries over the extracted graph, enabling corpus-global questions ('what are the main themes?') that chunk retrieval cannot answer.", "when": "Cross-document questions (who/what connects these files?) • Corpora consumed via structured queries and aggregations • Long-lived reference knowledge where prose re-reading is wasteful • Provenance-critical synthesis.", "scale": "Extraction is token-priced — 10^3-10^6 documents with batching; the graph then answers unlimited queries cheaply.", "pitfalls": "Entity-resolution errors multiply through the graph (one bad merge corrupts many paths); extraction schemas encode editorial policy — version them; hallucinated triples are harder to spot than hallucinated prose (provenance spans mandatory).", "goals": [], "cgoals": ["queryable"]}, {"id": "G9", "name": "Concept, Keyphrase, and Topic Distillation (BERTopic, KeyBERT, LDA Lineage)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Reduce each file to a handful of descriptors — keyphrases, topic mixtures, taxonomy labels — and the corpus to a topic model: the coarsest useful semantic representation, and the natural 'card catalogue' layer of an inventory-and-profiling survey.", "when": "Corpus-level profiling (what is in here, in what proportions?) • Building strata/facets for Part I designs • Routing and triage (send topic-X files to reviewer X) • Drift monitoring between survey waves.", "scale": "Up to ~10^7 documents comfortably (embedding-bound); incremental variants track streams.", "pitfalls": "Topic granularity is a free parameter with large downstream effects (stability-check across seeds/resolutions); topics are corpus-relative (retrain shifts labels — version them); rare-but-critical content hides inside big topics (pair with E3/F4 for the tails).", "goals": [], "cgoals": ["profiling"]}, {"id": "G10", "name": "Dense Embedding Representation (Semantic Signatures)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Represent each file (or chunk) as a d-dimensional embedding: a constant-size semantic signature supporting similarity, clustering, retrieval, dedup (G7), and drift measurement — the substrate on which half of this section runs. Matryoshka-trained embeddings make the dimension itself adjustable (truncate 1024 → 64 dims with graceful loss).", "when": "Any pipeline needing semantic comparability at scale • Pre-computation for G4/G7/G9 and for E4's feature space • Change detection between corpus snapshots (embedding drift as a survey statistic).", "scale": "Up to ~10^9 chunks with ANN indexes; embedding throughput is the only real cost.", "pitfalls": "Not human-readable and not reconstructive — always a companion representation, not a replacement for retention; model-version lock-in (re-embed on upgrade, keep model IDs); domain shift quietly degrades geometry (calibrate on in-corpus labelled pairs).", "goals": ["model-building", "fidelity"], "cgoals": ["profiling"]}, {"id": "G11", "name": "Schema-Guided Information Extraction (Distillation to Records)", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Decide in advance which fields matter (parties, dates, amounts, findings, parameters, verdicts) and extract exactly those into structured records: the highest-precision semantic compression when the downstream use is known, and the one that makes files queryable rather than merely shorter.", "when": "Repetitive document families (contracts, reports, logs, lab outputs) • Downstream is analytical (dashboards, joins, estimates) • Compliance extractions with field-level audit requirements.", "scale": "Token-priced extraction over 10^3-10^7 documents; schema design and validation are the binding constraints.", "pitfalls": "Schema myopia (tomorrow's question needs yesterday's discarded field — retain originals per B2 policy); silent nulls vs. true absences must be distinguished; extractor drift across document dialects (stratify accuracy audits by source family).", "goals": [], "cgoals": ["queryable"]}, {"id": "G12", "name": "Rolling Memory Summarisation and Semantic Caching (Agent Memory", "section": "G", "sectionName": "Semantic Context-Compression Methods", "part": "compression", "family": "compression", "what": "Keep a bounded 'working memory' over an unbounded interaction/ingest stream: periodically fold the oldest content into a running summary (recursive summarisation), retain salient items verbatim (episodic store), and cache semantic query→result pairs so repeated meaning need not be recomputed.", "when": "Long-horizon agents and sessions (multi-day surveys of the corpus by LLM workers, exactly as in this research programme) • Continuous ingest monitoring with bounded state • Any pipeline whose context would otherwise grow linearly with time.", "scale": "Unbounded streams by construction; state stays at the chosen budget (10^3-10^5 tokens typical).", "pitfalls": "Goal drift from repeated re-summarisation (verbatim-pin objectives and constraints); cache false-hits on near-but-not-same queries (threshold + staleness); memory becomes an unaudited narrative — log fold events and keep the raw stream retrievable (B2 retention again).", "goals": [], "cgoals": ["bounded-memory"]}];
+
+/* ================= method-selection tables (H1 / H2, catalogue Part III) ================= */
+const GOALS = {
+  "composition":    "Composition shares",
+  "content-totals": "Content-weighted totals",
+  "rare":           "Rare-property prevalence",
+  "duplication":    "Duplication and redundancy",
+  "quality-gate":   "Quality-gate decisions on batches/lots",
+  "completeness":   "Completeness",
+  "change":         "Change over time",
+  "frameless":      "Frameless or link-defined populations",
+  "model-building": "Model building",
+  "fidelity":       "Fidelity of reductions"
+};
+const CGOALS = {
+  "faithful":       "Faithful shortening",
+  "readable":       "Readable digests",
+  "multires":       "Multi-resolution access",
+  "query":          "Per-query context packing",
+  "max-ratio":      "Maximum ratio in owned stack",
+  "shrink":         "Corpus-level shrink",
+  "queryable":      "Cross-document queryable knowledge",
+  "profiling":      "Profiling descriptors",
+  "bounded-memory": "Bounded memory over streams"
+};
+const H2_INFO = {
+  "faithful":       {cr:"70–90%", check:"Span-attribution audit on sample"},
+  "readable":       {cr:"80–98%", check:"Entailment/QA checks vs. source; sampled pair review"},
+  "multires":       {cr:"0–98% ladder", check:"Per-level audit against level below"},
+  "query":          {cr:"50–95% (query-dep.)", check:"End-task accuracy with/without compression"},
+  "max-ratio":      {cr:"95–99%+", check:"Behavioural evals only; keep originals"},
+  "shrink":         {cr:"20–50% of corpus", check:"Cluster-threshold calibration; retain multiplicities"},
+  "queryable":      {cr:"90–99%", check:"Extraction recall via dual-pass (E7); field-level audits"},
+  "profiling":      {cr:"≈99%", check:"Topic stability across seeds; labelled-pair calibration"},
+  "bounded-memory": {cr:"grows with stream", check:"Periodic reconciliation vs. episodic store"}
+};
+const SUPPORT = { /* H1 supporting methods per survey goal */
+  "composition": ["D1","D5"], "content-totals": ["B5","D3","D4"], "rare": ["E6","F4"],
+  "duplication": ["A1"], "quality-gate": ["C4"], "completeness": ["E4"],
+  "change": ["A4","D6"], "frameless": ["C2"], "model-building": ["E5","G10"], "fidelity": ["G10","C4"]
+};
+const SECTIONS = {
+  "A":"A · Foundational Equal-Probability Designs",
+  "B":"B · Size-Aware and Unequal-Probability Designs",
+  "C":"C · Structure-Exploiting Designs: Clusters, Stages, Phases, Sub-File Units",
+  "D":"D · Streaming and Algorithmic Methods",
+  "E":"E · Sequential, Adaptive, and Model-Assisted Methods",
+  "F":"F · Purposive and Non-Probability Methods",
+  "G":"G · Semantic Context-Compression Methods"
+};
+const REGIMES = [
+  {min:100, max:1000, label:"10²–10³ files — small; full enumeration trivial",
+   advice:"A4/B1 stratified with B2 certainty stratum; F1 purposive pilot; consider near-census of giants. Design effort dominates — keep it simple; FPC matters; every stratum ≥ 2."},
+  {min:1000, max:100000, label:"10³–10⁵ files — the stated regime: “thousands”",
+   advice:"Frame from one metadata walk. B2 + A4/B1 on reduction×size strata; B3/B4 for content totals; C3 two-phase for expensive reads; E1/E2 for gates; D5 for reproducibility across runs. One machine handles the frame in memory; n of 300–1,500 answers most questions; invest in auxiliaries, not raw n."},
+  {min:100000, max:10000000, label:"10⁵–10⁷ files — large; enumeration costly but possible",
+   advice:"C2 multistage (PPS directories → files); B5 order sampling per wave; D6 sketches for inventory; G7 dedup before expensive stages. Move variance into stage-1 design; sketch first, sample second; automate frame diffs between waves."},
+  {min:10000000, max:Infinity, label:"10⁷+ or unbounded / streaming",
+   advice:"D1–D5 reservoir/priority/VarOpt/hash; D7 walks when frameless; E5 bandits for standing audit budgets. Fixed-memory samplers and PRN coordination are the architecture; classical designs live inside strata/segments."}
+];
+const BUDGET_LADDER = "Measured sample (inspection) budget, any corpus size: n ≈ 100 → ±10 pp; n ≈ 400 → ±5 pp; n ≈ 1,100 → ±3 pp (proportions, 95% CI, worst-case p = 0.5). Precision buys by n, corpus size nearly irrelevant beyond FPC; allocate by B1 when one estimand dominates.";
+const PIPELINES = {
+  P1:{id:"P1", name:"One-shot inventory and profiling",
+    steps:"1) Metadata walk builds the frame (path, bytes, mtime, type, reduction ratio; one pass, D5-seeded). 2) D6 sketches profile duplication and distinct-source counts corpus-wide. 3) B2: files at ≤20% reduction or top-1% bytes → certainty stratum (census). 4) A4/B1: remaining corpus stratified by reduction-decile × size-class × type; Neyman allocation from a 10% pilot. 5) Inspection with C4 block sampling inside anything over the per-file cost cap. 6) Estimation: HT within strata; G9 topics fitted on the sampled text extend the profile; E6 calibration to known byte totals tightens everything.",
+    out:"Deliverable: composition, quality rates, duplication structure, and per-stratum CIs from ~400–800 inspections."},
+  P2:{id:"P2", name:"Recurring survey of a growing corpus (monthly waves)",
+    steps:"1) Frame diff per wave (new/changed/removed files). 2) B5 Pareto order sampling with permanent random numbers (hash-derived uᵢ, D5): fixed n per wave, controlled overlap — changed files re-enter with their history. 3) E2 acceptance gates on each ingest lot (Z1.4 Level II, AQL per policy) with switching rules. 4) D6 drift sketches (MinHash resemblance wave-to-wave) flag strata whose content is moving; E5 bandit reallocation shifts next wave's budget toward them. 5) Panel estimation: change statistics from the overlapping sample, levels from the full wave.",
+    out:"Deliverable: change statistics and levels, wave after wave, from a controlled-overlap panel."},
+  P3:{id:"P3", name:"Fidelity audit of the reduction spectrum (0–98%)",
+    steps:"1) G10: embed every (original, reduced) pair; embedding distance = cheap corpus-wide fidelity proxy. 2) C3 two-phase: proxy is the phase-1 measurement; phase-2 draws a B1-allocated sample of pairs across reduction deciles, oversampling high-distance outliers via E6 (weights kept). 3) Human/LLM paired review scores semantic loss on the sampled pairs (B7 ranked-set squeezes more from small budgets). 4) Calibrate the proxy on reviewed pairs; publish corpus-wide fidelity curves (loss vs. reduction ratio) with design-based CIs. 5) E7 dual-detector pass on “loss found” estimates how much loss both passes miss.",
+    out:"Deliverable: defensible statements like “at 90% reduction, material semantic loss occurs in X% ± e of files”."}
+};
+const H8 = {label:"H8 — Pitfall Checklist", items:[
+  "Frame first: every design inherits the frame's omissions — reconcile walk counts against storage metadata before drawing.",
+  "One estimand, one design: name the primary quantity before choosing between file-weighted (A) and content-weighted (B) logic; they answer different questions.",
+  "Weights are not optional: any unequal-probability or adaptive selection (B, D2–D4, E4–E6) must carry its weights into every estimate.",
+  "Seeds, salts, thresholds, and cut-offs are part of the survey record (reproducibility is a deliverable, not a preference).",
+  "Cluster and weight design effects: report deff; 400 clustered or heavily weighted inspections can be worth 25 independent ones.",
+  "Small files hide from size-proportional designs (B3–B5, D2–D4): pair with an SRS side-sample.",
+  "Sequential and adaptive procedures bias naive post-hoc estimates: use their estimators, or report decisions only.",
+  "Semantic compression losses are survey errors: budget them, measure them on probability samples of pairs, and version every model that produced them.",
+  "Never let the compressed tier be the only tier: retention policy (B2 logic) keeps originals reachable for audit.",
+  "Pre-register gates: AQLs, stopping boundaries, and dedup thresholds chosen after seeing results are findings, not policies."
+]};
+
+/* ================= state ================= */
+const LS_KEY = "keystoneSurveyor.v1";
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankPlan(){ return { id:uid("plan"), title:"", goal:"composition", cgoal:"", corpus:"Reduction corpus 2019–2026",
+  methods:[], degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", notes:"", checklistId:"", checks:{}, gateReady:false, held:false, inputs:null,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankCorpus(){ return { name:"Reduction corpus 2019–2026", N:4800, reduction:"0–98%",
+  sizeRange:"1 KB – 380 MB", types:"Text · PDF · Images · Archives · Code · Audio",
+  heterogeneity:"extreme", frame:"partial", arrival:"recurring" }; }
+
+function seedState(){
+  const s = { version:1, corpus:blankCorpus(), plans:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ surveyor:"", programme:"", theme:"silver", welcomed:false } };
+  const mk=(o)=>{ const p=Object.assign(blankPlan(),o); p.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.plans.push(p); return p; };
+  mk({title:"P1 — One-shot inventory and profiling", goal:"composition", cgoal:"profiling", degree:"P", tier:"High",
+      methods:["B2","A4","B1","C4","D6","G9","E6"], scope:"Inventory and profiling of the 4,800-file reduction corpus in one wave",
+      origin:"H5 reference pipeline P1", evidence:["Metadata walk frame — 4,800 paths reconciled against storage"],
+      due:plusDays(14), checklistId:"h8",
+      checks:{"Frame first: every design inherits the frame's omissions — reconcile walk counts against storage metadata before drawing.":true,
+             "One estimand, one design: name the primary quantity before choosing between file-weighted (A) and content-weighted (B) logic; they answer different questions.":true},
+      notes:"Certainty stratum: files at ≤20% reduction or top-1% bytes. Neyman allocation from a 10% pilot."});
+  mk({title:"P2 — Recurring monthly waves", goal:"change", cgoal:"", degree:"H", tier:"Medium",
+      methods:["B5","D5","E2","D6","E5"], scope:"Monthly re-survey of the growing corpus",
+      origin:"H5 reference pipeline P2", due:plusDays(30),
+      notes:"Needs a frame-diff procedure and the AQL policy pre-registered before the first wave (H8 item 10)."});
+  mk({title:"P3 — Fidelity audit of the reduction spectrum", goal:"fidelity", cgoal:"", degree:"H", tier:"High",
+      methods:["G10","C3","B1","E6","B7","E7"], scope:"Semantic loss vs. reduction ratio, 0–98%",
+      origin:"H5 reference pipeline P3", due:plusDays(21),
+      notes:"Proxy (G10 embedding distance) must be calibrated on reviewed pairs before any corpus-wide claim."});
+  s.unknowns.push({id:uid("unk"), text:"Reduction ratio for 214 files is estimated, not measured — the ingest log recorded ranges, not exact ratios.", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Whether the 2019 ingest batch shares the same size distribution as later batches is unverified.", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Surveyor OS initialized with the sample corpus (N = 4,800, reduction 0–98%) and the three H5 reference pipelines — replace with your own corpus whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+function isGhostPlan(p){ return p && !String(p.title||"").trim() && (!p.methods || p.methods.length===0)
+  && (!p.evidence || p.evidence.length===0) && !String(p.notes||"").trim()
+  && !String(p.scope||"").trim() && p.degree==="H" && !p.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.plans.filter(isGhostPlan);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.plans=s.plans.filter(p=>!isGhostPlan(p) || p.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank plan(s) left by untouched “New plan” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function planById(id){ return S.plans.find(p=>p.id===id); }
+function methodById(id){ return METHODS.find(m=>m.id===id); }
+function touch(p,msg){ p.updatedAt=nowISO(); p.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function regimeFor(N){ return REGIMES.find(r=>N>=r.min && N<r.max) || REGIMES[REGIMES.length-1]; }
+function checkProgress(p){ if(p.checklistId!=="h8") return null;
+  const done=H8.items.filter(i=>p.checks[i]).length; return {done,total:H8.items.length,pct:Math.round(100*done/H8.items.length)}; }
+function pendingGates(){ return S.plans.filter(p=>p.degree==="P" && p.tier==="High" && !p.gateDecision); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+
+/* builder draft state (in-memory; saved into a plan when the strategy is saved) */
+let builder = { goal:"content-totals", cgoal:"", N:4800, heterogeneity:"extreme", frame:"partial",
+  arrival:"recurring", budget:400, ci:true, estimand:true, draftMethods:[] };
+let lastStrategy = null;
+let catFilter = { part:"all", section:"all", goal:"all", cgoal:"all", q:"" };
+let planSortKey = "due", planSortDir = 1;
+</script>
+
+<script>
+/* ================= views ================= */
+let currentView = "dashboard";
+let searchTerm = "";
+
+function degreePill(p){ return `<span class="pill ${p.degree}">${p.degree} · ${DEGREES[p.degree]}</span>`; }
+function methodChip(m){ return `<span class="pill soft">${m.id}</span>`; }
+function famTag(m){ return `<span class="fam ${m.family}">${m.family==="non-probability"?"non-probability":m.family}</span>`; }
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- dashboard ---------- */
+function renderDashboard(){
+  const c=S.corpus, gates=pendingGates();
+  const reg=regimeFor(c.N);
+  const byDeg=Object.keys(DEGREES).map(d=>({d, n:S.plans.filter(p=>p.degree===d).length}));
+  const dueSoon=S.plans.filter(p=>p.due && p.due>=todayStr() && p.due<=plusDays(14) && p.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const over=S.plans.filter(p=>p.due && p.due<todayStr() && p.degree!=="R");
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.surveyor? S.settings.surveyor.split(" ")[0] : "surveyor")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advancePlans()">▶ Advance</button></div>
+    <div style="height:18px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${Number(c.N).toLocaleString()}</div><div class="k">Files in corpus</div><div class="d hint">${esc(c.name)}</div></div>
+      <div class="tile"><div class="v">${esc(c.reduction)}</div><div class="k">Reduction spectrum</div><div class="d hint">size range ${esc(c.sizeRange)}</div></div>
+      <div class="tile"><div class="v">${S.plans.filter(p=>p.degree==="C").length}</div><div class="k">Plans at Canon</div><div class="d ok">proved &amp; gated</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${S.unknowns.filter(u=>u.status==="Open").length}</div><div class="k">Open unknowns</div><div class="d hint">named, not lurking</div></div>
+      <div class="tile"><div class="v">±5 pp</div><div class="k">At n = 400 inspections</div><div class="d hint">95% CI, worst case p = 0.5</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div>
+        <div class="panel"><h3>Corpus profile</h3>
+          <p><strong>${esc(c.name)}</strong> · ${Number(c.N).toLocaleString()} files · reduction ${esc(c.reduction)} · ${esc(c.sizeRange)}</p>
+          <p class="hint">Types: ${esc(c.types)}</p>
+          <p class="hint">Size heterogeneity: <strong>${esc(c.heterogeneity)}</strong> · Frame: <strong>${esc(c.frame)}</strong> · Arrival: <strong>${esc(c.arrival)}</strong></p>
+          <button class="btn small" onclick="editCorpus()">Edit corpus profile</button></div>
+        <div class="panel"><h3>Scale regime for N = ${Number(c.N).toLocaleString()}</h3>
+          <p><strong>${esc(reg.label)}</strong></p><p>${esc(reg.advice)}</p>
+          <p class="hint">${esc(BUDGET_LADDER)}</p></div>
+        <div class="panel"><h3>Plans by degree</h3>
+          ${byDeg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 130px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+            <div class="bar" style="flex:1"><i style="width:${S.plans.length? Math.round(100*x.n/S.plans.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+          <p class="hint">46 methods in the catalogue · 3 reference pipelines (H5) · H8 pitfall checklist as the warrant.</p></div>
+      </div>
+      <div>
+        <div class="panel"><h3>⚖ Today's gates</h3>
+          ${gates.length? gates.map(p=>`<div class="checkitem"><span style="flex:1"><strong>${esc(p.title)}</strong><br><span class="hint">${esc(GOALS[p.goal]||p.goal)} · evidence: ${p.evidence.length} · ${esc(p.tier)} tier</span></span>
+            <button class="btn small primary" onclick="openDrawer('${p.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>⏰ Next 14 days</h3>
+          ${over.map(p=>`<div class="checkitem"><span style="flex:1"><strong>${esc(p.title)}</strong> <span class="bad">overdue ${fmtD(p.due)}</span></span><button class="btn small" onclick="openDrawer('${p.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(p=>`<div class="checkitem"><span style="flex:1">${esc(p.title)}<br><span class="hint">${dueLabel(p.due)}</span></span><button class="btn small" onclick="openDrawer('${p.id}')">Open</button></div>`).join("")}
+          ${!over.length && !dueSoon.length? `<p class="empty">Clear runway for two weeks.</p>`:""}
+        </div>
+        <div class="panel"><h3>Recent activity</h3><div class="log">
+          ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+        </div></div>
+      </div>
+    </div>`;
+}
+function editCorpus(){
+  const c=S.corpus;
+  openModal(`<h3>Corpus profile</h3><p class="hint">The corpus every plan in this workbench surveys. Changing it changes the scale-regime guidance everywhere.</p>
+    <div class="kv">
+      <div class="field full"><label>Corpus name</label><input id="co_name" value="${esc(c.name)}"></div>
+      <div class="field"><label>Number of files (N)</label><input id="co_N" type="number" value="${c.N}"></div>
+      <div class="field"><label>Reduction spectrum</label><input id="co_red" value="${esc(c.reduction)}"></div>
+      <div class="field"><label>Size range</label><input id="co_size" value="${esc(c.sizeRange)}"></div>
+      <div class="field"><label>File types</label><input id="co_types" value="${esc(c.types)}"></div>
+      <div class="field"><label>Size heterogeneity</label><select id="co_het">${["low","moderate","extreme"].map(h=>`<option ${c.heterogeneity===h?"selected":""}>${h}</option>`).join("")}</select></div>
+      <div class="field"><label>Frame available?</label><select id="co_frame">${["yes","partial","no"].map(h=>`<option ${c.frame===h?"selected":""}>${h}</option>`).join("")}</select></div>
+      <div class="field"><label>Arrival</label><select id="co_arr">${["fixed corpus","stream","recurring waves"].map(h=>`<option ${c.arrival===h?"selected":""}>${h}</option>`).join("")}</select></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveCorpus()">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveCorpus(){ const g=i=>document.getElementById(i).value;
+  S.corpus.name=g("co_name").trim()||S.corpus.name; S.corpus.N=Math.max(1, Number(g("co_N"))||S.corpus.N);
+  S.corpus.reduction=g("co_red"); S.corpus.sizeRange=g("co_size"); S.corpus.types=g("co_types");
+  S.corpus.heterogeneity=g("co_het"); S.corpus.frame=g("co_frame"); S.corpus.arrival=g("co_arr");
+  audit("Corpus profile updated: N = "+Number(S.corpus.N).toLocaleString()); save(); closeModal(); renderAll(); toast("Corpus updated"); }
+
+/* ---------- catalogue ---------- */
+function catFiltered(){
+  const f=catFilter, q=(f.q||searchTerm||"").trim().toLowerCase();
+  return METHODS.filter(m=>{
+    if(f.part!=="all" && m.part!==f.part) return false;
+    if(f.section!=="all" && m.section!==f.section) return false;
+    if(f.goal!=="all" && !m.goals.includes(f.goal)) return false;
+    if(f.cgoal!=="all" && !m.cgoals.includes(f.cgoal)) return false;
+    if(q && ![m.id,m.name,m.sectionName,m.family,m.what,m.when,m.scale,m.pitfalls].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderCatalogue(){
+  const list=catFiltered();
+  const opt=(v,l,sel)=>`<option value="${v}" ${sel===v?"selected":""}>${l}</option>`;
+  document.getElementById("view-catalogue").innerHTML = `
+    <h2>Catalogue</h2>
+    <p class="sub">All 46 methods — 34 sampling (A1–F5) and 12 semantic compression (G1–G12). Filter by part, section or goal, or search the full text. Click a card for the full entry.</p>
+    <div class="filterrow">
+      <select id="cf_part" onchange="catSet('part',this.value)">${opt("all","All parts","all")}${opt("sampling","Sampling (A–F)","sampling")}${opt("compression","Semantic compression (G)","compression")}</select>
+      <select id="cf_section" onchange="catSet('section',this.value)">${opt("all","All sections","all")}${Object.entries(SECTIONS).map(([k,v])=>opt(k,v,k)).join("")}</select>
+      <select id="cf_goal" onchange="catSet('goal',this.value)">${opt("all","Any survey goal","all")}${Object.entries(GOALS).map(([k,v])=>opt(k,v,k)).join("")}</select>
+      <select id="cf_cgoal" onchange="catSet('cgoal',this.value)">${opt("all","Any compression goal","all")}${Object.entries(CGOALS).map(([k,v])=>opt(k,v,k)).join("")}</select>
+      <input id="cf_q" type="search" placeholder="Search the catalogue…" value="${esc(catFilter.q)}" oninput="catSet('q',this.value)" style="flex:1;min-width:180px">
+    </div>
+    <p class="hint">${list.length} of 46 methods shown.</p>
+    <div class="mgrid">${list.map(m=>`<div class="mcard" onclick="openMethod('${m.id}')">
+      <span class="mid">${m.id}</span> ${famTag(m)}
+      <h4>${esc(m.name)}</h4>
+      <div class="what">${esc(m.what.length>170? m.what.slice(0,170)+"…" : m.what)}</div>
+      <div class="tags"><span class="pill soft">${esc(m.sectionName)}</span>
+      ${m.goals.map(g=>`<span class="pill soft">${esc(GOALS[g]||g)}</span>`).join("")}${m.cgoals.map(g=>`<span class="pill soft">${esc(CGOALS[g]||g)}</span>`).join("")}</div>
+    </div>`).join("") || `<p class="empty">No methods match these filters.</p>`}</div>`;
+  document.getElementById("cf_part").value=catFilter.part; document.getElementById("cf_section").value=catFilter.section;
+  document.getElementById("cf_goal").value=catFilter.goal; document.getElementById("cf_cgoal").value=catFilter.cgoal;
+}
+function catSet(k,v){ catFilter[k]=v; renderCatalogue(); const q=document.getElementById("cf_q"); if(q && k!=="q"){ q.focus(); } }
+function openMethod(id){
+  const m=methodById(id); if(!m) return;
+  openModal(`<h3>${m.id} — ${esc(m.name)}</h3>
+    <p class="hint">${esc(m.sectionName)} · ${famTag(m)} ${m.part==="sampling"?"Sampling":"Semantic compression"}</p>
+    <h4>What it is</h4><p>${esc(m.what)}</p>
+    <h4>When to use</h4><p>${esc(m.when)}</p>
+    <h4>Recommended scale</h4><p>${esc(m.scale)}</p>
+    <h4>Pitfalls</h4><p>${esc(m.pitfalls)}</p>
+    ${m.goals.length? `<h4>Survey goals (primary)</h4><p>${m.goals.map(g=>esc(GOALS[g]||g)).join(" · ")}</p>`:""}
+    ${m.cgoals.length? `<h4>Compression goals (primary)</h4><p>${m.cgoals.map(g=>esc(CGOALS[g]||g)).join(" · ")}</p>`:""}
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" onclick="addToDraft('${m.id}')">Add to strategy draft</button>
+      <button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+function addToDraft(id){
+  if(!builder.draftMethods.includes(id)) builder.draftMethods.push(id);
+  const m=methodById(id); audit("Method "+id+" added to strategy draft");
+  save(); closeModal(); toast(m.id+" added to the strategy draft"); switchView("builder");
+}
+
+/* ---------- strategy builder ---------- */
+function readBuilderForm(){
+  const g=i=>document.getElementById(i).value;
+  builder.goal=g("b_goal"); builder.cgoal=g("b_cgoal");
+  builder.N=Math.max(1, Number(g("b_N"))||1); builder.heterogeneity=g("b_het");
+  builder.frame=g("b_frame"); builder.arrival=g("b_arr");
+  builder.budget=Math.max(1, Number(g("b_budget"))||1);
+  builder.ci=document.getElementById("b_ci").checked; builder.estimand=document.getElementById("b_est").checked;
+  return builder;
+}
+function renderBuilder(){
+  const b=builder;
+  const opt=(v,l,sel)=>`<option value="${v}" ${sel===v?"selected":""}>${l}</option>`;
+  document.getElementById("view-builder").innerHTML = `
+    <h2>Strategy Builder</h2>
+    <p class="sub">Tailor the strategy to the task: name the goal, describe the corpus, state the budget — the builder
+    recommends primary and supporting methods from the catalogue, warns where inference would break, and names the
+    reference pipeline. Nothing here is a guess: every recommendation traces to a method's own goals and to H1–H5.</p>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>The task</h3><div class="kv">
+        <div class="field full"><label>Survey goal (H1)</label><select id="b_goal">${Object.entries(GOALS).map(([k,v])=>opt(k,v,b.goal)).join("")}</select></div>
+        <div class="field full"><label>Compression goal (H2) — optional</label><select id="b_cgoal">${opt("","— none —","")}${Object.entries(CGOALS).map(([k,v])=>opt(k,v,b.cgoal)).join("")}</select></div>
+        <div class="field"><label>Corpus size N (files)</label><input id="b_N" type="number" value="${b.N}"></div>
+        <div class="field"><label>Inspection budget n</label><input id="b_budget" type="number" value="${b.budget}"></div>
+        <div class="field"><label>Size heterogeneity</label><select id="b_het">${["low","moderate","extreme"].map(h=>opt(h,h,b.heterogeneity)).join("")}</select></div>
+        <div class="field"><label>Frame available?</label><select id="b_frame">${opt("yes","Yes — enumerated","yes")}${opt("partial","Partial","partial")}${opt("no","No frame","no")}</select></div>
+        <div class="field"><label>Arrival</label><select id="b_arr">${opt("fixed","Fixed corpus","fixed")}${opt("stream","Stream / unbounded","stream")}${opt("recurring","Recurring waves","recurring")}</select></div>
+        <div class="field"><label>&nbsp;</label><label class="checkitem" style="border:none;padding:2px 0"><input type="checkbox" id="b_ci" ${b.ci?"checked":""}><span class="ct">Confidence intervals required</span></label>
+        <label class="checkitem" style="border:none;padding:2px 0"><input type="checkbox" id="b_est" ${b.estimand?"checked":""}><span class="ct">One priority estimand</span></label></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" onclick="buildStrategy()">Build strategy</button>
+        <button class="btn" onclick="switchView('catalogue')">Browse catalogue</button></div>
+      <h4>Draft selection</h4>
+      <div class="chiprow">${b.draftMethods.length? b.draftMethods.map(id=>{ const m=methodById(id); return m? `<span class="mchip">${m.id} · ${esc(m.name)} <button onclick="dropDraft('${id}')" title="Remove">✕</button></span>`:""; }).join("") : `<span class="hint">Methods added from the catalogue (“Add to strategy draft”) land here and are carried into any plan you save.</span>`}</div>
+      ${b.draftMethods.length? `<button class="btn small" onclick="clearDraft()">Clear draft selection</button>`:""}
+      </div>
+      <div id="stratOut">${lastStrategy? lastStrategy : `<div class="panel"><p class="empty">No strategy built yet. Fill in the task on the left and press “Build strategy”.</p></div>`}</div>
+    </div>`;
+}
+function dropDraft(id){ builder.draftMethods=builder.draftMethods.filter(x=>x!==id); renderBuilder(); }
+function clearDraft(){ builder.draftMethods=[]; renderBuilder(); }
+function methodLine(m, why){
+  return `<div class="resline"><span class="rid">${m.id}</span><span style="flex:1"><strong>${esc(m.name)}</strong> ${famTag(m)}<br>
+  <span class="hint">${esc(m.what.length>220? m.what.slice(0,220)+"…" : m.what)}</span>${why?`<br><span class="hint">${esc(why)}</span>`:""}</span>
+  <button class="btn small" onclick="openMethod('${m.id}')">Details</button></div>`;
+}
+function buildStrategy(){
+  const b=readBuilderForm();
+  const primS=METHODS.filter(m=>m.part==="sampling" && m.goals.includes(b.goal));
+  const primC=b.cgoal? METHODS.filter(m=>m.part==="compression" && m.cgoals.includes(b.cgoal)) : [];
+  const supS=(SUPPORT[b.goal]||[]).map(id=>methodById(id)).filter(m=>m && !primS.includes(m));
+  const rec=[...primS, ...primC, ...supS];
+  const warns=[];
+  const nonProb=rec.filter(m=>m.family==="non-probability");
+  if(nonProb.length) warns.push({sev:"bad", text:"<b>"+nonProb.map(m=>m.id).join(", ")+"</b> "+(nonProb.length===1?"is":"are")+" non-probability (Section F): triage only — no design-based inference, no confidence intervals, no population totals. Use "+(nonProb.length===1?"it":"them")+" to find leads, never to publish a number."});
+  const eqProb=primS.filter(m=>m.family==="probability" && (m.section==="A"));
+  if(b.heterogeneity==="extreme" && eqProb.length) warns.push({sev:"amber", text:"Size heterogeneity is <b>extreme</b> and the primaries include equal-probability designs ("+eqProb.map(m=>m.id).join(", ")+"). Totals of size-correlated quantities will be dominated by the largest files. Prefer Section B (PPS / certainty stratum B2) or stratify by size first (A4/B1) — equal-probability selection is rarely efficient here and sometimes misleading."});
+  const noVar=rec.filter(m=>m.id==="A2" || m.family==="non-probability");
+  if(b.ci && noVar.length) warns.push({sev:"bad", text:"Confidence intervals are required, but <b>"+noVar.map(m=>m.id).join(", ")+"</b> "+(noVar.length===1?"has":"have")+" no valid design-based variance estimator (A2: single start; F: no design). Intervals computed from "+(noVar.length===1?"it":"them")+" would not be design-based — replace with a design that carries its variance, or report decisions only."});
+  if(b.frame==="no" && primS.some(m=>["A1","A4","B1","B2","B3","B4"].includes(m.id))) warns.push({sev:"amber", text:"No frame is available, yet the primaries assume one. Probability designs need enumeration first (H8 item 1: frame first). Until the frame exists, use D7 random walks (frameless) or F5 link-trace as triage, and build the frame from a metadata walk."});
+  if(b.arrival==="stream" && primS.some(m=>["A","B","C"].includes(m.section))) warns.push({sev:"amber", text:"The corpus is a stream, but the primaries are fixed-corpus designs. The streaming machinery is Section D (D1 reservoir, D2 weighted, D5 hash) with E5 bandits for standing audit budgets; classical designs live inside strata/segments."});
+  if(b.budget<30) warns.push({sev:"amber", text:"Inspection budget n = "+b.budget+" is very small: at n = 100 a proportion is ±10 pp at best (95% CI). Consider a decision design (E1 SPRT) or a paired/triage design (F4, B7) rather than estimation."});
+  const pipe = b.goal==="fidelity" ? PIPELINES.P3 : (b.arrival==="recurring" ? PIPELINES.P2 : PIPELINES.P1);
+  const reg=regimeFor(b.N);
+  /* sample-size hint (H4) */
+  let hint="";
+  if(b.ci){
+    const n0=384, nFPC=Math.round(384/(1+384/b.N));
+    hint=`<p>For a proportion at worst case p = 0.5, ±5 pp, 95% confidence: n₀ = <strong>384</strong>${b.N<100000? `; with the finite-population correction for N = ${b.N.toLocaleString()}, n = <strong>${nFPC}</strong>`:""}. Your budget n = ${b.budget} buys about ±${Math.max(1,Math.round(196*Math.sqrt(0.25/b.budget))) } pp at 95% (worst case). ${esc(BUDGET_LADDER)}</p>`;
+  } else if(b.goal==="rare"){
+    hint=`<p>To see at least one instance of a 1%-prevalence property at 95% confidence needs <strong>299</strong> inspections (n ≥ log α / log(1−p)). Zero findings in n inspections supports the rule-of-three bound p ≤ 3/n.</p>`;
+  } else {
+    hint=`<p>${esc(BUDGET_LADDER)}</p>`;
+  }
+  const h2=b.cgoal? `<p><strong>${esc(CGOALS[b.cgoal])}</strong> — typical compression ${esc(H2_INFO[b.cgoal].cr)}; fidelity check: ${esc(H2_INFO[b.cgoal].check)}.</p>`:"";
+  const html=`<div class="panel"><h3>Recommended strategy — ${esc(GOALS[b.goal])}</h3>
+    <p class="hint">Corpus N = ${b.N.toLocaleString()} · heterogeneity ${esc(b.heterogeneity)} · frame ${esc(b.frame)} · ${esc(b.arrival)} · budget n = ${b.budget} · CIs ${b.ci?"required":"not required"} · ${b.estimand?"one priority estimand":"no single estimand"}</p>
+    ${warns.map(w=>`<div class="warnbox ${w.sev==="amber"?"amber":""}">⚠ ${w.text}</div>`).join("")}
+    <div class="secthead">Primary methods — sampling</div>
+    ${primS.length? primS.map(m=>methodLine(m,"Primary for “"+GOALS[b.goal]+"” (H1)")).join("") : `<p class="empty">No sampling primary matches this goal in the catalogue.</p>`}
+    ${primC.length? `<div class="secthead">Primary methods — semantic compression</div>`+primC.map(m=>methodLine(m,"Primary for “"+CGOALS[b.cgoal]+"” (H2)")).join("")+h2 : ""}
+    ${supS.length? `<div class="secthead">Supporting methods</div>`+supS.map(m=>methodLine(m,"Supporting for “"+GOALS[b.goal]+"” (H1)")).join("") : ""}
+    <div class="secthead">Scale regime — ${esc(reg.label)}</div><p>${esc(reg.advice)}</p>
+    <div class="secthead">Reference pipeline — ${pipe.id} · ${esc(pipe.name)}</div><p>${esc(pipe.steps)}</p><p class="hint">${esc(pipe.out)}</p>
+    <div class="secthead">Sample-size hint (H4)</div>${hint}
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" onclick="saveStrategyAsPlan()">Save as survey plan (Hypothesis)</button>
+      <button class="btn" onclick="buildStrategy()">Rebuild</button></div>
+    <p class="hint">Saved plans start at Hypothesis. They reach Canon only through the Gate Queue, with scope, evidence and a recorded human name.</p></div>`;
+  lastStrategy=html;
+  audit("Strategy built for goal “"+GOALS[b.goal]+"” — primaries "+[...primS,...primC].map(m=>m.id).join(", "));
+  save(); renderBuilder();
+  const so=document.getElementById("stratOut"); if(so && so.scrollIntoView) so.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function saveStrategyAsPlan(){
+  const b=builder;
+  const primS=METHODS.filter(m=>m.part==="sampling" && m.goals.includes(b.goal));
+  const primC=b.cgoal? METHODS.filter(m=>m.part==="compression" && m.cgoals.includes(b.cgoal)) : [];
+  const ids=[...new Set([...primS.map(m=>m.id), ...primC.map(m=>m.id), ...b.draftMethods])];
+  const p=blankPlan();
+  p.title="Strategy — "+GOALS[b.goal]+" · N = "+b.N.toLocaleString();
+  p.goal=b.goal; p.cgoal=b.cgoal; p.methods=ids; p.degree="H"; p.tier="High";
+  p.scope=GOALS[b.goal]+" on a corpus of "+b.N.toLocaleString()+" files (heterogeneity "+b.heterogeneity+", frame "+b.frame+", "+b.arrival+", budget n = "+b.budget+")";
+  p.origin="Strategy Builder — "+new Date().toLocaleDateString();
+  p.inputs={goal:b.goal, cgoal:b.cgoal, N:b.N, heterogeneity:b.heterogeneity, frame:b.frame, arrival:b.arrival, budget:b.budget, ci:b.ci, estimand:b.estimand};
+  p.due=plusDays(14);
+  S.plans.unshift(p); touch(p,"Strategy saved from the Builder — "+ids.length+" methods attached");
+  audit("Survey plan created from strategy: “"+p.title+"” ("+ids.join(", ")+")");
+  save(); toast("Plan saved as Hypothesis"); openDrawer(p.id);
+}
+
+/* ---------- sample-size lab ---------- */
+function zFor(conf){ return conf==="90"?1.645 : conf==="99"?2.576 : 1.96; }
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderLab(){
+  document.getElementById("view-lab").innerHTML = `
+    <h2>Sample-Size Lab</h2>
+    <p class="sub">Four working calculators from H4 — sample-size essentials. Every result shows its formula, so the number is checkable, not oracular.</p>
+    <div class="grid2">
+      <div class="panel"><h3>1 · Proportion sample size</h3><p class="psub">n₀ = z²·p(1−p)/e², with finite-population correction n = n₀/(1 + n₀/N).</p>
+        <div class="kv">
+          <div class="field"><label>Proportion p (worst case 0.5)</label><input type="number" id="lab_p" step="0.01" value="0.5"></div>
+          <div class="field"><label>Margin e (percentage points)</label><input type="number" id="lab_e" step="0.5" value="5"></div>
+          <div class="field"><label>Confidence</label><select id="lab_conf"><option>90</option><option selected>95</option><option>99</option></select></div>
+          <div class="field"><label>Corpus N</label><input type="number" id="lab_N" value="5000"></div>
+        </div>
+        <label class="checkitem" style="border:none"><input type="checkbox" id="lab_fpc" checked><span class="ct">Apply finite-population correction</span></label>
+        <button class="btn primary" style="margin-top:10px" onclick="calcProp()">Compute</button><div id="labPropOut"></div>
+        <p class="hint">Reference case (H4): p = 0.5, e = 5 pp, 95% → n₀ = 384; in a 5,000-file corpus the FPC brings this to n ≈ 357.</p></div>
+      <div class="panel"><h3>2 · Rare-event detection</h3><p class="psub">To see at least one instance of prevalence p with confidence 1−α: n ≥ log(α)/log(1−p). Zero findings in n support the rule-of-three bound p ≤ 3/n.</p>
+        <div class="kv">
+          <div class="field"><label>Prevalence p (%)</label><input type="number" id="lab_rp" step="0.1" value="1"></div>
+          <div class="field"><label>Confidence</label><select id="lab_rconf"><option>90</option><option selected>95</option><option>99</option></select></div>
+          <div class="field"><label>Zero findings in n =</label><input type="number" id="lab_rn" value="300"></div>
+        </div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcRare()">Compute</button><div id="labRareOut"></div>
+        <p class="hint">Reference case (H4): p = 1% at 95% → 299 inspections.</p></div>
+      <div class="panel"><h3>3 · Design effects</h3><p class="psub">n_effective = n/deff. Clustering inflates: deff = 1 + (m̄−1)ρ. Good stratification deflates (deff 0.5–0.9 routinely).</p>
+        <div class="kv">
+          <div class="field"><label>Inspections n</label><input type="number" id="lab_dn" value="400"></div>
+          <div class="field"><label>Mean cluster size m̄</label><input type="number" id="lab_mbar" step="0.5" value="20"></div>
+          <div class="field"><label>Intra-cluster correlation ρ</label><input type="number" id="lab_rho" step="0.05" value="0.3"></div>
+          <div class="field"><label>Or deff directly</label><input type="number" id="lab_deff" step="0.1" placeholder="leave blank to use m̄, ρ"></div>
+        </div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcDeff()">Compute</button><div id="labDeffOut"></div>
+        <p class="hint">Reference case (H4): directory clusters with ρ ≈ 0.3 and m̄ = 20 give deff ≈ 6.7 — 400 clustered inspections are worth about 60 independent ones.</p></div>
+      <div class="panel"><h3>4 · Neyman allocation</h3><p class="psub">n_h = n·N_h·S_h / Σ(N_k·S_k). Cost-optimal: n_h ∝ N_h·S_h/√c_h. Edit the strata and recompute.</p>
+        <div class="kv">
+          <div class="field"><label>Total inspections n</label><input type="number" id="lab_tn" value="400"></div>
+        </div>
+        <div id="strataWrap"></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" onclick="addStratum()">+ Add stratum</button>
+        <button class="btn small primary" onclick="calcNeyman()">Compute allocation</button></div>
+        <div id="labNeyOut"></div></div>
+    </div>`;
+  strataRows=[
+    {name:"Near-original (≤20% reduction)", Nh:480, Sh:0.5, cost:3},
+    {name:"Mid (21–80% reduction)", Nh:2400, Sh:0.3, cost:1},
+    {name:"Highly reduced (>80%)", Nh:1920, Sh:0.15, cost:1}
+  ];
+  renderStrataRows(); calcProp(); calcRare(); calcDeff(); calcNeyman();
+}
+let strataRows=[];
+function renderStrataRows(){
+  document.getElementById("strataWrap").innerHTML=`<table class="strata"><tr><th>Stratum</th><th>N_h</th><th>S_h</th><th>Cost c_h</th><th></th></tr>
+    ${strataRows.map((r,i)=>`<tr><td><input value="${esc(r.name)}" data-sr="${i}" data-f="name"></td>
+    <td><input type="number" value="${r.Nh}" data-sr="${i}" data-f="Nh"></td>
+    <td><input type="number" step="0.01" value="${r.Sh}" data-sr="${i}" data-f="Sh"></td>
+    <td><input type="number" step="0.1" value="${r.cost}" data-sr="${i}" data-f="cost"></td>
+    <td><button class="btn small ghost" onclick="delStratum(${i})">✕</button></td></tr>`).join("")}</table>`;
+}
+function readStrataRows(){ document.querySelectorAll("[data-sr]").forEach(inp=>{ const i=Number(inp.getAttribute("data-sr")), f=inp.getAttribute("data-f");
+  strataRows[i][f]= f==="name"? inp.value : (Number(inp.value)||0); }); }
+function addStratum(){ readStrataRows(); strataRows.push({name:"New stratum", Nh:100, Sh:0.3, cost:1}); renderStrataRows(); }
+function delStratum(i){ readStrataRows(); strataRows.splice(i,1); renderStrataRows(); calcNeyman(); }
+function calcProp(){
+  const p=num("lab_p"), e=num("lab_e")/100, z=zFor(document.getElementById("lab_conf").value), N=num("lab_N");
+  const n0= e>0 && p>0 && p<1 ? z*z*p*(1-p)/(e*e) : 0;
+  const fpc=document.getElementById("lab_fpc").checked;
+  const n= fpc && N>0 ? n0/(1+n0/N) : n0;
+  document.getElementById("labPropOut").innerHTML=`<div class="calc-out"><div class="big">n₀ = ${Math.ceil(n0)}${fpc? ` · n = ${Math.ceil(n)}`:""}</div>
+  <div>n₀ = ${z}² × ${p} × ${1-p} / ${e}² = ${n0.toFixed(1)}${fpc? ` · FPC with N = ${N.toLocaleString()}: n = ${n0.toFixed(1)} / (1 + ${n0.toFixed(1)}/${N.toLocaleString()}) = ${n.toFixed(1)}`:""}</div>
+  <div class="hint">At n = 100 → ±10 pp · n = 400 → ±5 pp · n = 1,100 → ±3 pp (95% CI, p = 0.5).</div></div>`;
+}
+function calcRare(){
+  const p=num("lab_rp")/100, conf=num("lab_rconf"), alpha=1-conf/100, nz=num("lab_rn");
+  const n= p>0 && p<1 ? Math.ceil(Math.log(alpha)/Math.log(1-p)) : 0;
+  const bound= nz>0? (3/nz*100) : 0;
+  document.getElementById("labRareOut").innerHTML=`<div class="calc-out"><div class="big">n ≥ ${n} inspections</div>
+  <div>n ≥ log(${alpha}) / log(1 − ${p}) = ${n} at ${conf}% confidence for prevalence ${num("lab_rp")}%.
+  Zero findings in ${nz} inspections supports p ≤ 3/${nz} = <strong>${bound.toFixed(2)}%</strong> (rule of three).</div>
+  <div class="hint">Sequential designs (E1) reach the same risk statements at 40–60% of these fixed costs on average.</div></div>`;
+}
+function calcDeff(){
+  const n=num("lab_dn"), mbar=num("lab_mbar"), rho=num("lab_rho"), deffIn=num("lab_deff");
+  const deff= deffIn>0? deffIn : 1+(mbar-1)*rho;
+  const neff= deff>0? n/deff : 0;
+  document.getElementById("labDeffOut").innerHTML=`<div class="calc-out"><div class="big">deff = ${deff.toFixed(2)} · n_effective = ${Math.round(neff)}</div>
+  <div>${deffIn>0? "deff given directly" : `deff = 1 + (${mbar} − 1) × ${rho} = ${deff.toFixed(2)}`} · n_effective = ${n} / ${deff.toFixed(2)} = ${neff.toFixed(1)}.
+  ${deff>1? "Clustering/weighting is costing you precision — report deff with every result (H8 item 5)." : "Stratification is buying precision — deff below 1 is the design working."}</div></div>`;
+}
+function calcNeyman(){
+  readStrataRows(); const n=num("lab_tn");
+  const totN=strataRows.reduce((a,r)=>a+r.Nh,0);
+  const denNey=strataRows.reduce((a,r)=>a+r.Nh*r.Sh,0);
+  const denCost=strataRows.reduce((a,r)=>a+r.Nh*r.Sh/Math.sqrt(r.cost||1),0);
+  const rows=strataRows.map(r=>{
+    const ney= denNey>0? n*r.Nh*r.Sh/denNey : 0;
+    const prop= totN>0? n*r.Nh/totN : 0;
+    const costOpt= denCost>0? n*r.Nh*r.Sh/Math.sqrt(r.cost||1)/denCost : 0;
+    return {r, ney, prop, costOpt};
+  });
+  const sum=(k)=>rows.reduce((a,x)=>a+x[k],0);
+  document.getElementById("labNeyOut").innerHTML=`<div class="calc-out"><table><tr><th>Stratum</th><th>N_h</th><th>Neyman n_h</th><th>Proportional</th><th>Cost-optimal</th></tr>
+    ${rows.map(x=>`<tr><td>${esc(x.r.name)}</td><td>${x.r.Nh.toLocaleString()}</td><td><strong>${Math.round(x.ney)}</strong></td><td>${Math.round(x.prop)}</td><td>${Math.round(x.costOpt)}</td></tr>`).join("")}
+    <tr><td><strong>Total</strong></td><td><strong>${totN.toLocaleString()}</strong></td><td><strong>${Math.round(sum("ney"))}</strong></td><td><strong>${Math.round(sum("prop"))}</strong></td><td><strong>${Math.round(sum("costOpt"))}</strong></td></tr></table>
+    <div class="hint" style="margin-top:6px">Neyman minimises variance for the total; proportional is the self-weighting baseline; cost-optimal accounts for unequal inspection cost. Keep n_h ≥ 2 per stratum for variance estimation; collapse micro-strata.</div></div>`;
+}
+</script>
+
+<script>
+/* ---------- survey plans: board by degree + sortable table ---------- */
+function planCardHTML(p){
+  const pr=checkProgress(p);
+  return `<article class="card" onclick="openDrawer('${p.id}')">
+    <p class="t">${esc(p.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(p)}<span class="pill t${p.tier[0]}">${p.tier}</span>
+    ${p.gateReady?'<span class="pill ready">gate-ready</span>':""}${p.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px"><span>${esc(GOALS[p.goal]||p.goal)}</span>${p.cgoal?`<span>· ${esc(CGOALS[p.cgoal])}</span>`:""}</div>
+    <div class="meta" style="margin-top:3px"><span>${p.methods.length} method${p.methods.length===1?"":"s"}</span>
+      ${p.due?`<span class="${dueState(p.due)}">${dueLabel(p.due)}</span>`:""}
+      <span>evidence ${p.evidence.length}</span>${pr?`<span>H8 ${pr.done}/${pr.total}</span>`:""}</div>
+    ${pr?`<div class="bar" style="margin-top:7px"><i style="width:${pr.pct}%"></i></div>`:""}
+  </article>`;
+}
+function matchesSearch(p){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  return [p.title,p.goal,p.cgoal,p.scope,p.origin,p.notes,p.corpus, ...p.methods].join(" ").toLowerCase().includes(q); }
+function renderPlans(){
+  const cols=["H","P","C","R"];
+  const rows=S.plans.filter(matchesSearch).slice();
+  const kf={title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1,
+    goal:(a,b)=>(GOALS[a.goal]||a.goal)<(GOALS[b.goal]||b.goal)?-1:1,
+    due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1,
+    methods:(a,b)=>a.methods.length-b.methods.length, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[planSortKey]? kf[planSortKey](a,b)*planSortDir : 0);
+  const th=(k,l)=>`<th onclick="setPlanSort('${k}')">${l}${planSortKey===k?(planSortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-plans").innerHTML = `
+    <div class="rowhead"><div><h2>Survey Plans</h2><p class="sub" style="margin-bottom:0">Every survey plan is a claim packet — goal, methods, scope, origin, evidence, degree. Only Canon may govern a published result.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addPlan()">+ New plan</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${cols.map(d=>{ const cards=S.plans.filter(p=>p.degree===d && matchesSearch(p));
+      return `<div class="col"><header><h3>${d} · ${DEGREES[d]}</h3><span class="cnt">${cards.length}</span></header>
+      <div class="cards">${cards.map(planCardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div></div>`; }).join("")}
+    </div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Plan")}${th("goal","Goal")}${th("degree","Degree")}<th>Tier</th><th>Methods</th>${th("due","Due")}<th>Evidence</th><th>H8</th>${th("updated","Updated")}</tr>
+    ${rows.map(p=>{ const pr=checkProgress(p); return `<tr class="clickable" onclick="openDrawer('${p.id}')">
+      <td><strong>${esc(p.title)||"(untitled)"}</strong><br><span class="hint">${esc(p.corpus)}</span></td>
+      <td>${esc(GOALS[p.goal]||p.goal)}${p.cgoal?`<br><span class="hint">${esc(CGOALS[p.cgoal])}</span>`:""}</td>
+      <td>${degreePill(p)}</td><td><span class="pill t${p.tier[0]}">${p.tier}</span></td>
+      <td>${p.methods.map(id=>`<span class="pill soft">${id}</span>`).join(" ")||"—"}</td>
+      <td class="${dueState(p.due)}">${p.due?fmtD(p.due):"—"}</td>
+      <td>${p.evidence.length}</td><td>${pr? pr.done+"/"+pr.total : "—"}</td><td class="hint">${fmtDT(p.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="9" class="empty">No plans match.</td></tr>`}
+    </table></div>`;
+}
+function setPlanSort(k){ if(planSortKey===k) planSortDir*=-1; else { planSortKey=k; planSortDir=1; } renderPlans(); }
+function addPlan(){ const p=blankPlan(); p.isDraft=true; S.plans.unshift(p);
+  audit("Created survey plan (draft)"); save(); renderAll(); openDrawer(p.id); }
+
+/* ---------- plan drawer ---------- */
+let drawerPlanId=null;
+function openDrawer(id){
+  const p=planById(id); if(!p) return; drawerPlanId=id;
+  const pr=checkProgress(p);
+  const methodOpts=Object.entries(SECTIONS).map(([sec,label])=>`<optgroup label="${esc(label)}">${METHODS.filter(m=>m.section===sec).map(m=>`<option value="${m.id}">${m.id} — ${esc(m.name)}</option>`).join("")}</optgroup>`).join("");
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(p)}<h3>${esc(p.title)||"New plan"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the plan, in plain language</label><input id="f_title" value="${esc(p.title)}"></div>
+        <div class="field"><label>Survey goal (H1)</label><select id="f_goal">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${p.goal===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Compression goal (H2)</label><select id="f_cgoal"><option value="">— none —</option>${Object.entries(CGOALS).map(([k,v])=>`<option value="${k}" ${p.cgoal===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Corpus</label><input id="f_corpus" value="${esc(p.corpus)}"></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${p.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${p.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(p.due)}"></div>
+        <div class="field full"><label>Scope — goal, corpus, intended use (required for Canon)</label><input id="f_scope" value="${esc(p.scope)}" placeholder="e.g. Composition shares for the 4,800-file corpus, one wave"></div>
+        <div class="field full"><label>Origin — where this plan came from</label><input id="f_origin" value="${esc(p.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Methods attached · ${p.methods.length}</h4>
+      <div class="chiprow" id="mChipRow">${p.methods.map(id=>{ const m=methodById(id); return m? `<span class="mchip">${m.id} · ${esc(m.name)} <button onclick="delMethod('${id}')" title="Remove">✕</button></span>`:""; }).join("") || `<span class="hint">No methods yet — add from the catalogue or below.</span>`}</div>
+      <div class="evrow"><select id="mAdd" style="flex:1;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Add a method…</option>${methodOpts}</select>
+      <button class="btn small" onclick="addMethod()">Add</button></div>
+      ${p.inputs? `<p class="hint">Built from: ${esc(GOALS[p.inputs.goal]||"")} · N = ${Number(p.inputs.N).toLocaleString()} · heterogeneity ${esc(p.inputs.heterogeneity)} · frame ${esc(p.inputs.frame)} · ${esc(p.inputs.arrival)} · budget n = ${p.inputs.budget} · CIs ${p.inputs.ci?"required":"not required"}</p>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${p.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — frame reconciliation, pilot results, calibration…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(p.gateDecision||"none recorded")}</strong>${p.gateName?` · by ${esc(p.gateName)}`:""}${p.gateAt?` · ${fmtDT(p.gateAt)}`:""}. High-consequence Provisional plans wait in the Gate Queue.</p>
+      ${p.gateDecision && p.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the plan can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${pr?`· ${pr.done}/${pr.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option><option value="h8" ${p.checklistId==="h8"?"selected":""}>${esc(H8.label)} — 10 items</option></select></div>
+      <div style="margin-top:8px">${p.checklistId==="h8"? H8.items.map(i=>`<label class="checkitem ${p.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${p.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach the H8 pitfall checklist to track this plan's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(p.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${p.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractPlan()">Retract → Repair</button>
+      <button class="btn danger" onclick="deletePlan()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const p2=collectDrawer(); if(p2){ touch(p2,"Checklist changed"); save(); openDrawer(p2.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerPlanId;
+  if(id){ const p=planById(id);
+    if(p && p.isDraft){
+      collectDrawer();
+      if(isGhostPlan(p)){ S.plans=S.plans.filter(x=>x.id!==id); }
+      else { delete p.isDraft; touch(p,"Created"); }
+      save();
+    }
+  }
+  drawerPlanId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const p=planById(drawerPlanId); if(!p) return null; const g=id=>document.getElementById(id);
+  p.title=g("f_title").value.trim(); p.goal=g("f_goal").value; p.cgoal=g("f_cgoal").value; p.corpus=g("f_corpus").value.trim();
+  p.tier=g("f_tier").value; p.due=g("f_due").value;
+  p.scope=g("f_scope").value.trim(); p.origin=g("f_origin").value.trim(); p.notes=g("f_notes").value;
+  p.checklistId=g("f_checklist").value;
+  const nd=g("f_degree").value;
+  if(nd!==p.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, and a recorded human decision. This plan stays at <strong>"+DEGREES[p.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ p.degree="R"; touch(p,"Retracted (via editor)"); audit(`Retracted: “${p.title}”`); }
+    else { const f=p.degree; p.degree=nd; touch(p,`Degree ${f} → ${nd}`); audit(`Degree: “${p.title}” ${f} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ p.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  p.evidence=p.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ p.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return p;
+}
+function requeueGate(){ const p=collectDrawer(); if(!p) return;
+  p.gateDecision=""; p.gateName=""; p.gateAt=""; p.held=false;
+  touch(p,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${p.title}”`);
+  save(); openDrawer(p.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const p=collectDrawer(); if(!p) return; delete p.isDraft; touch(p,"Edited"); audit(`Edited: “${p.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addMethod(){ const p=collectDrawer(); if(!p) return; const sel=document.getElementById("mAdd"); const id=sel.value; if(!id) return;
+  if(!p.methods.includes(id)){ p.methods.push(id); touch(p,"Method attached: "+id); audit(`Method ${id} attached to “${p.title}”`); }
+  save(); openDrawer(p.id); renderAll(); }
+function delMethod(id){ const p=collectDrawer(); if(!p) return; p.methods=p.methods.filter(x=>x!==id);
+  touch(p,"Method removed: "+id); audit(`Method ${id} removed from “${p.title}”`); save(); openDrawer(p.id); renderAll(); }
+function addEvidence(){ const p=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!p) return;
+  p.evidence.push(v); touch(p,"Evidence added: "+v); audit(`Evidence added to “${p.title}”: ${v}`);
+  if(p.gateDecision==="More evidence requested"){ p.gateDecision=""; p.gateName=""; p.gateAt=""; p.held=false;
+    touch(p,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${p.title}” (new evidence supplied)`); }
+  save(); openDrawer(p.id); renderAll(); }
+function delEvidence(i){ const p=collectDrawer(); if(!p) return; const gone=p.evidence[i]; p.evidence.splice(i,1);
+  touch(p,"Evidence removed: "+gone); audit(`Evidence removed from “${p.title}”: ${gone}`); save(); openDrawer(p.id); renderAll(); }
+function retractPlan(){ const p0=collectDrawer(); const p=p0||planById(drawerPlanId); if(!p) return;
+  dlgPrompt("Retract this plan?", "Reason — written to the lineage and the audit. The plan moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    p.degree="R"; p.gateReady=false; touch(p,"Retracted: "+why); audit(`RETRACTED: “${p.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deletePlan(){ const p=planById(drawerPlanId); if(!p) return;
+  dlgConfirm("Delete this plan?", `“${esc(p.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.plans=S.plans.filter(x=>x.id!==p.id); audit(`Deleted plan: “${p.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional plans wait here for a recorded human decision. Approval promotes a plan to
+    <strong>Canon</strong> — only with scope stated, evidence attached, and your name on the decision. Only Canon may govern a published survey result.</p>
+    ${g.length? g.map(p=>`<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(p.title)}</h3>${degreePill(p)}<span class="pill tH">High</span>
+      <span class="hint">${esc(GOALS[p.goal]||p.goal)}${p.cgoal? " · "+esc(CGOALS[p.cgoal]):""} · ${p.methods.length} methods · ${esc(p.corpus)}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${p.scope? esc(p.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${p.evidence.length}):</strong> ${p.evidence.length? esc(p.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(p.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${p.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.surveyor)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${p.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${p.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${p.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${p.id}')">Open plan</button>
+      </div></div>`).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional plans will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const p=planById(id); if(!p) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.surveyor || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!p.scope.trim()) problems.push("scope is not stated");
+    if(p.evidence.length===0) problems.push("no evidence attached"); if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the plan and complete the warrant first."); return; }
+    p.degree="C"; p.gateName=name; p.gateDecision="Approved"; p.gateAt=nowISO(); p.held=false; p.gateReady=false;
+    touch(p,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${p.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    p.gateName=name||p.gateName; p.gateDecision=decision; p.gateAt=nowISO(); p.held=(decision==="Blocked");
+    touch(p,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${p.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advancePlans(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.plans.forEach(p=>{
+    if(p.degree==="R") return;
+    const pr=checkProgress(p); const missing=[];
+    if(p.evidence.length===0) missing.push("no evidence attached");
+    if(pr && pr.done<pr.total) missing.push(`H8 checklist ${pr.done}/${pr.total} — next: ${H8.items.find(i=>!p.checks[i])}`);
+    if(p.degree==="C" && p.evidence.length===0){ refused.push({p, reason:"Canon without warrant — demote or attach evidence"}); p.gateReady=false; return; }
+    if(p.degree==="C"){ p.gateReady=false; return; }
+    if(p.tier==="High" && p.degree==="P" && p.gateDecision==="Blocked"){ held.push({p, why:"blocked at gate by "+(p.gateName||"the gate")}); p.held=true; p.gateReady=false; return; }
+    if(p.tier==="High" && p.degree==="P" && !p.gateDecision){ held.push({p, why:"awaiting your decision in the Gate Queue"}); p.held=true; p.gateReady=false; return; }
+    p.held=false;
+    if(missing.length===0){ if(!p.gateReady) fired.push({p}); p.gateReady=true; }
+    else { p.gateReady=false; blocked.push({p, missing}); }
+  });
+  audit(`Advance — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.p.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.p.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.p.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.p.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- checklists & pitfalls ---------- */
+function renderChecklists(){
+  const attached=S.plans.filter(p=>p.checklistId==="h8");
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Pitfalls</h2>
+    <p class="sub">The H8 pitfall checklist is the warrant checklist — attach it to a plan from its editor and Advance verifies completion. The ten items are the catalogue's own words.</p>
+    <div class="grid2">
+      <div class="panel"><h3>${esc(H8.label)}</h3>
+        ${H8.items.map((it,i)=>`<div class="checkitem"><span style="flex:1"><strong>${i+1}.</strong> ${esc(it)}</span></div>`).join("")}
+        <p class="hint" style="margin-top:10px">Attach it to a plan from the plan editor — its progress is tracked per plan and checked by Advance.</p></div>
+      <div class="panel"><h3>Plans carrying the H8 warrant · ${attached.length}</h3>
+        ${attached.map(p=>{ const pr=checkProgress(p); return `<div class="checkitem"><span style="flex:1"><strong>${esc(p.title)}</strong><br><span class="hint">H8 ${pr.done}/${pr.total} · ${degreePill(p)}</span></span>
+        <div class="bar" style="width:120px"><i style="width:${pr.pct}%"></i></div>
+        <button class="btn small" onclick="openDrawer('${p.id}')">Open</button></div>`; }).join("") || `<p class="empty">No plan carries the H8 checklist yet.</p>`}
+        <h4>Reference pipelines (H5)</h4>
+        ${Object.values(PIPELINES).map(pl=>`<h4>${pl.id} — ${esc(pl.name)}</h4><p class="hint">${esc(pl.steps)}</p><p class="hint">${esc(pl.out)}</p>`).join("")}
+      </div>
+    </div>`;
+}
+
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Frame coverage of the 2019 batch unverified"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { plans:data.plans.length, canon:data.plans.filter(p=>p.degree==="C").length,
+  gates:data.plans.filter(p=>p.degree==="P"&&p.tier==="High"&&!p.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole workbench", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({corpus:S.corpus, plans:S.plans, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole workbench — “the corpus as submitted”, “before the re-stratification”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.plans} plans · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.plans.map(p=>p.id)), nowIds=new Set(S.plans.map(p=>p.id));
+  const added=S.plans.filter(p=>!thenIds.has(p.id)).length, removed=cp.data.plans.filter(p=>!nowIds.has(p.id)).length;
+  const promoted=S.plans.filter(p=>{ const o=cp.data.plans.find(x=>x.id===p.id); return o && o.degree!=="C" && p.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · plans ${then.plans} → ${nowS.plans} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current workbench. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.corpus=d.corpus; S.plans=d.plans; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.surveyor)}"></div>
+        <div class="field"><label>Programme</label><input id="setBroker" value="${esc(S.settings.programme)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire workbench as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties plans and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the workbench to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.surveyor=document.getElementById("setAgent").value.trim();
+  S.settings.programme=document.getElementById("setBroker").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-surveyor-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported workbench backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.plans)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current workbench.", "Import", ()=>{
+      S=s; S.corpus=S.corpus||blankCorpus(); S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({surveyor:"",programme:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.plans=S.plans.map(p=> Object.assign(blankPlan(), p));
+      setTheme(S.settings.theme||"silver"); audit("Imported workbench backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Surveyor backup", "That file is not a Keystone Surveyor OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All plans and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.plans=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Workbench cleared — fresh start."}]; save(); renderAll(); toast("Fresh workbench");
+}, true); }
+function emptyState(){ return { version:1, corpus:blankCorpus(), plans:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Workbench erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ surveyor:"", programme:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every plan, unknown, checkpoint and your profile will be permanently removed. The workbench returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every survey plan is a <strong>claim packet</strong> — the goal, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>methods</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs a published result?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified plan.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The survey loop</h4><p>Frame → Design (Strategy Builder: goal, corpus, budget) → Draw (weights carried) → Inspect → Estimate (HT within strata; report deff) → Gate (your recorded decision) → Publish &amp; record → Correct if needed. <strong>Advance</strong> runs verification across all plans at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Why size variation is the central design constraint</h4><p>When file sizes vary by orders of magnitude, equal-probability selection is rarely efficient and sometimes misleading: totals of size-correlated quantities (bytes, records, defects, tokens) are dominated by the largest units. Designs that give larger units proportionally larger inclusion probabilities (Section B) or inspect strata of like size separately (A4, B1, B2) yield far lower variance for the same inspection budget.</p>
+    <h4>Rules that never weaken</h4><p>Frame first · One estimand, one design · Weights are not optional · Seeds, salts and cut-offs are part of the record · Report deff · Small files hide from size-proportional designs — pair with an SRS side-sample · Compression losses are survey errors · Never let the compressed tier be the only tier · Pre-register gates.</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add plans, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters plans and the catalogue.</p></div>`;
+}
+</script>
+
+<script>
+/* ---------- in-app dialogs (native alert/confirm/prompt are blocked in many embedded viewers) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- modal / welcome ---------- */
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">S</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Surveyor OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free workbench for corpus surveyors. Forty-six sampling and
+    semantic-compression methods, a strategy builder that tailors the design to the task, a sample-size lab, and gates
+    that keep every published result honest.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Strategies that fit the task</strong><br><span class="hint">Name the goal, describe the corpus, state the budget — the builder recommends methods and warns where inference would break.</span></div>
+      <div><strong>Plans that prove themselves</strong><br><span class="hint">Every plan is a claim packet with scope, evidence and a degree. Only Canon, admitted at a human gate, may govern a published result.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample corpus</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole workbench is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample corpus loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample corpus loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank workbench — build your first strategy"); }
+
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  return [
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")},
+    {label:"Go to Catalogue", run:()=>switchView("catalogue")},
+    {label:"Go to Strategy Builder", run:()=>switchView("builder")},
+    {label:"Go to Sample-Size Lab", run:()=>switchView("lab")},
+    {label:"Go to Survey Plans", run:()=>switchView("plans")},
+    {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to Checklists & Pitfalls", run:()=>switchView("checklists")},
+    {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")},
+    {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"▶ Advance — run verification", run:()=>advancePlans()},
+    {label:"+ New plan", run:()=>addPlan()},
+    {label:"Build strategy", run:()=>{ switchView("builder"); buildStrategy(); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const plans=S.plans.filter(p=>!q || p.title.toLowerCase().includes(q)).slice(0,6).map(p=>({label:p.title, kind:"Plan · "+DEGREES[p.degree], run:()=>openDrawer(p.id)}));
+  const meths=METHODS.filter(m=>!q || (m.id+" "+m.name).toLowerCase().includes(q)).slice(0,6).map(m=>({label:m.id+" — "+m.name, kind:"Method · "+m.section, run:()=>openMethod(m.id)}));
+  palItems=[...acts, ...plans, ...meths].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  ({dashboard:renderDashboard, catalogue:renderCatalogue, builder:renderBuilder, lab:renderLab,
+    plans:renderPlans, gates:renderGates, checklists:renderChecklists, audit:renderAudit,
+    versions:renderVersions, settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["plans","catalogue"].includes(currentView)) switchView("plans"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

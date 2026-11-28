@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Teacher OS — Lessons, Tutoring &amp; the Gate</title>
+<style>
+:root{--bg:#f2f2f4;--panel:#fff;--panel2:#fafafa;--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--line2:#e5e5ea;--acc:#1d1d1f;--red:#c0392b;--amber:#b7791f;--green:#1e7e34;--chip:#f2f2f4;--shadow:0 8px 30px rgba(0,0,0,.12)}
+html[data-theme="black"]{--bg:#0c0c0e;--panel:#17171a;--panel2:#1e1e22;--ink:#f5f5f7;--mut:#a1a1a6;--line:#3a3a3f;--line2:#2a2a2e;--acc:#f5f5f7;--red:#ff6b5e;--amber:#e0a63c;--green:#4cc38a;--chip:#232327;--shadow:0 8px 30px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:12px 20px;background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .brand{font-weight:700;font-size:17px;letter-spacing:-.02em}
+header .brand small{display:block;font-weight:400;font-size:11px;color:var(--mut);letter-spacing:.02em}
+header input[type=search]{flex:1;max-width:460px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;font-size:14px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.small{padding:5px 9px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.layout{display:flex;min-height:calc(100vh - 57px)}
+nav.side{width:210px;flex:0 0 210px;padding:14px 10px;border-right:1px solid var(--line)}
+nav.side button{display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;text-align:left}
+nav.side button.on{background:var(--chip);font-weight:600}
+nav.side button .n{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px}
+nav.side button .n.grey{background:var(--mut)}
+main{flex:1;padding:20px 24px 60px;min-width:0}
+.view{display:none}.view.active{display:block}
+h1{font-size:22px;margin:2px 0 4px;letter-spacing:-.02em}
+h2{font-size:16px;margin:22px 0 8px}
+h3{font-size:14px;margin:16px 0 6px}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card .big{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.card .lab{color:var(--mut);font-size:12.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.pill.H{background:#f2f2f4;color:#555}.pill.P{background:#fff3cd;color:#7a5b00}.pill.C{background:#d9ead3;color:#1e5c1e}.pill.R{background:#f8d7da;color:#7a1f1a}
+html[data-theme="black"] .pill.H{background:#2a2a2e;color:#c7c7cc}.pill.P{background:#3d3405;color:#f5d76e}.pill.C{background:#12351c;color:#7fd6a0}.pill.R{background:#3d1214;color:#ff9d94}
+.flag{color:var(--red);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{color:var(--mut);font-size:12.5px;font-weight:600;cursor:pointer}
+tr{cursor:pointer}tr:hover td{background:var(--panel2)}
+.boardrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{flex:0 0 250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.col h3{margin:2px 0 8px;font-size:13px}
+.col h3 span{color:var(--mut);font-weight:400}
+.bcard{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:10px;margin-bottom:8px;cursor:pointer;font-size:13.5px}
+.bcard .t{font-weight:600}
+.bcard .m{color:var(--mut);font-size:12px;margin-top:3px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:60}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,96vw);background:var(--panel);border-left:1px solid var(--line);z-index:70;overflow:auto;padding:20px 22px 40px;display:none;box-shadow:var(--shadow)}
+.drawer.open{display:block}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:14px}
+.field textarea{min-height:70px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.evrow{display:flex;gap:8px;margin-bottom:6px}
+.evrow input{flex:1;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;background:rgba(0,0,0,.4)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:560px;width:92vw;max-height:86vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.palette{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:90;background:rgba(0,0,0,.35)}
+.palette.open{display:flex}
+.palette .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(560px,92vw);overflow:hidden;box-shadow:var(--shadow)}
+.palette input{width:100%;border:0;border-bottom:1px solid var(--line2);padding:14px 16px;font-size:16px;background:var(--panel);color:var(--ink);outline:none}
+.palette .res{max-height:50vh;overflow:auto;padding:6px}
+.palette .res button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.palette .res button.sel{background:var(--chip)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100}
+.about-ov{position:fixed;inset:0;z-index:95;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--chip);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--mut)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.toast.show{opacity:1}
+.warnbar{background:#fdecea;color:#7a1f1a;padding:8px 20px;font-size:13.5px;display:none}
+.warnbar.show{display:block}
+html[data-theme="black"] .warnbar{background:#3d1214;color:#ffb4ac}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .d{background:var(--panel);border:1px solid var(--line2);border-radius:9px;min-height:74px;padding:6px;font-size:12px}
+.cal .d .n{font-weight:700}
+.cal .d.today{outline:2px solid var(--ink)}
+.chk label{display:block;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.chk label input{margin-right:8px}
+.kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px;background:var(--panel)}
+.mut{color:var(--mut)}
+@media(max-width:760px){nav.side{width:64px;flex-basis:64px}nav.side button .lbl,nav.side button .n{display:none}.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Keystone Teacher OS<small>Lessons · Tutoring · The Gate</small></div>
+  <input id="searchBox" type="search" placeholder="Search lessons, sessions, people…" aria-label="Search">
+  <span class="saved"><span id="savedDot">Saved locally</span></span>
+  <button class="btn small" id="advanceBtn" onclick="advanceFiles()">Advance</button>
+  <button class="btn small" onclick="openPalette()">Command <span class="kbd">⌘K</span></button>
+  <div class="seg"><button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button><button id="thBlack" onclick="setTheme('black')">Black</button></div>
+  <button class="btn small" id="aboutBtn" onclick="openAbout()">About us</button>
+</header>
+<div class="warnbar" id="warnBar">Could not save to this browser — export a backup now (Settings &amp; Data), then reopen in a normal window.</div>
+<div class="layout">
+  <nav class="side" id="sideNav"></nav>
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-lessons"></section>
+    <section class="view" id="view-tutoring"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-people"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-checkpoints"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search lessons, sessions, people…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+var LS_KEY="keystoneTeacher.v1";
+var DEGREES={H:"Hypothesis",P:"Provisional",C:"Canon",R:"Retracted"};
+var TIERS=["Low","Medium","High"];
+var LESSON_STAGES=["Draft","Taught","Assessed"];
+var SESSION_STAGES=["Booked","Held","Invoiced"];
+var UNGRADED_WINDOW_DAYS=7;
+var CHECKLISTS={
+ lp:{label:"Lesson plan",items:[["lp1","Learning objective written in student language"],["lp2","Success criteria shared with the class"],["lp3","Starter that surfaces prior knowledge"],["lp4","Main activity sequenced in small steps"],["lp5","Differentiation for support and extension planned"],["lp6","Resources and handouts prepared"],["lp7","Formative check planned during the lesson"],["lp8","Plenary or exit ticket planned"]]},
+ gr:{label:"Grading",items:[["gr1","Marking criteria shared before the task"],["gr2","Scripts collected and counted against the register"],["gr3","Marks recorded per student"],["gr4","Common errors noted for reteaching"],["gr5","Feedback returned within one week"],["gr6","Grades entered in the mark book"],["gr7","Reteach planned for the weakest topic"]]},
+ pc:{label:"Parent contact",items:[["pc1","Reason for contact noted"],["pc2","Positive point prepared first"],["pc3","Concern stated plainly with evidence"],["pc4","Agreed next step recorded"],["pc5","Contact logged with date and method"],["pc6","Follow-up date set"]]},
+ tc:{label:"Term close",items:[["tc1","All assessments graded and recorded"],["tc2","Report comments drafted for every student"],["tc3","Attendance reconciled"],["tc4","Outstanding tutoring invoices chased"],["tc5","Tutoring income reconciled for the term"],["tc6","Resources filed for reuse next year"],["tc7","Handover notes written for the next teacher"],["tc8","Classroom inventory checked and restocked"]]}
+};
+// Gate Bundle (Capability register: Gate Bundle, Listing Launch).
+// Lesson Canon needs the lesson-plan checklist complete + assessment recorded.
+// Session Canon needs the session held + payment terms stated.
+var GATE_BUNDLE={lesson:["Lesson plan checklist complete","Assessment recorded"],session:["Session held","Payment terms stated"]};
+function uid(p){return p+"_"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
+function nowISO(){return new Date().toISOString()}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dAdd(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function daysBetween(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function fmtD(iso){if(!iso)return"";var d=new Date(iso+"T12:00:00");return isNaN(d)?iso:d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
+function fmtDT(iso){if(!iso)return"";var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}
+function money(n){n=Number(n)||0;return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:2})}
+function money0(n){n=Number(n)||0;return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0})}
+var S=null, currentView="dashboard", searchTerm="", sortKey="updatedAt", sortDir=-1, calCursor=new Date(), drawerItemId=null, dlgCallback=null;
+function blankItem(kind,stage){return{id:uid(kind==="lesson"?"ls":"ss"),title:"",kind:kind,classId:"",studentId:"",stage:stage||(kind==="lesson"?"Draft":"Booked"),degree:"P",tier:"Medium",due:"",taughtDate:"",assessment:"",rate:kind==="session"?60:0,hours:kind==="session"?1:0,terms:"",paid:false,invoiceNo:"",invoiceDate:"",scope:"",origin:"",evidence:[],checklistId:kind==="lesson"?"lp":"",checks:{},notes:"",gateDecision:"",gateNote:"",history:[],createdAt:nowISO(),updatedAt:nowISO()}}
+function blankPerson(){return{id:uid("pp"),name:"",kind:"Student",email:"",phone:"",notes:"",lastTouch:"",linkedId:"",createdAt:nowISO()}}
+function blankTask(){return{id:uid("tk"),title:"",due:"",done:false,priority:"Medium",itemId:"",createdAt:nowISO()}}
+function allLpChecked(it){return CHECKLISTS.lp.items.every(function(p){return it.checks&&it.checks[p[0]]})}
+function bundleMissing(it){
+  var m=[];
+  if(it.kind==="lesson"){
+    CHECKLISTS.lp.items.forEach(function(p){if(!(it.checks&&it.checks[p[0]]))m.push(p[1])});
+    if(!String(it.assessment||"").trim())m.push("Assessment recorded");
+  }else{
+    if(it.stage!=="Held"&&it.stage!=="Invoiced")m.push("Session held");
+    if(!String(it.terms||"").trim())m.push("Payment terms stated");
+  }
+  return m;
+}
+function bundleComplete(it){return bundleMissing(it).length===0}
+function bundleProgress(it){
+  if(it.kind==="lesson"){var done=CHECKLISTS.lp.items.filter(function(p){return it.checks&&it.checks[p[0]]}).length;var tot=CHECKLISTS.lp.items.length+(String(it.assessment||"").trim()?0:1);var d2=done+(String(it.assessment||"").trim()?1:0);return d2+"/"+(tot+ (String(it.assessment||"").trim()?0:0))+" Gate Bundle"}
+  var d3=(it.stage==="Held"||it.stage==="Invoiced"?1:0)+(String(it.terms||"").trim()?1:0);return d3+"/2 Gate Bundle";
+}
+function ungradedLessons(){return S.items.filter(function(it){return it.kind==="lesson"&&it.stage==="Taught"&&!String(it.assessment||"").trim()&&it.taughtDate&&daysBetween(it.taughtDate,todayStr())>UNGRADED_WINDOW_DAYS})}
+function unpaidInvoices(){return S.items.filter(function(it){return it.kind==="session"&&it.stage==="Invoiced"&&!it.paid})}
+function pendingGates(){return S.items.filter(function(it){return it.degree==="P"&&!it.gateDecision&&((it.kind==="lesson"&&(it.stage==="Taught"||it.stage==="Assessed"))||(it.kind==="session"&&(it.stage==="Held"||it.stage==="Invoiced")))})}
+function seedState(){
+  var cls=[{id:"c1",name:"Year 9 Science",subject:"Atoms & Molecules"},{id:"c2",name:"Year 10 Chemistry",subject:"Acids & Bases"},{id:"c3",name:"Year 11 Biology",subject:"Cell Division"},{id:"c4",name:"Year 12 Chemistry",subject:"Equilibrium"},{id:"c5",name:"Year 8 Science",subject:"Forces"}];
+  function L(id,title,classId,stage,degree,taught,assess,checks,scope,ev){var it=blankItem("lesson",stage);it.id=id;it.title=title;it.classId=classId;it.degree=degree;it.taughtDate=taught||"";it.assessment=assess||"";it.checklistId="lp";it.checks=checks||{};it.scope=scope||"";it.evidence=ev||[];it.due=taught||"";it.tier=degree==="C"?"High":"Medium";if(degree==="C")it.gateDecision="Approved";return it}
+  function allLp(){var o={};CHECKLISTS.lp.items.forEach(function(p){o[p[0]]=true});return o}
+  function mostLp(){var o=allLp();delete o.lp8;return o}
+  var lessons=[
+    L("ls1","Atoms: an introduction","c1","Draft","P","","",{},"Introduce atomic structure to Year 9.",["Scheme of work, Year 9 Science"]),
+    L("ls2","Periodic table trends","c1","Taught","P",dAdd(-10),"",{},"Cover periodic trends before the Year 9 test.",["Lesson slides","Worksheet set 4"]),
+    L("ls3","Acids and bases laboratory","c2","Taught","P",dAdd(-3),"",{},"Practical: testing household acids and alkalis.",["Risk assessment","Lab worksheet"]),
+    L("ls4","Neutralisation","c2","Assessed","C",dAdd(-14),"Class average 78%. Two students below 60% need reteach on ionic equations.",allLp(),"Teach neutralisation and assess with the end-of-topic test.",["Marked test papers","Mark scheme"]),
+    L("ls5","Cell division","c3","Draft","P","","",{},"Mitosis and meiosis for Year 11.",["Scheme of work, Year 11 Biology"]),
+    L("ls6","DNA replication","c3","Taught","P",dAdd(-12),"",{},"DNA replication before the mock exam.",["Lesson slides"]),
+    L("ls7","Photosynthesis","c3","Assessed","P",dAdd(-6),"Class average 71%. Common error: confusing respiration with photosynthesis.",mostLp(),"Assess photosynthesis with the topic test.",["Marked test papers"]),
+    L("ls8","Equilibrium: an introduction","c4","Draft","H","","",{},"First look at dynamic equilibrium for Year 12.",[]),
+    L("ls9","Le Chatelier's principle","c4","Taught","P",dAdd(-2),"",{},"Le Chatelier applied to industrial processes.",["Lesson slides","Past paper questions"]),
+    L("ls10","Forces and motion","c5","Assessed","C",dAdd(-9),"Class average 84%. Strongest topic this term.",allLp(),"Assess forces and motion with the end-of-topic test.",["Marked test papers","Mark scheme"]),
+    L("ls11","Energy transfers","c5","Draft","P","","",{},"Energy stores and transfers for Year 8.",["Scheme of work, Year 8 Science"]),
+    L("ls12","Chemical bonding","c2","Taught","P",dAdd(-15),"",{},"Ionic and covalent bonding for Year 10.",["Lesson slides"])
+  ];
+  function SS(id,title,student,stage,degree,rate,hours,terms,paid,inv,invDate,scope,ev){var it=blankItem("session",stage);it.id=id;it.title=title;it.studentId=student;it.degree=degree;it.rate=rate;it.hours=hours;it.terms=terms||"";it.paid=paid;it.invoiceNo=inv||"";it.invoiceDate=invDate||"";it.scope=scope||"";it.evidence=ev||[];it.due=invDate||"";it.tier=degree==="C"?"High":"Medium";if(degree==="C")it.gateDecision="Approved";return it}
+  var sessions=[
+    SS("ss1","Tutoring: Ava — algebra foundations","p1","Booked","P",60,1,"","",false,"","","Weekly algebra support for Ava.",["Parent enquiry email"]),
+    SS("ss2","Tutoring: Ben — GCSE chemistry","p2","Held","P",60,1.5,"Due within 14 days, bank transfer.",false,"","","Weekly GCSE chemistry for Ben.",[]),
+    SS("ss3","Tutoring: Chloe — biology revision","p3","Invoiced","P",60,1.5,"Due within 14 days, bank transfer.",false,"INV-1042",dAdd(-9),"Biology revision block for Chloe.",["Session notes, 4 sessions","Invoice INV-1042"]),
+    SS("ss4","Tutoring: Daniel — physics problem solving","p4","Invoiced","C",60,2,"Due within 14 days, bank transfer.",true,"INV-1038",dAdd(-20),"Physics problem solving for Daniel.",["Session notes, 6 sessions","Invoice INV-1038","Payment received, bank transfer"]),
+    SS("ss5","Tutoring: Ella — chemistry catch-up","p5","Held","P",55,1,"Due within 14 days, bank transfer.",false,"","","Chemistry catch-up for Ella.",["Session notes"]),
+    SS("ss6","Tutoring: Finn — maths confidence","p6","Booked","H",50,1,"","",false,"","","Maths confidence building for Finn.",[])
+  ];
+  var people=[
+    {id:"p1",name:"Ava Morgan",kind:"Student",email:"",phone:"",notes:"Year 10. Algebra foundations.",lastTouch:dAdd(-2),linkedId:"",createdAt:nowISO()},
+    {id:"p2",name:"Ben Carter",kind:"Student",email:"",phone:"",notes:"Year 11. GCSE chemistry.",lastTouch:dAdd(-1),linkedId:"",createdAt:nowISO()},
+    {id:"p3",name:"Chloe Patel",kind:"Student",email:"",phone:"",notes:"Year 10. Biology revision.",lastTouch:dAdd(-9),linkedId:"",createdAt:nowISO()},
+    {id:"p4",name:"Daniel Osei",kind:"Student",email:"",phone:"",notes:"Year 12. Physics problem solving.",lastTouch:dAdd(-4),linkedId:"",createdAt:nowISO()},
+    {id:"p5",name:"Ella Brooks",kind:"Student",email:"",phone:"",notes:"Year 9. Chemistry catch-up.",lastTouch:dAdd(-3),linkedId:"",createdAt:nowISO()},
+    {id:"p6",name:"Finn Walsh",kind:"Student",email:"",phone:"",notes:"Year 8. Maths confidence.",lastTouch:dAdd(-6),linkedId:"",createdAt:nowISO()},
+    {id:"p7",name:"Sarah Morgan",kind:"Parent",email:"sarah.morgan@example.com",phone:"",notes:"Ava's parent.",lastTouch:dAdd(-2),linkedId:"p1",createdAt:nowISO()},
+    {id:"p8",name:"James Carter",kind:"Parent",email:"james.carter@example.com",phone:"",notes:"Ben's parent.",lastTouch:dAdd(-1),linkedId:"p2",createdAt:nowISO()},
+    {id:"p9",name:"Priya Patel",kind:"Parent",email:"priya.patel@example.com",phone:"",notes:"Chloe's parent.",lastTouch:dAdd(-9),linkedId:"p3",createdAt:nowISO()},
+    {id:"p10",name:"Grace Osei",kind:"Parent",email:"grace.osei@example.com",phone:"",notes:"Daniel's parent.",lastTouch:dAdd(-4),linkedId:"p4",createdAt:nowISO()},
+    {id:"p11",name:"Tom Brooks",kind:"Parent",email:"tom.brooks@example.com",phone:"",notes:"Ella's parent.",lastTouch:dAdd(-3),linkedId:"p5",createdAt:nowISO()},
+    {id:"p12",name:"Helen Wright",kind:"Colleague",email:"helen.wright@example.com",phone:"",notes:"Head of Science. Department contact.",lastTouch:dAdd(-5),linkedId:"",createdAt:nowISO()}
+  ];
+  var tasks=[
+    {id:"tk1",title:"Grade the Periodic table trends assessment",due:dAdd(1),done:false,priority:"High",itemId:"ls2",createdAt:nowISO()},
+    {id:"tk2",title:"Chase Chloe's unpaid invoice INV-1042",due:dAdd(0),done:false,priority:"High",itemId:"ss3",createdAt:nowISO()},
+    {id:"tk3",title:"Plan Photosynthesis reteach on respiration vs photosynthesis",due:dAdd(3),done:false,priority:"Medium",itemId:"ls7",createdAt:nowISO()},
+    {id:"tk4",title:"Send term reports to parents",due:dAdd(5),done:false,priority:"Medium",itemId:"",createdAt:nowISO()}
+  ];
+  return{version:1,settings:{agent:"",theme:"silver",welcomed:false},classes:cls,items:lessons.concat(sessions),people:people,tasks:tasks,
+    unknowns:[{id:"un1",text:"Whether the Year 11 mock exam date moves — affects the DNA replication reteach.",owner:"",createdAt:nowISO()},{id:"un2",text:"Chloe's parent's preferred contact method for invoice reminders.",owner:"",createdAt:nowISO()},{id:"un3",text:"Whether the school hall is free for the science fair in week 6.",owner:"",createdAt:nowISO()}],
+    audit:[{t:nowISO(),msg:"Sample business seeded: 5 classes, 12 lessons, 6 tutoring sessions, 12 people."}],checkpoints:[]};
+}
+function emptyState(){return{version:1,settings:{agent:"",theme:"silver",welcomed:false},classes:[],items:[],people:[],tasks:[],unknowns:[],audit:[{t:nowISO(),msg:"Started empty."}],checkpoints:[]}}
+function isGhost(it){return it&&!String(it.title||"").trim()&&(it.evidence||[]).length===0&&!String(it.notes||"").trim()&&!String(it.scope||"").trim()}
+function dedupeGhosts(s){var g=s.items.filter(isGhost);if(g.length){s.items=s.items.filter(function(x){return !isGhost(x)});s.audit.unshift({t:nowISO(),msg:"Collapsed "+g.length+" blank draft item(s) on load."})}return s}
+function load(){try{var raw=localStorage.getItem(LS_KEY);if(raw){var s=JSON.parse(raw);if(s&&s.version===1)return dedupeGhosts(s)}}catch(e){}return null}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));var d=document.getElementById("savedDot");if(d)d.textContent="Saved locally";document.getElementById("warnBar").classList.remove("show")}catch(e){document.getElementById("warnBar").classList.add("show")}}
+function audit(msg){S.audit.unshift({t:nowISO(),msg:msg});if(S.audit.length>1200)S.audit.length=1200}
+function itemById(id){return S.items.find(function(x){return x.id===id})}
+function personById(id){return S.people.find(function(x){return x.id===id})}
+function classById(id){return S.classes.find(function(x){return x.id===id})}
+function touch(it,msg){it.updatedAt=nowISO();it.history.unshift({t:nowISO(),msg:msg})}
+function degreePill(it){return '<span class="pill '+it.degree+'">'+it.degree+' · '+DEGREES[it.degree]+'</span>'}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2400)}
+function setTheme(t){S.settings.theme=t;document.documentElement.setAttribute("data-theme",t);var a=document.getElementById("thSilver"),b=document.getElementById("thBlack");if(a)a.classList.toggle("on",t==="silver");if(b)b.classList.toggle("on",t==="black");save()}
+function matchesSearch(it){if(!searchTerm)return true;var q=searchTerm.toLowerCase();var hay=[it.title,it.scope,it.notes,it.assessment,it.invoiceNo,(personById(it.studentId)||{}).name,(classById(it.classId)||{}).name].join(" ").toLowerCase();return hay.indexOf(q)>-1}
+function sessionFee(it){return Math.round((Number(it.rate)||0)*(Number(it.hours)||0)*100)/100}
+
+/* ---------- modal & palette ---------- */
+function showModal(html){var m=document.getElementById("modal");document.getElementById("modalBox").innerHTML=html;m.classList.add("open")}
+function closeModal(){document.getElementById("modal").classList.remove("open");dlgCallback=null}
+function dlgRun(){var cb=dlgCallback;dlgCallback=null;document.getElementById("modal").classList.remove("open");if(cb)cb()}
+function confirmDlg(title,body,okLabel,fn){dlgCallback=fn;showModal("<h1 style='font-size:19px'>"+esc(title)+"</h1><p>"+body+"</p><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:14px'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick='dlgRun()'>"+esc(okLabel)+"</button></div>")}
+var NAV=[["dashboard","Dashboard"],["board","Board"],["lessons","Lessons"],["tutoring","Tutoring"],["calendar","Calendar"],["tasks","Tasks"],["gates","Gate Queue"],["people","People"],["reports","Reports"],["checklists","Checklists & Guard"],["calculators","Calculators"],["audit","Audit & Unknowns"],["checkpoints","Checkpoints"],["settings","Settings & Data"],["help","How it works"]];
+function renderNav(){var g=pendingGates().length,t=S.tasks.filter(function(x){return!x.done}).length;document.getElementById("sideNav").innerHTML=NAV.map(function(n){var badge="";if(n[0]==="gates"&&g)badge='<span class="n">'+g+'</span>';if(n[0]==="tasks"&&t)badge='<span class="n grey">'+t+'</span>';return '<button data-view="'+n[0]+'" class="'+(currentView===n[0]?"on":"")+'" onclick="switchView(\''+n[0]+'\')"><span class="lbl">'+n[1]+'</span>'+badge+'</button>'}).join("")}
+function switchView(v){currentView=v;document.querySelectorAll(".view").forEach(function(el){el.classList.remove("active")});var el=document.getElementById("view-"+v);if(el)el.classList.add("active");renderNav();var fn={dashboard:renderDashboard,board:renderBoard,lessons:renderLessons,tutoring:renderTutoring,calendar:renderCalendar,tasks:renderTasks,gates:renderGates,people:renderPeople,reports:renderReports,checklists:renderChecklists,calculators:renderCalculators,audit:renderAudit,checkpoints:renderCheckpoints,settings:renderSettings,help:renderHelp}[v];if(fn)fn();closePalette()}
+function renderAll(){var fn={dashboard:renderDashboard,board:renderBoard,lessons:renderLessons,tutoring:renderTutoring,calendar:renderCalendar,tasks:renderTasks,gates:renderGates,people:renderPeople,reports:renderReports,checklists:renderChecklists,calculators:renderCalculators,audit:renderAudit,checkpoints:renderCheckpoints,settings:renderSettings,help:renderHelp}[currentView];renderNav();if(fn)fn()}
+function guardSummaryHTML(){
+  var ug=ungradedLessons(),up=unpaidInvoices(),h="";
+  if(ug.length)h+="<p class='flag'>Ungraded Guard: "+ug.length+" taught lesson(s) past the 7-day assessment window.</p>"+ug.map(function(it){return "<p>· "+esc(it.title)+" — "+esc((classById(it.classId)||{}).name||"")+" — taught "+fmtD(it.taughtDate)+", "+daysBetween(it.taughtDate,todayStr())+" days ago, no assessment recorded.</p>"}).join("");
+  if(up.length)h+="<p class='flag'>Unpaid-Invoice Guard: "+up.length+" invoiced session(s) unpaid.</p>"+up.map(function(it){return "<p>· "+esc(it.title)+" — "+esc(it.invoiceNo)+" — "+money(sessionFee(it))+" — invoiced "+fmtD(it.invoiceDate)+", "+daysBetween(it.invoiceDate,todayStr())+" days ago.</p>"}).join("");
+  if(!h)h="<p>No Guard findings. Every taught lesson has an assessment inside its window, and every invoice is paid.</p>";
+  return h;
+}
+function renderDashboard(){
+  var lessons=S.items.filter(function(x){return x.kind==="lesson"}),sess=S.items.filter(function(x){return x.kind==="session"});
+  var canon=S.items.filter(function(x){return x.degree==="C"}).length;
+  var paid=S.items.filter(function(x){return x.kind==="session"&&x.paid}).reduce(function(a,x){return a+sessionFee(x)},0);
+  var outstanding=unpaidInvoices().reduce(function(a,x){return a+sessionFee(x)},0);
+  var dueSoon=S.tasks.filter(function(t){return!t.done&&t.due&&t.due<=dAdd(3)}).length;
+  document.getElementById("view-dashboard").innerHTML=
+   "<h1>Dashboard</h1><p class='sub'>Your teaching week and your tutoring business, proved at the gate.</p>"+
+   "<div class='grid'>"+
+   "<div class='card'><div class='big'>"+lessons.length+"</div><div class='lab'>Lessons</div></div>"+
+   "<div class='card'><div class='big'>"+sess.length+"</div><div class='lab'>Tutoring sessions</div></div>"+
+   "<div class='card'><div class='big'>"+canon+"</div><div class='lab'>At Canon</div></div>"+
+   "<div class='card'><div class='big'>"+pendingGates().length+"</div><div class='lab'>Awaiting a gate decision</div></div>"+
+   "<div class='card'><div class='big'>"+money0(paid)+"</div><div class='lab'>Tutoring income received</div></div>"+
+   "<div class='card'><div class='big'>"+money0(outstanding)+"</div><div class='lab'>Unpaid invoices</div></div>"+
+   "<div class='card'><div class='big'>"+dueSoon+"</div><div class='lab'>Tasks due in the next 3 days</div></div>"+
+   "<div class='card'><div class='big'>"+S.unknowns.length+"</div><div class='lab'>Open unknowns</div></div></div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Guards</h2>"+guardSummaryHTML()+"</div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Pipeline</h2>"+
+   "<p>Lessons — "+LESSON_STAGES.map(function(s){return s+": "+lessons.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p>"+
+   "<p>Tutoring — "+SESSION_STAGES.map(function(s){return s+": "+sess.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p></div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Today's gates</h2>"+(pendingGates().length?pendingGates().map(function(it){return "<p>· <a href='#' onclick='openDrawer(\""+it.id+"\");return false'>"+esc(it.title)+"</a> — "+esc(it.kind==="lesson"?"Lesson":"Tutoring")+" · "+bundleProgress(it)+"</p>"}).join(""):"<p>No gates waiting.</p>")+"</div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Latest audit</h2>"+S.audit.slice(0,6).map(function(a){return "<p class='mut'>"+fmtDT(a.t)+ " — "+esc(a.msg)+"</p>"}).join("")+"</div>";
+}
+function boardCard(it){
+  var sub=it.kind==="lesson"?esc((classById(it.classId)||{}).name||"")+" · "+(it.taughtDate?"Taught "+fmtD(it.taughtDate):"Not yet taught"):esc((personById(it.studentId)||{}).name||"")+" · "+money(sessionFee(it))+(it.paid?" · Paid":"");
+  return "<div class='bcard' onclick='openDrawer(\""+it.id+"\")'><div class='t'>"+esc(it.title||"(untitled)")+"</div><div class='m'>"+degreePill(it)+" "+esc(it.tier)+"</div><div class='m'>"+sub+"</div><div class='m'>Gate Bundle: "+bundleProgress(it)+"</div></div>";
+}
+function renderBoard(){
+  function cols(stages,kind){return "<div class='boardrow'>"+stages.map(function(s){var items=S.items.filter(function(x){return x.kind===kind&&x.stage===s&&matchesSearch(x)});return "<div class='col'><h3>"+s+" <span>· "+items.length+"</span></h3>"+items.map(boardCard).join("")+"<button class='btn small' onclick='addCard(\""+kind+"\",\""+s+"\")'>+ New "+(kind==="lesson"?"lesson":"session")+"</button></div>"}).join("")+"</div>"}
+  document.getElementById("view-board").innerHTML="<h1>Board</h1><p class='sub'>Lessons: Draft → Taught → Assessed. Tutoring: Booked → Held → Invoiced.</p><h2>Lessons</h2>"+cols(LESSON_STAGES,"lesson")+"<h2>Tutoring sessions</h2>"+cols(SESSION_STAGES,"session");
+}
+function itemRow(it){
+  var who=it.kind==="lesson"?esc((classById(it.classId)||{}).name||""):esc((personById(it.studentId)||{}).name||"");
+  var extra=it.kind==="lesson"?(it.assessment?"Assessment recorded":"No assessment"):money(sessionFee(it))+(it.invoiceNo?" · "+esc(it.invoiceNo):"")+(it.paid?" · Paid":"");
+  return "<tr onclick='openDrawer(\""+it.id+"\")'><td>"+esc(it.title||"(untitled)")+"</td><td>"+degreePill(it)+"</td><td>"+esc(it.stage)+"</td><td>"+who+"</td><td>"+extra+"</td><td>"+fmtD(it.due||it.taughtDate||it.invoiceDate)+"</td></tr>";
+}
+function renderLessons(){
+  var list=S.items.filter(function(x){return x.kind==="lesson"&&matchesSearch(x)}).sort(function(a,b){return sortDir*(String(a[sortKey]||"")<String(b[sortKey]||"")?-1:1)});
+  document.getElementById("view-lessons").innerHTML="<h1>Lessons</h1><p class='sub'>Every lesson is a claim packet: taught, then assessed, then gated.</p><button class='btn primary' onclick='addCard(\"lesson\",\"Draft\")'>+ New lesson</button><div class='panel'><table><thead><tr><th onclick='setSort(\"title\")'>Title</th><th>Degree</th><th>Stage</th><th>Class</th><th>Assessment / status</th><th onclick='setSort(\"due\")'>Date</th></tr></thead><tbody>"+list.map(itemRow).join("")+"</tbody></table></div>";
+}
+function renderTutoring(){
+  var list=S.items.filter(function(x){return x.kind==="session"&&matchesSearch(x)}).sort(function(a,b){return sortDir*(String(a[sortKey]||"")<String(b[sortKey]||"")?-1:1)});
+  document.getElementById("view-tutoring").innerHTML="<h1>Tutoring</h1><p class='sub'>Booked → Held → Invoiced. Only Canon may govern money.</p><button class='btn primary' onclick='addCard(\"session\",\"Booked\")'>+ New session</button><div class='panel'><table><thead><tr><th onclick='setSort(\"title\")'>Title</th><th>Degree</th><th>Stage</th><th>Student</th><th>Fee / invoice</th><th onclick='setSort(\"due\")'>Date</th></tr></thead><tbody>"+list.map(itemRow).join("")+"</tbody></table></div>";
+}
+function setSort(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1}renderAll()}
+function renderCalendar(){
+  var y=calCursor.getFullYear(),m=calCursor.getMonth();
+  var first=new Date(y,m,1),startDay=first.getDay(),days=new Date(y,m+1,0).getDate();
+  var cells="";for(var i=0;i<startDay;i++)cells+="<div class='d'></div>";
+  for(var d=1;d<=days;d++){var ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    var evs=S.items.filter(function(x){return x.due===ds||x.taughtDate===ds||x.invoiceDate===ds}).concat(S.tasks.filter(function(t){return t.due===ds}));
+    cells+="<div class='d"+(ds===todayStr()?" today":"")+"'><div class='n'>"+d+"</div>"+evs.map(function(e){return "<div style='cursor:pointer' onclick='openDrawer(\""+e.id+"\")'>"+esc(e.title)+"</div>"}).join("")+"</div>"}
+  document.getElementById("view-calendar").innerHTML="<h1>Calendar</h1><p class='sub'>"+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+"</p><div style='display:flex;gap:8px;margin-bottom:10px'><button class='btn small' onclick='calMove(-1)'>← Prev</button><button class='btn small' onclick='calToday()'>Today</button><button class='btn small' onclick='calMove(1)'>Next →</button></div><div class='cal'>"+cells+"</div>";
+}
+function calMove(n){calCursor.setMonth(calCursor.getMonth()+n);renderCalendar()}
+function calToday(){calCursor=new Date();calCursor.setDate(1);renderCalendar()}
+function renderTasks(){
+  var open=S.tasks.filter(function(t){return!t.done}),done=S.tasks.filter(function(t){return t.done});
+  function row(t){return "<div class='evrow' style='align-items:center'><input type='checkbox' style='flex:0 0 auto' "+(t.done?"checked":"")+" onchange='toggleTask(\""+t.id+"\")'><span style='flex:1;"+(t.done?"text-decoration:line-through":"")+"'>"+esc(t.title)+" <span class='mut'>· "+esc(t.priority)+(t.due?" · due "+fmtD(t.due):"")+"</span></span>"+(t.itemId?"<button class='btn small' onclick='openDrawer(\""+t.itemId+"\")'>Open item</button>":"")+"<button class='btn small danger' onclick='deleteTask(\""+t.id+"\")'>Delete</button></div>"}
+  document.getElementById("view-tasks").innerHTML="<h1>Tasks</h1><p class='sub'>Standalone work, next to the lessons and sessions it serves.</p><div class='panel'><div class='evrow'><input id='taskNew' placeholder='Add a task — e.g. Grade the Year 10 test'><select id='taskItem' style='flex:0 0 200px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel)'><option value=''>Link to item… (optional)</option>"+S.items.filter(function(c){return c.degree!=="R"}).map(function(c){return "<option value='"+c.id+"'>"+esc(c.title?c.title:"(untitled) · "+c.kind+" · "+c.stage+" · "+fmtDT(c.createdAt))+"</option>"}).join("")+"</select><input id='taskDue' type='date' style='flex:0 0 150px'><select id='taskPri' style='flex:0 0 110px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel)'><option>High</option><option selected>Medium</option><option>Low</option></select><button class='btn primary' onclick='addTask()'>Add</button></div><h3>Open ("+open.length+")</h3>"+open.map(row).join("")+"<h3>Done ("+done.length+")</h3>"+done.map(row).join("")+"</div>";
+}
+function addTask(){var v=document.getElementById("taskNew").value.trim();if(!v)return;var t=blankTask();t.title=v;t.itemId=document.getElementById("taskItem").value;t.due=document.getElementById("taskDue").value;t.priority=document.getElementById("taskPri").value;S.tasks.unshift(t);audit("Task added: "+v);save();renderAll();toast("Task added")}
+function toggleTask(id){var t=S.tasks.find(function(x){return x.id===id});if(!t)return;t.done=!t.done;audit("Task "+(t.done?"done":"reopened")+": "+t.title);save();renderAll()}
+function deleteTask(id){var t=S.tasks.find(function(x){return x.id===id});S.tasks=S.tasks.filter(function(x){return x.id!==id});if(t)audit("Task deleted: "+t.title);save();renderAll()}
+
+/* ---------- Gate Queue & Advance ---------- */
+function renderGates(){
+  var list=pendingGates();
+  document.getElementById("view-gates").innerHTML="<h1>Gate Queue</h1><p class='sub'>Canon is granted here and only here — scope stated, evidence attached, Gate Bundle complete, a human name recorded.</p>"+
+  (list.length?list.map(function(it){
+    var missing=bundleMissing(it);
+    return "<div class='panel'><h3 style='margin-top:0'>"+esc(it.title||"(untitled)")+" "+degreePill(it)+"</h3>"+
+    "<p><b>Kind:</b> "+(it.kind==="lesson"?"Lesson":"Tutoring session")+" · <b>Stage:</b> "+esc(it.stage)+" · <b>Scope:</b> "+esc(it.scope||"— missing —")+"</p>"+
+    "<p><b>Evidence ("+it.evidence.length+"):</b> "+(it.evidence.length?it.evidence.map(esc).join("; "):"— none —")+"</p>"+
+    "<p><b>Gate Bundle:</b> "+bundleProgress(it)+(missing.length?" — missing: "+missing.map(esc).join("; "):" — complete")+"</p>"+
+    "<div class='evrow'><input id='gateName_"+it.id+"' placeholder='Your name — recorded as the gate' value='"+esc(S.settings.agent)+"' style='flex:1'><button class='btn primary' onclick='gateDecide(\""+it.id+"\",\"Approved\")'>Approve → Canon</button><button class='btn' onclick='gateDecide(\""+it.id+"\",\"More evidence requested\")'>Ask for more</button><button class='btn danger' onclick='gateDecide(\""+it.id+"\",\"Blocked\")'>Block</button></div>"+
+    "<p><button class='btn small' onclick='openDrawer(\""+it.id+"\")'>Open in editor</button></p></div>"}).join(""):"<p class='panel'>No items are waiting at the gate.</p>")+
+  "<div class='panel'><h2 style='margin-top:0'>Decided</h2>"+S.items.filter(function(x){return x.gateDecision}).map(function(x){return "<p>"+esc(x.title||"(untitled)")+" — "+esc(x.gateDecision)+(x.gateNote?" — "+esc(x.gateNote):"")+"</p>"}).join("")+"</div>";
+}
+function gateDecide(id,decision){
+  var it=itemById(id);if(!it)return;
+  var inp=document.getElementById("gateName_"+id);
+  var name=inp?inp.value.trim():S.settings.agent.trim();
+  if(decision==="Approved"){
+    var missing=[];
+    if(!name)missing.push("Decision-maker name");
+    if(!String(it.scope||"").trim())missing.push("Scope stated");
+    if(!it.evidence||it.evidence.length===0)missing.push("At least one evidence item");
+    if(it.kind==="lesson"&&it.stage!=="Taught"&&it.stage!=="Assessed")missing.push("Lesson must be in stage Taught or Assessed");
+    if(it.kind==="session"&&it.stage!=="Held"&&it.stage!=="Invoiced")missing.push("Session must be in stage Held or Invoiced");
+    missing=missing.concat(bundleMissing(it));
+    if(missing.length){showModal("<h1 style='font-size:19px'>Gate refused</h1><p>Canon is refused for “"+esc(it.title)+"”. The following are missing:</p><ul>"+missing.map(function(m){return "<li>"+esc(m)+"</li>"}).join("")+"</ul><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Understood</button></div>");return}
+    it.degree="C";it.gateDecision="Approved";it.stage=it.kind==="lesson"?"Assessed":"Invoiced";
+    if(name)S.settings.agent=name;
+    touch(it,"Approved at gate by "+name+" → Canon");audit("Gate approved: "+it.title+" by "+name);save();renderAll();toast("Canon granted");
+    showModal("<h1 style='font-size:19px'>Canon granted</h1><p>“"+esc(it.title)+"” is now Canon, decided by "+esc(name)+".</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");
+    return;
+  }
+  if(decision==="More evidence requested"){
+    it.gateDecision="More evidence requested";it.gateNote="More evidence requested by "+(name||"gate");touch(it,"Gate: more evidence requested");audit("Gate asked for more: "+it.title);save();renderAll();toast("Recorded — item stays Provisional");
+    showModal("<h1 style='font-size:19px'>More evidence requested</h1><p>“"+esc(it.title)+"” stays Provisional. When the requested evidence is added, it returns to the Gate Queue automatically.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");return;
+  }
+  if(decision==="Blocked"){
+    it.gateDecision="Blocked";touch(it,"Blocked at gate");audit("Gate blocked: "+it.title);save();renderAll();toast("Item held at the gate");
+    showModal("<h1 style='font-size:19px'>Blocked at the gate</h1><p>“"+esc(it.title)+"” is held. Advance will report it as blocked at the gate and will not mark it gate-ready.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");return;
+  }
+}
+function advanceFiles(){
+  var ready=[],blocked=[],held=[],refused=[];
+  S.items.forEach(function(it){
+    if(it.gateDecision==="Blocked"){held.push(it);return}
+    if(it.degree==="C"&&(!it.evidence||it.evidence.length===0)){refused.push(it);return}
+    if(it.degree==="C")return;
+    if(it.stage==="Assessed"&&it.kind==="lesson")return;
+    if(it.stage==="Invoiced"&&it.kind==="session"&&it.paid)return;
+    var m=bundleMissing(it);
+    if(it.kind==="lesson"&&(it.stage==="Taught"||it.stage==="Assessed")){if(m.length===0&&it.scope&&it.evidence.length)ready.push(it);else blocked.push({it:it,m:m})}
+    else if(it.kind==="session"&&(it.stage==="Held"||it.stage==="Invoiced")){if(m.length===0&&it.scope&&it.evidence.length)ready.push(it);else blocked.push({it:it,m:m})}
+    else if(!it.scope||!it.evidence.length)blocked.push({it:it,m:(m.concat(!it.scope?["Scope stated"]:[],it.evidence.length?[]:["At least one evidence item"]))});
+  });
+  audit("Advance run: "+ready.length+" gate-ready, "+blocked.length+" blocked, "+held.length+" held, "+refused.length+" refused");save();
+  showModal("<h1 style='font-size:19px'>Run Report — Advance</h1>"+
+   "<p><b>Gate-ready ("+ready.length+"):</b> "+(ready.length?ready.map(function(x){return esc(x.title)}).join("; "):"none")+"</p>"+
+   "<p><b>Blocked ("+blocked.length+"):</b></p>"+(blocked.length?blocked.map(function(b){return "<p>· "+esc(b.it.title)+" — missing: "+b.m.map(esc).join("; ")+"</p>"}).join(""):"<p>none</p>")+
+   "<p><b>Held at gate ("+held.length+"):</b> "+(held.length?held.map(function(x){return esc(x.title)}).join("; "):"none")+"</p>"+
+   "<p><b>Refused ("+refused.length+"):</b> "+(refused.length?refused.map(function(x){return esc(x.title)+" — Canon with no evidence"}).join("; "):"none")+"</p>"+
+   "<div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");
+}
+/* ---------- editor drawer ---------- */
+function addCard(kind,stage){var it=blankItem(kind,stage);it.isDraft=true;S.items.unshift(it);openDrawer(it.id)}
+function openDrawer(id){drawerItemId=id;var it=itemById(id);if(!it)return;renderDrawer(it);document.getElementById("drawer").classList.add("open");document.getElementById("scrim").classList.add("open")}
+function renderDrawer(it){
+  var isL=it.kind==="lesson";
+  var stages=isL?LESSON_STAGES:SESSION_STAGES;
+  var chk=it.checklistId?CHECKLISTS[it.checklistId]:null;
+  var bundle=bundleMissing(it);
+  document.getElementById("drawer").innerHTML=
+   "<div style='display:flex;justify-content:space-between;align-items:center'><h2 style='margin:0'>"+(isL?"Lesson":"Tutoring session")+" "+degreePill(it)+"</h2><button class='btn small' onclick='closeDrawer()'>Close</button></div>"+
+   "<p class='mut'>Gate Bundle: "+bundleProgress(it)+(bundle.length?" — missing: "+bundle.map(esc).join("; "):" — complete")+"</p>"+
+   "<div class='field'><label>Title — the claim, in plain language</label><input id='f_title' value='"+esc(it.title)+"'></div>"+
+   "<div class='fgrid'>"+
+   "<div class='field'><label>Stage</label><select id='f_stage'>"+stages.map(function(s){return "<option "+(it.stage===s?"selected":"")+">"+s+"</option>"}).join("")+"</select></div>"+
+   "<div class='field'><label>Degree</label><select id='f_degree'>"+Object.entries(DEGREES).map(function(e){return "<option value='"+e[0]+"' "+(it.degree===e[0]?"selected":"")+">"+e[0]+" — "+e[1]+"</option>"}).join("")+"</select></div>"+
+   "<div class='field'><label>Consequence tier</label><select id='f_tier'>"+TIERS.map(function(t){return "<option "+(it.tier===t?"selected":"")+">"+t+"</option>"}).join("")+"</select></div>"+
+   "<div class='field'><label>Due / key date</label><input id='f_due' type='date' value='"+esc(it.due)+"'></div>"+
+   (isL?"<div class='field'><label>Class</label><select id='f_class'>"+S.classes.map(function(c){return "<option value='"+c.id+"' "+(it.classId===c.id?"selected":"")+">"+esc(c.name)+" — "+esc(c.subject)+"</option>"}).join("")+"</select></div>"+
+        "<div class='field'><label>Taught date</label><input id='f_taught' type='date' value='"+esc(it.taughtDate)+"'></div>"+
+        "<div class='field full' style='grid-column:1/-1'><label>Assessment recorded — what was assessed, and the outcome (required for Canon)</label><textarea id='f_assessment'>"+esc(it.assessment)+"</textarea></div>"
+       :"<div class='field'><label>Student</label><select id='f_student'>"+S.people.filter(function(p){return p.kind==="Student"}).map(function(p){return "<option value='"+p.id+"' "+(it.studentId===p.id?"selected":"")+">"+esc(p.name)+"</option>"}).join("")+"</select></div>"+
+        "<div class='field'><label>Invoice number</label><input id='f_invoice' value='"+esc(it.invoiceNo)+"' placeholder='e.g. INV-1043'></div>"+
+        "<div class='field'><label>Hourly rate ($)</label><input id='f_rate' type='number' min='0' step='1' value='"+it.rate+"'></div>"+
+        "<div class='field'><label>Hours</label><input id='f_hours' type='number' min='0' step='0.25' value='"+it.hours+"'></div>"+
+        "<div class='field'><label>Session fee</label><input value='"+money(sessionFee(it))+"' disabled></div>"+
+        "<div class='field'><label>Invoice date</label><input id='f_invdate' type='date' value='"+esc(it.invoiceDate)+"'></div>"+
+        "<div class='field'><label><input type='checkbox' id='f_paid' "+(it.paid?"checked":"")+"> Paid</label></div>"+
+        "<div class='field full' style='grid-column:1/-1'><label>Payment terms stated (required for Canon)</label><input id='f_terms' value='"+esc(it.terms)+"' placeholder='e.g. Due within 14 days, bank transfer'></div>")+
+   "</div>"+
+   "<div class='field'><label>Scope — domain, time, intended use (required for Canon)</label><input id='f_scope' value='"+esc(it.scope)+"' placeholder='e.g. Year 10 chemistry, this term only'></div>"+
+   "<div class='field'><label>Origin — where this claim came from</label><input id='f_origin' value='"+esc(it.origin)+"'></div>"+
+   "<h3>Evidence / warrant</h3><div id='evList'>"+it.evidence.map(function(e,i){return "<div class='evrow'><input value='"+esc(e)+"' data-ev='"+i+"'><button class='btn small danger' onclick='delEvidence("+i+")'>Remove</button></div>"}).join("")+"</div>"+
+   "<div class='evrow'><input id='evNew' placeholder='Add evidence — document, record, marked paper…'><button class='btn small' onclick='addEvidence()'>Add</button></div>"+
+   "<div class='field'><label>Warrant checklist</label><select id='f_checklist'><option value=''>— none —</option>"+Object.entries(CHECKLISTS).map(function(e){return "<option value='"+e[0]+"' "+(it.checklistId===e[0]?"selected":"")+">"+esc(e[1].label)+"</option>"}).join("")+"</select></div>"+
+   (chk?"<div class='chk' id='chkList'>"+chk.items.map(function(p){return "<label><input type='checkbox' data-point='"+p[0]+"' "+(it.checks&&it.checks[p[0]]?"checked":"")+"> "+esc(p[1])+"</label>"}).join("")+"</div>":"")+
+   "<div class='field'><label>Notes</label><textarea id='f_notes'>"+esc(it.notes)+"</textarea></div>"+
+   "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'><button class='btn primary' onclick='saveDrawer()'>Save</button>"+
+   (it.gateDecision&&it.degree==="P"?"<button class='btn' onclick='requeueGate()'>Return to Gate Queue</button>":"")+
+   "<button class='btn' onclick='retractItem()'>Retract</button><button class='btn danger' onclick='deleteItem()'>Delete</button></div>"+
+   "<h3>Lineage</h3>"+(it.history||[]).map(function(h){return "<p class='mut'>"+fmtDT(h.t)+" — "+esc(h.msg)+"</p>"}).join("");
+}
+function collectDrawer(){
+  var it=itemById(drawerItemId);if(!it)return null;
+  var g=function(id){var e=document.getElementById(id);return e?e.value:""};
+  var wasCanon=it.degree==="C";
+  it.title=g("f_title").trim();it.stage=g("f_stage");it.tier=g("f_tier");it.due=g("f_due");it.scope=g("f_scope");it.origin=g("f_origin");it.notes=g("f_notes");
+  var deg=g("f_degree");
+  if(deg==="C"&&!wasCanon){showModal("<h1 style='font-size:19px'>Canon is granted at the gate</h1><p>Canon cannot be set in the editor. Send this item to the Gate Queue and let a named human decide there.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Understood</button></div>");return it}
+  it.degree=deg;
+  if(it.kind==="lesson"){it.classId=g("f_class");it.taughtDate=g("f_taught");it.assessment=g("f_assessment")}
+  else{it.studentId=g("f_student");it.invoiceNo=g("f_invoice");it.rate=Number(g("f_rate"))||0;it.hours=Number(g("f_hours"))||0;it.invoiceDate=g("f_invdate");var pe=document.getElementById("f_paid");it.paid=pe?pe.checked:false;it.terms=g("f_terms")}
+  it.checklistId=g("f_checklist");
+  var evs={};document.querySelectorAll("#evList input[data-ev]").forEach(function(inp){evs[Number(inp.getAttribute("data-ev"))]=inp.value.trim()});
+  it.evidence=it.evidence.map(function(e,i){return evs[i]!==undefined&&evs[i]!==""?evs[i]:e}).filter(Boolean);
+  var checks={};document.querySelectorAll("#chkList input[data-point]").forEach(function(cb){checks[cb.getAttribute("data-point")]=cb.checked});
+  it.checks=checks;
+  return it;
+}
+function closeDrawer(){
+  var it=itemById(drawerItemId);
+  if(it&&it.isDraft){
+    var tEl=document.getElementById("f_title"),sEl=document.getElementById("f_scope"),nEl=document.getElementById("f_notes");
+    var typed=(tEl&&tEl.value.trim())||(sEl&&sEl.value.trim())||(nEl&&nEl.value.trim())||(it.evidence||[]).length;
+    if(typed){var kept=collectDrawer();if(kept){delete kept.isDraft;touch(kept,"Created");audit("Created: "+(kept.title||"(untitled)"));save()}}
+    else{S.items=S.items.filter(function(x){return x.id!==it.id});save()}}
+  drawerItemId=null;document.getElementById("drawer").classList.remove("open");document.getElementById("scrim").classList.remove("open");renderAll();
+}
+function saveDrawer(){var it=collectDrawer();if(!it)return;delete it.isDraft;touch(it,"Edited");audit("Edited: "+(it.title||"(untitled)"));save();closeDrawer();toast("Saved")}
+function addEvidence(){var it=collectDrawer();if(!it)return;var v=document.getElementById("evNew").value.trim();if(!v)return;it.evidence.push(v);if(it.gateDecision==="More evidence requested"){it.gateDecision="";it.gateNote="";touch(it,"Evidence added — returned to Gate Queue");audit("Re-queued at gate: "+it.title)}else touch(it,"Evidence added");delete it.isDraft;save();openDrawer(it.id);toast("Evidence added")}
+function delEvidence(i){var it=collectDrawer();if(!it)return;var gone=it.evidence[i];it.evidence.splice(i,1);touch(it,"Evidence removed: "+gone);save();openDrawer(it.id)}
+function requeueGate(){var it=collectDrawer();if(!it)return;it.gateDecision="";it.gateNote="";delete it.isDraft;touch(it,"Returned to Gate Queue");audit("Returned to Gate Queue: "+it.title);save();closeDrawer();toast("Returned to Gate Queue")}
+function retractItem(){var it=collectDrawer();if(!it)return;confirmDlg("Retract this item?","Retracting keeps everything and marks the claim withdrawn. The reason is written into the record.","Retract",function(){it.degree="R";delete it.isDraft;touch(it,"Retracted");audit("Retracted: "+it.title);save();closeDrawer();renderAll()})}
+function deleteItem(){var it=itemById(drawerItemId);if(!it)return;confirmDlg("Delete this item?","This erases the item. The audit still notes the deletion. For anything that ever mattered, retract instead.","Delete",function(){S.items=S.items.filter(function(x){return x.id!==it.id});audit("Deleted: "+(it.title||"(untitled)"));save();closeDrawer();renderAll()})}
+
+/* ---------- People, Reports, Checklists & Guard ---------- */
+function renderPeople(){
+  var students=S.people.filter(function(p){return p.kind==="Student"}),parents=S.people.filter(function(p){return p.kind==="Parent"}),others=S.people.filter(function(p){return p.kind!=="Student"&&p.kind!=="Parent"});
+  function row(p){var linked=S.items.filter(function(x){return x.studentId===p.id}).length;var child=p.linkedId?personById(p.linkedId):null;
+    return "<tr onclick='editPerson(\""+p.id+"\")'><td>"+esc(p.name||"(unnamed)")+"</td><td>"+esc(p.kind)+"</td><td>"+esc(p.email||"")+"</td><td>"+esc(p.phone||"")+"</td><td>"+(child?esc(child.name):"")+"</td><td>"+linked+"</td><td>"+fmtD(p.lastTouch)+"</td></tr>"}
+  document.getElementById("view-people").innerHTML="<h1>People</h1><p class='sub'>Tutoring students, their parents, and colleagues. Click a row to edit.</p><button class='btn primary' onclick='addPerson()'>+ New person</button>"+
+  "<div class='panel'><h2 style='margin-top:0'>Students ("+students.length+")</h2><table><thead><tr><th>Name</th><th>Kind</th><th>Email</th><th>Phone</th><th>Child</th><th>Sessions</th><th>Last touch</th></tr></thead><tbody>"+students.map(row).join("")+"</tbody></table></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Parents ("+parents.length+")</h2><table><thead><tr><th>Name</th><th>Kind</th><th>Email</th><th>Phone</th><th>Child</th><th>Sessions</th><th>Last touch</th></tr></thead><tbody>"+parents.map(row).join("")+"</tbody></table></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Colleagues ("+others.length+")</h2><table><thead><tr><th>Name</th><th>Kind</th><th>Email</th><th>Phone</th><th>Child</th><th>Sessions</th><th>Last touch</th></tr></thead><tbody>"+others.map(row).join("")+"</tbody></table></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Classes ("+S.classes.length+")</h2>"+S.classes.map(function(c){var n=S.items.filter(function(x){return x.classId===c.id}).length;return "<p><b>"+esc(c.name)+"</b> — "+esc(c.subject)+" · "+n+" lesson(s)</p>"}).join("")+"</div>";
+}
+function addPerson(){var p=blankPerson();S.people.unshift(p);save();editPerson(p.id)}
+function editPerson(id){var p=personById(id);if(!p)return;
+  showModal("<h1 style='font-size:19px'>Person</h1>"+
+  "<div class='field'><label>Name</label><input id='pp_name' value='"+esc(p.name)+"'></div>"+
+  "<div class='fgrid'><div class='field'><label>Kind</label><select id='pp_kind'>"+["Student","Parent","Colleague"].map(function(k){return "<option "+(p.kind===k?"selected":"")+">"+k+"</option>"}).join("")+"</select></div>"+
+  "<div class='field'><label>Last touch</label><input id='pp_touch' type='date' value='"+esc(p.lastTouch)+"'></div>"+
+  "<div class='field'><label>Email</label><input id='pp_email' value='"+esc(p.email)+"'></div>"+
+  "<div class='field'><label>Phone</label><input id='pp_phone' value='"+esc(p.phone)+"'></div></div>"+
+  "<div class='field'><label>Linked student (for parents)</label><select id='pp_linked'><option value=''>— none —</option>"+S.people.filter(function(x){return x.kind==="Student"}).map(function(x){return "<option value='"+x.id+"' "+(p.linkedId===x.id?"selected":"")+">"+esc(x.name)+"</option>"}).join("")+"</select></div>"+
+  "<div class='field'><label>Notes</label><textarea id='pp_notes'>"+esc(p.notes)+"</textarea></div>"+
+  "<div style='display:flex;gap:8px;justify-content:flex-end'><button class='btn' onclick='touchToday(\""+p.id+"\")'>Touched today</button><button class='btn danger' onclick='deletePerson(\""+p.id+"\")'>Delete</button><button class='btn primary' onclick='savePerson(\""+p.id+"\")'>Save</button></div>")}
+function savePerson(id){var p=personById(id);if(!p)return;p.name=document.getElementById("pp_name").value.trim();p.kind=document.getElementById("pp_kind").value;p.lastTouch=document.getElementById("pp_touch").value;p.email=document.getElementById("pp_email").value.trim();p.phone=document.getElementById("pp_phone").value.trim();p.linkedId=document.getElementById("pp_linked").value;p.notes=document.getElementById("pp_notes").value;audit("Person saved: "+p.name);save();closeModal();renderAll();toast("Saved")}
+function touchToday(id){var p=personById(id);if(!p)return;p.lastTouch=todayStr();audit("Touched today: "+p.name);save();closeModal();renderAll();toast("Last touch stamped today")}
+function deletePerson(id){var p=personById(id);confirmDlg("Delete this person?","This removes the person record. Lessons and sessions keep their titles.","Delete",function(){S.people=S.people.filter(function(x){return x.id!==id});if(p)audit("Person deleted: "+p.name);save();closeModal();renderAll()})}
+function renderReports(){
+  var lessons=S.items.filter(function(x){return x.kind==="lesson"}),sess=S.items.filter(function(x){return x.kind==="session"});
+  var paid=sess.filter(function(x){return x.paid}).reduce(function(a,x){return a+sessionFee(x)},0);
+  var outstanding=unpaidInvoices().reduce(function(a,x){return a+sessionFee(x)},0);
+  var projected=sess.filter(function(x){return!x.paid}).reduce(function(a,x){return a+sessionFee(x)},0);
+  var ungraded=ungradedLessons();
+  var gradingHours=0;ungraded.forEach(function(){gradingHours+=0});
+  document.getElementById("view-reports").innerHTML="<h1>Reports</h1><p class='sub'>The term counted the method's way.</p>"+
+  "<div class='grid'><div class='card'><div class='big'>"+money0(paid)+"</div><div class='lab'>Tutoring income received</div></div>"+
+  "<div class='card'><div class='big'>"+money0(outstanding)+"</div><div class='lab'>Unpaid invoices</div></div>"+
+  "<div class='card'><div class='big'>"+money0(projected)+"</div><div class='lab'>Projected from open sessions</div></div>"+
+  "<div class='card'><div class='big'>"+ungraded.length+"</div><div class='lab'>Ungraded lessons past window</div></div>"+
+  "<div class='card'><div class='big'>"+S.items.filter(function(x){return x.degree==="C"}).length+"</div><div class='lab'>Canon items</div></div>"+
+  "<div class='card'><div class='big'>"+S.items.filter(function(x){return x.degree==="R"}).length+"</div><div class='lab'>Retracted items</div></div></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Grading load</h2><p>"+ungraded.length+" taught lesson(s) have no assessment past the 7-day window. Each one is a grading job that has not happened yet.</p>"+ungraded.map(function(it){return "<p>· "+esc(it.title)+" — "+esc((classById(it.classId)||{}).name||"")+" — taught "+fmtD(it.taughtDate)+"</p>"}).join("")+"</div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Income</h2><p>Received "+money(paid)+" · Outstanding "+money(outstanding)+" · Projected from open sessions "+money(projected)+".</p>"+sess.map(function(x){return "<p>· "+esc(x.title)+" — "+esc(x.stage)+" — "+money(sessionFee(x))+(x.paid?" — Paid":x.invoiceNo?" — "+esc(x.invoiceNo)+" unpaid":"")+"</p>"}).join("")+"</div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Pipeline by stage</h2><p>Lessons — "+LESSON_STAGES.map(function(s){return s+": "+lessons.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p><p>Tutoring — "+SESSION_STAGES.map(function(s){return s+": "+sess.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p><p>Degree distribution — "+["H","P","C","R"].map(function(d){return d+": "+S.items.filter(function(x){return x.degree===d}).length}).join(" · ")+"</p></div>"+
+  "<button class='btn' onclick='window.print()'>Print weekly report</button>";
+}
+function renderChecklists(){
+  document.getElementById("view-checklists").innerHTML="<h1>Checklists &amp; Guard</h1><p class='sub'>Warrant checklists drawn from the teaching week, and the two Guards that watch for the characteristic risks.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Guards</h2>"+guardSummaryHTML()+"</div>"+
+  Object.entries(CHECKLISTS).map(function(e){return "<div class='panel'><h2 style='margin-top:0'>"+esc(e[1].label)+" checklist</h2>"+e[1].items.map(function(p){return "<p>· "+esc(p[1])+"</p>"}).join("")+"</div>"}).join("")+
+  "<div class='panel'><h2 style='margin-top:0'>How the Guards clear</h2><p>Ungraded Guard: record the assessment on the lesson — the flag clears the moment the assessment is saved. Unpaid-Invoice Guard: tick Paid on the session — the flag clears the moment payment is recorded. Neither Guard can be dismissed; only the work clears it.</p></div>";
+}
+/* ---------- Calculators ---------- */
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML="<h1>Calculators</h1><p class='sub'>Live numbers for the teaching week. Reference cases are hand-verified; the smoke test checks them exactly.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Tutoring rate — session fee</h2><p>Hourly rate × hours. Reference: $60/hr × 1.5 h = $90.00.</p><div class='evrow'><label style='flex:1'>Hourly rate ($) <input id='crRate' type='number' value='60' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Hours <input id='crHours' type='number' step='0.25' value='1.5' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><button class='btn primary' onclick='calcRate()'>Calculate</button></div><p id='crOut'></p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Grading load</h2><p>Papers × minutes per paper ÷ 60. Reference: 28 papers × 12 min = 5.6 hours.</p><div class='evrow'><label style='flex:1'>Papers <input id='cgPapers' type='number' value='28' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Minutes per paper <input id='cgMin' type='number' value='12' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><button class='btn primary' onclick='calcGrading()'>Calculate</button></div><p id='cgOut'></p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Lesson time</h2><p>Periods × minutes per period + preparation minutes. Reference: 5 × 45 min + 30 min prep = 4 h 15 min (255 min).</p><div class='evrow'><label style='flex:1'>Periods <input id='ctPeriods' type='number' value='5' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Minutes per period <input id='ctMin' type='number' value='45' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Preparation (min) <input id='ctPrep' type='number' value='30' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><button class='btn primary' onclick='calcLessonTime()'>Calculate</button></div><p id='ctOut'></p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Monthly income — tutoring</h2><p>Sessions per month × session fee. Reference: 8 sessions × $90 = $720/month.</p><div class='evrow'><label style='flex:1'>Sessions per month <input id='ciSessions' type='number' value='8' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Session fee ($) <input id='ciFee' type='number' value='90' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><button class='btn primary' onclick='calcIncome()'>Calculate</button></div><p id='ciOut'></p></div>";
+  calcRate();calcGrading();calcLessonTime();calcIncome();
+}
+function calcRate(){var r=Number(document.getElementById("crRate").value)||0,h=Number(document.getElementById("crHours").value)||0;var fee=Math.round(r*h*100)/100;document.getElementById("crOut").textContent="Session fee: "+money(fee)+" ("+r+" × "+h+" h)"}
+function calcGrading(){var p=Number(document.getElementById("cgPapers").value)||0,m=Number(document.getElementById("cgMin").value)||0;var mins=p*m,hrs=Math.round(mins/60*10)/10;document.getElementById("cgOut").textContent="Grading load: "+mins+" minutes = "+hrs+" hours"}
+function calcLessonTime(){var n=Number(document.getElementById("ctPeriods").value)||0,m=Number(document.getElementById("ctMin").value)||0,pr=Number(document.getElementById("ctPrep").value)||0;var tot=n*m+pr;document.getElementById("ctOut").textContent="Lesson time: "+tot+" minutes = "+Math.floor(tot/60)+" h "+(tot%60)+" min"}
+function calcIncome(){var n=Number(document.getElementById("ciSessions").value)||0,f=Number(document.getElementById("ciFee").value)||0;document.getElementById("ciOut").textContent="Monthly income: "+money(n*f)+"/month ("+n+" × "+money(f)+")"}
+/* ---------- Audit, Checkpoints, Settings, Help ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML="<h1>Audit &amp; Unknowns</h1><p class='sub'>Append-only. Corrections are new versions — history is never edited.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Unknown Register ("+S.unknowns.length+")</h2><div class='evrow'><input id='unNew' placeholder='Add an unknown — e.g. Whether the mock date moves'><button class='btn primary' onclick='addUnknown()'>Add</button></div>"+S.unknowns.map(function(u){return "<p>· "+esc(u.text)+" <button class='btn small danger' onclick='delUnknown(\""+u.id+"\")'>Resolve / remove</button></p>"}).join("")+"</div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Audit log</h2><div class='evrow'><input id='auditNote' placeholder='Add your own (unedittable) audit note'><button class='btn' onclick='addAuditNote()'>Add note</button></div>"+S.audit.map(function(a){return "<p class='mut'>"+fmtDT(a.t)+" — "+esc(a.msg)+"</p>"}).join("")+"</div>";
+}
+function addUnknown(){var v=document.getElementById("unNew").value.trim();if(!v)return;S.unknowns.unshift({id:uid("un"),text:v,owner:"",createdAt:nowISO()});audit("Unknown added: "+v);save();renderAll()}
+function delUnknown(id){var u=S.unknowns.find(function(x){return x.id===id});S.unknowns=S.unknowns.filter(function(x){return x.id!==id});if(u)audit("Unknown resolved: "+u.text);save();renderAll()}
+function addAuditNote(){var v=document.getElementById("auditNote").value.trim();if(!v)return;audit("Note: "+v);save();renderAll()}
+function renderCheckpoints(){
+  document.getElementById("view-checkpoints").innerHTML="<h1>Checkpoints</h1><p class='sub'>Named, lossless snapshots of everything. Compare shows what changed since; Restore asks first.</p>"+
+  "<div class='panel'><div class='evrow'><input id='cpName' placeholder='Checkpoint name — e.g. End of week 3'><button class='btn primary' onclick='addCheckpoint()'>Save checkpoint</button></div>"+
+  S.checkpoints.map(function(c,i){return "<p><b>"+esc(c.name)+"</b> — "+fmtDT(c.t)+" — "+c.items.length+" items, "+c.people.length+" people <button class='btn small' onclick='compareCheckpoint("+i+")'>Compare</button> <button class='btn small' onclick='restoreCheckpoint("+i+")'>Restore</button> <button class='btn small danger' onclick='delCheckpoint("+i+")'>Delete</button></p>"}).join("")+"</div>";
+}
+function addCheckpoint(){var n=document.getElementById("cpName").value.trim()||("Checkpoint "+(S.checkpoints.length+1));var snap=JSON.parse(JSON.stringify(S));delete snap.checkpoints;S.checkpoints.unshift({name:n,t:nowISO(),items:snap.items,people:snap.people,tasks:snap.tasks,unknowns:snap.unknowns,classes:snap.classes});audit("Checkpoint saved: "+n);save();renderAll();toast("Checkpoint saved")}
+function compareCheckpoint(i){var c=S.checkpoints[i];showModal("<h1 style='font-size:19px'>Compare — "+esc(c.name)+"</h1><p>Then: "+c.items.length+" items, "+c.people.length+" people, "+c.tasks.length+" tasks. Now: "+S.items.length+" items, "+S.people.length+" people, "+S.tasks.length+" tasks.</p><p>Items added since: "+S.items.filter(function(x){return !c.items.some(function(y){return y.id===x.id})}).map(function(x){return esc(x.title||"(untitled)")}).join("; ")+" </p><p>Items removed since: "+c.items.filter(function(x){return !S.items.some(function(y){return y.id===x.id})}).map(function(x){return esc(x.title||"(untitled)")}).join("; ")+"</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>")}
+function restoreCheckpoint(i){var c=S.checkpoints[i];confirmDlg("Restore checkpoint “"+esc(c.name)+"” ?","Your current work is replaced by the snapshot. Save a checkpoint first if you want to keep it.","Restore",function(){var keep=S.checkpoints;S.items=JSON.parse(JSON.stringify(c.items));S.people=JSON.parse(JSON.stringify(c.people));S.tasks=JSON.parse(JSON.stringify(c.tasks));S.unknowns=JSON.parse(JSON.stringify(c.unknowns));S.classes=JSON.parse(JSON.stringify(c.classes));S.checkpoints=keep;audit("Checkpoint restored: "+c.name);save();renderAll();toast("Checkpoint restored")})}
+function delCheckpoint(i){var c=S.checkpoints[i];S.checkpoints.splice(i,1);audit("Checkpoint deleted: "+(c?c.name:""));save();renderAll()}
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML="<h1>Settings &amp; Data</h1><p class='sub'>Profile, theme, backups, and the honest reset.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Profile</h2><div class='field'><label>Your name — recorded when you decide gates</label><input id='setAgent' value='"+esc(S.settings.agent)+"'></div><button class='btn primary' onclick='saveProfile()'>Save profile</button></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Export / Import</h2><p>One JSON file is your whole business backup.</p><button class='btn' onclick='exportData()'>Export backup</button> <label class='btn' style='display:inline-block'>Import backup<input type='file' id='importFile' accept='.json,application/json' style='display:none' onchange='importData(event)'></label></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Start fresh</h2><p>Clear the samples and start with an empty business. Export a backup first if you want to keep the samples.</p><button class='btn' onclick='startEmpty()'>Clear samples &amp; start fresh</button></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Erase everything</h2><p>True factory reset: every collection cleared, profile blanked, welcome shown again, nothing reseeded.</p><button class='btn danger' onclick='resetAll()'>Erase everything</button></div>";
+}
+function saveProfile(){S.settings.agent=document.getElementById("setAgent").value.trim();audit("Profile saved");save();renderAll();toast("Profile saved")}
+function exportData(){var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="keystone-teacher-os-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);audit("Exported backup");save()}
+function importData(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var s=JSON.parse(r.result);if(s&&s.version===1){S=dedupeGhosts(s);audit("Imported backup");save();renderAll();toast("Imported")}else{showModal("<h1 style='font-size:19px'>Import failed</h1><p>That file is not a Keystone Teacher OS backup.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>")}}catch(e){showModal("<h1 style='font-size:19px'>Import failed</h1><p>The file could not be read as JSON.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>")}};r.readAsText(f)}
+function resetAll(){confirmDlg("Erase everything?","This is a true factory reset: every lesson, session, person, task, unknown and checkpoint is cleared, your profile is blanked, and the welcome screen appears again. Nothing is reseeded. Export a backup first if you want to keep anything.","Erase everything",function(){var theme=S.settings.theme;S=emptyState();S.settings.theme=theme;document.documentElement.setAttribute("data-theme",theme);save();renderAll();showWelcome()})}
+function renderHelp(){
+  document.getElementById("view-help").innerHTML="<h1>How it works</h1><p class='sub'>Keystone Teacher OS in one page.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>The method</h2><p>Every lesson and tutoring session is a claim packet with a degree: H Hypothesis, P Provisional, C Canon, R Retracted. Only Canon may govern a grade, a parent report, or money. Canon is granted only at the Gate Queue, by a named human, when the scope is stated, evidence is attached, and the Gate Bundle is complete — for a lesson, the lesson-plan checklist plus a recorded assessment; for an invoice, a held session plus stated payment terms.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>The Guards</h2><p><b>Ungraded Guard:</b> a taught lesson with no assessment past 7 days. <b>Unpaid-Invoice Guard:</b> an invoiced session that is unpaid. Neither can be dismissed — only the work clears them.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Daily routine (10 minutes)</h2><p>Dashboard: decide every gate. Clear the overdue list. Grade one ungraded lesson. Chase one unpaid invoice. Run Advance once.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Keys</h2><p>Cmd-K / Ctrl-K opens the command palette. Arrow keys move, Enter runs. The search box filters lessons, sessions and people everywhere.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Limits, honestly</h2><p>One teacher, one browser at a time. No sync between devices — Export/Import is the bridge. No sending, no school MIS connection. What it does — completely, and for free — is run your teaching week and your tutoring business on proved claims.</p></div>";
+}
+/* ---------- palette ---------- */
+var palSel=0,palList=[];
+function openPalette(){document.getElementById("palette").classList.add("open");var inp=document.getElementById("paletteInput");inp.value="";palFilter("");setTimeout(function(){inp.focus()},10)}
+function closePalette(){document.getElementById("palette").classList.remove("open")}
+function palFilter(q){
+  q=(q||"").toLowerCase();palList=[];
+  NAV.forEach(function(n){if(!q||n[1].toLowerCase().indexOf(q)>-1)palList.push({label:"Go to "+n[1],run:function(){switchView(n[0])}})});
+  palList.push({label:"Advance — run verification",run:function(){advanceFiles()}});
+  palList.push({label:"New lesson",run:function(){addCard("lesson","Draft")}});
+  palList.push({label:"New tutoring session",run:function(){addCard("session","Booked")}});
+  palList.push({label:"New task",run:function(){switchView("tasks")}});
+  S.items.forEach(function(it){if(!q||(it.title||"").toLowerCase().indexOf(q)>-1)palList.push({label:(it.kind==="lesson"?"Lesson: ":"Session: ")+it.title,run:function(){openDrawer(it.id)}})});
+  S.people.forEach(function(p){if(!q||p.name.toLowerCase().indexOf(q)>-1)palList.push({label:"Person: "+p.name,run:function(){switchView("people");editPerson(p.id)}})});
+  palSel=0;palRender();
+}
+function palRender(){document.getElementById("paletteRes").innerHTML=palList.map(function(p,i){return "<button class='"+(i===palSel?"sel":"")+"' data-i='"+i+"' onclick='palRun("+i+")'>"+esc(p.label)+"</button>"}).join("")||"<p class='mut' style='padding:10px'>No matches.</p>"}
+function palRun(i){var p=palList[i];if(!p)return;closePalette();p.run()}
+function palKey(e){
+  if(e.key==="ArrowDown"){e.preventDefault();palSel=Math.min(palSel+1,palList.length-1);palRender()}
+  else if(e.key==="ArrowUp"){e.preventDefault();palSel=Math.max(palSel-1,0);palRender()}
+  else if(e.key==="Enter"){e.preventDefault();palRun(palSel)}
+  else if(e.key==="Escape"){closePalette()}
+}
+/* ---------- welcome & init ---------- */
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+function showWelcome(){
+  showModal("<h1 style='font-size:22px;text-align:center'>Welcome to Keystone Teacher OS</h1><p style='text-align:center'>Your teaching week and your tutoring business, proved at the gate.</p><p>Every lesson is taught, then assessed. Every tutoring session is held, then invoiced on stated terms. Only Canon — decided by a named human at the Gate Queue — may govern a grade, a parent report, or money.</p><div style='display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap'><button class='btn primary' onclick='startSample()'>Start with the sample business</button><button class='btn' onclick='startEmpty()'>Start empty</button></div><p class='mut' style='text-align:center;margin-top:12px'>One file. No account, no server. Your data stays in your browser.</p>");
+}
+function startSample(){S=seedState();S.settings.welcomed=true;save();closeModal();renderAll();toast("Sample business loaded")}
+function startEmpty(){S=emptyState();S.settings.welcomed=true;save();closeModal();renderAll();toast("Started empty")}
+document.addEventListener("keydown",function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(document.getElementById("palette").classList.contains("open"))closePalette();else openPalette();return}
+  if(e.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")){closeAbout();return}
+    if(document.getElementById("palette").classList.contains("open")){closePalette();return}
+    if(document.getElementById("modal").classList.contains("open")){closeModal();return}
+    if(document.getElementById("drawer").classList.contains("open")){closeDrawer();return}
+  }
+});
+document.getElementById("paletteInput").addEventListener("input",function(e){palFilter(e.target.value)});
+document.getElementById("paletteInput").addEventListener("keydown",palKey);
+document.getElementById("palette").addEventListener("click",function(e){if(e.target===this)closePalette()});
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("searchBox").addEventListener("input",function(e){searchTerm=e.target.value;renderAll()});
+S=load();
+if(!S){S=seedState();save()}
+document.documentElement.setAttribute("data-theme",S.settings.theme||"silver");
+if(S.settings.theme==="black"){document.getElementById("thBlack").classList.add("on");document.getElementById("thSilver").classList.remove("on")}
+if(!S.settings.welcomed){showWelcome()}
+switchView("dashboard");
+</script>
+</body>
+</html>

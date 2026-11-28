@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Office OS — Days, Visitors &amp; the Gate</title>
+<style>
+:root{--bg:#f2f2f4;--panel:#fff;--panel2:#fafafa;--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--line2:#e5e5ea;--acc:#1d1d1f;--red:#c0392b;--amber:#b7791f;--green:#1e7e34;--chip:#f2f2f4;--shadow:0 8px 30px rgba(0,0,0,.12)}
+html[data-theme="black"]{--bg:#0c0c0e;--panel:#17171a;--panel2:#1e1e22;--ink:#f5f5f7;--mut:#a1a1a6;--line:#3a3a3f;--line2:#2a2a2e;--acc:#f5f5f7;--red:#ff6b5e;--amber:#e0a63c;--green:#4cc38a;--chip:#232327;--shadow:0 8px 30px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:12px 20px;background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .brand{font-weight:700;font-size:17px;letter-spacing:-.02em}
+header .brand small{display:block;font-weight:400;font-size:11px;color:var(--mut);letter-spacing:.02em}
+header input[type=search]{flex:1;max-width:460px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;font-size:14px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.small{padding:5px 9px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.layout{display:flex;min-height:calc(100vh - 57px)}
+nav.side{width:210px;flex:0 0 210px;padding:14px 10px;border-right:1px solid var(--line)}
+nav.side button{display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;text-align:left}
+nav.side button.on{background:var(--chip);font-weight:600}
+nav.side button .n{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px}
+nav.side button .n.grey{background:var(--mut)}
+main{flex:1;padding:20px 24px 60px;min-width:0}
+.view{display:none}.view.active{display:block}
+h1{font-size:22px;margin:2px 0 4px;letter-spacing:-.02em}
+h2{font-size:16px;margin:22px 0 8px}
+h3{font-size:14px;margin:16px 0 6px}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card .big{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.card .lab{color:var(--mut);font-size:12.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.pill.H{background:#f2f2f4;color:#555}.pill.P{background:#fff3cd;color:#7a5b00}.pill.C{background:#d9ead3;color:#1e5c1e}.pill.R{background:#f8d7da;color:#7a1f1a}
+html[data-theme="black"] .pill.H{background:#2a2a2e;color:#c7c7cc}.pill.P{background:#3d3405;color:#f5d76e}.pill.C{background:#12351c;color:#7fd6a0}.pill.R{background:#3d1214;color:#ff9d94}
+.flag{color:var(--red);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{color:var(--mut);font-size:12.5px;font-weight:600;cursor:pointer}
+tr{cursor:pointer}tr:hover td{background:var(--panel2)}
+.boardrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{flex:0 0 250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.col h3{margin:2px 0 8px;font-size:13px}
+.col h3 span{color:var(--mut);font-weight:400}
+.bcard{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:10px;margin-bottom:8px;cursor:pointer;font-size:13.5px}
+.bcard .t{font-weight:600}
+.bcard .m{color:var(--mut);font-size:12px;margin-top:3px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:60}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,96vw);background:var(--panel);border-left:1px solid var(--line);z-index:70;overflow:auto;padding:20px 22px 40px;display:none;box-shadow:var(--shadow)}
+.drawer.open{display:block}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:14px}
+.field textarea{min-height:70px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.evrow{display:flex;gap:8px;margin-bottom:6px}
+.evrow input{flex:1;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;background:rgba(0,0,0,.4)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:560px;width:92vw;max-height:86vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.palette{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:90;background:rgba(0,0,0,.35)}
+.palette.open{display:flex}
+.palette .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(560px,92vw);overflow:hidden;box-shadow:var(--shadow)}
+.palette input{width:100%;border:0;border-bottom:1px solid var(--line2);padding:14px 16px;font-size:16px;background:var(--panel);color:var(--ink);outline:none}
+.palette .res{max-height:50vh;overflow:auto;padding:6px}
+.palette .res button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.palette .res button.sel{background:var(--chip)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100}
+.about-ov{position:fixed;inset:0;z-index:95;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--panel2);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--mut)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.toast.show{opacity:1}
+.warnbar{background:#fdecea;color:#7a1f1a;padding:8px 20px;font-size:13.5px;display:none}
+.warnbar.show{display:block}
+html[data-theme="black"] .warnbar{background:#3d1214;color:#ffb4ac}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .d{background:var(--panel);border:1px solid var(--line2);border-radius:9px;min-height:74px;padding:6px;font-size:12px}
+.cal .d .n{font-weight:700}
+.cal .d.today{outline:2px solid var(--ink)}
+.chk label{display:block;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.chk label input{margin-right:8px}
+.kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px;background:var(--panel)}
+.mut{color:var(--mut)}
+@media(max-width:760px){nav.side{width:64px;flex-basis:64px}nav.side button .lbl,nav.side button .n{display:none}.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Keystone Office OS<small>Days · Visitors · The Gate</small></div>
+  <input id="searchBox" type="search" placeholder="Search days, visitors, communications, people…" aria-label="Search">
+  <span class="saved"><span id="savedDot">Saved locally</span></span>
+  <button class="btn small" id="advanceBtn" onclick="advanceFiles()">Advance</button>
+  <button class="btn small" onclick="openPalette()">Command <span class="kbd">⌘K</span></button>
+  <div class="seg"><button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button><button id="thBlack" onclick="setTheme('black')">Black</button></div>
+  <button class="btn small" id="aboutBtn" onclick="openAbout()">About us</button>
+</header>
+<div class="warnbar" id="warnBar">Could not save to this browser — export a backup now (Settings &amp; Data), then reopen in a normal window.</div>
+<div class="layout">
+  <nav class="side" id="sideNav"></nav>
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-days"></section>
+    <section class="view" id="view-visitors"></section>
+    <section class="view" id="view-comms"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-people"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-checkpoints"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search days, visitors, communications, people…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+var LS_KEY="keystoneOffice.v1";
+var DEGREES={H:"Hypothesis",P:"Provisional",C:"Canon",R:"Retracted"};
+var TIERS=["Low","Medium","High"];
+var DAY_STAGES=["Planned","Open","Reconciled","Canon"];
+var VISITOR_STAGES=["Expected","Signed in","Signed out"];
+var COMM_STAGES=["Draft","Sent","Acknowledged"];
+
+
+var CHECKLISTS={
+ mo:{label:"Morning open",items:[["mo1","Unlock the office and switch on the phones"],["mo2","Check the answerphone and absence line"],["mo3","Print the registers and the late list"],["mo4","Check dinner money and payments"],["mo5","Check supply cover for absent staff"],["mo6","Open the visitor book and badges"],["mo7","Check the post and pigeonholes"],["mo8","Brief the headteacher on the day ahead"]]},
+ at:{label:"Attendance",items:[["at1","Registers collected by 09:15"],["at2","Late arrivals recorded with reason"],["at3","Absences coded (illness, authorised, unauthorised)"],["at4","Absence calls made by 09:45"],["at5","Unexplained absences chased"],["at6","Attendance totals checked against enrolment"],["at7","Register filed and reconciled"]]},
+ vi:{label:"Visitor",items:[["vi1","Visitor signs in with time and purpose"],["vi2","Badge issued and photo ID checked where required"],["vi3","Host notified"],["vi4","Visitor signs out with time"],["vi5","An unaccompanied visitor is never left alone with pupils"],["vi6","Visitor book filed at end of day"]]},
+ ed:{label:"End-of-day",items:[["ed1","All visitors signed out or flagged"],["ed2","Attendance reconciled"],["ed3","Messages and absence line cleared"],["ed4","Post and deliveries logged"],["ed5","Dinner money reconciled"],["ed6","Cover for tomorrow confirmed"],["ed7","Office locked and alarm set"],["ed8","Handover note for tomorrow written"]]}
+};
+// Gate — Collection-count gate (Capability register: Collection-count gate, Vows OS).
+// A day is Canon only when attendance is reconciled and every visitor of that day is signed in.
+// The visitor condition is a live count over the day's visitors, computed inside gateMissing,
+// never stored as a field on the day, so the gate clears the moment the last visitor signs in.
+function visitorsForDay(dayId){return S.items.filter(function(x){return x.kind==="visitor"&&x.dayId===dayId})}
+function unsignedVisitorsForDay(day){return visitorsForDay(day.id).filter(function(v){return !String(v.signedIn||"").trim()})}
+function gateMissing(it){
+  var m=[];
+  if(!String(it.scope||"").trim())m.push("Scope stated");
+  if(!it.evidence||it.evidence.length===0)m.push("At least one evidence item");
+  if(it.kind==="day"){
+    if(it.stage!=="Reconciled")m.push("Day must be in stage Reconciled");
+    if(!it.attendanceReconciled)m.push("attendance is not reconciled");
+    var u=unsignedVisitorsForDay(it);
+    if(u.length)m.push("not every visitor is signed in ("+u.length+" unsigned)");
+  }else if(it.kind==="comm"){
+    if(it.stage!=="Acknowledged")m.push("Communication must be in stage Acknowledged");
+  }
+  return m;
+}
+function gateComplete(it){return gateMissing(it).length===0}
+function gateProgress(it){
+  if(it.kind==="day"){var vs=visitorsForDay(it.id);var s=vs.filter(function(v){return String(v.signedIn||"").trim()}).length;return "Visitors "+s+"/"+vs.length+" signed in · "+(it.attendanceReconciled?"Attendance reconciled":"Attendance not reconciled")}
+  if(it.kind==="visitor"){return it.signedIn?("Signed in "+it.signedIn+(it.signedOut?" · Signed out "+it.signedOut:" · Not signed out")):"Not signed in"}
+  return "Stage: "+it.stage;
+}
+function unreconciledDays(){return S.items.filter(function(it){return it.kind==="day"&&it.date&&it.date<todayStr()&&!it.attendanceReconciled&&it.stage!=="Canon"})}
+function unsignedVisitors(){return S.items.filter(function(v){return v.kind==="visitor"&&v.visitDate&&v.visitDate<todayStr()&&(!String(v.signedIn||"").trim()||(String(v.signedIn||"").trim()&&!String(v.signedOut||"").trim()))})}
+function pendingGates(){return S.items.filter(function(it){return it.degree==="P"&&!it.gateDecision&&((it.kind==="day"&&it.stage==="Reconciled")||(it.kind==="comm"&&it.stage==="Acknowledged"))})}
+
+function uid(p){return p+"_"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
+function nowISO(){return new Date().toISOString()}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dAdd(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function daysBetween(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function fmtD(iso){if(!iso)return"";var d=new Date(iso+"T12:00:00");return isNaN(d)?iso:d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
+function fmtDT(iso){if(!iso)return"";var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}
+function money(n){n=Number(n)||0;return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:2})}
+function money0(n){n=Number(n)||0;return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0})}
+var S=null, currentView="dashboard", searchTerm="", sortKey="updatedAt", sortDir=-1, calCursor=new Date(), drawerItemId=null, dlgCallback=null;
+function blankItem(kind,stage){return{id:uid(kind==="day"?"dy":kind==="visitor"?"vs":"cm"),title:"",kind:kind,dayId:"",visitDate:"",purpose:"",host:"",signedIn:"",signedOut:"",date:"",attendanceReconciled:false,enrolled:480,present:0,audience:"",method:"Email",stage:stage||(kind==="day"?"Planned":kind==="visitor"?"Expected":"Draft"),degree:"P",tier:"Medium",due:"",scope:"",origin:"",evidence:[],checklistId:kind==="day"?"mo":"",checks:{},notes:"",gateDecision:"",gateNote:"",history:[],createdAt:nowISO(),updatedAt:nowISO()}}
+function blankPerson(){return{id:uid("pp"),name:"",kind:"Staff",email:"",phone:"",notes:"",lastTouch:"",linkedId:"",createdAt:nowISO()}}
+function blankTask(){return{id:uid("tk"),title:"",due:"",done:false,priority:"Medium",itemId:"",createdAt:nowISO()}}
+function seedState(){
+  var cls=[
+    {id:"cl1",name:"Nursery — Acorn",subject:"Mrs Evans"},{id:"cl2",name:"Nursery — Beech",subject:"Mr Ford"},
+    {id:"cl3",name:"Reception — Oak",subject:"Mrs Patel"},{id:"cl4",name:"Reception — Willow",subject:"Mr Davies"},
+    {id:"cl5",name:"Year 1 — Maple",subject:"Mrs Wilson"},{id:"cl6",name:"Year 1 — Rowan",subject:"Mr Hart"},
+    {id:"cl7",name:"Year 2 — Ash",subject:"Mrs Brown"},{id:"cl8",name:"Year 2 — Birch",subject:"Mr Okafor"},
+    {id:"cl9",name:"Year 3 — Cedar",subject:"Miss Green"},{id:"cl10",name:"Year 3 — Elm",subject:"Mr Turner"},
+    {id:"cl11",name:"Year 4 — Hawthorn",subject:"Mrs Hughes"},{id:"cl12",name:"Year 4 — Juniper",subject:"Mr Khan"},
+    {id:"cl13",name:"Year 5 — Laurel",subject:"Miss Shah"},{id:"cl14",name:"Year 5 — Magnolia",subject:"Mr Evans"},
+    {id:"cl15",name:"Year 6 — Poplar",subject:"Mrs King"},{id:"cl16",name:"Year 6 — Sycamore",subject:"Miss Reed"},
+    {id:"cl17",name:"Year 3 — Fir",subject:"Mr Shaw"},{id:"cl18",name:"Year 4 — Pine",subject:"Mrs Bell"},
+    {id:"cl19",name:"Year 5 — Walnut",subject:"Mr Fox"},{id:"cl20",name:"Year 6 — Alder",subject:"Miss Gray"}];
+  function D(id,date,stage,degree,recon,present,scope,ev){var it=blankItem("day",stage);it.id=id;it.title="School day — "+fmtD(date);it.date=date;it.due=date;it.degree=degree;it.attendanceReconciled=recon;it.enrolled=480;it.present=present;it.checklistId="mo";it.scope=scope||"";it.evidence=ev||[];it.tier=degree==="C"?"High":"Medium";if(degree==="C")it.gateDecision="Approved";return it}
+  var days=[
+    D("dy1",dAdd(-5),"Canon","C",true,441,"Thursday school day: registers, visitors, clubs and cover all reconciled.",["Signed registers","Reconciled attendance sheet","Visitor book filed"]),
+    D("dy2",dAdd(-4),"Open","P",false,0,"Friday school day: registers collected, attendance still to reconcile.",["Registers collected"]),
+    D("dy3",dAdd(-1),"Reconciled","P",true,438,"Monday school day: attendance reconciled, visitors accounted for.",["Signed registers","Reconciled attendance sheet"]),
+    D("dy4",dAdd(0),"Open","P",false,0,"Today: registers out, attendance in progress.",["Registers collected"]),
+    D("dy5",dAdd(1),"Planned","H",false,0,"Tomorrow: planned day, cover to confirm.",[])
+  ];
+  var NAMES=["Sarah Morgan","Helen Wright","Tom Brooks","Grace Osei","Anita Patel","Rachel Green","Paul Turner","Laura Hughes","Chris Evans","Nina Shah","Omar Khan","David Okafor","Karen Alvarez","Susan Bennett","Emma Wilson","James Hart","Mark Ellison","Priya Nair","Alan Smith","Beth Jones","Carl White","Dana Cole","Eric Ford","Fiona Hall","George King","Hannah Lee","Ivan Moore","Julia Nash","Kevin Page","Lily Reed","Martin Shaw","Nora Bell","Owen Hart","Paula Fox","Quinn Gray","Rosa Diaz","Sam Wood","Tina Marsh","Umar Ali","Vera Moss"];
+  var PURPOSES=["Parent meeting","Delivery","Contractor visit","Governor visit","Supply teacher","Volunteer","Therapist visit","Admissions tour"];
+  var HOSTS=["Office","Year 3 — Cedar","Year 5 — Laurel","Headteacher","Year 1 — Maple","Year 6 — Poplar","Reception — Oak","Year 2 — Ash"];
+  function V(id,dayId,visitDate,name,purpose,host,signedIn,signedOut){var it=blankItem("visitor",signedOut?"Signed out":signedIn?"Signed in":"Expected");it.id=id;it.title=name;it.dayId=dayId;it.visitDate=visitDate;it.purpose=purpose;it.host=host;it.signedIn=signedIn||"";it.signedOut=signedOut||"";it.scope="Visit to Riverside Primary School: "+purpose.toLowerCase()+" with "+host+".";it.evidence=signedIn?["Visitor book entry","Badge issued"]:[];it.due=visitDate;it.tier="Medium";return it}
+  var visitors=[];
+  var dayIds=["dy1","dy2","dy3","dy4","dy5"];
+  var dayDates=[dAdd(-5),dAdd(-4),dAdd(-1),dAdd(0),dAdd(1)];
+  for(var di=0;di<5;di++){
+    for(var vi=0;vi<8;vi++){
+      var n=di*8+vi, name=NAMES[n], purp=PURPOSES[n%8], host=HOSTS[n%8];
+      var si="",so="";
+      if(di<=2){ // past days: signed in and out — except Mark Ellison (dy3, first visitor)
+        if(!(di===2&&vi===0)){si="08:"+(40+vi*2);so=(vi%2?"15:":"11:")+(10+vi*3)}
+      }else if(di===3){ if(vi<4)si="08:"+(45+vi*3) } // today: first four signed in, none out yet
+      visitors.push(V("vs"+(n+1),dayIds[di],dayDates[di],name,purp,host,si,so));
+    }
+  }
+  function CM(id,title,audience,method,stage,degree,scope,ev){var it=blankItem("comm",stage);it.id=id;it.title=title;it.audience=audience;it.method=method;it.degree=degree;it.scope=scope||"";it.evidence=ev||[];it.due=dAdd(0);it.tier=degree==="C"?"High":"Medium";if(degree==="C")it.gateDecision="Approved";return it}
+  var comms=[
+    CM("cm1","Newsletter — December dates","All parents","Email","Sent","P","December dates, term end and club changes for all parents.",["Draft newsletter","Dates checked with headteacher"]),
+    CM("cm2","Absence line summary to Year 4 parents","Year 4 parents","Email","Acknowledged","P","Absence reporting reminder and new absence line number.",["Sent email","Acknowledgement from 31 of 34 families"]),
+    CM("cm3","Trip letter — Year 6 museum","Year 6 parents","Letter","Draft","H","Consent and payment request for the Year 6 museum trip.",[]),
+    CM("cm4","Supply cover request — Year 2","Supply agency","Phone","Acknowledged","C","Cover request for Year 2 Ash on Friday, confirmed by the agency.",["Agency confirmation","Cover timetable"]),
+    CM("cm5","Governor meeting papers","Governors","Email","Sent","P","Papers for Thursday's governors' meeting.",["Agenda","Headteacher report"]),
+    CM("cm6","Flu vaccination consent reminder","All parents","Text","Draft","P","Reminder to return flu vaccination consent forms.",[]),
+    CM("cm7","After-school club changes","All parents","Email","Acknowledged","P","New after-school club times from January.",[]),
+    CM("cm8","New parent welcome pack","New Reception parents","Letter","Sent","P","Welcome pack for families joining Reception in January.",["Welcome letter","School handbook"])
+  ];
+  var people=[
+    {id:"p1",name:"Karen Alvarez",kind:"Staff",email:"head@riverside.example.com",phone:"",notes:"Headteacher.",lastTouch:dAdd(-1),linkedId:"",createdAt:nowISO()},
+    {id:"p2",name:"David Okafor",kind:"Staff",email:"deputy@riverside.example.com",phone:"",notes:"Deputy head.",lastTouch:dAdd(-2),linkedId:"",createdAt:nowISO()},
+    {id:"p3",name:"Susan Bennett",kind:"Staff",email:"office@riverside.example.com",phone:"",notes:"Office manager.",lastTouch:dAdd(0),linkedId:"",createdAt:nowISO()},
+    {id:"p4",name:"Priya Patel",kind:"Staff",email:"",phone:"",notes:"Reception — Oak teacher.",lastTouch:dAdd(-3),linkedId:"",createdAt:nowISO()},
+    {id:"p5",name:"Tom Davies",kind:"Staff",email:"",phone:"",notes:"Reception — Willow teacher.",lastTouch:dAdd(-2),linkedId:"",createdAt:nowISO()},
+    {id:"p6",name:"Emma Wilson",kind:"Staff",email:"",phone:"",notes:"Year 1 — Maple teacher.",lastTouch:dAdd(-1),linkedId:"",createdAt:nowISO()},
+    {id:"p7",name:"James Hart",kind:"Staff",email:"",phone:"",notes:"Year 1 — Rowan teacher.",lastTouch:dAdd(-4),linkedId:"",createdAt:nowISO()},
+    {id:"p8",name:"Lucy Brown",kind:"Staff",email:"",phone:"",notes:"Year 2 — Ash teacher.",lastTouch:dAdd(-1),linkedId:"",createdAt:nowISO()},
+    {id:"p9",name:"Mark Ellison",kind:"Parent",email:"mark.ellison@example.com",phone:"",notes:"Parent, Year 3 Cedar. Never signed in on Monday.",lastTouch:dAdd(-1),linkedId:"",createdAt:nowISO()},
+    {id:"p10",name:"Sarah Morgan",kind:"Parent",email:"sarah.morgan@example.com",phone:"",notes:"Parent, Reception Oak.",lastTouch:dAdd(-5),linkedId:"",createdAt:nowISO()},
+    {id:"p11",name:"Helen Wright",kind:"Parent",email:"helen.wright@example.com",phone:"",notes:"Parent, Year 2 Birch.",lastTouch:dAdd(-4),linkedId:"",createdAt:nowISO()},
+    {id:"p12",name:"Tom Brooks",kind:"Parent",email:"tom.brooks@example.com",phone:"",notes:"Parent, Year 4 Hawthorn.",lastTouch:dAdd(-3),linkedId:"",createdAt:nowISO()},
+    {id:"p13",name:"Grace Osei",kind:"Parent",email:"grace.osei@example.com",phone:"",notes:"Parent, Year 5 Laurel.",lastTouch:dAdd(-2),linkedId:"",createdAt:nowISO()},
+    {id:"p14",name:"Anita Patel",kind:"Parent",email:"anita.patel@example.com",phone:"",notes:"Parent, Year 3 Elm.",lastTouch:dAdd(-6),linkedId:"",createdAt:nowISO()},
+    {id:"p15",name:"Rachel Green",kind:"Parent",email:"rachel.green@example.com",phone:"",notes:"Parent, Year 6 Poplar.",lastTouch:dAdd(-1),linkedId:"",createdAt:nowISO()},
+    {id:"p16",name:"Paul Turner",kind:"Parent",email:"paul.turner@example.com",phone:"",notes:"Parent, Year 1 Rowan.",lastTouch:dAdd(-7),linkedId:"",createdAt:nowISO()},
+    {id:"p17",name:"Laura Hughes",kind:"Parent",email:"laura.hughes@example.com",phone:"",notes:"Parent, Nursery Acorn.",lastTouch:dAdd(-2),linkedId:"",createdAt:nowISO()},
+    {id:"p18",name:"Chris Evans",kind:"Parent",email:"chris.evans@example.com",phone:"",notes:"Parent, Year 4 Juniper.",lastTouch:dAdd(-3),linkedId:"",createdAt:nowISO()},
+    {id:"p19",name:"Nina Shah",kind:"Parent",email:"nina.shah@example.com",phone:"",notes:"Parent, Year 5 Magnolia.",lastTouch:dAdd(-5),linkedId:"",createdAt:nowISO()},
+    {id:"p20",name:"Omar Khan",kind:"Parent",email:"omar.khan@example.com",phone:"",notes:"Parent, Year 6 Sycamore.",lastTouch:dAdd(-4),linkedId:"",createdAt:nowISO()}
+  ];
+  var tasks=[
+    {id:"tk1",title:"Reconcile Friday's attendance — registers still open",due:dAdd(0),done:false,priority:"High",itemId:"dy2",createdAt:nowISO()},
+    {id:"tk2",title:"Chase Mark Ellison's unsigned visit from Monday",due:dAdd(0),done:false,priority:"High",itemId:"dy3",createdAt:nowISO()},
+    {id:"tk3",title:"Confirm supply cover for tomorrow",due:dAdd(1),done:false,priority:"Medium",itemId:"dy5",createdAt:nowISO()},
+    {id:"tk4",title:"Send the December newsletter to all parents",due:dAdd(2),done:false,priority:"Medium",itemId:"cm1",createdAt:nowISO()}
+  ];
+  return{version:1,settings:{agent:"",theme:"silver",welcomed:false},classes:cls,items:days.concat(visitors).concat(comms),people:people,tasks:tasks,
+    unknowns:[{id:"un1",text:"Whether the boiler repair is booked for half term — affects heating in the Year 6 block.",owner:"",createdAt:nowISO()},{id:"un2",text:"The new dinner-money price from January — not yet confirmed by the caterer.",owner:"",createdAt:nowISO()},{id:"un3",text:"Whether the hall is free for the Year 6 play rehearsals next week.",owner:"",createdAt:nowISO()}],
+    audit:[{t:nowISO(),msg:"Sample business seeded: Riverside Primary School, 20 classes, 5 days, 40 visitors, 8 communications, 20 people."}],checkpoints:[]};
+}
+function emptyState(){return{version:1,settings:{agent:"",theme:"silver",welcomed:false},classes:[],items:[],people:[],tasks:[],unknowns:[],audit:[{t:nowISO(),msg:"Started empty."}],checkpoints:[]}}
+function isGhost(it){return it&&!String(it.title||"").trim()&&(it.evidence||[]).length===0&&!String(it.notes||"").trim()&&!String(it.scope||"").trim()}
+function dedupeGhosts(s){var g=s.items.filter(isGhost);if(g.length){s.items=s.items.filter(function(x){return !isGhost(x)});s.audit.unshift({t:nowISO(),msg:"Collapsed "+g.length+" blank draft item(s) on load."})}return s}
+function load(){try{var raw=localStorage.getItem(LS_KEY);if(raw){var s=JSON.parse(raw);if(s&&s.version===1)return dedupeGhosts(s)}}catch(e){}return null}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));var d=document.getElementById("savedDot");if(d)d.textContent="Saved locally";document.getElementById("warnBar").classList.remove("show")}catch(e){document.getElementById("warnBar").classList.add("show")}}
+function audit(msg){S.audit.unshift({t:nowISO(),msg:msg});if(S.audit.length>1200)S.audit.length=1200}
+function itemById(id){return S.items.find(function(x){return x.id===id})}
+function personById(id){return S.people.find(function(x){return x.id===id})}
+function classById(id){return S.classes.find(function(x){return x.id===id})}
+function touch(it,msg){it.updatedAt=nowISO();it.history.unshift({t:nowISO(),msg:msg})}
+function degreePill(it){return '<span class="pill '+it.degree+'">'+it.degree+' · '+DEGREES[it.degree]+'</span>'}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2400)}
+function setTheme(t){S.settings.theme=t;document.documentElement.setAttribute("data-theme",t);var a=document.getElementById("thSilver"),b=document.getElementById("thBlack");if(a)a.classList.toggle("on",t==="silver");if(b)b.classList.toggle("on",t==="black");save()}
+function matchesSearch(it){if(!searchTerm)return true;var q=searchTerm.toLowerCase();var hay=[it.title,it.scope,it.notes,it.purpose,it.host,it.audience,it.method,(itemById(it.dayId)||{}).title].join(" ").toLowerCase();return hay.indexOf(q)>-1}
+function dayAttendancePct(it){return it.enrolled?Math.round(it.present/it.enrolled*1000)/10:0}
+/* ---------- modal & palette ---------- */
+function showModal(html){var m=document.getElementById("modal");document.getElementById("modalBox").innerHTML=html;m.classList.add("open")}
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function closeModal(){document.getElementById("modal").classList.remove("open");dlgCallback=null}
+function dlgRun(){var cb=dlgCallback;dlgCallback=null;document.getElementById("modal").classList.remove("open");if(cb)cb()}
+function confirmDlg(title,body,okLabel,fn){dlgCallback=fn;showModal("<h1 style='font-size:19px'>"+esc(title)+"</h1><p>"+body+"</p><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:14px'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick='dlgRun()'>"+esc(okLabel)+"</button></div>")}
+var NAV=[["dashboard","Dashboard"],["board","Board"],["days","Days"],["visitors","Visitors"],["comms","Communications"],["calendar","Calendar"],["tasks","Tasks"],["gates","Gate Queue"],["people","People"],["reports","Reports"],["checklists","Checklists & Guard"],["calculators","Calculators"],["audit","Audit & Unknowns"],["checkpoints","Checkpoints"],["settings","Settings & Data"],["help","How it works"]];
+function renderNav(){var g=pendingGates().length,t=S.tasks.filter(function(x){return!x.done}).length;document.getElementById("sideNav").innerHTML=NAV.map(function(n){var badge="";if(n[0]==="gates"&&g)badge='<span class="n">'+g+'</span>';if(n[0]==="tasks"&&t)badge='<span class="n grey">'+t+'</span>';return '<button data-view="'+n[0]+'" class="'+(currentView===n[0]?"on":"")+'" onclick="switchView(\''+n[0]+'\')"><span class="lbl">'+n[1]+'</span>'+badge+'</button>'}).join("")}
+function switchView(v){currentView=v;document.querySelectorAll(".view").forEach(function(el){el.classList.remove("active")});var el=document.getElementById("view-"+v);if(el)el.classList.add("active");renderNav();var fn={dashboard:renderDashboard,board:renderBoard,days:renderDays,visitors:renderVisitors,comms:renderComms,calendar:renderCalendar,tasks:renderTasks,gates:renderGates,people:renderPeople,reports:renderReports,checklists:renderChecklists,calculators:renderCalculators,audit:renderAudit,checkpoints:renderCheckpoints,settings:renderSettings,help:renderHelp}[v];if(fn)fn();closePalette()}
+function renderAll(){var fn={dashboard:renderDashboard,board:renderBoard,days:renderDays,visitors:renderVisitors,comms:renderComms,calendar:renderCalendar,tasks:renderTasks,gates:renderGates,people:renderPeople,reports:renderReports,checklists:renderChecklists,calculators:renderCalculators,audit:renderAudit,checkpoints:renderCheckpoints,settings:renderSettings,help:renderHelp}[currentView];renderNav();if(fn)fn()}
+function guardSummaryHTML(){
+  var ud=unreconciledDays(),uv=unsignedVisitors(),h="";
+  if(ud.length)h+="<p class='flag'>Unreconciled-Attendance Guard: "+ud.length+" past school day(s) with attendance not reconciled.</p>"+ud.map(function(it){return "<p>· "+esc(it.title)+" — "+fmtD(it.date)+", "+daysBetween(it.date,todayStr())+" day(s) ago, attendance not reconciled.</p>"}).join("");
+  if(uv.length)h+="<p class='flag'>Unsigned-Visitor Guard: "+uv.length+" visitor(s) on a past day without a complete sign-in record.</p>"+uv.map(function(v){var day=itemById(v.dayId);return "<p>· "+esc(v.title)+" — "+esc(v.purpose)+" — "+(day?esc(day.title):fmtD(v.visitDate))+" — "+(!String(v.signedIn||"").trim()?"never signed in":"signed in "+esc(v.signedIn)+" but never signed out")+".</p>"}).join("");
+  if(!h)h="<p>No Guard findings. Every past day has reconciled attendance, and every past visitor signed in and out.</p>";
+  return h;
+}
+function renderDashboard(){
+  var days=S.items.filter(function(x){return x.kind==="day"}),vis=S.items.filter(function(x){return x.kind==="visitor"}),comms=S.items.filter(function(x){return x.kind==="comm"});
+  var canon=S.items.filter(function(x){return x.degree==="C"}).length;
+  var dueSoon=S.tasks.filter(function(t){return!t.done&&t.due&&t.due<=dAdd(3)}).length;
+  document.getElementById("view-dashboard").innerHTML=
+   "<h1>Dashboard</h1><p class='sub'>Riverside Primary School — the office day, proved at the gate.</p>"+
+   "<div class='grid'>"+
+   "<div class='card'><div class='big'>"+days.length+"</div><div class='lab'>School days</div></div>"+
+   "<div class='card'><div class='big'>"+vis.length+"</div><div class='lab'>Visitors this week</div></div>"+
+   "<div class='card'><div class='big'>"+comms.length+"</div><div class='lab'>Communications</div></div>"+
+   "<div class='card'><div class='big'>"+canon+"</div><div class='lab'>At Canon</div></div>"+
+   "<div class='card'><div class='big'>"+pendingGates().length+"</div><div class='lab'>Awaiting a gate decision</div></div>"+
+   "<div class='card'><div class='big'>"+unreconciledDays().length+"</div><div class='lab'>Days with attendance unreconciled</div></div>"+
+   "<div class='card'><div class='big'>"+unsignedVisitors().length+"</div><div class='lab'>Unsigned visitors</div></div>"+
+   "<div class='card'><div class='big'>"+dueSoon+"</div><div class='lab'>Tasks due in the next 3 days</div></div></div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Guards</h2>"+guardSummaryHTML()+"</div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Pipeline</h2>"+
+   "<p>Days — "+DAY_STAGES.map(function(s){return s+": "+days.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p>"+
+   "<p>Visitors — "+VISITOR_STAGES.map(function(s){return s+": "+vis.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p>"+
+   "<p>Communications — "+COMM_STAGES.map(function(s){return s+": "+comms.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p></div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Today's gates</h2>"+(pendingGates().length?pendingGates().map(function(it){return "<p>· <a href='#' onclick='openDrawer(\""+it.id+"\");return false'>"+esc(it.title)+"</a> — "+esc(it.kind==="day"?"School day":"Communication")+" · "+esc(gateProgress(it))+"</p>"}).join(""):"<p>No gates waiting.</p>")+"</div>"+
+   "<div class='panel'><h2 style='margin-top:0'>Latest audit</h2>"+S.audit.slice(0,6).map(function(a){return "<p class='mut'>"+fmtDT(a.t)+ " — "+esc(a.msg)+"</p>"}).join("")+"</div>";
+}
+function boardCard(it){
+  var sub="";
+  if(it.kind==="day")sub=fmtD(it.date)+" · "+(it.attendanceReconciled?"Attendance reconciled":"Attendance not reconciled")+" · "+(it.present?it.present+" present":"");
+  else if(it.kind==="visitor")sub=esc(it.purpose)+" · "+(itemById(it.dayId)?esc(itemById(it.dayId).title):fmtD(it.visitDate))+" · "+(it.signedIn?("in "+esc(it.signedIn)):"not signed in")+(it.signedOut?(" · out "+esc(it.signedOut)):"");
+  else sub=esc(it.audience||"")+" · "+esc(it.method||"")+" · "+esc(it.stage);
+  return "<div class='bcard' onclick='openDrawer(\""+it.id+"\")'><div class='t'>"+esc(it.title||"(untitled)")+"</div><div class='m'>"+degreePill(it)+" "+esc(it.tier)+"</div><div class='m'>"+sub+"</div><div class='m'>"+esc(gateProgress(it))+"</div></div>";
+}
+function renderBoard(){
+  function cols(stages,kind,label){return "<div class='boardrow'>"+stages.map(function(s){var items=S.items.filter(function(x){return x.kind===kind&&x.stage===s&&matchesSearch(x)});return "<div class='col'><h3>"+s+" <span>· "+items.length+"</span></h3>"+items.map(boardCard).join("")+"<button class='btn small' onclick='addCard(\""+kind+"\",\""+s+"\")'>+ New "+label+"</button></div>"}).join("")+"</div>"}
+  document.getElementById("view-board").innerHTML="<h1>Board</h1><p class='sub'>Days: Planned → Open → Reconciled → Canon. Visitors: Expected → Signed in → Signed out. Communications: Draft → Sent → Acknowledged.</p><h2>Days</h2>"+cols(DAY_STAGES,"day","day")+"<h2>Visitors</h2>"+cols(VISITOR_STAGES,"visitor","visitor")+"<h2>Communications</h2>"+cols(COMM_STAGES,"comm","communication");
+}
+function itemRow(it){
+  if(it.kind==="day"){var vs=visitorsForDay(it.id);var s=vs.filter(function(v){return String(v.signedIn||"").trim()}).length;return "<tr onclick='openDrawer(\""+it.id+"\")'><td>"+esc(it.title||"(untitled)")+"</td><td>"+degreePill(it)+"</td><td>"+esc(it.stage)+"</td><td>"+fmtD(it.date)+"</td><td>"+(it.attendanceReconciled?"Reconciled":"Not reconciled")+"</td><td>"+s+"/"+vs.length+" signed in</td></tr>"}
+  if(it.kind==="visitor"){var day=itemById(it.dayId);return "<tr onclick='openDrawer(\""+it.id+"\")'><td>"+esc(it.title||"(untitled)")+"</td><td>"+degreePill(it)+"</td><td>"+esc(it.stage)+"</td><td>"+(day?esc(day.title):fmtD(it.visitDate))+"</td><td>"+esc(it.purpose||"")+"</td><td>"+(it.signedIn?esc(it.signedIn):"—")+" → "+(it.signedOut?esc(it.signedOut):"—")+"</td></tr>"}
+  return "<tr onclick='openDrawer(\""+it.id+"\")'><td>"+esc(it.title||"(untitled)")+"</td><td>"+degreePill(it)+"</td><td>"+esc(it.stage)+"</td><td>"+esc(it.audience||"")+"</td><td>"+esc(it.method||"")+"</td><td>"+fmtD(it.due)+"</td></tr>";
+}
+function renderDays(){
+  var list=S.items.filter(function(x){return x.kind==="day"&&matchesSearch(x)}).sort(function(a,b){return sortDir*(String(a[sortKey]||"")<String(b[sortKey]||"")?-1:1)});
+  document.getElementById("view-days").innerHTML="<h1>Days</h1><p class='sub'>Planned → Open → Reconciled → Canon. Only Canon may govern attendance or safeguarding.</p><button class='btn primary' onclick='addCard(\"day\",\"Planned\")'>+ New school day</button><div class='panel'><table><thead><tr><th onclick='setSort(\"title\")'>Day</th><th>Degree</th><th>Stage</th><th onclick='setSort(\"date\")'>Date</th><th>Attendance</th><th>Visitors signed in</th></tr></thead><tbody>"+list.map(itemRow).join("")+"</tbody></table></div>";
+}
+function renderVisitors(){
+  var list=S.items.filter(function(x){return x.kind==="visitor"&&matchesSearch(x)}).sort(function(a,b){return sortDir*(String(a[sortKey]||"")<String(b[sortKey]||"")?-1:1)});
+  document.getElementById("view-visitors").innerHTML="<h1>Visitors</h1><p class='sub'>Expected → Signed in → Signed out. If a visitor is in the building, the book must say so.</p><button class='btn primary' onclick='addCard(\"visitor\",\"Expected\")'>+ New visitor</button><div class='panel'><table><thead><tr><th onclick='setSort(\"title\")'>Visitor</th><th>Degree</th><th>Stage</th><th>Day</th><th>Purpose</th><th>Signed in → out</th></tr></thead><tbody>"+list.map(itemRow).join("")+"</tbody></table></div>";
+}
+function renderComms(){
+  var list=S.items.filter(function(x){return x.kind==="comm"&&matchesSearch(x)}).sort(function(a,b){return sortDir*(String(a[sortKey]||"")<String(b[sortKey]||"")?-1:1)});
+  document.getElementById("view-comms").innerHTML="<h1>Communications</h1><p class='sub'>Draft → Sent → Acknowledged. A parent-facing record is Canon only when it was acknowledged.</p><button class='btn primary' onclick='addCard(\"comm\",\"Draft\")'>+ New communication</button><div class='panel'><table><thead><tr><th onclick='setSort(\"title\")'>Title</th><th>Degree</th><th>Stage</th><th>Audience</th><th>Method</th><th onclick='setSort(\"due\")'>Date</th></tr></thead><tbody>"+list.map(itemRow).join("")+"</tbody></table></div>";
+}
+function setSort(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1}renderAll()}
+function renderCalendar(){
+  var y=calCursor.getFullYear(),m=calCursor.getMonth();
+  var first=new Date(y,m,1),startDay=first.getDay(),days=new Date(y,m+1,0).getDate();
+  var cells="";for(var i=0;i<startDay;i++)cells+="<div class='d'></div>";
+  for(var d=1;d<=days;d++){var ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    var evs=S.items.filter(function(x){return x.due===ds||x.date===ds||x.visitDate===ds});
+    var tks=S.tasks.filter(function(t){return t.due===ds});
+    cells+="<div class='d"+(ds===todayStr()?" today":"")+"'><div class='n'>"+d+"</div>"+evs.map(function(e){return "<div style='cursor:pointer' onclick='openDrawer(\""+e.id+"\")'>"+esc(e.title)+"</div>"}).join("")+tks.map(function(t){return "<div class='mut'>"+esc(t.title)+"</div>"}).join("")+"</div>"}
+  document.getElementById("view-calendar").innerHTML="<h1>Calendar</h1><p class='sub'>"+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+"</p><div style='display:flex;gap:8px;margin-bottom:10px'><button class='btn small' onclick='calMove(-1)'>← Prev</button><button class='btn small' onclick='calToday()'>Today</button><button class='btn small' onclick='calMove(1)'>Next →</button></div><div class='cal'>"+cells+"</div>";
+}
+function calMove(n){calCursor.setMonth(calCursor.getMonth()+n);renderCalendar()}
+function calToday(){calCursor=new Date();calCursor.setDate(1);renderCalendar()}
+function renderTasks(){
+  var open=S.tasks.filter(function(t){return!t.done}),done=S.tasks.filter(function(t){return t.done});
+  function row(t){return "<div class='evrow' style='align-items:center'><input type='checkbox' style='flex:0 0 auto' "+(t.done?"checked":"")+" onchange='toggleTask(\""+t.id+"\")'><span style='flex:1;"+(t.done?"text-decoration:line-through":"")+"'>"+esc(t.title)+" <span class='mut'>· "+esc(t.priority)+(t.due?" · due "+fmtD(t.due):"")+"</span></span>"+(t.itemId?"<button class='btn small' onclick='openDrawer(\""+t.itemId+"\")'>Open item</button>":"")+"<button class='btn small danger' onclick='deleteTask(\""+t.id+"\")'>Delete</button></div>"}
+  document.getElementById("view-tasks").innerHTML="<h1>Tasks</h1><p class='sub'>Standalone work, next to the days, visitors and communications it serves.</p><div class='panel'><div class='evrow'><input id='taskNew' placeholder='Add a task — e.g. Reconcile Friday's attendance'><select id='taskItem' style='flex:0 0 200px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel)'><option value=''>Link to item… (optional)</option>"+S.items.filter(function(c){return c.degree!=="R"}).map(function(c){return "<option value='"+c.id+"'>"+esc(c.title?c.title:"(untitled) · "+c.kind+" · "+c.stage+" · "+fmtDT(c.createdAt))+"</option>"}).join("")+"</select><input id='taskDue' type='date' style='flex:0 0 150px'><select id='taskPri' style='flex:0 0 110px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel)'><option>High</option><option selected>Medium</option><option>Low</option></select><button class='btn primary' onclick='addTask()'>Add</button></div><h3>Open ("+open.length+")</h3>"+open.map(row).join("")+"<h3>Done ("+done.length+")</h3>"+done.map(row).join("")+"</div>";
+}
+function addTask(){var v=document.getElementById("taskNew").value.trim();if(!v)return;var t=blankTask();t.title=v;t.itemId=document.getElementById("taskItem").value;t.due=document.getElementById("taskDue").value;t.priority=document.getElementById("taskPri").value;S.tasks.unshift(t);audit("Task added: "+v);save();renderAll();toast("Task added")}
+function toggleTask(id){var t=S.tasks.find(function(x){return x.id===id});if(!t)return;t.done=!t.done;audit("Task "+(t.done?"done":"reopened")+": "+t.title);save();renderAll()}
+function deleteTask(id){var t=S.tasks.find(function(x){return x.id===id});S.tasks=S.tasks.filter(function(x){return x.id!==id});if(t)audit("Task deleted: "+t.title);save();renderAll()}
+
+/* ---------- Gate Queue & Advance ---------- */
+function renderGates(){
+  var list=pendingGates();
+  document.getElementById("view-gates").innerHTML="<h1>Gate Queue</h1><p class='sub'>Canon is granted here and only here — scope stated, evidence attached, attendance reconciled, every visitor signed in, a human name recorded.</p>"+
+  (list.length?list.map(function(it){
+    var missing=gateMissing(it);
+    return "<div class='panel'><h3 style='margin-top:0'>"+esc(it.title||"(untitled)")+" "+degreePill(it)+"</h3>"+
+    "<p><b>Kind:</b> "+(it.kind==="day"?"School day":"Communication")+" · <b>Stage:</b> "+esc(it.stage)+" · <b>Scope:</b> "+esc(it.scope||"— missing —")+"</p>"+
+    "<p><b>Evidence ("+it.evidence.length+"):</b> "+(it.evidence.length?it.evidence.map(esc).join("; "):"— none —")+"</p>"+
+    "<p><b>Gate conditions:</b> "+esc(gateProgress(it))+(missing.length?" — missing: "+missing.map(esc).join("; "):" — complete")+"</p>"+
+    "<div class='evrow'><input id='gateName_"+it.id+"' placeholder='Your name — recorded as the gate' value='"+esc(S.settings.agent)+"' style='flex:1'><button class='btn primary' onclick='gateDecide(\""+it.id+"\",\"Approved\")'>Approve → Canon</button><button class='btn' onclick='gateDecide(\""+it.id+"\",\"More evidence requested\")'>Ask for more</button><button class='btn danger' onclick='gateDecide(\""+it.id+"\",\"Blocked\")'>Block</button></div>"+
+    "<p><button class='btn small' onclick='openDrawer(\""+it.id+"\")'>Open in editor</button></p></div>"}).join(""):"<p class='panel'>No items are waiting at the gate.</p>")+
+  "<div class='panel'><h2 style='margin-top:0'>Decided</h2>"+S.items.filter(function(x){return x.gateDecision}).map(function(x){return "<p>"+esc(x.title||"(untitled)")+" — "+esc(x.gateDecision)+(x.gateNote?" — "+esc(x.gateNote):"")+"</p>"}).join("")+"</div>";
+}
+function gateDecide(id,decision){
+  var it=itemById(id);if(!it)return;
+  var inp=document.getElementById("gateName_"+id);
+  var name=inp?inp.value.trim():S.settings.agent.trim();
+  if(decision==="Approved"){
+    var missing=[];
+    if(!name)missing.push("Decision-maker name");
+    missing=missing.concat(gateMissing(it));
+    if(missing.length){showModal("<h1 style='font-size:19px'>Gate refused</h1><p>Canon is refused for “"+esc(it.title)+"”. The following are missing:</p><ul>"+missing.map(function(m){return "<li>"+esc(m)+"</li>"}).join("")+"</ul><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Understood</button></div>");return}
+    it.degree="C";it.gateDecision="Approved";if(it.kind==="day")it.stage="Canon";
+    if(name)S.settings.agent=name;
+    touch(it,"Approved at gate by "+name+" → Canon");audit("Gate approved: "+it.title+" by "+name);save();renderAll();toast("Canon granted");
+    showModal("<h1 style='font-size:19px'>Canon granted</h1><p>“"+esc(it.title)+"” is now Canon, decided by "+esc(name)+".</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");
+    return;
+  }
+  if(decision==="More evidence requested"){
+    it.gateDecision="More evidence requested";it.gateNote="More evidence requested by "+(name||"gate");touch(it,"Gate: more evidence requested");audit("Gate asked for more: "+it.title);save();renderAll();toast("Recorded — item stays Provisional");
+    showModal("<h1 style='font-size:19px'>More evidence requested</h1><p>“"+esc(it.title)+"” stays Provisional. When the requested evidence is added, it returns to the Gate Queue automatically.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");return;
+  }
+  if(decision==="Blocked"){
+    it.gateDecision="Blocked";touch(it,"Blocked at gate");audit("Gate blocked: "+it.title);save();renderAll();toast("Item held at the gate");
+    showModal("<h1 style='font-size:19px'>Blocked at the gate</h1><p>“"+esc(it.title)+"” is held. Advance will report it as blocked at the gate and will not mark it gate-ready.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");return;
+  }
+}
+function advanceFiles(){
+  var ready=[],blocked=[],held=[],refused=[];
+  S.items.forEach(function(it){
+    if(it.kind==="visitor")return;
+    if(it.gateDecision==="Blocked"){held.push(it);return}
+    if(it.degree==="C"&&(!it.evidence||it.evidence.length===0)){refused.push(it);return}
+    if(it.degree==="C")return;
+    var gateStage=(it.kind==="day"&&it.stage==="Reconciled")||(it.kind==="comm"&&it.stage==="Acknowledged");
+    if(gateStage){var m=gateMissing(it);if(m.length===0)ready.push(it);else blocked.push({it:it,m:m})}
+    else if(!it.scope||!it.evidence.length)blocked.push({it:it,m:gateMissing(it)});
+  });
+  audit("Advance run: "+ready.length+" gate-ready, "+blocked.length+" blocked, "+held.length+" held, "+refused.length+" refused");save();
+  showModal("<h1 style='font-size:19px'>Run Report — Advance</h1>"+
+   "<p><b>Gate-ready ("+ready.length+"):</b> "+(ready.length?ready.map(function(x){return esc(x.title)}).join("; "):"none")+"</p>"+
+   "<p><b>Blocked ("+blocked.length+"):</b></p>"+(blocked.length?blocked.map(function(b){return "<p>· "+esc(b.it.title)+" — missing: "+b.m.map(esc).join("; ")+"</p>"}).join(""):"<p>none</p>")+
+   "<p><b>Held at gate ("+held.length+"):</b> "+(held.length?held.map(function(x){return esc(x.title)}).join("; "):"none")+"</p>"+
+   "<p><b>Refused ("+refused.length+"):</b> "+(refused.length?refused.map(function(x){return esc(x.title)+" — Canon with no evidence"}).join("; "):"none")+"</p>"+
+   "<div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>");
+}
+/* ---------- editor drawer ---------- */
+function addCard(kind,stage){var it=blankItem(kind,stage);it.isDraft=true;S.items.unshift(it);save();openDrawer(it.id)}
+function openDrawer(id){drawerItemId=id;var it=itemById(id);if(!it)return;renderDrawer(it);document.getElementById("drawer").classList.add("open");document.getElementById("scrim").classList.add("open")}
+function renderDrawer(it){
+  var kind=it.kind;
+  var stages=kind==="day"?DAY_STAGES:kind==="visitor"?VISITOR_STAGES:COMM_STAGES;
+  var missing=gateMissing(it);
+  var chk=it.checklistId?CHECKLISTS[it.checklistId]:null;
+  var head=kind==="day"?"School day":kind==="visitor"?"Visitor":"Communication";
+  var stageHtml=kind==="visitor"
+    ?"<div class='field'><label>Stage</label><input value='"+esc(it.stage)+" — set by the sign-in times below' disabled></div>"
+    :"<div class='field'><label>Stage</label><select id='f_stage'>"+stages.map(function(s){return "<option "+(it.stage===s?"selected":"")+">"+s+"</option>"}).join("")+"</select></div>";
+  var extra="";
+  if(kind==="day"){
+    var vs=visitorsForDay(it.id);var s=vs.filter(function(v){return String(v.signedIn||"").trim()}).length;
+    extra="<div class='field'><label>School date</label><input id='f_date' type='date' value='"+esc(it.date)+"'></div>"+
+    "<div class='field'><label>Enrolled pupils</label><input id='f_enrolled' type='number' min='0' value='"+it.enrolled+"'></div>"+
+    "<div class='field'><label>Present pupils</label><input id='f_present' type='number' min='0' value='"+it.present+"'></div>"+
+    "<div class='field'><label>Attendance rate</label><input value='"+dayAttendancePct(it)+"%' disabled></div>"+
+    "<div class='field'><label><input type='checkbox' id='f_recon' "+(it.attendanceReconciled?"checked":"")+"> Attendance reconciled</label></div>"+
+    "<p class='mut'>Visitors this day: "+s+" of "+vs.length+" signed in"+(vs.length-s?(" — "+(vs.length-s)+" unsigned"):"")+". A day is Canon only when attendance is reconciled and every visitor is signed in.</p>";
+  }else if(kind==="visitor"){
+    extra="<div class='field'><label>School day</label><select id='f_day'>"+S.items.filter(function(x){return x.kind==="day"}).map(function(dy){return "<option value='"+dy.id+"' "+(it.dayId===dy.id?"selected":"")+">"+esc(dy.title)+" — "+fmtD(dy.date)+"</option>"}).join("")+"</select></div>"+
+    "<div class='field'><label>Purpose of visit</label><input id='f_purpose' value='"+esc(it.purpose)+"' placeholder='e.g. Parent meeting'></div>"+
+    "<div class='field'><label>Host</label><input id='f_host' value='"+esc(it.host)+"' placeholder='e.g. Year 3 — Cedar'></div>"+
+    "<div class='field'><label>Signed in (time)</label><input id='f_in' type='time' value='"+esc(it.signedIn)+"'></div>"+
+    "<div class='field'><label>Signed out (time)</label><input id='f_out' type='time' value='"+esc(it.signedOut)+"'></div>";
+  }else{
+    extra="<div class='field'><label>Audience</label><input id='f_aud' value='"+esc(it.audience)+"' placeholder='e.g. All parents'></div>"+
+    "<div class='field'><label>Method</label><select id='f_method'>"+["Email","Letter","Text","Phone"].map(function(mm){return "<option "+(it.method===mm?"selected":"")+">"+mm+"</option>"}).join("")+"</select></div>";
+  }
+  document.getElementById("drawer").innerHTML=
+   "<div style='display:flex;justify-content:space-between;align-items:center'><h2 style='margin:0'>"+head+" "+degreePill(it)+"</h2><button class='btn small' onclick='closeDrawer()'>Close</button></div>"+
+   "<p class='mut'>Gate: "+esc(gateProgress(it))+(missing.length?" — missing: "+missing.map(esc).join("; "):" — complete")+"</p>"+
+   "<div class='field'><label>Title — the claim, in plain language</label><input id='f_title' value='"+esc(it.title)+"'></div>"+
+   "<div class='fgrid'>"+
+   stageHtml+
+   "<div class='field'><label>Degree</label><select id='f_degree'>"+Object.entries(DEGREES).map(function(e){return "<option value='"+e[0]+"' "+(it.degree===e[0]?"selected":"")+">"+e[0]+" — "+e[1]+"</option>"}).join("")+"</select></div>"+
+   "<div class='field'><label>Consequence tier</label><select id='f_tier'>"+TIERS.map(function(t){return "<option "+(it.tier===t?"selected":"")+">"+t+"</option>"}).join("")+"</select></div>"+
+   "<div class='field'><label>Due / key date</label><input id='f_due' type='date' value='"+esc(it.due)+"'></div>"+
+   extra+
+   "</div>"+
+   "<div class='field'><label>Scope — domain, time, intended use (required for Canon)</label><input id='f_scope' value='"+esc(it.scope)+"' placeholder='e.g. Riverside Primary School, this week only'></div>"+
+   "<div class='field'><label>Origin — where this claim came from</label><input id='f_origin' value='"+esc(it.origin)+"'></div>"+
+   "<h3>Evidence / warrant</h3><div id='evList'>"+it.evidence.map(function(e,i){return "<div class='evrow'><input value='"+esc(e)+"' data-ev='"+i+"'><button class='btn small danger' onclick='delEvidence("+i+")'>Remove</button></div>"}).join("")+"</div>"+
+   "<div class='evrow'><input id='evNew' placeholder='Add evidence — register, visitor book, email…'><button class='btn small' onclick='addEvidence()'>Add</button></div>"+
+   "<div class='field'><label>Warrant checklist</label><select id='f_checklist'><option value=''>— none —</option>"+Object.entries(CHECKLISTS).map(function(e){return "<option value='"+e[0]+"' "+(it.checklistId===e[0]?"selected":"")+">"+esc(e[1].label)+"</option>"}).join("")+"</select></div>"+
+   (chk?"<div class='chk' id='chkList'>"+chk.items.map(function(p){return "<label><input type='checkbox' data-point='"+p[0]+"' "+(it.checks&&it.checks[p[0]]?"checked":"")+"> "+esc(p[1])+"</label>"}).join("")+"</div>":"")+
+   "<div class='field'><label>Notes</label><textarea id='f_notes'>"+esc(it.notes)+"</textarea></div>"+
+   "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'><button class='btn primary' onclick='saveDrawer()'>Save</button>"+
+   (it.gateDecision&&it.degree==="P"?"<button class='btn' onclick='requeueGate()'>Return to Gate Queue</button>":"")+
+   "<button class='btn' onclick='retractItem()'>Retract</button><button class='btn danger' onclick='deleteItem()'>Delete</button></div>"+
+   "<h3>Lineage</h3>"+(it.history||[]).map(function(h){return "<p class='mut'>"+fmtDT(h.t)+" — "+esc(h.msg)+"</p>"}).join("");
+}
+function collectDrawer(){
+  var it=itemById(drawerItemId);if(!it)return null;
+  var g=function(id){var e=document.getElementById(id);return e?e.value:""};
+  var wasCanon=it.degree==="C";
+  it.title=g("f_title").trim();
+  if(it.kind!=="visitor")it.stage=g("f_stage");
+  it.tier=g("f_tier");it.due=g("f_due");it.scope=g("f_scope");it.origin=g("f_origin");it.notes=g("f_notes");
+  var deg=g("f_degree");
+  if(deg==="C"&&!wasCanon){showModal("<h1 style='font-size:19px'>Canon is granted at the gate</h1><p>Canon cannot be set in the editor. Send this item to the Gate Queue and let a named human decide there.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Understood</button></div>");return it}
+  it.degree=deg;
+  if(it.kind==="day"){it.date=g("f_date");it.due=it.date;it.enrolled=Number(g("f_enrolled"))||0;it.present=Number(g("f_present"))||0;var rc=document.getElementById("f_recon");it.attendanceReconciled=rc?rc.checked:false}
+  else if(it.kind==="visitor"){it.dayId=g("f_day");var dy=itemById(it.dayId);it.visitDate=dy?dy.date:g("f_due");it.due=it.visitDate;it.purpose=g("f_purpose");it.host=g("f_host");it.signedIn=g("f_in");it.signedOut=g("f_out");it.stage=it.signedOut?"Signed out":it.signedIn?"Signed in":"Expected"}
+  else{it.audience=g("f_aud");it.method=g("f_method")}
+  it.checklistId=g("f_checklist");
+  var evs={};document.querySelectorAll("#evList input[data-ev]").forEach(function(inp){evs[Number(inp.getAttribute("data-ev"))]=inp.value.trim()});
+  it.evidence=it.evidence.map(function(e,i){return evs[i]!==undefined&&evs[i]!==""?evs[i]:e}).filter(Boolean);
+  var checks={};document.querySelectorAll("#chkList input[data-point]").forEach(function(cb){checks[cb.getAttribute("data-point")]=cb.checked});
+  it.checks=checks;
+  return it;
+}
+function closeDrawer(){
+  var it=itemById(drawerItemId);
+  if(it&&it.isDraft){
+    var tEl=document.getElementById("f_title"),sEl=document.getElementById("f_scope"),nEl=document.getElementById("f_notes");
+    var typed=(tEl&&tEl.value.trim())||(sEl&&sEl.value.trim())||(nEl&&nEl.value.trim())||(it.evidence||[]).length;
+    if(typed){var kept=collectDrawer();if(kept){delete kept.isDraft;touch(kept,"Created");audit("Created: "+(kept.title||"(untitled)"));save()}}
+    else{S.items=S.items.filter(function(x){return x.id!==it.id});save()}}
+  drawerItemId=null;document.getElementById("drawer").classList.remove("open");document.getElementById("scrim").classList.remove("open");renderAll();
+}
+function saveDrawer(){var it=collectDrawer();if(!it)return;delete it.isDraft;touch(it,"Edited");audit("Edited: "+(it.title||"(untitled)"));save();closeDrawer();toast("Saved")}
+function addEvidence(){var it=collectDrawer();if(!it)return;var v=document.getElementById("evNew").value.trim();if(!v)return;it.evidence.push(v);if(it.gateDecision==="More evidence requested"){it.gateDecision="";it.gateNote="";touch(it,"Evidence added — returned to Gate Queue");audit("Re-queued at gate: "+it.title)}else touch(it,"Evidence added");delete it.isDraft;save();openDrawer(it.id);toast("Evidence added")}
+function delEvidence(i){var it=collectDrawer();if(!it)return;var gone=it.evidence[i];it.evidence.splice(i,1);touch(it,"Evidence removed: "+gone);save();openDrawer(it.id)}
+function requeueGate(){var it=collectDrawer();if(!it)return;it.gateDecision="";it.gateNote="";delete it.isDraft;touch(it,"Returned to Gate Queue");audit("Returned to Gate Queue: "+it.title);save();closeDrawer();toast("Returned to Gate Queue")}
+function retractItem(){var it=collectDrawer();if(!it)return;confirmDlg("Retract this item?","Retracting keeps everything and marks the claim withdrawn. The reason is written into the record.","Retract",function(){it.degree="R";delete it.isDraft;touch(it,"Retracted");audit("Retracted: "+it.title);save();closeDrawer();renderAll()})}
+function deleteItem(){var it=itemById(drawerItemId);if(!it)return;confirmDlg("Delete this item?","This erases the item. The audit still notes the deletion. For anything that ever mattered, retract instead.","Delete",function(){S.items=S.items.filter(function(x){return x.id!==it.id});audit("Deleted: "+(it.title||"(untitled)"));save();closeDrawer();renderAll()})}
+
+/* ---------- People, Reports, Checklists & Guard ---------- */
+function renderPeople(){
+  var staff=S.people.filter(function(p){return p.kind==="Staff"}),parents=S.people.filter(function(p){return p.kind==="Parent"}),others=S.people.filter(function(p){return p.kind!=="Staff"&&p.kind!=="Parent"});
+  function row(p){return "<tr onclick='editPerson(\""+p.id+"\")'><td>"+esc(p.name||"(unnamed)")+"</td><td>"+esc(p.kind)+"</td><td>"+esc(p.email||"")+"</td><td>"+esc(p.phone||"")+"</td><td>"+esc(p.notes||"")+"</td><td>"+fmtD(p.lastTouch)+"</td></tr>"}
+  function table(list){return "<table><thead><tr><th>Name</th><th>Kind</th><th>Email</th><th>Phone</th><th>Notes</th><th>Last touch</th></tr></thead><tbody>"+list.map(row).join("")+"</tbody></table>"}
+  document.getElementById("view-people").innerHTML="<h1>People</h1><p class='sub'>Staff and parents. Click a row to edit.</p><button class='btn primary' onclick='addPerson()'>+ New person</button>"+
+  "<div class='panel'><h2 style='margin-top:0'>Staff ("+staff.length+")</h2>"+table(staff)+"</div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Parents ("+parents.length+")</h2>"+table(parents)+"</div>"+
+  (others.length?"<div class='panel'><h2 style='margin-top:0'>Other ("+others.length+")</h2>"+table(others)+"</div>":"")+
+  "<div class='panel'><h2 style='margin-top:0'>Classes ("+S.classes.length+")</h2>"+S.classes.map(function(c){return "<p><b>"+esc(c.name)+"</b> — "+esc(c.subject)+"</p>"}).join("")+"</div>";
+}
+function addPerson(){var p=blankPerson();S.people.unshift(p);save();editPerson(p.id)}
+function editPerson(id){var p=personById(id);if(!p)return;
+  showModal("<h1 style='font-size:19px'>Person</h1>"+
+  "<div class='field'><label>Name</label><input id='pp_name' value='"+esc(p.name)+"'></div>"+
+  "<div class='fgrid'><div class='field'><label>Kind</label><select id='pp_kind'>"+["Staff","Parent"].map(function(k){return "<option "+(p.kind===k?"selected":"")+">"+k+"</option>"}).join("")+"</select></div>"+
+  "<div class='field'><label>Last touch</label><input id='pp_touch' type='date' value='"+esc(p.lastTouch)+"'></div>"+
+  "<div class='field'><label>Email</label><input id='pp_email' value='"+esc(p.email)+"'></div>"+
+  "<div class='field'><label>Phone</label><input id='pp_phone' value='"+esc(p.phone)+"'></div></div>"+
+  "<div class='field'><label>Notes</label><textarea id='pp_notes'>"+esc(p.notes)+"</textarea></div>"+
+  "<div style='display:flex;gap:8px;justify-content:flex-end'><button class='btn' onclick='touchToday(\""+p.id+"\")'>Touched today</button><button class='btn danger' onclick='deletePerson(\""+p.id+"\")'>Delete</button><button class='btn primary' onclick='savePerson(\""+p.id+"\")'>Save</button></div>")}
+function savePerson(id){var p=personById(id);if(!p)return;p.name=document.getElementById("pp_name").value.trim();p.kind=document.getElementById("pp_kind").value;p.lastTouch=document.getElementById("pp_touch").value;p.email=document.getElementById("pp_email").value.trim();p.phone=document.getElementById("pp_phone").value.trim();p.notes=document.getElementById("pp_notes").value;audit("Person saved: "+p.name);save();closeModal();renderAll();toast("Saved")}
+function touchToday(id){var p=personById(id);if(!p)return;p.lastTouch=todayStr();audit("Touched today: "+p.name);save();closeModal();renderAll();toast("Last touch stamped today")}
+function deletePerson(id){var p=personById(id);confirmDlg("Delete this person?","This removes the person record. Days, visitors and communications keep their titles.","Delete",function(){S.people=S.people.filter(function(x){return x.id!==id});if(p)audit("Person deleted: "+p.name);save();closeModal();renderAll()})}
+function renderReports(){
+  var days=S.items.filter(function(x){return x.kind==="day"}),vis=S.items.filter(function(x){return x.kind==="visitor"}),comms=S.items.filter(function(x){return x.kind==="comm"});
+  var rec=days.filter(function(x){return x.attendanceReconciled});
+  var enrolled=rec.reduce(function(a,x){return a+(Number(x.enrolled)||0)},0),present=rec.reduce(function(a,x){return a+(Number(x.present)||0)},0);
+  var rate=enrolled?Math.round(present/enrolled*1000)/10:0;
+  var pastVis=vis.filter(function(v){return v.visitDate&&v.visitDate<todayStr()});
+  var signedIn=pastVis.filter(function(v){return String(v.signedIn||"").trim()}).length;
+  var signedOut=pastVis.filter(function(v){return String(v.signedOut||"").trim()}).length;
+  var unrec=unreconciledDays(),uns=unsignedVisitors();
+  document.getElementById("view-reports").innerHTML="<h1>Reports</h1><p class='sub'>The week counted the method's way.</p>"+
+  "<div class='grid'><div class='card'><div class='big'>"+rate+"%</div><div class='lab'>Attendance rate, reconciled days ("+present+" of "+enrolled+")</div></div>"+
+  "<div class='card'><div class='big'>"+signedIn+" / "+pastVis.length+"</div><div class='lab'>Past visitors signed in</div></div>"+
+  "<div class='card'><div class='big'>"+signedOut+" / "+pastVis.length+"</div><div class='lab'>Past visitors signed out</div></div>"+
+  "<div class='card'><div class='big'>"+unrec.length+"</div><div class='lab'>Days with attendance unreconciled</div></div>"+
+  "<div class='card'><div class='big'>"+S.items.filter(function(x){return x.degree==="C"}).length+"</div><div class='lab'>Canon items</div></div>"+
+  "<div class='card'><div class='big'>"+S.items.filter(function(x){return x.degree==="R"}).length+"</div><div class='lab'>Retracted items</div></div></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Attendance</h2><p>Reconciled days: "+rec.length+" of "+days.length+". Attendance rate across them: "+rate+"% ("+present+" present of "+enrolled+" enrolled).</p>"+days.map(function(dy){return "<p>· "+esc(dy.title)+" — "+fmtD(dy.date)+" — "+(dy.attendanceReconciled?dayAttendancePct(dy)+"% ("+dy.present+" of "+dy.enrolled+")":"not reconciled")+"</p>"}).join("")+"</div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Visitors</h2><p>"+signedIn+" of "+pastVis.length+" past visitors signed in; "+signedOut+" signed out. "+uns.length+" unsigned.</p>"+uns.map(function(v){return "<p>· "+esc(v.title)+" — "+esc(v.purpose)+" — "+fmtD(v.visitDate)+" — "+(!String(v.signedIn||"").trim()?"never signed in":"signed in but never signed out")+"</p>"}).join("")+"</div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Communications</h2><p>"+comms.map(function(c){return esc(c.title)+" — "+esc(c.stage)}).join("; ")+"</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Pipeline by stage</h2><p>Days — "+DAY_STAGES.map(function(s){return s+": "+days.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p><p>Visitors — "+VISITOR_STAGES.map(function(s){return s+": "+vis.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p><p>Communications — "+COMM_STAGES.map(function(s){return s+": "+comms.filter(function(x){return x.stage===s}).length}).join(" · ")+"</p><p>Degree distribution — "+["H","P","C","R"].map(function(d){return d+": "+S.items.filter(function(x){return x.degree===d}).length}).join(" · ")+"</p></div>"+
+  "<button class='btn' onclick='window.print()'>Print weekly report</button>";
+}
+function renderChecklists(){
+  document.getElementById("view-checklists").innerHTML="<h1>Checklists &amp; Guard</h1><p class='sub'>Warrant checklists drawn from the school office's real procedures, and the two Guards that watch for the characteristic risks.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Guards</h2>"+guardSummaryHTML()+"</div>"+
+  Object.entries(CHECKLISTS).map(function(e){return "<div class='panel'><h2 style='margin-top:0'>"+esc(e[1].label)+" checklist</h2>"+e[1].items.map(function(p){return "<p>· "+esc(p[1])+"</p>"}).join("")+"</div>"}).join("")+
+  "<div class='panel'><h2 style='margin-top:0'>How the Guards clear</h2><p>Unreconciled-Attendance Guard: reconcile attendance on the day — tick “Attendance reconciled” in the day's editor and save. The flag clears the moment it is saved. Unsigned-Visitor Guard: complete the visitor's sign-in or sign-out time in the visitor's editor — the flag clears the moment the record is complete. Neither Guard can be dismissed; only the work clears it.</p></div>";
+}
+/* ---------- Calculators ---------- */
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML="<h1>Calculators</h1><p class='sub'>Live numbers for the school office. Reference cases are hand-verified; the smoke test checks them exactly.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Attendance rate</h2><p>Present ÷ enrolled × 100. Reference: 432 present of 480 enrolled = 90.0%.</p><div class='evrow'><label style='flex:1'>Present <input id='caPresent' type='number' value='432' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Enrolled <input id='caEnrolled' type='number' value='480' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><button class='btn primary' onclick='calcAttendance()'>Calculate</button></div><p id='caOut'></p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Substitute coverage</h2><p>Covered absences ÷ total absences × 100, plus the uncovered count. Reference: 6 teacher absences, 4 covered = 66.7% covered, 2 uncovered.</p><div class='evrow'><label style='flex:1'>Teacher absences <input id='ccAbs' type='number' value='6' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Covered <input id='ccCov' type='number' value='4' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><button class='btn primary' onclick='calcCover()'>Calculate</button></div><p id='ccOut'></p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Supply spend</h2><p>Quantity × unit price + delivery. Reference: 25 packs × $3.20 + $6.50 delivery = $86.50.</p><div class='evrow'><label style='flex:1'>Quantity <input id='csQty' type='number' value='25' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Unit price ($) <input id='csUnit' type='number' step='0.01' value='3.20' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><label style='flex:1'>Delivery ($) <input id='csDel' type='number' step='0.01' value='6.50' style='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)'></label><button class='btn primary' onclick='calcSupply()'>Calculate</button></div><p id='csOut'></p></div>";
+  calcAttendance();calcCover();calcSupply();
+}
+function calcAttendance(){var p=Number(document.getElementById("caPresent").value)||0,e=Number(document.getElementById("caEnrolled").value)||0;var r=e?(p/e*100).toFixed(1):"0.0";document.getElementById("caOut").textContent="Attendance rate: "+r+"% ("+p+" of "+e+" present; "+(e-p)+" absent)"}
+function calcCover(){var a=Number(document.getElementById("ccAbs").value)||0,c=Number(document.getElementById("ccCov").value)||0;var r=a?(c/a*100).toFixed(1):"0.0";document.getElementById("ccOut").textContent="Substitute coverage: "+r+"% covered ("+c+" of "+a+"); "+(a-c)+" uncovered"}
+function calcSupply(){var q=Number(document.getElementById("csQty").value)||0,u=Number(document.getElementById("csUnit").value)||0,d=Number(document.getElementById("csDel").value)||0;var tot=Math.round((q*u+d)*100)/100;document.getElementById("csOut").textContent="Supply spend: "+money(tot)+" ("+q+" × "+money(u)+" = "+money(Math.round(q*u*100)/100)+" + "+money(d)+" delivery)"}
+/* ---------- Audit, Checkpoints, Settings, Help ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML="<h1>Audit &amp; Unknowns</h1><p class='sub'>Append-only. Corrections are new versions — history is never edited.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Unknown Register ("+S.unknowns.length+")</h2><div class='evrow'><input id='unNew' placeholder='Add an unknown — e.g. Whether the boiler repair is booked'><button class='btn primary' onclick='addUnknown()'>Add</button></div>"+S.unknowns.map(function(u){return "<p>· "+esc(u.text)+" <button class='btn small danger' onclick='delUnknown(\""+u.id+"\")'>Resolve / remove</button></p>"}).join("")+"</div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Audit log</h2><div class='evrow'><input id='auditNote' placeholder='Add your own (unedittable) audit note'><button class='btn' onclick='addAuditNote()'>Add note</button></div>"+S.audit.map(function(a){return "<p class='mut'>"+fmtDT(a.t)+" — "+esc(a.msg)+"</p>"}).join("")+"</div>";
+}
+function addUnknown(){var v=document.getElementById("unNew").value.trim();if(!v)return;S.unknowns.unshift({id:uid("un"),text:v,owner:"",createdAt:nowISO()});audit("Unknown added: "+v);save();renderAll()}
+function delUnknown(id){var u=S.unknowns.find(function(x){return x.id===id});S.unknowns=S.unknowns.filter(function(x){return x.id!==id});if(u)audit("Unknown resolved: "+u.text);save();renderAll()}
+function addAuditNote(){var v=document.getElementById("auditNote").value.trim();if(!v)return;audit("Note: "+v);save();renderAll()}
+function renderCheckpoints(){
+  document.getElementById("view-checkpoints").innerHTML="<h1>Checkpoints</h1><p class='sub'>Named, lossless snapshots of everything. Compare shows what changed since; Restore asks first.</p>"+
+  "<div class='panel'><div class='evrow'><input id='cpName' placeholder='Checkpoint name — e.g. End of week 3'><button class='btn primary' onclick='addCheckpoint()'>Save checkpoint</button></div>"+
+  S.checkpoints.map(function(c,i){return "<p><b>"+esc(c.name)+"</b> — "+fmtDT(c.t)+" — "+c.items.length+" items, "+c.people.length+" people <button class='btn small' onclick='compareCheckpoint("+i+")'>Compare</button> <button class='btn small' onclick='restoreCheckpoint("+i+")'>Restore</button> <button class='btn small danger' onclick='delCheckpoint("+i+")'>Delete</button></p>"}).join("")+"</div>";
+}
+function addCheckpoint(){var n=document.getElementById("cpName").value.trim()||("Checkpoint "+(S.checkpoints.length+1));var snap=JSON.parse(JSON.stringify(S));delete snap.checkpoints;S.checkpoints.unshift({name:n,t:nowISO(),items:snap.items,people:snap.people,tasks:snap.tasks,unknowns:snap.unknowns,classes:snap.classes});audit("Checkpoint saved: "+n);save();renderAll();toast("Checkpoint saved")}
+function compareCheckpoint(i){var c=S.checkpoints[i];showModal("<h1 style='font-size:19px'>Compare — "+esc(c.name)+"</h1><p>Then: "+c.items.length+" items, "+c.people.length+" people, "+c.tasks.length+" tasks. Now: "+S.items.length+" items, "+S.people.length+" people, "+S.tasks.length+" tasks.</p><p>Items added since: "+S.items.filter(function(x){return !c.items.some(function(y){return y.id===x.id})}).map(function(x){return esc(x.title||"(untitled)")}).join("; ")+" </p><p>Items removed since: "+c.items.filter(function(x){return !S.items.some(function(y){return y.id===x.id})}).map(function(x){return esc(x.title||"(untitled)")}).join("; ")+"</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>")}
+function restoreCheckpoint(i){var c=S.checkpoints[i];confirmDlg("Restore checkpoint “"+esc(c.name)+"” ?","Your current work is replaced by the snapshot. Save a checkpoint first if you want to keep it.","Restore",function(){var keep=S.checkpoints;S.items=JSON.parse(JSON.stringify(c.items));S.people=JSON.parse(JSON.stringify(c.people));S.tasks=JSON.parse(JSON.stringify(c.tasks));S.unknowns=JSON.parse(JSON.stringify(c.unknowns));S.classes=JSON.parse(JSON.stringify(c.classes));S.checkpoints=keep;audit("Checkpoint restored: "+c.name);save();renderAll();toast("Checkpoint restored")})}
+function delCheckpoint(i){var c=S.checkpoints[i];S.checkpoints.splice(i,1);audit("Checkpoint deleted: "+(c?c.name:""));save();renderAll()}
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML="<h1>Settings &amp; Data</h1><p class='sub'>Profile, theme, backups, and the honest reset.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>Profile</h2><div class='field'><label>Your name — recorded when you decide gates</label><input id='setAgent' value='"+esc(S.settings.agent)+"'></div><button class='btn primary' onclick='saveProfile()'>Save profile</button></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Export / Import</h2><p>One JSON file is your whole business backup.</p><button class='btn' onclick='exportData()'>Export backup</button> <label class='btn' style='display:inline-block'>Import backup<input type='file' id='importFile' accept='.json,application/json' style='display:none' onchange='importData(event)'></label></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Start fresh</h2><p>Clear the samples and start with an empty business. Export a backup first if you want to keep the samples.</p><button class='btn' onclick='startEmpty()'>Clear samples &amp; start fresh</button></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Erase everything</h2><p>True factory reset: every collection cleared, profile blanked, welcome shown again, nothing reseeded.</p><button class='btn danger' onclick='resetAll()'>Erase everything</button></div>";
+}
+function saveProfile(){S.settings.agent=document.getElementById("setAgent").value.trim();audit("Profile saved");save();renderAll();toast("Profile saved")}
+function exportData(){var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="keystone-office-os-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);audit("Exported backup");save()}
+function importData(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var s=JSON.parse(r.result);if(s&&s.version===1){S=dedupeGhosts(s);audit("Imported backup");save();renderAll();toast("Imported")}else{showModal("<h1 style='font-size:19px'>Import failed</h1><p>That file is not a Keystone Office OS backup.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>")}}catch(e){showModal("<h1 style='font-size:19px'>Import failed</h1><p>The file could not be read as JSON.</p><div style='text-align:right'><button class='btn primary' onclick='closeModal()'>Done</button></div>")}};r.readAsText(f)}
+function resetAll(){confirmDlg("Erase everything?","This is a true factory reset: every day, visitor, communication, person, task, unknown and checkpoint is cleared, your profile is blanked, and the welcome screen appears again. Nothing is reseeded. Export a backup first if you want to keep anything.","Erase everything",function(){var theme=S.settings.theme;S=emptyState();S.settings.theme=theme;document.documentElement.setAttribute("data-theme",theme);save();renderAll();showWelcome()})}
+function renderHelp(){
+  document.getElementById("view-help").innerHTML="<h1>How it works</h1><p class='sub'>Keystone Office OS in one page.</p>"+
+  "<div class='panel'><h2 style='margin-top:0'>The method</h2><p>Every school day, every visitor and every communication is a claim packet with a degree: H Hypothesis, P Provisional, C Canon, R Retracted. Only Canon may govern attendance, safeguarding, or a parent-facing record. Canon is granted only at the Gate Queue, by a named human, when the scope is stated, evidence is attached, attendance is reconciled, and every visitor of that day is signed in.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>The Guards</h2><p><b>Unreconciled-Attendance Guard:</b> a past school day whose attendance is not reconciled. <b>Unsigned-Visitor Guard:</b> a visitor on a past day who never signed in, or signed in but never signed out. Neither can be dismissed — only the work clears them.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Daily routine (10 minutes)</h2><p>Dashboard: decide every gate. Clear the overdue list. Reconcile yesterday's attendance. Sign in every visitor before they reach the corridor. Run Advance once.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Keys</h2><p>Cmd-K / Ctrl-K opens the command palette. Arrow keys move, Enter runs. The search box filters days, visitors, communications and people everywhere.</p></div>"+
+  "<div class='panel'><h2 style='margin-top:0'>Limits, honestly</h2><p>One school office, one browser at a time. No sync between devices — Export/Import is the bridge. No sending, no school MIS connection. What it does — completely, and for free — is run your school office on proved claims: every day reconciled, every visitor signed in, every communication acknowledged.</p></div>";
+}
+/* ---------- palette ---------- */
+var palSel=0,palList=[];
+function openPalette(){document.getElementById("palette").classList.add("open");var inp=document.getElementById("paletteInput");inp.value="";palFilter("");setTimeout(function(){inp.focus()},10)}
+function closePalette(){document.getElementById("palette").classList.remove("open")}
+function palFilter(q){
+  q=(q||"").toLowerCase();palList=[];
+  NAV.forEach(function(n){if(!q||n[1].toLowerCase().indexOf(q)>-1)palList.push({label:"Go to "+n[1],run:function(){switchView(n[0])}})});
+  palList.push({label:"Advance — run verification",run:function(){advanceFiles()}});
+  palList.push({label:"New school day",run:function(){addCard("day","Planned")}});
+  palList.push({label:"New visitor",run:function(){addCard("visitor","Expected")}});
+  palList.push({label:"New communication",run:function(){addCard("comm","Draft")}});
+  palList.push({label:"New task",run:function(){switchView("tasks")}});
+  S.items.forEach(function(it){if(!q||(it.title||"").toLowerCase().indexOf(q)>-1)palList.push({label:(it.kind==="day"?"Day: ":it.kind==="visitor"?"Visitor: ":"Communication: ")+it.title,run:function(){openDrawer(it.id)}})});
+  S.people.forEach(function(p){if(!q||p.name.toLowerCase().indexOf(q)>-1)palList.push({label:"Person: "+p.name,run:function(){switchView("people");editPerson(p.id)}})});
+  palSel=0;palRender();
+}
+function palRender(){document.getElementById("paletteRes").innerHTML=palList.map(function(p,i){return "<button class='"+(i===palSel?"sel":"")+"' data-i='"+i+"' onclick='palRun("+i+")'>"+esc(p.label)+"</button>"}).join("")||"<p class='mut' style='padding:10px'>No matches.</p>"}
+function palRun(i){var p=palList[i];if(!p)return;closePalette();p.run()}
+function palKey(e){
+  if(e.key==="ArrowDown"){e.preventDefault();palSel=Math.min(palSel+1,palList.length-1);palRender()}
+  else if(e.key==="ArrowUp"){e.preventDefault();palSel=Math.max(palSel-1,0);palRender()}
+  else if(e.key==="Enter"){e.preventDefault();palRun(palSel)}
+  else if(e.key==="Escape"){closePalette()}
+}
+/* ---------- welcome & init ---------- */
+function showWelcome(){
+  showModal("<h1 style='font-size:22px;text-align:center'>Welcome to Keystone Office OS</h1><p style='text-align:center'>Your school office, proved at the gate.</p><p>Every day is opened, then reconciled. Every visitor is signed in, then signed out. Only Canon — decided by a named human at the Gate Queue — may govern attendance, safeguarding, or a parent-facing record.</p><div style='display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap'><button class='btn primary' onclick='startSample()'>Start with the sample business</button><button class='btn' onclick='startEmpty()'>Start empty</button></div><p class='mut' style='text-align:center;margin-top:12px'>One file. No account, no server. Your data stays in your browser.</p>");
+}
+function startSample(){S=seedState();S.settings.welcomed=true;save();closeModal();renderAll();toast("Sample business loaded")}
+function startEmpty(){S=emptyState();S.settings.welcomed=true;save();closeModal();renderAll();toast("Started empty")}
+document.addEventListener("keydown",function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(document.getElementById("palette").classList.contains("open"))closePalette();else openPalette();return}
+  if(e.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")){closeAbout();return}
+    if(document.getElementById("palette").classList.contains("open")){closePalette();return}
+    if(document.getElementById("modal").classList.contains("open")){closeModal();return}
+    if(document.getElementById("drawer").classList.contains("open")){closeDrawer();return}
+  }
+});
+document.getElementById("paletteInput").addEventListener("input",function(e){palFilter(e.target.value)});
+document.getElementById("paletteInput").addEventListener("keydown",palKey);
+document.getElementById("palette").addEventListener("click",function(e){if(e.target===this)closePalette()});
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("searchBox").addEventListener("input",function(e){searchTerm=e.target.value;renderAll()});
+S=load();
+if(!S){S=seedState();save()}
+document.documentElement.setAttribute("data-theme",S.settings.theme||"silver");
+if(S.settings.theme==="black"){document.getElementById("thBlack").classList.add("on");document.getElementById("thSilver").classList.remove("on")}
+if(!S.settings.welcomed){showWelcome()}
+switchView("dashboard");
+</script>
+</body>
+</html>

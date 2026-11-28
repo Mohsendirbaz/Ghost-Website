@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Salon OS — The Salon's Work Canvas</title>
+<!--
+  KEYSTONE SALON OS · v1
+  The free work-management dashboard for a salon manager running the
+  front desk and the floor of a small salon — appointments, retail, stylists.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every item is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or binding commitments. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Salon-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+.guardbox{border:1.5px solid var(--bad);background:var(--bad-bg);border-radius:var(--radius);padding:14px 17px;margin-bottom:15px}
+.guardbox.ok{border-color:var(--ok);background:var(--ok-bg)}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">K</div>
+    <div><div class="name">Keystone Salon OS</div><div class="tag">The salon's work canvas — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search appointments, retail, clients…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="appointments"><span class="ic">◉</span><span class="lbl">Appointments</span></button>
+    <button data-view="retail"><span class="ic">◍</span><span class="lbl">Retail</span></button>
+    <button data-view="stylists"><span class="ic">✂</span><span class="lbl">Stylists</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Business</div>
+    <button data-view="contacts"><span class="ic">◉</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+</nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-appointments"></section>
+    <section class="view" id="view-retail"></section>
+    <section class="view" id="view-stylists"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Salon OS</strong> is free software for salon managers — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  An appointment is Canon only when confirmed, the chair is free, and the service is complete; a retail item is Canon only when it is on the shelf or sold.
+  Nothing here is legal, tax or medical advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search appointments, retail, clients…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneSalon.v1";
+const PIPELINES = {
+  appointments: { label:"Appointments", stages:["Booked","Confirmed","Done","Rebooked"] },
+  retail: { label:"Retail", stages:["Ordered","Received","On shelf","Sold"] }
+};
+const DIVISIONS = { D1:"D1 · Governance", D2:"D2 · Front desk", D3:"D3 · Salon floor", D4:"D4 · Retail" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Appointment","Retail"];
+const CONTACT_KINDS = ["Client","Stylist","Supplier","Other"];
+/* Per-kind gate rulebook (State-field gate rulebook, Campaign OS):
+   Canon requirements declared as data per item kind: a required stage
+   plus boolean state fields, each with the refusal phrase the Gate Queue
+   names when the field is missing. The appointment rule adds the chair-free
+   condition — the Double-Booking Guard pattern (Salon OS): one chair and
+   stylist promised to two appointments at once. One helper (gateMissing)
+   computes the missing preconditions; the Gate Queue refusal, Advance's
+   blocked list, and the editor's gate-conditions section all read that
+   same helper. */
+const GATE_RULES = {
+  Appointment: { stage:["Confirmed","Done","Rebooked"], stagePhrase:"appointment not in Confirmed stage or later",
+    extra:[["confirmed","appointment not confirmed"],["serviceComplete","service is not complete"]] },
+  Retail: { stage:["On shelf","Sold"], stagePhrase:"retail item is not on the shelf or sold", extra:[] }
+};
+function chairFree(c){
+  if(c.type!=="Appointment" || !c.stylistId || !c.due || !c.startTime) return true;
+  return !doubleBookings().some(x=>x.a.id===c.id || x.b.id===c.id);
+}
+function gateMissing(c){
+  const problems = [];
+  if(!String(c.scope||"").trim()) problems.push("scope is not stated");
+  if(!c.evidence || c.evidence.length===0) problems.push("no evidence attached");
+  const rule = GATE_RULES[c.type] || GATE_RULES.Appointment;
+  if(rule.stage && !rule.stage.includes(c.stage)) problems.push(rule.stagePhrase);
+  rule.extra.forEach(([field, phrase])=>{ if(!c[field]) problems.push(phrase); });
+  if(c.type==="Appointment" && !chairFree(c)) problems.push("the chair is not free — another appointment overlaps this stylist at this time");
+  return problems;
+}
+
+const CHECKLISTS = {
+  opening:{label:"Opening", items:["Chairs and stations cleaned and set","Towels, capes and gowns stocked","Colour bar checked and in-date stock confirmed","Tools sanitised and laid out","Diary opened and today's list checked","Retail shelves faced, priced and dusted","Phone and messages checked for overnight cancellations","Cash float counted and till opened"]},
+  appointment:{label:"Appointment", items:["Client greeted and consultation completed","Service and price agreed before starting","Allergy test checked for colour (48-hour rule)","Chair, tools and products prepared","Service carried out and timed","Aftercare explained and written down","Retail recommendation made","Rebooking offered before the client leaves"]},
+  closing:{label:"Closing", items:["Chairs and stations cleaned and tools sanitised","Colour and product stock counted","Till reconciled and float left for tomorrow","Tomorrow's diary checked against double-bookings","No-shows recorded, not deleted","Unrebooked clients from today called","Retail sales logged against their appointments","Salon locked and lights off"]},
+  retail:{label:"Retail", items:["Product received and checked against the delivery note","Price and shelf label set","Stock count recorded","Expiry dates checked","Display faced and dusted","Slow stock flagged for promotion","Sale recorded against the appointment it came from"]}
+};
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const daysAgo = n => plusDays(-n);
+
+function blankCard(){ return { id:uid("card"), title:"", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, contactId:"", stylistId:"", startTime:"", durationMin:30, service:"", stockQty:0,
+  confirmed:false, serviceComplete:false, noShow:false, retailSale:false,
+  checklistId:"", checks:{}, notes:"",
+  gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Client", email:"", phone:"", tags:"", notes:"",
+  specialty:"", chair:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const s = { version:1, cards:[], contacts:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"", salon:"Lumière Salon", theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankContact(),o); s.contacts.push(c); return c; };
+  /* --- 4 stylists --- */
+  C({name:"Mia Torres", kind:"Stylist", email:"mia.torres@example.com", phone:"555-0301", tags:"colour", specialty:"Colour", chair:"Chair 1", lastTouch:todayStr(), notes:"Colour \u2014 Chair 1."});
+  C({name:"Jake Sullivan", kind:"Stylist", email:"jake.sullivan@example.com", phone:"555-0302", tags:"cutting", specialty:"Cutting", chair:"Chair 2", lastTouch:todayStr(), notes:"Cutting \u2014 Chair 2."});
+  C({name:"Priya Nair", kind:"Stylist", email:"priya.nair@example.com", phone:"555-0303", tags:"styling", specialty:"Styling", chair:"Chair 3", lastTouch:todayStr(), notes:"Styling \u2014 Chair 3."});
+  C({name:"Sam O'Brien", kind:"Stylist", email:"sam.obrien@example.com", phone:"555-0304", tags:"barbering", specialty:"Barbering", chair:"Chair 4", lastTouch:todayStr(), notes:"Barbering \u2014 Chair 4."});
+  /* --- 20 clients --- */
+  C({name:"Amara Osei", kind:"Client", email:"amara.osei@example.com", phone:"555-0311", tags:"balayage", lastTouch:daysAgo(0), notes:"Regular \u2014 balayage."});
+  C({name:"Bethany Cole", kind:"Client", email:"bethany.cole@example.com", phone:"555-0312", tags:"colour", lastTouch:daysAgo(2), notes:"Regular \u2014 colour."});
+  C({name:"Chloe Davies", kind:"Client", email:"chloe.davies@example.com", phone:"555-0313", tags:"colour", lastTouch:daysAgo(4), notes:"Regular \u2014 colour."});
+  C({name:"Dana Evans", kind:"Client", email:"dana.evans@example.com", phone:"555-0314", tags:"colour", lastTouch:daysAgo(6), notes:"Regular \u2014 colour."});
+  C({name:"Grace Hughes", kind:"Client", email:"grace.hughes@example.com", phone:"555-0315", tags:"highlights", lastTouch:daysAgo(8), notes:"Regular \u2014 highlights."});
+  C({name:"Iris Novak", kind:"Client", email:"iris.novak@example.com", phone:"555-0316", tags:"blow-dry", lastTouch:daysAgo(10), notes:"Regular \u2014 blow-dry."});
+  C({name:"Jade Park", kind:"Client", email:"jade.park@example.com", phone:"555-0317", tags:"keratin", lastTouch:daysAgo(0), notes:"Regular \u2014 keratin."});
+  C({name:"Ruby Singh", kind:"Client", email:"ruby.singh@example.com", phone:"555-0318", tags:"colour", lastTouch:daysAgo(2), notes:"Regular \u2014 colour."});
+  C({name:"Liam Foster", kind:"Client", email:"liam.foster@example.com", phone:"555-0319", tags:"beard", lastTouch:daysAgo(4), notes:"Regular \u2014 beard."});
+  C({name:"Nora Bennett", kind:"Client", email:"nora.bennett@example.com", phone:"555-0320", tags:"cut", lastTouch:daysAgo(6), notes:"Regular \u2014 cut."});
+  C({name:"Owen Walsh", kind:"Client", email:"owen.walsh@example.com", phone:"555-0321", tags:"fade", lastTouch:daysAgo(8), notes:"Regular \u2014 fade."});
+  C({name:"Tom Baker", kind:"Client", email:"tom.baker@example.com", phone:"555-0322", tags:"cut", lastTouch:daysAgo(10), notes:"Regular \u2014 cut."});
+  C({name:"Uma Patel", kind:"Client", email:"uma.patel@example.com", phone:"555-0323", tags:"blow-dry", lastTouch:daysAgo(0), notes:"Regular \u2014 blow-dry."});
+  C({name:"Victor Hale", kind:"Client", email:"victor.hale@example.com", phone:"555-0324", tags:"cut", lastTouch:daysAgo(2), notes:"Regular \u2014 cut."});
+  C({name:"Willow Grant", kind:"Client", email:"willow.grant@example.com", phone:"555-0325", tags:"highlights", lastTouch:daysAgo(4), notes:"Regular \u2014 highlights."});
+  C({name:"Xander Cole", kind:"Client", email:"xander.cole@example.com", phone:"555-0326", tags:"fade", lastTouch:daysAgo(6), notes:"Regular \u2014 fade."});
+  C({name:"Yara Haddad", kind:"Client", email:"yara.haddad@example.com", phone:"555-0327", tags:"blow-dry", lastTouch:daysAgo(8), notes:"Regular \u2014 blow-dry."});
+  C({name:"Zoe Adams", kind:"Client", email:"zoe.adams@example.com", phone:"555-0328", tags:"updo", lastTouch:daysAgo(10), notes:"Regular \u2014 updo."});
+  C({name:"Aaron Reid", kind:"Client", email:"aaron.reid@example.com", phone:"555-0329", tags:"beard", lastTouch:daysAgo(0), notes:"Regular \u2014 beard."});
+  C({name:"Bella Rossi", kind:"Client", email:"bella.rossi@example.com", phone:"555-0330", tags:"balayage", lastTouch:daysAgo(2), notes:"Regular \u2014 balayage."});
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  const pat = n => (s.contacts.find(x=>x.name===n)||{}).id || "";
+  const sty = n => (s.contacts.find(x=>x.name===n)||{}).id || "";
+  /* --- 25 appointments: Booked 7, Confirmed 7, Done 6, Rebooked 5 --- */
+  mk({title:"Appointment \u2014 Amara Osei, balayage", type:"Appointment", pipeline:"appointments", stage:"Done", division:"D3", degree:"P", tier:"High", due:plusDays(-1), startTime:"14:00", durationMin:60, stylistId:sty("Priya Nair"), contactId:pat("Amara Osei"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true,"Allergy test checked for colour (48-hour rule)":true,"Chair, tools and products prepared":true,"Service carried out and timed":true,"Aftercare explained and written down":true,"Retail recommendation made":true}, evidence:["Consultation notes", "Colour formula record"], origin:"Phone booking", scope:"Balayage for Amara Osei with Priya Nair", notes:"Gate-ready: confirmed, service complete, chair free.", confirmed:true, serviceComplete:true, noShow:false, retailSale:true, value:85, service:"balayage"});
+  mk({title:"Appointment \u2014 Bethany Cole, root touch-up", type:"Appointment", pipeline:"appointments", stage:"Done", division:"D3", degree:"P", tier:"High", due:plusDays(-2), startTime:"10:00", durationMin:45, stylistId:sty("Mia Torres"), contactId:pat("Bethany Cole"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true,"Allergy test checked for colour (48-hour rule)":true,"Chair, tools and products prepared":true}, evidence:["Consultation notes"], origin:"Phone booking", scope:"Root touch-up for Bethany Cole with Mia Torres", notes:"Gate-refusal target: service is not complete.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:55, service:"root touch-up"});
+  mk({title:"Appointment \u2014 Chloe Davies, cut and colour", type:"Appointment", pipeline:"appointments", stage:"Done", division:"D3", degree:"P", tier:"High", due:plusDays(1), startTime:"10:00", durationMin:90, stylistId:sty("Mia Torres"), contactId:pat("Chloe Davies"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true,"Allergy test checked for colour (48-hour rule)":true,"Chair, tools and products prepared":true,"Service carried out and timed":true}, evidence:["Consultation notes", "Colour formula record"], origin:"Phone booking", scope:"Cut and colour for Chloe Davies with Mia Torres", notes:"Gate-refusal target: the chair is not free \u2014 overlaps Dana Evans 10:45\u201311:45 with Mia Torres tomorrow.", confirmed:true, serviceComplete:true, noShow:false, retailSale:false, value:120, service:"cut and colour"});
+  mk({title:"Appointment \u2014 Grace Hughes, highlights", type:"Appointment", pipeline:"appointments", stage:"Done", division:"D3", degree:"P", tier:"Medium", due:plusDays(-3), startTime:"11:00", durationMin:60, stylistId:sty("Jake Sullivan"), contactId:pat("Grace Hughes"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true,"Allergy test checked for colour (48-hour rule)":true,"Chair, tools and products prepared":true,"Service carried out and timed":true,"Aftercare explained and written down":true}, evidence:["Consultation notes"], origin:"Walk-in", scope:"Highlights for Grace Hughes with Jake Sullivan", notes:"Unrebooked-Client Guard trigger: Done with no rebooking. Call her.", confirmed:true, serviceComplete:true, noShow:false, retailSale:false, value:95, service:"highlights"});
+  mk({title:"Appointment \u2014 Iris Novak, blow-dry", type:"Appointment", pipeline:"appointments", stage:"Done", division:"D3", degree:"C", tier:"Medium", due:plusDays(-1), startTime:"16:00", durationMin:45, stylistId:sty("Sam O'Brien"), contactId:pat("Iris Novak"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true,"Allergy test checked for colour (48-hour rule)":true,"Chair, tools and products prepared":true,"Service carried out and timed":true,"Aftercare explained and written down":true,"Retail recommendation made":true,"Rebooking offered before the client leaves":true}, evidence:["Consultation notes", "Aftercare sheet given"], origin:"Walk-in", scope:"Blow-dry for Iris Novak with Sam O'Brien", notes:"Canon \u2014 approved at the gate by the salon manager.", confirmed:true, serviceComplete:true, noShow:false, retailSale:true, value:40, service:"blow-dry", gateName:"Salon manager", gateDecision:"Approved", gateAt:nowISO()});
+  mk({title:"Appointment \u2014 Jade Park, keratin treatment", type:"Appointment", pipeline:"appointments", stage:"Done", division:"D3", degree:"P", tier:"Medium", due:plusDays(-2), startTime:"13:00", durationMin:120, stylistId:sty("Priya Nair"), contactId:pat("Jade Park"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true,"Allergy test checked for colour (48-hour rule)":true,"Chair, tools and products prepared":true,"Service carried out and timed":true,"Aftercare explained and written down":true}, evidence:["Consultation notes", "Treatment record"], origin:"Phone booking", scope:"Keratin treatment for Jade Park with Priya Nair", notes:"Sample appointment.", confirmed:true, serviceComplete:true, noShow:false, retailSale:false, value:150, service:"keratin treatment"});
+  mk({title:"Appointment \u2014 Amara Osei, balayage", type:"Appointment", pipeline:"appointments", stage:"Rebooked", division:"D3", degree:"P", tier:"Medium", due:plusDays(14), startTime:"14:00", durationMin:60, stylistId:sty("Priya Nair"), contactId:pat("Amara Osei"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Rebooked at the chair", scope:"Balayage rebook for Amara Osei with Priya Nair", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:85, service:"balayage"});
+  mk({title:"Appointment \u2014 Bethany Cole, root touch-up", type:"Appointment", pipeline:"appointments", stage:"Rebooked", division:"D3", degree:"P", tier:"Medium", due:plusDays(10), startTime:"10:00", durationMin:45, stylistId:sty("Mia Torres"), contactId:pat("Bethany Cole"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Rebooked at the chair", scope:"Root touch-up rebook for Bethany Cole with Mia Torres", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:55, service:"root touch-up"});
+  mk({title:"Appointment \u2014 Chloe Davies, cut and colour", type:"Appointment", pipeline:"appointments", stage:"Rebooked", division:"D3", degree:"P", tier:"Medium", due:plusDays(12), startTime:"10:00", durationMin:90, stylistId:sty("Mia Torres"), contactId:pat("Chloe Davies"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Rebooked at the chair", scope:"Cut and colour rebook for Chloe Davies with Mia Torres", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:120, service:"cut and colour"});
+  mk({title:"Appointment \u2014 Iris Novak, blow-dry", type:"Appointment", pipeline:"appointments", stage:"Rebooked", division:"D3", degree:"P", tier:"Low", due:plusDays(7), startTime:"16:00", durationMin:45, stylistId:sty("Sam O'Brien"), contactId:pat("Iris Novak"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Rebooked at the chair", scope:"Blow-dry rebook for Iris Novak with Sam O'Brien", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:40, service:"blow-dry"});
+  mk({title:"Appointment \u2014 Jade Park, keratin treatment", type:"Appointment", pipeline:"appointments", stage:"Rebooked", division:"D3", degree:"P", tier:"Medium", due:plusDays(9), startTime:"13:00", durationMin:120, stylistId:sty("Priya Nair"), contactId:pat("Jade Park"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Rebooked at the chair", scope:"Keratin treatment rebook for Jade Park with Priya Nair", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:150, service:"keratin treatment"});
+  mk({title:"Appointment \u2014 Dana Evans, full colour", type:"Appointment", pipeline:"appointments", stage:"Confirmed", division:"D2", degree:"P", tier:"Medium", due:plusDays(1), startTime:"10:45", durationMin:60, stylistId:sty("Mia Torres"), contactId:pat("Dana Evans"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Full colour for Dana Evans with Mia Torres", notes:"Overlaps Chloe Davies 10:00\u201311:30 with Mia Torres tomorrow \u2014 the chair clash.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:110, service:"full colour"});
+  mk({title:"Appointment \u2014 Ruby Singh, colour", type:"Appointment", pipeline:"appointments", stage:"Confirmed", division:"D2", degree:"P", tier:"Medium", due:plusDays(-1), startTime:"15:00", durationMin:60, stylistId:sty("Jake Sullivan"), contactId:pat("Ruby Singh"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Colour for Ruby Singh with Jake Sullivan", notes:"No-Show Guard trigger: confirmed for yesterday and did not arrive. Recorded, not deleted \u2014 call to rebook.", confirmed:true, serviceComplete:false, noShow:true, retailSale:false, value:95, service:"colour"});
+  mk({title:"Appointment \u2014 Liam Foster, beard trim", type:"Appointment", pipeline:"appointments", stage:"Confirmed", division:"D2", degree:"P", tier:"Low", due:plusDays(2), startTime:"11:00", durationMin:30, stylistId:sty("Sam O'Brien"), contactId:pat("Liam Foster"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Beard trim for Liam Foster with Sam O'Brien", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:25, service:"beard trim"});
+  mk({title:"Appointment \u2014 Nora Bennett, cut", type:"Appointment", pipeline:"appointments", stage:"Confirmed", division:"D2", degree:"P", tier:"Medium", due:plusDays(1), startTime:"11:00", durationMin:45, stylistId:sty("Priya Nair"), contactId:pat("Nora Bennett"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Cut for Nora Bennett with Priya Nair", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:50, service:"cut"});
+  mk({title:"Appointment \u2014 Owen Walsh, fade", type:"Appointment", pipeline:"appointments", stage:"Confirmed", division:"D2", degree:"P", tier:"Low", due:plusDays(3), startTime:"13:30", durationMin:30, stylistId:sty("Sam O'Brien"), contactId:pat("Owen Walsh"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Fade for Owen Walsh with Sam O'Brien", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:30, service:"fade"});
+  mk({title:"Appointment \u2014 Tom Baker, cut and finish", type:"Appointment", pipeline:"appointments", stage:"Confirmed", division:"D2", degree:"P", tier:"Medium", due:plusDays(2), startTime:"14:00", durationMin:45, stylistId:sty("Jake Sullivan"), contactId:pat("Tom Baker"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Cut and finish for Tom Baker with Jake Sullivan", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:55, service:"cut and finish"});
+  mk({title:"Appointment \u2014 Uma Patel, blow-dry", type:"Appointment", pipeline:"appointments", stage:"Confirmed", division:"D2", degree:"P", tier:"Low", due:plusDays(4), startTime:"15:30", durationMin:45, stylistId:sty("Priya Nair"), contactId:pat("Uma Patel"), checklistId:"appointment", checks:{"Client greeted and consultation completed":true,"Service and price agreed before starting":true}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Blow-dry for Uma Patel with Priya Nair", notes:"Sample appointment.", confirmed:true, serviceComplete:false, noShow:false, retailSale:false, value:40, service:"blow-dry"});
+  mk({title:"Appointment \u2014 Victor Hale, cut", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2", degree:"H", tier:"Low", due:plusDays(5), startTime:"10:00", durationMin:45, stylistId:sty("Jake Sullivan"), contactId:pat("Victor Hale"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Cut for Victor Hale with Jake Sullivan", notes:"Sample appointment.", confirmed:false, serviceComplete:false, noShow:false, retailSale:false, value:50, service:"cut"});
+  mk({title:"Appointment \u2014 Willow Grant, highlights", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2", degree:"H", tier:"Medium", due:plusDays(6), startTime:"11:00", durationMin:60, stylistId:sty("Mia Torres"), contactId:pat("Willow Grant"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Highlights for Willow Grant with Mia Torres", notes:"Sample appointment.", confirmed:false, serviceComplete:false, noShow:false, retailSale:false, value:95, service:"highlights"});
+  mk({title:"Appointment \u2014 Xander Cole, fade", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2", degree:"H", tier:"Low", due:plusDays(5), startTime:"14:00", durationMin:30, stylistId:sty("Sam O'Brien"), contactId:pat("Xander Cole"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Fade for Xander Cole with Sam O'Brien", notes:"Sample appointment.", confirmed:false, serviceComplete:false, noShow:false, retailSale:false, value:30, service:"fade"});
+  mk({title:"Appointment \u2014 Yara Haddad, blow-dry", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2", degree:"H", tier:"Low", due:plusDays(7), startTime:"10:00", durationMin:45, stylistId:sty("Priya Nair"), contactId:pat("Yara Haddad"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Blow-dry for Yara Haddad with Priya Nair", notes:"Sample appointment.", confirmed:false, serviceComplete:false, noShow:false, retailSale:false, value:40, service:"blow-dry"});
+  mk({title:"Appointment \u2014 Zoe Adams, updo", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2", degree:"H", tier:"Medium", due:plusDays(8), startTime:"13:00", durationMin:60, stylistId:sty("Mia Torres"), contactId:pat("Zoe Adams"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Updo for Zoe Adams with Mia Torres", notes:"Sample appointment.", confirmed:false, serviceComplete:false, noShow:false, retailSale:false, value:70, service:"updo"});
+  mk({title:"Appointment \u2014 Aaron Reid, beard trim", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2", degree:"H", tier:"Low", due:plusDays(6), startTime:"12:00", durationMin:30, stylistId:sty("Sam O'Brien"), contactId:pat("Aaron Reid"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Beard trim for Aaron Reid with Sam O'Brien", notes:"Sample appointment.", confirmed:false, serviceComplete:false, noShow:false, retailSale:false, value:25, service:"beard trim"});
+  mk({title:"Appointment \u2014 Bella Rossi, balayage", type:"Appointment", pipeline:"appointments", stage:"Booked", division:"D2", degree:"H", tier:"Medium", due:plusDays(9), startTime:"10:30", durationMin:60, stylistId:sty("Mia Torres"), contactId:pat("Bella Rossi"), checklistId:"appointment", checks:{}, evidence:["Online booking confirmation"], origin:"Online booking", scope:"Balayage for Bella Rossi with Mia Torres", notes:"Sample appointment.", confirmed:false, serviceComplete:false, noShow:false, retailSale:false, value:85, service:"balayage"});
+  /* --- 10 retail items: On shelf 5, Received 2, Ordered 2, Sold 1 --- */
+  mk({title:"Retail \u2014 Repair Shampoo 250ml", type:"Retail", pipeline:"retail", stage:"On shelf", division:"D4", degree:"C", tier:"Medium", due:"", checklistId:"retail", checks:{"Product received and checked against the delivery note":true,"Price and shelf label set":true,"Stock count recorded":true,"Expiry dates checked":true,"Display faced and dusted":true,"Slow stock flagged for promotion":true,"Sale recorded against the appointment it came from":true}, evidence:["Delivery note 114", "Price label set"], origin:"Supplier delivery", scope:"Repair Shampoo 250ml on the shelf at $28", notes:"Canon \u2014 approved at the gate by the salon manager.", value:28, stockQty:12, gateName:"Salon manager", gateDecision:"Approved", gateAt:nowISO()});
+  mk({title:"Retail \u2014 Repair Conditioner 250ml", type:"Retail", pipeline:"retail", stage:"On shelf", division:"D4", degree:"P", tier:"High", due:"", checklistId:"retail", checks:{"Product received and checked against the delivery note":true,"Price and shelf label set":true,"Stock count recorded":true,"Expiry dates checked":true}, evidence:["Delivery note 114"], origin:"Supplier delivery", scope:"Repair Conditioner 250ml on the shelf at $30", notes:"Sample retail item.", value:30, stockQty:9});
+  mk({title:"Retail \u2014 Hydrating Hair Mask 200ml", type:"Retail", pipeline:"retail", stage:"On shelf", division:"D4", degree:"P", tier:"Medium", due:"", checklistId:"retail", checks:{"Product received and checked against the delivery note":true,"Price and shelf label set":true,"Stock count recorded":true,"Expiry dates checked":true}, evidence:["Delivery note 112"], origin:"Supplier delivery", scope:"Hydrating Hair Mask 200ml on the shelf at $34", notes:"Sample retail item.", value:34, stockQty:6});
+  mk({title:"Retail \u2014 Styling Cream 150ml", type:"Retail", pipeline:"retail", stage:"On shelf", division:"D4", degree:"P", tier:"Low", due:"", checklistId:"retail", checks:{"Product received and checked against the delivery note":true,"Price and shelf label set":true,"Stock count recorded":true,"Expiry dates checked":true}, evidence:["Delivery note 115"], origin:"Supplier delivery", scope:"Styling Cream 150ml on the shelf at $24", notes:"Sample retail item.", value:24, stockQty:14});
+  mk({title:"Retail \u2014 Argan Hair Oil 100ml", type:"Retail", pipeline:"retail", stage:"On shelf", division:"D4", degree:"P", tier:"Medium", due:"", checklistId:"retail", checks:{"Product received and checked against the delivery note":true,"Price and shelf label set":true,"Stock count recorded":true,"Expiry dates checked":true}, evidence:["Delivery note 112"], origin:"Supplier delivery", scope:"Argan Hair Oil 100ml on the shelf at $38", notes:"Sample retail item.", value:38, stockQty:4});
+  mk({title:"Retail \u2014 Colour Care Shampoo 250ml", type:"Retail", pipeline:"retail", stage:"Received", division:"D4", degree:"P", tier:"Medium", due:"", checklistId:"retail", checks:{"Product received and checked against the delivery note":true,"Price and shelf label set":true}, evidence:["Delivery note 118"], origin:"Supplier delivery", scope:"Colour Care Shampoo 250ml received, to be shelved at $29", notes:"Sample retail item.", value:29, stockQty:8});
+  mk({title:"Retail \u2014 Volume Mousse 200ml", type:"Retail", pipeline:"retail", stage:"Received", division:"D4", degree:"P", tier:"Low", due:"", checklistId:"retail", checks:{"Product received and checked against the delivery note":true,"Price and shelf label set":true}, evidence:["Delivery note 118"], origin:"Supplier delivery", scope:"Volume Mousse 200ml received, to be shelved at $22", notes:"Sample retail item.", value:22, stockQty:11});
+  mk({title:"Retail \u2014 Heat Protect Spray 150ml", type:"Retail", pipeline:"retail", stage:"Ordered", division:"D4", degree:"P", tier:"Medium", due:"", checklistId:"", checks:{}, evidence:["Order confirmation 231"], origin:"Supplier order", scope:"Heat Protect Spray 150ml ordered at $26", notes:"Sample retail item.", value:26, stockQty:0});
+  mk({title:"Retail \u2014 Curl Defining Cream 150ml", type:"Retail", pipeline:"retail", stage:"Ordered", division:"D4", degree:"P", tier:"Low", due:"", checklistId:"", checks:{}, evidence:["Order confirmation 231"], origin:"Supplier order", scope:"Curl Defining Cream 150ml ordered at $25", notes:"Sample retail item.", value:25, stockQty:0});
+  mk({title:"Retail \u2014 Leave-in Conditioner 200ml", type:"Retail", pipeline:"retail", stage:"Sold", division:"D4", degree:"P", tier:"Medium", due:"", checklistId:"", checks:{}, evidence:["Delivery note 109", "Till record"], origin:"Supplier delivery", scope:"Leave-in Conditioner 200ml sold out at $27", notes:"Sold out \u2014 reorder with the next supplier run.", value:27, stockQty:0});
+  s.tasks.push(Object.assign(blankTask(),{title:"Call Ruby Singh \u2014 no-show yesterday, offer a rebooking", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Call Grace Hughes \u2014 highlights done, no rebooking yet", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Resolve the chair clash: Mia Torres, tomorrow 10:00 / 10:45", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Order more Leave-in Conditioner \u2014 sold out", due:plusDays(1), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Phone Bethany Cole \u2014 service not complete, confirm what is outstanding", due:plusDays(1), priority:"Low"}));
+  s.unknowns.push({id:uid("unk"), text:"Did the colour formula for Chloe Davies get filed under her record?", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Which supplier delivers the Argan Hair Oil fastest?", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Salon initialized with sample data — replace it with your own salon whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.contactId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank item(s) left by untouched “New item” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Rebooked" && c.stage!=="Sold"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+function daysBetween(a,b){ return Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000); }
+
+/* ================= guards ================= */
+/* Double-Booking Guard: same stylist, overlapping time slots, same day. */
+/* Double-Booking Guard: same stylist, overlapping time slots, same day.
+   The flag names both appointments, the stylist, the date, and the times. */
+function slotMinutes(t){ if(!t) return null; const m=String(t).match(/^(\d{1,2}):(\d{2})$/); return m? (+m[1])*60 + (+m[2]) : null; }
+function doubleBookings(){
+  const out=[];
+  const appts=S.cards.filter(c=>c.type==="Appointment" && c.degree!=="R" && c.stylistId && c.due && c.startTime);
+  for(let i=0;i<appts.length;i++) for(let j=i+1;j<appts.length;j++){
+    const a=appts[i], b=appts[j];
+    if(a.stylistId!==b.stylistId || a.due!==b.due) continue;
+    const s1=slotMinutes(a.startTime), e1=s1+(Number(a.durationMin)||30);
+    const s2=slotMinutes(b.startTime), e2=s2+(Number(b.durationMin)||30);
+    if(s1==null||s2==null) continue;
+    if(s1<e2 && s2<e1) out.push({a, b, stylist:stylistName(a.stylistId)});
+  }
+  return out;
+}
+/* No-Show Guard: an appointment with the no-show flag set. */
+/* No-Show Guard: an appointment with the no-show flag set. A no-show is
+   recorded, never deleted — it is the salon's attendance truth. */
+function noShows(){ return S.cards.filter(c=> c.type==="Appointment" && c.noShow && c.degree!=="R"); }
+/* Unrebooked-Client Guard: a client with a Done appointment and no rebooking. */
+/* Unrebooked-Client Guard: a client with an appointment in stage Done and
+   no appointment in stage Rebooked. The flag names the client and the
+   finished appointment — the rebooking conversation that never happened. */
+function unrebookedClients(){
+  const done=S.cards.filter(c=>c.type==="Appointment" && c.stage==="Done" && c.degree!=="R" && c.contactId);
+  return done.filter(c=>!S.cards.some(x=>x.type==="Appointment" && x.stage==="Rebooked" && x.contactId===c.contactId && x.degree!=="R"));
+}
+function guardCount(){ return noShows().length + unrebookedClients().length; }
+function stylistName(id){ const x=contactById(id); return x? x.name : ""; }
+function appointmentsToday(){ return S.cards.filter(c=>c.type==="Appointment" && c.due===todayStr() && c.degree!=="R").length; }
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "appointments";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const ct=contactById(c.contactId);
+  return [c.title,c.type,c.scope,c.origin,c.notes,c.division,c.service||"", ct?ct.name:"", stylistName(c.stylistId)].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function guardBannerHTML(){
+  const ns=noShows(), ur=unrebookedClients(), cb=doubleBookings();
+  if(!ns.length && !ur.length && !cb.length) return `<div class="guardbox ok"><strong class="ok">All Guards clear.</strong> <span class="hint">No no-shows, no unrebooked clients, no chair conflicts.</span></div>`;
+  const gcount=ns.length+ur.length;
+  let h = gcount
+    ? `<div class="guardbox"><h3 style="margin:0 0 6px">Guards firing — ${gcount}</h3>`
+    : `<div class="guardbox"><h3 style="margin:0 0 6px">Chair conflict — the gate refuses these appointments</h3>`;
+  ns.forEach(c=>{ h+=`<p style="margin:4px 0"><strong>No-Show Guard:</strong> ${esc(c.title)} — confirmed for ${fmtD(c.due)} and the client did not arrive. Recorded, not deleted. Call to rebook. <button class="btn small" onclick="openDrawer('${c.id}')">Open</button></p>`; });
+  ur.forEach(c=>{ const ct=contactById(c.contactId);
+    h+=`<p style="margin:4px 0"><strong>Unrebooked-Client Guard:</strong> ${esc(ct?ct.name:"(client)")} — ${esc(c.title)} is Done with no rebooking. Offer the next appointment before the client drifts away. <button class="btn small" onclick="openDrawer('${c.id}')">Open</button></p>`; });
+  cb.forEach(x=>{ h+=`<p style="margin:4px 0"><strong>Chair conflict — the gate refuses these:</strong> ${esc(x.stylist)} is booked twice on ${fmtD(x.a.due)} — “${esc(x.a.title)}” (${esc(x.a.startTime)}) overlaps “${esc(x.b.title)}” (${esc(x.b.startTime)}). Move one appointment. <button class="btn small" onclick="openDrawer('${x.a.id}')">Open first</button> <button class="btn small" onclick="openDrawer('${x.b.id}')">Open second</button></p>`; });
+  return h+`</div>`;
+}
+/* ---------- dashboard ---------- */
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueCards();
+  const appts=S.cards.filter(c=>c.type==="Appointment" && c.degree!=="R");
+  const retail=S.cards.filter(c=>c.type==="Retail" && c.degree!=="R");
+  const onShelf=retail.filter(c=>c.stage==="On shelf").length;
+  const done=appts.filter(c=>c.stage==="Done"||c.stage==="Rebooked").length;
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "salon manager")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · ${esc(S.settings.salon||"Salon")} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance Files</button></div>
+    <div style="height:18px"></div>
+    ${guardBannerHTML()}
+    <div class="tiles">
+      <div class="tile"><div class="v">${appointmentsToday()}</div><div class="k">Appointments today</div><div class="d hint">${appts.length} booked in total</div></div>
+      <div class="tile"><div class="v">${done}</div><div class="k">Completed</div><div class="d hint">Done or rebooked</div></div>
+      <div class="tile"><div class="v">${onShelf}</div><div class="k">Retail on shelf</div><div class="d hint">${retail.length} retail items in total</div></div>
+      <div class="tile"><div class="v">${S.cards.filter(c=>c.degree==="C").length}</div><div class="k">At Canon</div><div class="d ok">proved &amp; gated</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${guardCount()}</div><div class="k">Guards firing</div><div class="d ${guardCount()?"bad":"hint"}">no-shows, unrebooked clients</div></div>
+      <div class="tile"><div class="v">${over.length + openTasks().filter(t=>t.due && t.due<todayStr()).length}</div><div class="k">Overdue</div><div class="d ${over.length?"bad":"hint"}">items &amp; tasks</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Appointment pipeline</h3>
+        ${PIPELINES.appointments.stages.map(st=>{ const n=appts.filter(c=>c.stage===st).length;
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 108px;font-weight:600">${esc(st)}</span>
+          <div class="bar" style="flex:1"><i style="width:${appts.length? Math.round(100*n/appts.length):0}%"></i></div>
+          <span style="flex:0 0 40px;text-align:right" class="hint">${n}</span></div>`; }).join("")}
+        <h4>Retail</h4>
+        ${PIPELINES.retail.stages.map(st=>{ const n=retail.filter(c=>c.stage===st).length;
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 108px;font-weight:600">${esc(st)}</span>
+          <div class="bar" style="flex:1"><i style="width:${retail.length? Math.round(100*n/retail.length):0}%"></i></div><span style="flex:0 0 40px;text-align:right" class="hint">${n}</span></div>`; }).join("")}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>⚖ Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(DIVISIONS[c.division])} · evidence: ${c.evidence.length} · ${esc(c.type)}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>⏰ Next 72 hours</h3>
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const ct=contactById(c.contactId);
+  const st=c.stylistId? contactById(c.stylistId):null;
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.division.split(" ")[0])}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${st?`<span>✂ ${esc(st.name)}</span>`:""}
+      ${ct?`<span>${esc(ct.name)}</span>`:""}
+      ${c.startTime?`<span>${esc(c.startTime)}${c.durationMin? " · "+c.durationMin+" min":""}</span>`:""}
+      ${c.service?`<span>${esc(c.service)}</span>`:""}
+      ${c.value?`<span class="amt">${money(c.value)}</span>`:""}
+      ${c.type==="Retail"?`<span>stock ${c.stockQty}</span>`:""}
+      ${c.noShow?`<span class="bad">no-show</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}
+    </div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  const p=PIPELINES[currentPipeline];
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag items along their pipeline. Only Canon may govern money, signatures or binding commitments.</p></div>
+    <span class="sp"></span>
+    <div class="seg">${Object.entries(PIPELINES).map(([k,v])=>`<button class="${k===currentPipeline?"on":""}" onclick="setPipeline('${k}')">${v.label}</button>`).join("")}</div>
+    <button class="btn primary" onclick="addCard('${currentPipeline}','${esc(p.stages[0])}')">+ New item</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===currentPipeline && c.stage===st && matchesSearch(c) && (currentPipeline==="appointments" ? c.type==="Appointment" : c.type==="Retail"));
+      const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?money(val):""}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${currentPipeline}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return; const st=col.getAttribute("data-stage");
+      if(c.stage!==st){ c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.type = pipeline==="retail" ? "Retail" : "Appointment";
+  c.division = pipeline==="retail"?"D4":"D2";
+  S.cards.unshift(c); audit("Created item in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+/* ---------- appointments & retail tables ---------- */
+function renderTableView(kind, viewId, title, sub){
+  let rows=S.cards.filter(c=>c.type===kind && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  const isRetail = kind==="Retail";
+  document.getElementById(viewId).innerHTML = `
+    <div class="rowhead"><div><h2>${title}</h2><p class="sub" style="margin-bottom:0">${sub}</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('${isRetail?"retail":"appointments"}','${esc(PIPELINES[isRetail?"retail":"appointments"].stages[0])}')">+ New ${kind.toLowerCase()}</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title",kind)}<th>Stage</th>${th("degree","Degree")}<th>Tier</th><th>${isRetail?"Price":"Stylist"}</th>${isRetail?"<th>Stock</th>":""}${th("due","When")}<th>Evidence</th><th>List</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division])}</span></td>
+      <td>${esc(c.stage)}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${isRetail? (c.value? money(c.value):"—") : esc(stylistName(c.stylistId)||"—")}</td>
+      ${isRetail? `<td>${c.stockQty}</td>`:""}
+      <td class="${dueState(c.due)}">${c.due? fmtD(c.due)+(c.startTime? " · "+esc(c.startTime):"") : "—"}</td>
+      <td>${c.evidence.length}</td><td>${p? p.done+"/"+p.total : "—"}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="${isRetail?10:9}" class="empty">${isRetail?"No retail items match.":"No appointments match."}</td></tr>`}
+    </table></div>`;
+}
+function renderAppointments(){
+  renderTableView("Appointment","view-appointments","Appointments","Every appointment in one table. Click a row to open the file.");
+}
+function renderRetail(){ renderTableView("Retail","view-retail","Retail","Every retail item in one table. A retail item is Canon only when it is on the shelf or sold."); }
+function renderStylists(){
+  const rows=S.contacts.filter(x=>x.kind==="Stylist" && (!searchTerm || [x.name,x.specialty,x.chair,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase())));
+  document.getElementById("view-stylists").innerHTML = `
+    <div class="rowhead"><div><h2>Stylists</h2><p class="sub" style="margin-bottom:0">The salon's stylists — specialty, chair, and load. Appointments link to a stylist; the chair-free gate condition reads the same link.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('', 'Stylist')">+ New stylist</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Stylist</th><th>Specialty</th><th>Chair</th><th>Appointments</th><th>Today</th><th>Next appointment</th><th></th></tr>
+    ${rows.map(x=>{ const mine=S.cards.filter(c=>c.stylistId===x.id && c.type==="Appointment" && c.degree!=="R");
+      const today=mine.filter(c=>c.due===todayStr()).length;
+      const next=mine.filter(c=>c.due && c.due>=todayStr() && c.stage!=="Done" && c.stage!=="Rebooked").sort((a,b)=>a.due<b.due?-1:1)[0];
+      return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td>${esc(x.specialty||"—")}</td><td>${esc(x.chair||"—")}</td>
+      <td>${mine.length}</td><td>${today}</td><td>${next? esc(next.title)+" · "+fmtD(next.due)+(next.startTime? " "+esc(next.startTime):"") : "—"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No stylists yet.</td></tr>`}
+    </table></div>`;
+}
+function renderAppointmentsOld2(){ /* defined in the renderTableView block above */ }
+function renderRetailOld(){ /* replaced by renderTableView block above */ }
+/* Stylists view (renderStylists) is defined in the renderTableView block above. */
+function renderAppointmentsOld(){ /* replaced by renderTableView block above */ }
+function renderRetailOld(){ /* replaced by renderTableView block above */ }
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; }
+  if(currentView==="appointments") renderAppointments(); else if(currentView==="retail") renderRetail(); else renderAll(); }
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from appointments, retail and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the appointments and retail it serves. Checklist items live inside each item.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Call the client about Thursday">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to item… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional items wait here for a recorded human decision. Approval promotes a claim to
+    <strong>Canon</strong> — only with scope stated, evidence attached, and your name on the decision. An appointment is Canon only when
+    confirmed, the chair is free, and the service is complete; a retail item is Canon only when it is on the shelf or sold. Only Canon governs money, signatures or binding commitments.</p>
+    ${g.length? g.map(c=>{ const miss=gateMissing(c); return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(DIVISIONS[c.division])}</span>
+      <span class="hint">${esc(c.type)} · ${PIPELINES[c.pipeline].label} → ${esc(c.stage)}${c.due? " · "+fmtD(c.due):""}${c.startTime? " "+esc(c.startTime):""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}<br>
+      ${c.type==="Appointment"? `<strong>Appointment conditions:</strong> ${c.confirmed? '<span class="ok">confirmed</span>':'<span class="bad">not confirmed</span>'} · ${c.serviceComplete? '<span class="ok">service complete</span>':'<span class="bad">service is not complete</span>'} · ${chairFree(c)? '<span class="ok">chair is free</span>':'<span class="bad">the chair is not free</span>'}${c.noShow? ' · <span class="bad">no-show recorded</span>':""}`:""}
+      ${c.type==="Retail"? `<strong>Retail conditions:</strong> ${["On shelf","Sold"].includes(c.stage)? '<span class="ok">on the shelf or sold</span>':'<span class="bad">not on the shelf or sold</span>'} · price ${c.value? money(c.value):'<span class="bad">not set</span>'} · stock ${c.stockQty}`:""}
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open file</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional items will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=gateMissing(c); if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the file and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(!String(c.scope||"").trim()) missing.push("scope is not stated");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    gateMissing(c).forEach(m=>{ if(m!=="scope is not stated" && m!=="no evidence attached" && !missing.includes(m)) missing.push(m); });
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Rebooked" || c.stage==="Sold"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance Files — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+/* ---------- drawer: item editor ---------- */
+let drawerCardId=null;
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c);
+  const gateHint = c.type==="Retail" ? "A retail item is Canon only when it is on the shelf or sold, with scope stated and evidence attached."
+    : "An appointment is Canon only when confirmed, the chair is free, and the service is complete.";
+  const miss=gateMissing(c);
+  const stylists=S.contacts.filter(x=>x.kind==="Stylist");
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New item"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Division (owner)</label><select id="f_division">${Object.entries(DIVISIONS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Start time</label><input id="f_start" type="time" value="${esc(c.startTime)}"></div>
+        <div class="field"><label>Duration (minutes)</label><input id="f_duration" type="number" min="5" step="5" value="${c.durationMin||30}"></div>
+        <div class="field"><label>Stylist</label><select id="f_stylist"><option value="">— none —</option>${stylists.map(x=>`<option value="${x.id}" ${c.stylistId===x.id?"selected":""}>${esc(x.name)} (${esc(x.specialty||x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Client</label><select id="f_contact"><option value="">— none —</option>${S.contacts.map(x=>`<option value="${x.id}" ${c.contactId===x.id?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Service (appointments)</label><input id="f_service" value="${esc(c.service)}" placeholder="e.g. Balayage"></div>
+        <div class="field"><label>Price ($)</label><input id="f_price" type="number" min="0" step="1" value="${c.value||0}"></div>
+        <div class="field"><label>Stock on hand (retail items)</label><input id="f_stock" type="number" min="0" step="1" value="${c.stockQty||0}"></div>
+        <div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Balayage for Amara Osei with Priya Nair"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Gate conditions — ${esc(gateHint)}</h4>
+      ${miss.length? `<p class="hint" style="color:var(--bad)">Still missing for Canon: ${esc(miss.join("; "))}.</p>` : `<p class="hint" style="color:var(--ok)">All gate conditions met — the Gate Queue can approve this item.</p>`}
+      <div style="margin-top:8px">
+        <label class="checkitem"><input type="checkbox" id="f_confirmed" ${c.confirmed?"checked":""}><span class="ct">Appointment confirmed with the client</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_servicecomplete" ${c.serviceComplete?"checked":""}><span class="ct">Service complete</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_noshow" ${c.noShow?"checked":""}><span class="ct">No-show — the client did not arrive (recorded, never deleted)</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_retailsale" ${c.retailSale?"checked":""}><span class="ct">Retail sold with this appointment</span></label>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — consultation notes, colour formula, delivery note…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional items wait in the Gate Queue.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the item can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${p?`· ${p.done}/${p.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      <div style="margin-top:8px">${cl? cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach a checklist to track this item's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_pipeline").addEventListener("change", e=>{
+    document.getElementById("f_stage").innerHTML = PIPELINES[e.target.value].stages.map(s=>`<option>${esc(s)}</option>`).join(""); });
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const c=collectDrawer(); if(c){ touch(c,"Checklist changed"); save(); openDrawer(c.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  const wasDegree=c.degree;
+  c.title=g("f_title").value.trim(); c.type=g("f_type").value; c.division=g("f_division").value;
+  c.pipeline=g("f_pipeline").value; c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value;
+  c.startTime=g("f_start").value; c.durationMin=Math.max(5, Number(g("f_duration").value)||30);
+  c.stylistId=g("f_stylist").value;
+  c.contactId=g("f_contact").value;
+  c.service=g("f_service").value.trim();
+  c.value=Math.max(0, Number(g("f_price").value)||0);
+  c.stockQty=Math.max(0, Number(g("f_stock").value)||0);
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  c.checklistId=g("f_checklist").value;
+  c.confirmed=g("f_confirmed").checked; c.serviceComplete=g("f_servicecomplete").checked;
+  c.noShow=g("f_noshow").checked; c.retailSale=g("f_retailsale").checked;
+  const nd=g("f_degree").value;
+  if(nd!==wasDegree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, and a recorded human decision. This item stays at <strong>"+DEGREES[wasDegree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { c.degree=nd; touch(c,`Degree ${wasDegree} → ${nd}`); audit(`Degree: “${c.title}” ${wasDegree} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this item?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted item: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people ---------- */
+function renderContacts(){
+  const rows=S.contacts.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags,x.specialty,x.chair].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Clients and everyone the salon touches — linked to their appointments. Stylists have their own workspace; they appear here too.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Specialty / Chair</th><th>Last touch</th><th>Items</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.contactId===x.id || c.stylistId===x.id).length;
+      return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td>${esc([x.specialty,x.chair].filter(Boolean).join(" · ")||"—")}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToAppointments('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editContact(id, presetKind){
+  const x=id? contactById(id) : blankContact(); if(!x) return; const isNew=!id;
+  if(isNew && presetKind) x.kind=presetKind;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="ct_kind">${CONTACT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="ct_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+    <div class="field"><label>Specialty (stylists)</label><input id="ct_specialty" value="${esc(x.specialty)}" placeholder="e.g. Colour"></div>
+    <div class="field"><label>Chair (stylists)</label><input id="ct_chair" value="${esc(x.chair)}" placeholder="e.g. Chair 1"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveContact('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+/* Restatement ledger removed for Salon OS — not used here. */
+/* Restatement-ledger dialog removed for Salon OS. */
+function saveContact(id, isNew){
+  let x;
+  if(isNew){ x = window._newContactDraft || blankContact(); if(!S.contacts.find(c=>c.id===x.id)) S.contacts.unshift(x); }
+  else { x = contactById(id); }
+  if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("ct_name").trim(); x.kind=g("ct_kind"); x.lastTouch=g("ct_touch"); x.email=g("ct_email").trim();
+  x.phone=g("ct_phone").trim(); x.specialty=g("ct_specialty").trim(); x.chair=g("ct_chair").trim(); x.tags=g("ct_tags"); x.notes=g("ct_notes");
+  window._newContactDraft=null;
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToAppointments(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("appointments"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed. Linked items keep their history but lose the link.`, "Delete", ()=>{
+    S.contacts=S.contacts.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.contactId===id) c.contactId=""; if(c.stylistId===id) c.stylistId=""; });
+    audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const appts=S.cards.filter(c=>c.type==="Appointment" && c.degree!=="R");
+  const retail=S.cards.filter(c=>c.type==="Retail" && c.degree!=="R");
+  const done=appts.filter(c=>c.stage==="Done"||c.stage==="Rebooked").length;
+  const stylists=S.contacts.filter(x=>x.kind==="Stylist");
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The salon, counted the way the method counts: realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${appts.length}</div><div class="k">Appointments</div><div class="d">${done} done or rebooked</div></div>
+      <div class="tile"><div class="v">${retail.length}</div><div class="k">Retail items</div><div class="d">${retail.filter(c=>c.stage==="On shelf").length} on the shelf</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved claims</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="P").n}</div><div class="k">Provisional</div><div class="d hint">evidence arriving</div></div>
+      <div class="tile"><div class="v">${guardCount()}</div><div class="k">Guards firing</div><div class="d ${guardCount()?"bad":"hint"}">see Checklists &amp; Guard</div></div>
+      <div class="tile"><div class="v">${stylists.length}</div><div class="k">Stylists</div><div class="d">${S.contacts.filter(x=>x.kind==="Client").length} clients on file</div></div>
+    </div>
+    <div class="panel"><h3>Appointment pipeline by stage</h3><div style="overflow-x:auto"><table>
+      <tr><th>Stage</th><th>Appointments</th><th>Stylists involved</th></tr>
+      ${PIPELINES.appointments.stages.map(st=>{ const rows=appts.filter(c=>c.stage===st);
+        const who=[...new Set(rows.map(c=>stylistName(c.stylistId)).filter(Boolean))].join(", ");
+        return `<tr><td><strong>${esc(st)}</strong></td><td>${rows.length}</td><td>${esc(who||"—")}</td></tr>`; }).join("")}
+      <tr><th>Retail stage</th><th>Retail items</th><th></th></tr>
+      ${PIPELINES.retail.stages.map(st=>{ const rows=retail.filter(c=>c.stage===st);
+        return `<tr><td><strong>${esc(st)}</strong></td><td>${rows.length}</td><td></td></tr>`; }).join("")}
+    </table></div>
+    <p class="hint">Rebooking rate, utilisation, retail attach rate and stylist income are measured in the Calculators with your own figures — the table above counts pipeline position, not performance.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Stylist load</h3>
+        ${stylists.map(x=>{ const mine=appts.filter(c=>c.stylistId===x.id);
+          const today=mine.filter(c=>c.due===todayStr()).length;
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(x.name)}</strong> — ${esc(x.specialty||"")}<br><span class="hint">${mine.length} appointments · ${today} today · ${esc(x.chair||"")}</span></span><span class="hint">${mine.length? Math.round(100*mine.length/Math.max(1,appts.length))+"% of appointments":"no appointments"}</span></div>`; }).join("") || `<p class="empty">No stylists.</p>`}
+        <h4>Guards</h4>
+        <p class="hint">${noShows().length} no-show(s) · ${unrebookedClients().length} unrebooked client(s) · ${doubleBookings().length} chair conflict(s).</p>
+      </div>
+      <div class="panel"><h3>Item health</h3>
+        ${S.cards.filter(c=>c.degree!=="R").map(c=>{ const p=checkProgress(c);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${p? `checklist ${p.done}/${p.total}`:"no checklist"} · evidence ${c.evidence.length} · ${c.gateReady?'<span class="ok">gate-ready</span>': c.held?'<span class="warn">at gate</span>':""}</span></span>${degreePill(c)}</div>`; }).join("") || `<p class="empty">No items.</p>`}
+      </div>
+      <div class="panel"><h3>Degree distribution</h3>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>People &amp; work</h4>
+        <p class="hint">${S.contacts.length} people · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints · ${S.unknowns.filter(u=>u.status==="Open").length} open unknowns</p>
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const ns=noShows(), ur=unrebookedClients(), cb=doubleBookings();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The salon's standard procedures as warrant checklists — attach any of them to an item from its editor; Advance Files verifies completion. The Guards below fire on the seeded data: fix the underlying fact, never dismiss the flag.</p>
+    ${guardBannerHTML()}
+    <div class="grid2">
+      <div class="panel"><h3>No-Show Guard · ${ns.length} firing</h3>
+        <p class="psub">An appointment with the no-show flag set. A no-show is recorded, never deleted — call the client and offer a rebooking.</p>
+        ${ns.length? ns.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">confirmed for ${fmtD(c.due)}${c.startTime? " · "+esc(c.startTime):""} · ${esc(stylistName(c.stylistId))}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("") : `<p class="empty">No no-shows recorded.</p>`}
+        <h4>Unrebooked-Client Guard · ${ur.length} firing</h4>
+        <p class="psub">A client whose appointment is Done with no rebooking. The rebooking conversation happens at the chair, before the client leaves — afterwards it is a phone call.</p>
+        ${ur.length? ur.map(c=>{ const ct=contactById(c.contactId);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(ct?ct.name:"(client)")}</strong><br><span class="hint">${esc(c.title)} — Done ${fmtD(c.due)} · no rebooking</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`; }).join("") : `<p class="empty">Every finished client has a rebooking.</p>`}
+        <h4>Chair conflicts · ${cb.length} (gate condition, not a Guard)</h4>
+        <p class="psub">Two appointments for the same stylist whose time slots overlap on the same day. The gate refuses both until one is moved, shortened, or retracted — the flag clears when the overlap is gone.</p>
+        ${cb.length? cb.map(x=>`<div class="checkitem"><span style="flex:1"><strong>${esc(x.stylist)} — ${fmtD(x.a.due)}</strong><br><span class="hint">${esc(x.a.title)} (${esc(x.a.startTime)}) overlaps ${esc(x.b.title)} (${esc(x.b.startTime)})</span></span><button class="btn small" onclick="openDrawer('${x.a.id}')">Open first</button> <button class="btn small" onclick="openDrawer('${x.b.id}')">Open second</button></div>`).join("") : `<p class="empty">No overlapping appointments for any stylist.</p>`}
+      </div>
+      <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists</h3>
+        ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+      </div>
+    </div>`;
+}
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">The salon's real numbers, computed live. Reference cases are printed under each calculator — check them against your own arithmetic.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Rebooking Rate</h3><p class="psub">Rebooked ÷ completed appointments (Done + Rebooked) × 100. The rebooking conversation happens at the chair, before the client leaves.</p><div class="kv">
+        <div class="field"><label>Completed appointments (Done + Rebooked)</label><input type="number" id="rbDone"></div>
+        <div class="field"><label>Rebooked</label><input type="number" id="rbRebooked"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcRebooking()">Compute rebooking rate</button><div id="rbOut"></div>
+        <p class="hint">Reference: 11 rebooked of 20 completed appointments = 55.0%.</p></div>
+      <div class="panel"><h3>Utilisation</h3><p class="psub">Booked minutes ÷ available minutes × 100. Available minutes are the salon's open diary, not the stylists' wish list.</p><div class="kv">
+        <div class="field"><label>Available minutes</label><input type="number" id="utAvail"></div>
+        <div class="field"><label>Booked minutes</label><input type="number" id="utBooked"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcUtilisation()">Compute utilisation</button><div id="utOut"></div>
+        <p class="hint">Reference: 420 booked of 480 available minutes = 87.5%.</p></div>
+      <div class="panel"><h3>Retail Attach Rate</h3><p class="psub">Completed appointments with a retail sale ÷ completed appointments × 100. A recommendation made is a recommendation counted.</p><div class="kv">
+        <div class="field"><label>Completed appointments</label><input type="number" id="raDone"></div>
+        <div class="field"><label>Appointments with a retail sale</label><input type="number" id="raSold"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcAttach()">Compute retail attach rate</button><div id="raOut"></div>
+        <p class="hint">Reference: 6 of 20 completed appointments bought retail = 30.0%.</p></div>
+      <div class="panel"><h3>Stylist Income</h3><p class="psub">Services × price × commission %. The take-home is what the chair earns the stylist; the gross is what the chair earns the salon.</p><div class="kv">
+        <div class="field"><label>Services in the period</label><input type="number" id="siServices"></div>
+        <div class="field"><label>Price per service ($)</label><input type="number" id="siPrice"></div>
+        <div class="field"><label>Commission (%)</label><input type="number" id="siCommission"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcIncome()">Compute stylist income</button><div id="siOut"></div>
+        <p class="hint">Reference: 10 services at $45 with 50% commission = $225.00 take-home ($450 gross).</p></div>
+    </div>`;
+}
+function calcRebooking(){ const done=num("rbDone"), reb=num("rbRebooked");
+  document.getElementById("rbOut").innerHTML = done>0
+    ? `<div class="calc-out"><div class="big">${(100*reb/done).toFixed(1)}%</div><div>${reb} rebooked of ${done} completed appointments · ${done-reb} finished without a rebooking</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the completed appointment count.</span></div>`; }
+function calcUtilisation(){ const avail=num("utAvail"), booked=num("utBooked");
+  document.getElementById("utOut").innerHTML = avail>0
+    ? `<div class="calc-out"><div class="big">${(100*booked/avail).toFixed(1)}%</div><div>${booked} booked of ${avail} available minutes · ${avail-booked} minutes free</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the available minutes.</span></div>`; }
+function calcAttach(){ const done=num("raDone"), sold=num("raSold");
+  document.getElementById("raOut").innerHTML = done>0
+    ? `<div class="calc-out"><div class="big">${(100*sold/done).toFixed(1)}%</div><div>${sold} of ${done} completed appointments bought retail · ${done-sold} left without a product</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the completed appointment count.</span></div>`; }
+function calcIncome(){ const n=num("siServices"), price=num("siPrice"), pct=num("siCommission");
+  const gross=n*price, take=gross*pct/100;
+  document.getElementById("siOut").innerHTML = n>0 && price>0
+    ? `<div class="calc-out"><div class="big">$${take.toFixed(2)} take-home</div><div>${n} services at $${price.toFixed(2)} = $${gross.toFixed(2)} gross · ${pct}% commission</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the services and the price per service.</span></div>`; }
+/* Salon calculators live in the renderCalculators block above. */
+function calcUtilisation(){ const avail=num("utAvail"), booked=num("utBooked");
+  document.getElementById("utOut").innerHTML = avail>0
+    ? `<div class="calc-out"><div class="big">${(100*booked/avail).toFixed(1)}%</div><div>${booked} booked of ${avail} available minutes · ${avail-booked} minutes free</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the available minutes.</span></div>`; }
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* Salon calculators live in the renderCalculators block above. */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Did the colour formula for Chloe Davies get filed?"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole salon", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, contacts:S.contacts, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole salon — “before the morning list went out”, “end of the week”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} items · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · items ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current salon. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.contacts=d.contacts||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Salon name</label><input id="setSalon" value="${esc(S.settings.salon)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire salon as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties appointments, retail, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the salon to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.salon=document.getElementById("setSalon").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-salon-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported salon backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current salon.", "Import", ()=>{
+      S=s; S.contacts=S.contacts||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({agent:"",salon:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported salon backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Salon OS backup", "That file is not a Keystone Salon OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All appointments, retail items, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.contacts=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Salon cleared — fresh start."}]; save(); renderAll(); toast("Fresh salon");
+}, true); }
+function emptyState(){ return { version:1, cards:[], contacts:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Salon erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", salon:"Lumière Salon", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every appointment, retail item, person, task, unknown, checkpoint and your profile will be permanently removed. The salon returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every item is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs money / signatures / commitments?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The gates that matter most</h4>
+    <p><strong>An appointment is Canon only when confirmed, the chair is free, and the service is complete.</strong> <strong>A retail item is Canon only when it is on the shelf or sold.</strong> The Gate Queue checks both, and names what is missing.</p>
+    <h4>The Guards</h4>
+    <p>No-Show Guard (a no-show is recorded, never deleted) · Unrebooked-Client Guard (a finished client with no rebooking) · and the chair-free condition at the gate (one stylist promised to two appointments at once). Fix the underlying fact; never dismiss the flag.</p>
+    <h4>The day loop</h4><p>Opening → Book and confirm → Do the service → Rebook at the chair → Closing. <strong>Advance</strong> runs Verify across the whole salon at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a no-show is recorded, not deleted).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add items, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, appointments, retail, stylists and people.</p></div>`;
+}
+/* ---------- in-app dialogs (native alert/confirm/prompt are never used) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button id="confirmYes" class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Salon OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free work canvas for a salon manager. Every appointment and retail item —
+    organized as claims with evidence and a trust degree, so nothing consequential ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Boards that prove themselves</strong><br><span class="hint">Pipelines for appointments and retail — with gates only Canon may pass.</span></div>
+      <div><strong>Guards that catch the miss</strong><br><span class="hint">No-shows, unrebooked clients, and a chair promised to two clients at once — flagged before the client arrives.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample salon</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole salon is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample salon loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample salon loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank salon — add your first appointment from the Board"); }
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Appointments", run:()=>switchView("appointments")}, {label:"Go to Retail", run:()=>switchView("retail")},
+    {label:"Go to Stylists", run:()=>switchView("stylists")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("contacts")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"▶ Advance Files — run verification", run:()=>advanceFiles()},
+    {label:"+ New appointment", run:()=>addCard("appointments","Booked")},
+    {label:"+ New retail item", run:()=>addCard("retail","Ordered")},
+    {label:"+ New person", run:()=>{ switchView("contacts"); editContact(""); }},
+    {label:"+ New stylist", run:()=>{ switchView("stylists"); editContact("", "Stylist"); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:c.type+" · "+PIPELINES[c.pipeline].label, run:()=>openDrawer(c.id)}));
+  const people=S.contacts.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("contacts"); editContact(x.id); }}));
+  palItems=[...acts, ...cards, ...people].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, appointments:renderAppointments, retail:renderRetail, stylists:renderStylists, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, contacts:renderContacts, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","appointments","retail","stylists","contacts"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

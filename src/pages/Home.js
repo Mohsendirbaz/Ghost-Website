@@ -158,6 +158,18 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="hm-row">
+        <h2 className="hm-h2">A Little Gift for Ghost Visitors</h2>
+        <p className="hm-lead">Forty-five free productivity tools and the Manuscript Tuner — free, no account, yours to keep.</p>
+        <div className="hm-rooms">
+          <Link className="hm-room" to="/en/gifts/library">The Library of Productivity Tools</Link>
+          <Link className="hm-room" to="/en/gifts/manuscript-tuner">The Manuscript Tuner</Link>
+        </div>
+        <Link className="hm-link hm-link--primary" to="/en/gifts">
+          A Little Gift {arrow}
+        </Link>
+      </section>
+
       <section className="hm-close">
         <Link className="hm-link hm-link--primary" to={`/${lang}/contact`}>
           {m.closeCta} {arrow}

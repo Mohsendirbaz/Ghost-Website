@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Language OS — Learn a Language with Proof</title>
+<!--
+  KEYSTONE LANGUAGE OS · v1
+  The free language-learning tool. One self-contained file.
+  No account, no server, no subscription, works offline from file://.
+  Method: the Keystone discipline — every word and lesson is a claim
+  packet with scope, origin, evidence (warrant) and a degree
+  (Hypothesis · Provisional · Canon · Retracted). Only Canon, admitted at
+  a recorded human gate, may govern what you claim to know. A word is
+  Canon only when used in a sentence and reviewed; a lesson is Canon only
+  when its quiz is passed.
+  Free to use, copy and give away. Companion manual: Keystone-Language-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+
+/* ============ chrome ============ */
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+
+/* ============ layout ============ */
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+
+/* ============ tiles / panels ============ */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+
+/* ============ board ============ */
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+
+/* ============ calendar ============ */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+
+/* ============ drawer / modal / palette ============ */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">K</div>
+    <div><div class="name">Keystone Language OS</div><div class="tag">Learn a language with proof — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search words, lessons, people…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceLanguage()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="words"><span class="ic">☰</span><span class="lbl">Words</span></button>
+    <button data-view="lessons"><span class="ic">▤</span><span class="lbl">Lessons</span></button>
+    <button data-view="calendar"><span class="ic">▦</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Learning</div>
+    <button data-view="people"><span class="ic">◉</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-words"></section>
+    <section class="view" id="view-lessons"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-people"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Language OS</strong> is free software for working agents — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A jurisdiction-agnostic blueprint: licensing, disclosure, trust-account and fair-housing rules differ by
+  jurisdiction and must be applied as your broker and regulator require. Nothing here is legal, tax or brokerage advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search matters, people, properties…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneLanguage.v1";
+const LANGUAGES = ["Spanish", "French", "Japanese"];
+const WORD_STAGES = ["New", "Known", "Used"];
+const LESSON_STAGES = ["New", "Learning", "Review", "Mastered"];
+const DEGREES = { H: "Hypothesis", P: "Provisional", C: "Canon", R: "Retracted" };
+const TIERS = ["Low", "Medium", "High"];
+const STALE_WINDOW_DAYS = 14;   /* Staleness Guard: lastReviewed vs today */
+const UNUSED_WINDOW_DAYS = 7;    /* Unused-Word Guard: knownAt vs today */
+const GATE_RULES = {
+  word: {
+    label: "Word",
+    required: [
+      { key: "sentence", test: w => String(w.sentence || "").trim().length > 0, missing: "used in a sentence" },
+      { key: "reviewed", test: w => !!w.lastReviewed, missing: "reviewed (last-reviewed date recorded)" },
+      { key: "stage", test: w => w.stage === "Used", missing: "in stage Used" }
+    ]
+  },
+  lesson: {
+    label: "Lesson",
+    required: [
+      { key: "quiz", test: l => l.quizPassed === true, missing: "quiz passed" },
+      { key: "stage", test: l => l.stage === "Review" || l.stage === "Mastered", missing: "in stage Review or Mastered" }
+    ]
+  }
+};
+
+const CHECKLISTS = {
+  daily: { label: "Daily practice", items: ["Review today's due words", "Learn today's new words (target count met)", "Use each new word in a spoken sentence", "Listen to 10 minutes of the language", "Read one short passage aloud", "Write three sentences with new words", "Shadow one native-speaker clip", "Log today's study time"] },
+  weekly: { label: "Weekly review", items: ["Re-test all words learned this week", "Re-test last week's words", "Review every Stale-Review Guard flag", "Use every Unused-Word Guard word in a sentence", "Retake one lesson quiz", "Speak with a tutor or partner for 30 minutes", "Plan next week's lessons"] },
+  conversation: { label: "Conversation prep", items: ["Pick the topic and 10 key words", "Rehearse the opening two minutes aloud", "Prepare three questions to ask", "Prepare fallback phrases for words you forget", "Record the conversation (with permission)", "Note three corrections afterwards"] },
+  exam: { label: "Exam prep", items: ["Exam date and format confirmed", "Past paper attempted under timed conditions", "Weak skill identified from the past paper", "Vocabulary list for the weak skill built", "Grammar drills for the weak area completed", "Mock speaking test recorded", "Listening practice at exam speed done", "Exam-day logistics (place, time, ID) confirmed"] }
+};
+
+/* Seed vocabulary: "term|translation" pairs, one string per language. */
+const VOCAB = {
+  Spanish: ("hola|hello,adiós|goodbye,gracias|thank you,por favor|please,buenos días|good morning,buenas tardes|good afternoon,buenas noches|good night,perdón|excuse me,lo siento|I'm sorry,sí|yes,no|no,¿cómo estás?|how are you?,bienvenido|welcome,salud|cheers / bless you,hasta luego|see you later," +
+  "uno|one,dos|two,tres|three,cuatro|four,cinco|five,seis|six,siete|seven,ocho|eight,nueve|nine,diez|ten," +
+  "lunes|Monday,martes|Tuesday,miércoles|Wednesday,jueves|Thursday,viernes|Friday,sábado|Saturday,domingo|Sunday," +
+  "enero|January,febrero|February,marzo|March,abril|April,mayo|May,junio|June,julio|July,agosto|August,septiembre|September,octubre|October,noviembre|November,diciembre|December," +
+  "rojo|red,azul|blue,verde|green,amarillo|yellow,negro|black,blanco|white,gris|grey,rosa|pink,naranja|orange,morado|purple," +
+  "madre|mother,padre|father,hermano|brother,hermana|sister,abuelo|grandfather,abuela|grandmother,hijo|son,hija|daughter,tío|uncle,tía|aunt,primo|male cousin,prima|female cousin," +
+  "pan|bread,agua|water,leche|milk,café|coffee,té|tea,queso|cheese,arroz|rice,pollo|chicken,pescado|fish,fruta|fruit,verdura|vegetable,manzana|apple,naranja|orange (fruit),azúcar|sugar," +
+  "hablar|to speak,comer|to eat,vivir|to live,ir|to go,venir|to come,ver|to see,oír|to hear,leer|to read,escribir|to write,aprender|to learn,estudiar|to study,trabajar|to work,dormir|to sleep,despertar|to wake up,caminar|to walk,correr|to run,nadar|to swim,cocinar|to cook,comprar|to buy,vender|to sell," +
+  "grande|big,pequeño|small,bueno|good,malo|bad,nuevo|new,viejo|old,feliz|happy,triste|sad,rápido|fast,lento|slow,alto|tall,bajo|short,bonito|pretty,feo|ugly,caliente|hot,frío|cold,duro|hard,blando|soft,fuerte|strong,débil|weak").split(","),
+  French: ("bonjour|hello,au revoir|goodbye,merci|thank you,s'il vous plaît|please,bonsoir|good evening,bienvenue|welcome,excusez-moi|excuse me,pardon|pardon,oui|yes,non|no,comment allez-vous?|how are you?,à bientôt|see you soon," +
+  "un|one,deux|two,trois|three,quatre|four,cinq|five,six|six,sept|seven,huit|eight,neuf|nine,dix|ten," +
+  "lundi|Monday,mardi|Tuesday,mercredi|Wednesday,jeudi|Thursday,vendredi|Friday,samedi|Saturday,dimanche|Sunday," +
+  "janvier|January,février|February,mars|March,avril|April,mai|May,juin|June,juillet|July,août|August,septembre|September,octobre|October,novembre|November,décembre|December," +
+  "rouge|red,bleu|blue,vert|green,jaune|yellow,noir|black,blanc|white,gris|grey,rose|pink,orange|orange,violet|purple," +
+  "mère|mother,père|father,frère|brother,sœur|sister,grand-père|grandfather,grand-mère|grandmother,fils|son,fille|daughter,oncle|uncle,tante|aunt,cousin|male cousin,cousine|female cousin," +
+  "pain|bread,eau|water,lait|milk,café|coffee,thé|tea,fromage|cheese,riz|rice,poulet|chicken,poisson|fish,fruit|fruit,légume|vegetable,pomme|apple,sucre|sugar,beurre|butter," +
+  "parler|to speak,manger|to eat,vivre|to live,aller|to go,venir|to come,voir|to see,entendre|to hear,lire|to read,écrire|to write,apprendre|to learn,étudier|to study,travailler|to work,dormir|to sleep," +
+  "grand|big,petit|small,bon|good,mauvais|bad,nouveau|new,vieux|old,heureux|happy,triste|sad,rapide|fast,lent|slow").split(","),
+  Japanese: ("konnichiwa|hello,arigatou|thank you,sayonara|goodbye,sumimasen|excuse me / I'm sorry,ohayou|good morning,konbanwa|good evening,hai|yes,iie|no,onegai shimasu|please,doumo|thanks / very much," +
+  "ichi|one,ni|two,san|three,yon|four,go|five,roku|six,nana|seven,hachi|eight,kyuu|nine,juu|ten," +
+  "getsuyoubi|Monday,kayoubi|Tuesday,suiyoubi|Wednesday,mokuyoubi|Thursday,kinyoubi|Friday,doyoubi|Saturday,nichiyoubi|Sunday," +
+  "aka|red,ao|blue,midori|green,kiiro|yellow,kuro|black,shiro|white,haiiro|grey,pinku|pink," +
+  "haha|mother,chichi|father,ani|older brother,ane|older sister,sofu|grandfather,sobo|grandmother,musuko|son,musume|daughter,oji|uncle,oba|aunt," +
+  "pan|bread,mizu|water,gyuunyuu|milk,koohii|coffee,ocha|tea,chiizu|cheese,gohan|rice / meal,tori|chicken,sakana|fish,kudamono|fruit,yasai|vegetable,ringo|apple," +
+  "hanasu|to speak,taberu|to eat,sumu|to live,iku|to go,kuru|to come,miru|to see,kiku|to hear / listen,yomu|to read,kaku|to write,manabu|to learn,benkyou suru|to study,hataraku|to work," +
+  "ookii|big,chiisai|small,yoi|good,warui|bad,atarashii|new,furui|old,ureshii|happy,kanashii|sad,hayai|fast,osoi|slow,atsui|hot").split(",")
+};
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random() * 999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000);
+
+function blankWord() { return { id: uid("wd"), kind: "word", term: "", translation: "", language: "Spanish", stage: "New", degree: "H", tier: "Low", scope: "", origin: "", evidence: [], sentence: "", lastReviewed: "", knownAt: "", gateName: "", gateDecision: "", gateAt: "", notes: "", history: [{ t: nowISO(), msg: "Created" }], createdAt: nowISO(), updatedAt: nowISO() }; }
+function blankLesson() { return { id: uid("ls"), kind: "lesson", title: "", language: "Spanish", stage: "New", degree: "H", tier: "Medium", scope: "", origin: "", evidence: [], quizPassed: false, quizScore: "", lastReviewed: "", checklistId: "", checks: {}, gateName: "", gateDecision: "", gateAt: "", notes: "", history: [{ t: nowISO(), msg: "Created" }], createdAt: nowISO(), updatedAt: nowISO() }; }
+function blankPerson() { return { id: uid("pp"), name: "", kind: "Tutor", language: "Spanish", email: "", phone: "", notes: "", lastTouch: "", createdAt: nowISO() }; }
+function blankTask() { return { id: uid("tk"), title: "", due: "", done: false, priority: "Medium", linkId: "", createdAt: nowISO() }; }
+
+function buildSeedWords() {
+  const words = [];
+  const counts = { Spanish: [48, 42, 30], French: [40, 35, 25], Japanese: [32, 28, 20] };
+  for (const lang of LANGUAGES) {
+    const list = VOCAB[lang];
+    const [nNew, nKnown, nUsed] = counts[lang];
+    list.forEach((pair, i) => {
+      const [term, translation] = pair.split("|");
+      const w = blankWord();
+      w.term = term; w.translation = translation; w.language = lang;
+      w.origin = "Seed vocabulary — " + lang + " core list";
+      if (i < nNew) { w.stage = "New"; w.degree = "H"; w.tier = "Low"; w.createdAt = plusDays(-(i % 5)) + "T09:00:00"; }
+      else if (i < nNew + nKnown) {
+        w.stage = "Known"; w.degree = "P"; w.tier = "Medium";
+        w.knownAt = plusDays(-((i % 6) + 1));
+        w.lastReviewed = plusDays(-((i % 13) + 1));
+        w.createdAt = plusDays(-((i % 6) + 8)) + "T09:00:00";
+      } else {
+        w.stage = "Used"; w.degree = "P"; w.tier = "Medium";
+        w.knownAt = plusDays(-((i % 10) + 12));
+        w.lastReviewed = plusDays(-((i % 10) + 1));
+        w.sentence = "I practised \"" + term + "\" (" + translation + ") in a sentence today.";
+        w.evidence = ["Flashcard deck — " + lang + " core list"];
+        w.createdAt = plusDays(-((i % 10) + 20)) + "T09:00:00";
+      }
+      words.push(w);
+    });
+  }
+  /* Planted Guard triggers (relative dates, so they fire whenever opened). */
+  const viejo = words.find(w => w.term === "viejo");
+  viejo.lastReviewed = plusDays(-20); viejo.stage = "Known"; viejo.degree = "P"; viejo.sentence = "";
+  const azucar = words.find(w => w.term === "azúcar");
+  azucar.knownAt = plusDays(-10); azucar.stage = "Known"; azucar.sentence = ""; azucar.lastReviewed = plusDays(-3);
+  /* Canon exemplar + gate test words. */
+  const hola = words.find(w => w.term === "hola");
+  hola.stage = "Used"; hola.degree = "C"; hola.tier = "High";
+  hola.sentence = "Dije \"hola\" a mi vecina esta mañana.";
+  hola.lastReviewed = plusDays(-2); hola.scope = "Greeting a neighbour in Spanish, in person.";
+  hola.evidence = ["Recorded greeting with Lucía Fernández", "Flashcard deck — Spanish core list"];
+  hola.gateName = "Lucía Fernández"; hola.gateDecision = "approved"; hola.gateAt = plusDays(-2) + "T10:00:00";
+  const hablar = words.find(w => w.term === "hablar");
+  hablar.stage = "Used"; hablar.degree = "P"; hablar.tier = "High";
+  hablar.sentence = "Me gusta hablar español con mi tutora cada semana.";
+  hablar.lastReviewed = plusDays(-2);
+  hablar.scope = "Speaking Spanish in a weekly tutoring session.";
+  hablar.evidence = ["Tutor session recording — Lucía Fernández"];
+  const comer = words.find(w => w.term === "comer");
+  comer.stage = "Used"; comer.degree = "P"; comer.tier = "High";
+  comer.sentence = "Vamos a comer en un restaurante mexicano esta noche.";
+  comer.lastReviewed = plusDays(-1);
+  comer.scope = "Ordering food in Spanish at a restaurant.";
+  comer.evidence = [];
+  return words;
+}
+
+function seedLessons() {
+  const defs = [
+    ["Spanish Present Tense", "Spanish", "Review", "P", "High", "daily", true, "9/10", plusDays(-2), "Conjugate regular -ar, -er and -ir verbs in the present tense.", ["Quiz — present tense, 9/10", "Tutor session notes — Lucía Fernández"]],
+    ["French Greetings", "French", "Learning", "P", "Medium", "daily", false, "", plusDays(-4), "Greet, introduce yourself and say goodbye in French.", ["Flashcard deck — French core list"]],
+    ["Japanese Hiragana Basics", "Japanese", "Mastered", "C", "High", "daily", true, "10/10", plusDays(-3), "Read and write all 46 basic hiragana characters.", ["Quiz — hiragana, 10/10", "Handwriting practice sheet"]],
+    ["Spanish Past Tense", "Spanish", "Learning", "P", "Medium", "weekly", false, "", plusDays(-6), "Use the preterite for completed past events.", ["Workbook exercises — past tense"]],
+    ["Le passé composé", "French", "Review", "P", "Medium", "weekly", true, "7/10", plusDays(-25), "Form the passé composé with avoir and être.", ["Quiz — passé composé, 7/10"]],
+    ["Japanese Katakana Basics", "Japanese", "Learning", "H", "Low", "daily", false, "", "", "Read and write katakana for loanwords.", []],
+    ["Spanish Food and Ordering", "Spanish", "New", "H", "Low", "conversation", false, "", "", "Order food and drink in a Spanish restaurant.", []],
+    ["French Numbers and Time", "French", "New", "P", "Low", "daily", false, "", "", "Tell the time and use numbers to 100 in French.", []],
+    ["Japanese Particles: wa and ga", "Japanese", "Review", "P", "Medium", "weekly", true, "8/10", plusDays(-5), "Choose wa or ga correctly in a sentence.", ["Quiz — particles, 8/10"]],
+    ["Spanish Travel Phrases", "Spanish", "New", "H", "Low", "conversation", false, "", "", "Ask directions and handle travel situations in Spanish.", []],
+    ["French Subjunctive Introduction", "French", "Learning", "P", "Medium", "weekly", false, "", plusDays(-8), "Recognise the subjunctive after expressions of doubt and wish.", ["Textbook chapter — subjunctive"]],
+    ["Japanese Polite Forms (keigo)", "Japanese", "New", "H", "Low", "conversation", false, "", "", "Use polite verb forms with people you do not know well.", []]
+  ];
+  return defs.map(d => {
+    const l = blankLesson();
+    l.title = d[0]; l.language = d[1]; l.stage = d[2]; l.degree = d[3]; l.tier = d[4];
+    l.checklistId = d[5]; l.quizPassed = d[6]; l.quizScore = d[7]; l.lastReviewed = d[8];
+    l.scope = d[9]; l.evidence = d[10].slice();
+    if (d[3] === "C") { l.gateName = "Yuki Tanaka"; l.gateDecision = "approved"; l.gateAt = plusDays(-3) + "T10:00:00"; }
+    return l;
+  });
+}
+
+function seedState() {
+  const words = buildSeedWords();
+  const lessons = seedLessons();
+  const people = [
+    ["Lucía Fernández", "Tutor", "Spanish", "lucia@example.com", "Spanish tutor — weekly sessions, present and past tense."],
+    ["Marc Dubois", "Tutor", "French", "marc@example.com", "French tutor — conversation and grammar."],
+    ["Yuki Tanaka", "Tutor", "Japanese", "yuki@example.com", "Japanese tutor — hiragana, katakana and particles."],
+    ["Ana Ruiz", "Language partner", "Spanish", "ana@example.com", "Spanish exchange partner — 30 minutes a week."],
+    ["Claire Martin", "Language partner", "French", "claire@example.com", "French exchange partner — conversation practice."],
+    ["Kenji Sato", "Language partner", "Japanese", "kenji@example.com", "Japanese exchange partner — polite forms."]
+  ].map((p, idx) => { const x = blankPerson(); x.name = p[0]; x.kind = p[1]; x.language = p[2]; x.email = p[3]; x.notes = p[4]; x.lastTouch = plusDays(-(idx + 2)); return x; });
+  const gates = [
+    { id: uid("gt"), kind: "word", refId: words.find(w => w.term === "hablar").id, label: "hablar — Spanish word", scope: "Speaking Spanish in a weekly tutoring session.", status: "pending", askedFor: "", decidedBy: "", decidedAt: "", createdAt: nowISO() },
+    { id: uid("gt"), kind: "word", refId: words.find(w => w.term === "comer").id, label: "comer — Spanish word", scope: "Ordering food in Spanish at a restaurant.", status: "pending", askedFor: "", decidedBy: "", decidedAt: "", createdAt: nowISO() },
+    { id: uid("gt"), kind: "lesson", refId: lessons.find(l => l.title === "Spanish Present Tense").id, label: "Spanish Present Tense — lesson", scope: "Conjugate regular -ar, -er and -ir verbs in the present tense.", status: "pending", askedFor: "", decidedBy: "", decidedAt: "", createdAt: nowISO() },
+    { id: uid("gt"), kind: "lesson", refId: lessons.find(l => l.title === "French Greetings").id, label: "French Greetings — lesson", scope: "Greet, introduce yourself and say goodbye in French.", status: "pending", askedFor: "", decidedBy: "", decidedAt: "", createdAt: nowISO() }
+  ];
+  const tasks = [
+    ["Review the stale words flagged by the Stale-Review Guard", plusDays(0), "High", ""],
+    ["Write a sentence for every word flagged by the Unused-Word Guard", plusDays(1), "High", ""],
+    ["Book a session with Lucía Fernández", plusDays(2), "Medium", ""],
+    ["Retake the French Greetings quiz", plusDays(3), "Medium", ""],
+    ["Prepare conversation topics for Kenji Sato", plusDays(5), "Low", ""]
+  ].map(t => { const x = blankTask(); x.title = t[0]; x.due = t[1]; x.priority = t[2]; return x; });
+  return {
+    version: 1, words, lessons, people, tasks, gates,
+    unknowns: [
+      { id: uid("un"), text: "Whether the DELE B1 exam date moves to next term", status: "Open", createdAt: nowISO() },
+      { id: uid("un"), text: "Yuki Tanaka's preferred lesson platform", status: "Open", createdAt: nowISO() },
+      { id: uid("un"), text: "Whether the French subjunctive lesson needs a different textbook", status: "Open", createdAt: nowISO() }
+    ],
+    audit: [{ t: nowISO(), msg: "Sample language business loaded — 300 words, 12 lessons, 3 languages." }],
+    checkpoints: [],
+    settings: { agent: "", theme: "silver", welcomed: false, streakDays: 14, minutesPerDay: 25, targetWords: 3000 }
+  };
+}
+
+/* ================= load / save ================= */
+let S = null;
+function isGhostWord(w) { return w && !String(w.term || "").trim() && (!w.evidence || w.evidence.length === 0) && !String(w.notes || "").trim() && !String(w.sentence || "").trim(); }
+function isGhostLesson(l) { return l && !String(l.title || "").trim() && (!l.evidence || l.evidence.length === 0) && !String(l.notes || "").trim(); }
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { raw = null; }
+  if (raw) {
+    try { S = JSON.parse(raw); } catch (e) { S = null; }
+  }
+  if (!S || !Array.isArray(S.words)) S = seedState();
+  S.words = S.words || []; S.lessons = S.lessons || []; S.people = S.people || [];
+  S.tasks = S.tasks || []; S.gates = S.gates || []; S.unknowns = S.unknowns || [];
+  S.audit = S.audit || []; S.checkpoints = S.checkpoints || [];
+  S.settings = Object.assign({ agent: "", theme: "silver", welcomed: false, streakDays: 14, minutesPerDay: 25, targetWords: 3000 }, S.settings || {});
+  const gw = S.words.filter(isGhostWord), gl = S.lessons.filter(isGhostLesson);
+  if (gw.length + gl.length > 0) {
+    S.words = S.words.filter(w => !isGhostWord(w));
+    S.lessons = S.lessons.filter(l => !isGhostLesson(l));
+    S.audit.unshift({ t: nowISO(), msg: "Collapsed " + (gw.length + gl.length) + " duplicate blank item(s) on load." });
+  }
+  save();
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); const d = document.getElementById("savedDot"); if (d) d.textContent = "Saved locally"; }
+  catch (e) { const d = document.getElementById("savedDot"); if (d) d.textContent = "Could not save — browser storage unavailable"; }
+}
+function audit(msg) { S.audit.unshift({ t: nowISO(), msg }); if (S.audit.length > 1200) S.audit.length = 1200; }
+
+/* ================= helpers ================= */
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+function fmtDT(iso) { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+function fmtD(iso) { if (!iso) return ""; const d = new Date(iso + "T12:00:00"); return isNaN(d) ? iso : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+function wordById(id) { return S.words.find(w => w.id === id); }
+function lessonById(id) { return S.lessons.find(l => l.id === id); }
+function itemById(id) { return wordById(id) || lessonById(id); }
+function personById(id) { return S.people.find(p => p.id === id); }
+function touch(it, msg) { it.updatedAt = nowISO(); it.history.unshift({ t: nowISO(), msg }); }
+function degreePill(it) { return '<span class="pill ' + it.degree + '">' + it.degree + ' · ' + DEGREES[it.degree] + '</span>'; }
+function checkProgress(it) { const cl = CHECKLISTS[it.checklistId]; if (!cl) return null; const done = cl.items.filter((_, i) => it.checks && it.checks[i]).length; return { done, total: cl.items.length, label: cl.label }; }
+function pendingGates() { return S.gates.filter(g => g.status === "pending"); }
+function openTasks() { return S.tasks.filter(t => !t.done); }
+function matchesSearch(it) { if (!searchTerm) return true; const q = searchTerm.toLowerCase(); const hay = ((it.term || it.title || "") + " " + (it.translation || "") + " " + (it.language || "")).toLowerCase(); return hay.includes(q); }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); }
+function setTheme(t) { S.settings.theme = t; document.documentElement.setAttribute("data-theme", t); const a = document.getElementById("thSilver"), b = document.getElementById("thBlack"); if (a) a.classList.toggle("on", t === "silver"); if (b) b.classList.toggle("on", t === "black"); save(); }
+
+/* ================= Guards (Staleness Guard pattern) ================= */
+function guards() {
+  const today = todayStr();
+  const stale = [];
+  for (const w of S.words) {
+    if (w.lastReviewed && daysBetween(w.lastReviewed, today) > STALE_WINDOW_DAYS)
+      stale.push({ kind: "word", id: w.id, label: w.term + " — " + w.language + " word", lastReviewed: w.lastReviewed, days: daysBetween(w.lastReviewed, today) });
+  }
+  for (const l of S.lessons) {
+    if (l.lastReviewed && daysBetween(l.lastReviewed, today) > STALE_WINDOW_DAYS)
+      stale.push({ kind: "lesson", id: l.id, label: l.title + " — " + l.language + " lesson", lastReviewed: l.lastReviewed, days: daysBetween(l.lastReviewed, today) });
+  }
+  const unused = [];
+  for (const w of S.words) {
+    if (w.stage === "Known" && !String(w.sentence || "").trim()) {
+      const since = w.knownAt || w.createdAt.slice(0, 10);
+      if (since && daysBetween(since, today) > UNUSED_WINDOW_DAYS)
+        unused.push({ kind: "word", id: w.id, label: w.term + " — " + w.language + " word", since, days: daysBetween(since, today) });
+    }
+  }
+  return { stale, unused };
+}
+function markReviewed(id) {
+  const it = itemById(id); if (!it) return;
+  it.lastReviewed = todayStr(); touch(it, "Reviewed today"); audit("Reviewed: " + (it.term || it.title)); save(); renderAll(); toast("Marked reviewed today");
+}
+
+/* ================= calculators (pure, hand-verified) ================= */
+function calcWordsPerDay(target, days) { if (!days || days <= 0) return 0; return Math.round((target / days) * 10) / 10; }
+function calcRetention(learned, reviews) { const pct = 100 * (1 - Math.pow(0.5, reviews)); return { pct: Math.round(pct * 10) / 10, retained: Math.round(learned * (1 - Math.pow(0.5, reviews))) }; }
+function calcStreak(days, minutesPerDay) { const total = days * minutesPerDay; return { minutes: total, hours: Math.floor(total / 60), mins: total % 60 }; }
+function calcFluency(known, target, perDay) { if (!perDay || perDay <= 0) return { days: 0, weeks: 0 }; const days = Math.ceil(Math.max(0, target - known) / perDay); return { days, weeks: Math.round((days / 7) * 10) / 10 }; }
+function num(id) { const el = document.getElementById(id); if (!el) return 0; const v = parseFloat(el.value); return isNaN(v) ? 0 : v; }
+
+/* ================= Gate Queue ================= */
+function gateMissing(gate) {
+  const it = itemById(gate.refId); if (!it) return ["item not found"];
+  const missing = [];
+  if (!String(it.scope || "").trim()) missing.push("scope not stated");
+  if (!it.evidence || it.evidence.length === 0) missing.push("no evidence attached");
+  for (const r of GATE_RULES[gate.kind].required) if (!r.test(it)) missing.push(r.missing);
+  return missing;
+}
+function approveGate(gateId, name) {
+  const g = S.gates.find(x => x.id === gateId); if (!g) return { ok: false, reason: "gate not found" };
+  const it = itemById(g.refId); if (!it) return { ok: false, reason: "item not found" };
+  if (!String(name || "").trim()) return { ok: false, reason: "no decision-maker name recorded" };
+  const missing = gateMissing(g);
+  if (missing.length) return { ok: false, reason: "Canon refused: " + missing.join("; ") };
+  it.degree = "C"; it.gateName = name.trim(); it.gateDecision = "approved"; it.gateAt = nowISO();
+  touch(it, "Canon admitted at gate by " + name.trim());
+  g.status = "approved"; g.decidedBy = name.trim(); g.decidedAt = nowISO();
+  audit("Canon admitted: " + (it.term || it.title) + " — decided by " + name.trim());
+  save(); renderAll();
+  return { ok: true };
+}
+function askMoreGate(gateId, what) {
+  const g = S.gates.find(x => x.id === gateId); if (!g) return;
+  g.status = "more"; g.askedFor = what || "more evidence needed";
+  const it = itemById(g.refId); if (it) touch(it, "Gate asked for more: " + g.askedFor);
+  audit("Gate asked for more: " + g.label + " — " + g.askedFor); save(); renderAll();
+}
+function blockGate(gateId, name) {
+  const g = S.gates.find(x => x.id === gateId); if (!g) return;
+  g.status = "blocked"; g.decidedBy = name || ""; g.decidedAt = nowISO();
+  const it = itemById(g.refId); if (it) { it.gateDecision = "blocked"; touch(it, "Held at gate"); }
+  audit("Gate blocked: " + g.label); save(); renderAll();
+}
+function addEvidenceToGate(gateId, text) {
+  const g = S.gates.find(x => x.id === gateId); if (!g) return;
+  const it = itemById(g.refId); if (!it || !text) return;
+  it.evidence.push(text); touch(it, "Evidence added: " + text);
+  if (g.status === "more") { g.status = "pending"; g.askedFor = ""; audit("Re-queued at gate: " + g.label); }
+  save(); renderAll();
+}
+function requeueGate(id) {
+  const it = itemById(id); if (!it) return;
+  let g = S.gates.find(x => x.refId === id && x.status !== "approved");
+  if (!g) { g = { id: uid("gt"), kind: it.kind, refId: id, label: (it.term || it.title) + " — " + it.language + (it.kind === "word" ? " word" : " lesson"), scope: it.scope || "", status: "pending", askedFor: "", decidedBy: "", decidedAt: "", createdAt: nowISO() }; S.gates.push(g); }
+  else { g.status = "pending"; g.scope = it.scope || g.scope; }
+  it.gateDecision = ""; audit("Returned to Gate Queue: " + (it.term || it.title)); save(); renderAll(); toast("Returned to Gate Queue");
+}
+
+/* ================= Advance (verification pass) ================= */
+function advanceLanguage() {
+  const ready = [], blocked = [], held = [], refused = [];
+  const all = [...S.words, ...S.lessons];
+  for (const it of all) {
+    const name = it.term || it.title;
+    if (it.degree === "C" && (!it.evidence || it.evidence.length === 0)) { refused.push(name + " — Canon with no evidence"); continue; }
+    if (it.gateDecision === "blocked") { held.push(name + " — held at gate"); continue; }
+    if (it.degree === "C") continue;
+    if (it.stage === "Mastered" || it.stage === "Used") {
+      const g = S.gates.find(x => x.refId === it.id);
+      const missing = g ? gateMissing(g) : ["not in Gate Queue"];
+      if (missing.length) blocked.push(name + " — " + missing.join("; "));
+      else ready.push(name);
+    }
+  }
+  audit("Advance run — ready " + ready.length + ", blocked " + blocked.length + ", held " + held.length + ", refused " + refused.length);
+  save();
+  openModal("<h3>Advance — verification report</h3><p class=\"hint\">Every word and lesson checked against its gate rule. Blocked items name exactly what is missing.</p>" +
+    "<h4>Gate-ready (" + ready.length + ")</h4>" + (ready.map(esc).map(x => "<p>· " + x + "</p>").join("") || "<p class=\"empty\">None.</p>") +
+    "<h4>Blocked (" + blocked.length + ")</h4>" + (blocked.map(esc).map(x => "<p>· " + x + "</p>").join("") || "<p class=\"empty\">None.</p>") +
+    "<h4>Held at gate (" + held.length + ")</h4>" + (held.map(esc).map(x => "<p>· " + x + "</p>").join("") || "<p class=\"empty\">None.</p>") +
+    "<h4>Refused (" + refused.length + ")</h4>" + (refused.map(esc).map(x => "<p>· " + x + "</p>").join("") || "<p class=\"empty\">None.</p>") +
+    "<div style=\"margin-top:16px;display:flex;justify-content:flex-end\"><button class=\"btn primary\" onclick=\"closeModal()\">Done</button></div>");
+  return { ready, blocked, held, refused };
+}
+
+/* ================= renders ================= */
+let currentView = "dashboard", searchTerm = "", currentPipeline = "lessons", wordFilter = "All", lessonFilter = "All", sortKey = "term", sortDir = 1;
+
+function renderDashboard() {
+  const g = guards();
+  const canonW = S.words.filter(w => w.degree === "C").length, canonL = S.lessons.filter(l => l.degree === "C").length;
+  const used = S.words.filter(w => w.stage === "Used").length;
+  const dueToday = S.tasks.filter(t => !t.done && t.due === todayStr()).length;
+  const openUnk = S.unknowns.filter(u => u.status === "Open").length;
+  const byLang = LANGUAGES.map(l => {
+    const ws = S.words.filter(w => w.language === l);
+    return { lang: l, total: ws.length, used: ws.filter(w => w.stage === "Used").length, canon: ws.filter(w => w.degree === "C").length };
+  });
+  document.getElementById("view-dashboard").innerHTML = `
+    <h2>Dashboard</h2>
+    <p class="sub">Your languages at a glance — what you can prove you know, what needs review, and what is waiting at a gate.</p>
+    <div class="tiles">
+      <div class="tile"><div class="v">${S.words.length}</div><div class="k">Words</div><div class="d">${used} used in a sentence</div></div>
+      <div class="tile"><div class="v">${canonW + canonL}</div><div class="k">At Canon</div><div class="d">${canonW} words · ${canonL} lessons</div></div>
+      <div class="tile"><div class="v">${S.lessons.length}</div><div class="k">Lessons</div><div class="d">${S.lessons.filter(l => l.stage === "Mastered").length} mastered</div></div>
+      <div class="tile"><div class="v">${pendingGates().length}</div><div class="k">Gates awaiting you</div><div class="d">${g.stale.length + g.unused.length} Guard flags</div></div>
+      <div class="tile"><div class="v">${dueToday}</div><div class="k">Tasks due today</div><div class="d">${openTasks().length} open tasks</div></div>
+      <div class="tile"><div class="v">${openUnk}</div><div class="k">Open unknowns</div><div class="d">Questions still unanswered</div></div>
+    </div>
+    ${g.stale.length || g.unused.length ? `<div class="panel"><h3>Guard flags — act before they decay</h3>
+      ${g.stale.map(f => `<div class="checkitem"><span style="flex:1"><strong>Stale review:</strong> ${esc(f.label)} — last reviewed ${fmtD(f.lastReviewed)}, ${f.days} days ago (limit ${STALE_WINDOW_DAYS})</span><button class="btn small" onclick="markReviewed('${f.id}')">Mark reviewed today</button></div>`).join("")}
+      ${g.unused.map(f => `<div class="checkitem"><span style="flex:1"><strong>Unused word:</strong> ${esc(f.label)} — Known for ${f.days} days (limit ${UNUSED_WINDOW_DAYS}) with no sentence</span><button class="btn small" onclick="openWord('${f.id}')">Write a sentence</button></div>`).join("")}
+    </div>` : `<div class="panel"><h3>Guard flags</h3><p class="empty">No stale reviews, no unused words. Everything is inside its window.</p></div>`}
+    <div class="grid2">
+      <div class="panel"><h3>Progress by language</h3>
+        ${byLang.map(b => `<div style="margin-bottom:10px"><strong>${b.lang}</strong> — ${b.used} of ${b.total} words used · ${b.canon} at Canon<div class="bar"><i style="width:${b.total ? Math.round(b.used / b.total * 100) : 0}%"></i></div></div>`).join("")}
+      </div>
+      <div class="panel"><h3>Today's gates</h3>
+        ${pendingGates().slice(0, 5).map(gt => `<div class="checkitem"><span style="flex:1"><strong>${esc(gt.label)}</strong><br><span class="hint">${esc(gt.scope || "")}</span></span><button class="btn small" onclick="switchView('gates')">Decide</button></div>`).join("") || `<p class="empty">No gates pending.</p>`}
+        <h4>Due in the next 72 hours</h4>
+        ${S.tasks.filter(t => !t.done && t.due && t.due <= plusDays(3)).map(t => `<div class="checkitem"><span style="flex:1">${esc(t.title)}<br><span class="hint">${fmtD(t.due)} · ${esc(t.priority)}</span></span></div>`).join("") || `<p class="empty">Nothing due in the next 72 hours.</p>`}
+      </div>
+    </div>
+    <div class="panel"><h3>Recent audit</h3>${S.audit.slice(0, 6).map(a => `<div class="log"><div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div></div>`).join("") || `<p class="empty">No audit entries yet.</p>`}</div>`;
+}
+
+function itemCardHTML(it) {
+  const name = it.term || it.title;
+  const sub = it.kind === "word" ? esc(it.translation || "") + " · " + esc(it.language) : esc(it.language) + " · " + (it.quizPassed ? "quiz passed " + esc(it.quizScore) : "quiz not passed");
+  return `<div class="card" draggable="true" data-id="${it.id}" onclick="openItem('${it.id}')">
+    <p class="t">${esc(name)}</p>
+    <div class="meta">${degreePill(it)}<span>${sub}</span></div>
+    <div class="meta"><span>${it.evidence ? it.evidence.length : 0} evidence</span>${it.lastReviewed ? `<span>Reviewed ${fmtD(it.lastReviewed)}</span>` : `<span class="warn">Never reviewed</span>`}</div>
+  </div>`;
+}
+function renderBoard() {
+  const mkRow = (title, stages, items, kind) => `
+    <h3 style="margin:18px 0 8px">${title}</h3>
+    <div class="board">${stages.map(st => {
+      const col = items.filter(i => i.stage === st && matchesSearch(i));
+      return `<div class="col"><header><h3>${st}</h3><span class="cnt">${col.length}</span></header>
+        <div class="cards" data-kind="${kind}" data-stage="${st}">${col.map(itemCardHTML).join("") || `<p class="empty" style="padding:4px 8px">Empty.</p>`}</div>
+        <button class="btn small addcard" onclick="addItem('${kind}','${st}')">+ New ${kind === "word" ? "word" : "lesson"}</button></div>`;
+    }).join("")}</div>`;
+  document.getElementById("view-board").innerHTML = `
+    <h2>Board</h2>
+    <p class="sub">Two pipelines, one discipline. Lessons move New → Learning → Review → Mastered; words move New → Known → Used. Drag cards between stages or open them to edit. Use the search box (top) to filter.</p>
+    ${mkRow("Lessons", LESSON_STAGES, S.lessons, "lesson")}
+    ${mkRow("Words", WORD_STAGES, S.words, "word")}`;
+  bindDrag();
+}
+function bindDrag() {
+  document.querySelectorAll(".card").forEach(c => {
+    c.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", c.getAttribute("data-id")); });
+  });
+  document.querySelectorAll(".col .cards").forEach(col => {
+    col.addEventListener("dragover", e => { e.preventDefault(); col.parentElement.classList.add("over"); });
+    col.addEventListener("dragleave", () => col.parentElement.classList.remove("over"));
+    col.addEventListener("drop", e => {
+      e.preventDefault(); col.parentElement.classList.remove("over");
+      const id = e.dataTransfer.getData("text/plain"); const it = itemById(id); if (!it) return;
+      const st = col.getAttribute("data-stage");
+      if (it.stage !== st) { it.stage = st; touch(it, "Moved to " + st); audit("Moved to " + st + ": " + (it.term || it.title)); save(); renderAll(); }
+    });
+  });
+}
+function addItem(kind, stage) {
+  const it = kind === "word" ? blankWord() : blankLesson();
+  it.stage = stage; it.isDraft = true;
+  if (kind === "word") S.words.push(it); else S.lessons.push(it);
+  save();
+  openItem(it.id, true);
+}
+
+function renderWords() {
+  const langs = ["All", ...LANGUAGES];
+  let list = S.words.filter(matchesSearch);
+  if (wordFilter !== "All") list = list.filter(w => w.stage === wordFilter);
+  list = list.slice().sort((a, b) => { const k = sortKey === "language" ? a.language.localeCompare(b.language) : a.term.localeCompare(b.term); return k * sortDir; });
+  document.getElementById("view-words").innerHTML = `
+    <div class="rowhead"><h2 style="font-size:27px;margin:0">Words · ${list.length} of ${S.words.length}</h2><span class="sp"></span>
+    <select id="wordStageFilter" onchange="wordFilter=this.value;renderWords()">${["All", ...WORD_STAGES].map(s => `<option ${wordFilter === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+    <button class="btn primary" onclick="addItem('word','New')">+ New word</button></div>
+    <p class="sub">Every word is a claim packet. A word is Canon only when used in a sentence and reviewed — the gate decides, never the editor.</p>
+    <div class="panel" style="padding:6px 14px"><table><tr><th onclick="setSort('term')">Word</th><th>Translation</th><th onclick="setSort('language')">Language</th><th>Stage</th><th>Degree</th><th>Sentence</th><th>Last reviewed</th></tr>
+    ${list.map(w => `<tr class="clickable" onclick="openWord('${w.id}')"><td><strong>${esc(w.term)}</strong></td><td>${esc(w.translation)}</td><td>${esc(w.language)}</td><td>${w.stage}</td><td>${degreePill(w)}</td><td>${w.sentence ? "Yes" : "<span class='warn'>No sentence</span>"}</td><td>${w.lastReviewed ? fmtD(w.lastReviewed) : "—"}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No words match.</td></tr>`}</table></div>`;
+}
+function setSort(k) { if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = 1; } if (currentView === "words") renderWords(); else renderLessons(); }
+
+function renderLessons() {
+  let list = S.lessons.filter(matchesSearch);
+  if (lessonFilter !== "All") list = list.filter(l => l.stage === lessonFilter);
+  list = list.slice().sort((a, b) => a.title.localeCompare(b.title) * sortDir);
+  document.getElementById("view-lessons").innerHTML = `
+    <div class="rowhead"><h2 style="font-size:27px;margin:0">Lessons · ${list.length} of ${S.lessons.length}</h2><span class="sp"></span>
+    <select id="lessonStageFilter" onchange="lessonFilter=this.value;renderLessons()">${["All", ...LESSON_STAGES].map(s => `<option ${lessonFilter === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+    <button class="btn primary" onclick="addItem('lesson','New')">+ New lesson</button></div>
+    <p class="sub">A lesson is Canon only when its quiz is passed — the gate decides, never the editor.</p>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Lesson</th><th>Language</th><th>Stage</th><th>Degree</th><th>Quiz</th><th>Checklist</th><th>Last reviewed</th></tr>
+    ${list.map(l => { const cp = checkProgress(l); return `<tr class="clickable" onclick="openLesson('${l.id}')"><td><strong>${esc(l.title)}</strong></td><td>${esc(l.language)}</td><td>${l.stage}</td><td>${degreePill(l)}</td><td>${l.quizPassed ? "Passed " + esc(l.quizScore) : "<span class='warn'>Not passed</span>"}</td><td>${cp ? cp.done + "/" + cp.total : "—"}</td><td>${l.lastReviewed ? fmtD(l.lastReviewed) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No lessons match.</td></tr>`}</table></div>`;
+}
+
+let calCursor = new Date(); calCursor.setDate(1);
+function renderCalendar() {
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  const first = new Date(y, m, 1), startDay = first.getDay(), daysIn = new Date(y, m + 1, 0).getDate();
+  const evs = {};
+  const addEv = (d, label, id, cls) => { if (!d) return; (evs[d] = evs[d] || []).push({ label, id, cls }); };
+  S.lessons.forEach(l => { if (l.lastReviewed) addEv(l.lastReviewed, "Review: " + l.title, l.id, ""); });
+  S.tasks.forEach(t => { if (t.due) addEv(t.due, "Task: " + t.title, t.id, "task"); });
+  let cells = "";
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(d => cells += `<div class="dow">${d}</div>`);
+  for (let i = 0; i < startDay; i++) cells += `<div class="day dim"></div>`;
+  for (let d = 1; d <= daysIn; d++) {
+    const ds = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    const today = ds === todayStr();
+    cells += `<div class="day ${today ? "today" : ""}"><div class="dn">${d}</div>${(evs[ds] || []).map(e => `<div class="ev ${e.cls}" onclick="openItem('${e.id}')">${esc(e.label)}</div>`).join("")}</div>`;
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><h2 style="font-size:27px;margin:0">Calendar — ${calCursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</h2><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">‹ Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next ›</button></div>
+    <p class="sub">Lesson reviews and task deadlines on one clock. Click an item to open it.</p>
+    <div class="cal">${cells}</div>`;
+}
+function calMove(n) { calCursor.setMonth(calCursor.getMonth() + n); renderCalendar(); }
+function calToday() { calCursor = new Date(); calCursor.setDate(1); renderCalendar(); }
+
+function renderTasks() {
+  document.getElementById("view-tasks").innerHTML = `
+    <h2>Tasks</h2>
+    <p class="sub">Standalone work next to the words and lessons it serves. The sidebar badge counts what is open.</p>
+    <div class="panel"><div style="display:flex;gap:8px"><input id="taskNew" placeholder="New task…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+    <button class="btn primary" onclick="addTask()">Add task</button></div>
+    ${S.tasks.map(t => `<div class="checkitem"><input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('${t.id}')"><span style="flex:1" class="${t.done ? "ct" : ""}"><strong>${esc(t.title)}</strong><br><span class="hint">${t.due ? fmtD(t.due) : "No due date"} · ${esc(t.priority)}</span></span><button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks yet.</p>`}</div>`;
+}
+function addTask() { const v = document.getElementById("taskNew").value.trim(); if (!v) return; const t = blankTask(); t.title = v; S.tasks.push(t); audit("Task added: " + v); save(); renderAll(); }
+function toggleTask(id) { const t = S.tasks.find(x => x.id === id); if (!t) return; t.done = !t.done; audit("Task " + (t.done ? "done" : "reopened") + ": " + t.title); save(); renderAll(); }
+function deleteTask(id) { const t = S.tasks.find(x => x.id === id); S.tasks = S.tasks.filter(x => x.id !== id); if (t) audit("Task deleted: " + t.title); save(); renderAll(); }
+
+function renderGates() {
+  const list = S.gates;
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">Canon is granted here and nowhere else. Approval is refused, with the reason stated, if scope is missing, evidence is empty, the kind's rule is unmet, or no decision-maker is named.</p>
+    ${list.map(g => {
+      const it = itemById(g.refId);
+      const missing = g.status === "pending" ? gateMissing(g) : [];
+      return `<div class="panel"><h3>${esc(g.label)}</h3>
+      <p class="psub">Status: <strong>${g.status}</strong>${g.askedFor ? " — asked for: " + esc(g.askedFor) : ""}${g.decidedBy ? " — decided by " + esc(g.decidedBy) : ""}</p>
+      <p><strong>Scope:</strong> ${esc(it ? it.scope : g.scope) || "<span class='warn'>Not stated</span>"}</p>
+      <p><strong>Evidence (${it ? it.evidence.length : 0}):</strong> ${it && it.evidence.length ? it.evidence.map(esc).join("; ") : "<span class='warn'>None attached</span>"}</p>
+      ${it && it.kind === "word" ? `<p><strong>Sentence:</strong> ${esc(it.sentence) || "<span class='warn'>None</span>"} · <strong>Reviewed:</strong> ${it.lastReviewed ? fmtD(it.lastReviewed) : "never"} · <strong>Stage:</strong> ${it.stage}</p>` : ""}
+      ${it && it.kind === "lesson" ? `<p><strong>Quiz:</strong> ${it.quizPassed ? "Passed " + esc(it.quizScore) : "<span class='warn'>Not passed</span>"} · <strong>Stage:</strong> ${it.stage}</p>` : ""}
+      ${missing.length ? `<p class="warn">Canon refused until: ${esc(missing.join("; "))}</p>` : ""}
+      ${g.status === "pending" || g.status === "more" ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="gateName-${g.id}" placeholder="Your name (decision-maker)" value="${esc(S.settings.agent)}" style="padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecideUI('${g.id}','approve')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecideUI('${g.id}','more')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecideUI('${g.id}','block')">Block</button></div>` : `<p class="hint">Decided ${g.decidedAt ? fmtDT(g.decidedAt) : ""}.</p>`}
+    </div>`; }).join("") || `<p class="empty">No gates yet — return a Provisional word or lesson to the Gate Queue from its editor.</p>`}`;
+}
+function gateDecideUI(gateId, decision) {
+  const g = S.gates.find(x => x.id === gateId); if (!g) return;
+  if (decision === "approve") {
+    const name = (document.getElementById("gateName-" + gateId) || {}).value || S.settings.agent || "";
+    const r = approveGate(gateId, name);
+    if (!r.ok) dlgAlert("Canon refused", esc(r.reason));
+    else toast("Canon admitted");
+  } else if (decision === "more") {
+    dlgPrompt("Ask for more", "What is missing? (recorded on the item)", "", "Ask for more", v => { if (v && v.trim()) askMoreGate(gateId, v.trim()); });
+  } else if (decision === "block") {
+    const name = (document.getElementById("gateName-" + gateId) || {}).value || S.settings.agent || "";
+    blockGate(gateId, name);
+  }
+}
+
+/* ================= editor drawer ================= */
+let drawerItemId = null, drawerIsNew = false, drawerKind = "word";
+function openItem(id, isNew) { const it = itemById(id); if (!it) return; if (it.kind === "word") openWord(id, isNew); else openLesson(id, isNew); }
+function openWord(id, isNew) { drawerKind = "word"; openDrawer(id, isNew); }
+function openLesson(id, isNew) { drawerKind = "lesson"; openDrawer(id, isNew); }
+function openNewWord() { addItem("word", "New"); }
+function openNewLesson() { addItem("lesson", "New"); }
+function openDrawer(id, isNew) {
+  const it = itemById(id); if (!it) return;
+  drawerItemId = id; drawerIsNew = !!isNew; drawerKind = it.kind;
+  const isW = it.kind === "word";
+  const name = isW ? it.term : it.title;
+  const cp = checkProgress(it);
+  const g = S.gates.find(x => x.refId === id);
+  const missing = g ? gateMissing(g) : [];
+  document.getElementById("drawer").innerHTML = `
+    <header><h3>${isNew ? "New " + (isW ? "word" : "lesson") : esc(name || "(untitled)")}</h3>${degreePill(it)}
+    <button class="btn ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body"><div class="kv">
+      <div class="field full"><label>${isW ? "Word / term" : "Lesson title"}</label><input id="f_title" value="${esc(name)}"></div>
+      ${isW ? `<div class="field"><label>Translation</label><input id="f_translation" value="${esc(it.translation)}"></div>` : ""}
+      <div class="field"><label>Language</label><select id="f_language">${LANGUAGES.map(l => `<option ${it.language === l ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label>Stage</label><select id="f_stage">${(isW ? WORD_STAGES : LESSON_STAGES).map(s => `<option ${it.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+      <div class="field"><label>Degree</label><select id="f_degree">${Object.keys(DEGREES).map(d => `<option value="${d}" ${it.degree === d ? "selected" : ""}>${d} · ${DEGREES[d]}</option>`).join("")}</select></div>
+      <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t => `<option ${it.tier === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+      <div class="field"><label>Last reviewed</label><input id="f_reviewed" type="date" value="${esc(it.lastReviewed)}"></div>
+      ${isW ? `<div class="field full"><label>Sentence using this word (required for Canon)</label><textarea id="f_sentence">${esc(it.sentence)}</textarea></div>` : ""}
+      ${!isW ? `<div class="field"><label>Quiz passed?</label><select id="f_quiz"><option value="no" ${!it.quizPassed ? "selected" : ""}>Not passed</option><option value="yes" ${it.quizPassed ? "selected" : ""}>Passed</option></select></div>
+      <div class="field"><label>Quiz score</label><input id="f_quizscore" value="${esc(it.quizScore)}" placeholder="e.g. 9/10"></div>` : ""}
+      <div class="field full"><label>Scope (required for Canon)</label><textarea id="f_scope">${esc(it.scope)}</textarea></div>
+      <div class="field full"><label>Origin</label><input id="f_origin" value="${esc(it.origin)}"></div>
+      <div class="field full"><label>Notes</label><textarea id="f_notes">${esc(it.notes)}</textarea></div>
+    </div>
+    <h4>Warrant — evidence</h4>
+    ${it.evidence.map((e, i) => `<div class="evrow"><input value="${esc(e)}" readonly><button class="btn small ghost" onclick="delEvidence(${i})">✕</button></div>`).join("")}
+    <div class="evrow"><input id="evNew" placeholder="Add evidence…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+    ${!isW ? `<h4>Warrant checklist</h4>
+      <div class="field"><label>Checklist</label><select id="f_checklist" onchange="setChecklist(this.value)"><option value="">— none —</option>${Object.keys(CHECKLISTS).map(k => `<option value="${k}" ${it.checklistId === k ? "selected" : ""}>${CHECKLISTS[k].label}</option>`).join("")}</select></div>
+      ${cp ? CHECKLISTS[it.checklistId].items.map((ci, i) => `<div class="checkitem ${it.checks && it.checks[i] ? "done" : ""}"><input type="checkbox" id="ck_${i}" ${it.checks && it.checks[i] ? "checked" : ""}><span class="ct">${esc(ci)}</span></div>`).join("") : `<p class="hint">Attach a checklist to track its items.</p>`}` : ""}
+    ${g && g.status !== "approved" ? `<h4>Gate</h4><p class="hint">Status: ${g.status}${missing.length ? " — Canon refused until: " + esc(missing.join("; ")) : ""}</p>` : ""}
+    <h4>Lineage</h4><div class="hist">${it.history.map(h => `<div class="row"><span class="hint">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer>
+      <button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="closeDrawer()">Close</button>
+      ${it.degree === "P" && it.gateDecision !== "approved" ? `<button class="btn" onclick="requeueGate('${it.id}')">Return to Gate Queue</button>` : ""}
+      ${it.degree !== "R" ? `<button class="btn" onclick="retractItem()">Retract</button>` : ""}
+      <button class="btn danger" style="margin-left:auto" onclick="deleteItem()">Delete</button>
+    </footer>`;
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("scrim").classList.add("open");
+  const deg = document.getElementById("f_degree");
+  deg.addEventListener("change", () => {
+    if (deg.value === "C") {
+      deg.value = it.degree === "C" ? "C" : "P";
+      dlgAlert("Canon is granted only at the Gate Queue", "The editor cannot set Canon. Return this item to the Gate Queue — scope stated, evidence attached, and a named human decision-maker are required there.");
+    }
+  });
+}
+function collectDrawer() {
+  const it = itemById(drawerItemId); if (!it) return null;
+  const isW = it.kind === "word";
+  const title = document.getElementById("f_title").value.trim();
+  if (isW) { it.term = title; it.translation = document.getElementById("f_translation").value.trim(); it.sentence = document.getElementById("f_sentence").value.trim(); }
+  else { it.title = title; it.quizPassed = document.getElementById("f_quiz").value === "yes"; it.quizScore = document.getElementById("f_quizscore").value.trim(); }
+  it.language = document.getElementById("f_language").value;
+  it.stage = document.getElementById("f_stage").value;
+  const degSel = document.getElementById("f_degree");
+  const prevDegree = it.degree;
+  if (degSel.value === "C" && prevDegree !== "C") { /* editor refuses Canon */ }
+  else it.degree = degSel.value;
+  it.tier = document.getElementById("f_tier").value;
+  it.lastReviewed = document.getElementById("f_reviewed").value;
+  it.scope = document.getElementById("f_scope").value.trim();
+  it.origin = document.getElementById("f_origin").value.trim();
+  it.notes = document.getElementById("f_notes").value.trim();
+  if (!isW && it.checklistId) { it.checks = it.checks || {}; CHECKLISTS[it.checklistId].items.forEach((_, i) => { const cb = document.getElementById("ck_" + i); if (cb) it.checks[i] = cb.checked; }); }
+  if (isW && it.sentence && it.stage === "Known") it.stage = "Used";
+  if (isW && it.stage === "Known" && !it.knownAt) it.knownAt = todayStr();
+  return it;
+}
+function setChecklist(k) { const it = collectDrawer(); if (!it) return; it.checklistId = k; it.checks = {}; save(); openDrawer(it.id); }
+function saveDrawer() {
+  const it = collectDrawer(); if (!it) return;
+  delete it.isDraft; drawerIsNew = false; touch(it, "Edited");
+  audit("Edited: " + (it.term || it.title || "(untitled)"));
+  save(); closeDrawer(); renderAll(); toast("Saved");
+}
+function closeDrawer() {
+  const d = document.getElementById("drawer");
+  if (drawerIsNew && drawerItemId) {
+    const it = itemById(drawerItemId);
+    if (it) {
+      /* Decide "touched" from the live DOM inputs, not the stored record. */
+      const titleEl = document.getElementById("f_title");
+      const touched = (titleEl && titleEl.value.trim()) || (document.getElementById("f_notes") && document.getElementById("f_notes").value.trim()) || (document.getElementById("f_sentence") && document.getElementById("f_sentence").value.trim()) || (document.getElementById("f_scope") && document.getElementById("f_scope").value.trim());
+      if (touched) { collectDrawer(); delete it.isDraft; touch(it, "Edited"); save(); }
+      else {
+        if (it.kind === "word") S.words = S.words.filter(w => w.id !== it.id);
+        else S.lessons = S.lessons.filter(l => l.id !== it.id);
+        save();
+      }
+    }
+  }
+  drawerItemId = null; drawerIsNew = false;
+  d.classList.remove("open"); document.getElementById("scrim").classList.remove("open");
+  renderAll();
+}
+function addEvidence() {
+  const it = collectDrawer(); const v = document.getElementById("evNew").value.trim(); if (!v || !it) return;
+  it.evidence.push(v); touch(it, "Evidence added: " + v);
+  const g = S.gates.find(x => x.refId === it.id && x.status === "more");
+  if (g) { g.status = "pending"; g.askedFor = ""; audit("Re-queued at gate: " + g.label); }
+  save(); openDrawer(it.id);
+}
+function delEvidence(i) { const it = collectDrawer(); if (!it) return; const gone = it.evidence[i]; it.evidence.splice(i, 1); touch(it, "Evidence removed: " + gone); save(); openDrawer(it.id); }
+function retractItem() {
+  const it = collectDrawer() || itemById(drawerItemId); if (!it) return;
+  dlgPrompt("Retract this item?", "Reason (written into the record)", "", "Retract", v => {
+    it.degree = "R"; touch(it, "Retracted: " + (v || "no reason given")); audit("Retracted: " + (it.term || it.title)); save(); closeDrawer(); renderAll();
+  });
+}
+function deleteItem() {
+  const it = itemById(drawerItemId); if (!it) return;
+  dlgConfirm("Delete this item?", "“" + esc(it.term || it.title) + "” will be removed. The audit still notes it.", "Delete", () => {
+    if (it.kind === "word") S.words = S.words.filter(w => w.id !== it.id); else S.lessons = S.lessons.filter(l => l.id !== it.id);
+    S.gates = S.gates.filter(g => g.refId !== it.id);
+    audit("Deleted: " + (it.term || it.title)); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true);
+}
+
+/* ================= people ================= */
+function renderPeople() {
+  document.getElementById("view-people").innerHTML = `
+    <div class="rowhead"><h2 style="font-size:27px;margin:0">People</h2><span class="sp"></span>
+    <button class="btn primary" onclick="editPerson('')">+ New person</button></div>
+    <p class="sub">Tutors and language partners. “Touched today” stamps the last-touch date in one click — last touch is your practice conscience.</p>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Language</th><th>Email</th><th>Last touch</th><th></th></tr>
+    ${S.people.map(p => `<tr class="clickable" onclick="editPerson('${p.id}')"><td><strong>${esc(p.name)}</strong></td><td>${esc(p.kind)}</td><td>${esc(p.language)}</td><td>${esc(p.email)}</td><td>${p.lastTouch ? fmtD(p.lastTouch) : "—"}</td><td><button class="btn small" onclick="event.stopPropagation();touchPerson('${p.id}')">Touched today</button></td></tr>`).join("") || `<tr><td colspan="6" class="empty">No people yet.</td></tr>`}</table></div>`;
+}
+function editPerson(id) {
+  const p = id ? personById(id) : blankPerson();
+  const isNew = !id;
+  openModal(`<h3>${isNew ? "New person" : esc(p.name)}</h3><div class="kv">
+    <div class="field"><label>Name</label><input id="pp_name" value="${esc(p.name)}"></div>
+    <div class="field"><label>Kind</label><select id="pp_kind">${["Tutor", "Language partner", "Teacher", "Other"].map(k => `<option ${p.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Language</label><select id="pp_lang">${LANGUAGES.map(l => `<option ${p.language === l ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="field"><label>Email</label><input id="pp_email" value="${esc(p.email)}"></div>
+    <div class="field"><label>Phone</label><input id="pp_phone" value="${esc(p.phone)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="pp_notes">${esc(p.notes)}</textarea></div></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    ${!isNew ? `<button class="btn danger" onclick="deletePerson('${p.id}')">Delete</button>` : ""}
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="savePerson('${p.id}', ${isNew})">Save</button></div>`);
+}
+function savePerson(id, isNew) {
+  let p = isNew ? blankPerson() : personById(id); if (!p) return;
+  p.name = document.getElementById("pp_name").value.trim();
+  p.kind = document.getElementById("pp_kind").value; p.language = document.getElementById("pp_lang").value;
+  p.email = document.getElementById("pp_email").value.trim(); p.phone = document.getElementById("pp_phone").value.trim();
+  p.notes = document.getElementById("pp_notes").value.trim();
+  if (isNew) S.people.push(p);
+  audit((isNew ? "Person added: " : "Person edited: ") + p.name); save(); closeModal(); renderAll(); toast("Saved");
+}
+function deletePerson(id) { const p = personById(id); if (!p) return; S.people = S.people.filter(x => x.id !== id); audit("Person deleted: " + p.name); save(); closeModal(); renderAll(); }
+function touchPerson(id) { const p = personById(id); if (!p) return; p.lastTouch = todayStr(); audit("Touch recorded: " + p.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToWords(term) { searchTerm = term; const sb = document.getElementById("searchBox"); if (sb) sb.value = term; switchView("words"); }
+
+/* ================= reports ================= */
+function renderReports() {
+  const g = guards();
+  const ret = calcRetention(S.words.filter(w => w.stage !== "New").length, 3);
+  const rows = LANGUAGES.map(l => {
+    const ws = S.words.filter(w => w.language === l);
+    const ls = S.lessons.filter(x => x.language === l);
+    return `<tr><td><strong>${l}</strong></td><td>${ws.length}</td><td>${ws.filter(w => w.stage === "Known").length}</td><td>${ws.filter(w => w.stage === "Used").length}</td><td>${ws.filter(w => w.degree === "C").length}</td><td>${ls.length}</td><td>${ls.filter(x => x.degree === "C").length}</td></tr>`;
+  }).join("");
+  document.getElementById("view-reports").innerHTML = `
+    <h2>Reports</h2>
+    <p class="sub">Your learning counted the method's way: only Canon counts as known, and the Guards count what is slipping.</p>
+    <div class="tiles">
+      <div class="tile"><div class="v">${ret.pct}%</div><div class="k">Retention sketch</div><div class="d">${ret.retained} of ${S.words.filter(w => w.stage !== "New").length} learned words retained after 3 reviews</div></div>
+      <div class="tile"><div class="v">${g.stale.length}</div><div class="k">Stale reviews</div><div class="d">Older than ${STALE_WINDOW_DAYS} days</div></div>
+      <div class="tile"><div class="v">${g.unused.length}</div><div class="k">Unused words</div><div class="d">Known over ${UNUSED_WINDOW_DAYS} days, no sentence</div></div>
+      <div class="tile"><div class="v">${S.words.filter(w => w.degree === "C").length + S.lessons.filter(l => l.degree === "C").length}</div><div class="k">Canon total</div><div class="d">Words + lessons admitted at a gate</div></div>
+    </div>
+    <div class="panel"><h3>Progress by language</h3>
+    <table><tr><th>Language</th><th>Words</th><th>Known</th><th>Used</th><th>Canon words</th><th>Lessons</th><th>Canon lessons</th></tr>${rows}</table></div>
+    <div class="panel"><h3>Per-item health</h3>
+    ${S.lessons.map(l => { const cp = checkProgress(l); return `<div class="checkitem"><span style="flex:1"><strong>${esc(l.title)}</strong> · ${esc(l.language)} · ${l.stage} · ${degreePill(l)}<br><span class="hint">Quiz: ${l.quizPassed ? "passed " + esc(l.quizScore) : "not passed"} · Checklist: ${cp ? cp.done + "/" + cp.total : "none"} · Evidence: ${l.evidence.length}</span></span></div>`; }).join("")}
+    </div>
+    <div class="panel"><h3>Guard flags</h3>
+    ${g.stale.map(f => `<p>Stale review: <strong>${esc(f.label)}</strong> — last reviewed ${fmtD(f.lastReviewed)}, ${f.days} days ago.</p>`).join("")}
+    ${g.unused.map(f => `<p>Unused word: <strong>${esc(f.label)}</strong> — Known for ${f.days} days with no sentence.</p>`).join("")}
+    ${!g.stale.length && !g.unused.length ? `<p class="empty">No flags.</p>` : ""}
+    <button class="btn" onclick="printReport()">Print weekly report</button></div>`;
+}
+function printReport() { switchView("reports"); setTimeout(() => window.print(), 60); }
+
+/* ================= checklists & Guard ================= */
+function renderChecklists() {
+  const g = guards();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">Four warrant checklists drawn from real study routines, plus the two Guards that catch decay before it reaches an exam or a conversation.</p>
+    <div class="panel"><h3>Stale-Review Guard</h3>
+    <p class="psub">Rule (Staleness Guard pattern): source date <strong>lastReviewed</strong>, reference date <strong>today — the date the study plan covers</strong>, maximum age <strong>${STALE_WINDOW_DAYS} days</strong>. Clear a flag by recording a new review, never by dismissing it.</p>
+    ${g.stale.map(f => `<div class="checkitem"><span style="flex:1"><strong>${esc(f.label)}</strong> — last reviewed ${fmtD(f.lastReviewed)}, ${f.days} days ago</span><button class="btn small" onclick="markReviewed('${f.id}')">Mark reviewed today</button></div>`).join("") || `<p class="empty">No stale reviews.</p>`}
+    <h3>Unused-Word Guard</h3>
+    <p class="psub">Rule: source date <strong>knownAt</strong>, reference date <strong>today</strong>, maximum age <strong>${UNUSED_WINDOW_DAYS} days</strong> in stage Known with no sentence. Clear a flag by writing a sentence with the word.</p>
+    ${g.unused.map(f => `<div class="checkitem"><span style="flex:1"><strong>${esc(f.label)}</strong> — Known for ${f.days} days, no sentence</span><button class="btn small" onclick="openWord('${f.id}')">Write a sentence</button></div>`).join("") || `<p class="empty">No unused words.</p>`}
+    </div>
+    ${Object.keys(CHECKLISTS).map(k => `<div class="panel"><h3>${CHECKLISTS[k].label}</h3>
+      ${CHECKLISTS[k].items.map(ci => `<div class="checkitem"><span class="ct">${esc(ci)}</span></div>`).join("")}
+      <p class="hint">Attach a checklist to a lesson from its editor to track it item by item.</p></div>`).join("")}`;
+}
+
+/* ================= calculators ================= */
+function renderCalculators() {
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">Live numbers for your study plan. Reference cases are hand-verified — see How it works.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Words per day</h3><p class="psub">Target words ÷ days to deadline.</p>
+        <div class="kv"><div class="field"><label>Target words</label><input id="wpdTarget" type="number" value="300" oninput="calcWPD()"></div>
+        <div class="field"><label>Days to deadline</label><input id="wpdDays" type="number" value="30" oninput="calcWPD()"></div></div>
+        <div class="calc-out" id="wpdOut"></div></div>
+      <div class="panel"><h3>Retention sketch</h3><p class="psub">Retained = learned × (1 − 0.5^reviews).</p>
+        <div class="kv"><div class="field"><label>Words learned</label><input id="retLearned" type="number" value="100" oninput="calcRET()"></div>
+        <div class="field"><label>Reviews in the month</label><input id="retReviews" type="number" value="3" oninput="calcRET()"></div></div>
+        <div class="calc-out" id="retOut"></div></div>
+      <div class="panel"><h3>Study streak</h3><p class="psub">Streak days × minutes per day.</p>
+        <div class="kv"><div class="field"><label>Streak (days)</label><input id="stDays" type="number" value="14" oninput="calcSTK()"></div>
+        <div class="field"><label>Minutes per day</label><input id="stMin" type="number" value="25" oninput="calcSTK()"></div></div>
+        <div class="calc-out" id="stOut"></div></div>
+      <div class="panel"><h3>Time to fluency</h3><p class="psub">(Target vocabulary − words known) ÷ words per day.</p>
+        <div class="kv"><div class="field"><label>Words known</label><input id="flKnown" type="number" value="300" oninput="calcFLU()"></div>
+        <div class="field"><label>Target vocabulary</label><input id="flTarget" type="number" value="3000" oninput="calcFLU()"></div>
+        <div class="field"><label>Words per day</label><input id="flPerDay" type="number" value="10" oninput="calcFLU()"></div></div>
+        <div class="calc-out" id="flOut"></div></div>
+    </div>`;
+  calcWPD(); calcRET(); calcSTK(); calcFLU();
+}
+function calcWPD() { const el = document.getElementById("wpdOut"); if (!el) return; el.innerHTML = `<div class="big">${calcWordsPerDay(num("wpdTarget"), num("wpdDays"))} words/day</div><span class="hint">Reference: 300 words ÷ 30 days = 10 words/day.</span>`; }
+function calcRET() { const el = document.getElementById("retOut"); if (!el) return; const r = calcRetention(num("retLearned"), num("retReviews")); el.innerHTML = `<div class="big">${r.pct}% — ${r.retained} words retained</div><span class="hint">Reference: 100 words, 3 reviews → 87.5% → 88 words retained.</span>`; }
+function calcSTK() { const el = document.getElementById("stOut"); if (!el) return; const s = calcStreak(num("stDays"), num("stMin")); el.innerHTML = `<div class="big">${s.minutes} minutes = ${s.hours} h ${s.mins} min</div><span class="hint">Reference: 14 days × 25 min = 350 minutes = 5 h 50 min.</span>`; }
+function calcFLU() { const el = document.getElementById("flOut"); if (!el) return; const f = calcFluency(num("flKnown"), num("flTarget"), num("flPerDay")); el.innerHTML = `<div class="big">${f.days} days = ${f.weeks} weeks</div><span class="hint">Reference: known 300, target 3000, 10/day → 270 days = 38.6 weeks.</span>`; }
+
+/* ================= audit & unknowns ================= */
+function renderAudit() {
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">An append-only record of everything that happened, and the open questions that still need an answer.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u => u.status === "Open").length} open</h3>
+        <div style="display:flex;gap:8px"><input id="unkNew" placeholder="New unknown…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u => `<div class="checkitem"><span style="flex:1" class="${u.status === "Resolved" ? "ct" : ""}">${esc(u.text)}<br><span class="hint">${u.status}</span></span>${u.status === "Open" ? `<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>` : ""}</div>`).join("") || `<p class="empty">No unknowns.</p>`}</div>
+      <div class="panel"><h3>Audit log</h3>
+        <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn small" onclick="copyAudit()">Copy audit</button><button class="btn small" onclick="addAuditNote()">Add a note</button></div>
+        <div id="auditList">${S.audit.slice(0, 80).map(a => `<div class="log"><div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div></div>`).join("")}</div></div>
+    </div>`;
+}
+function addUnknown() { const v = document.getElementById("unkNew").value.trim(); if (!v) return; S.unknowns.push({ id: uid("un"), text: v, status: "Open", createdAt: nowISO() }); audit("Unknown added: " + v); save(); renderAll(); }
+function resolveUnknown(id) { const u = S.unknowns.find(x => x.id === id); if (!u) return; u.status = "Resolved"; audit("Unknown resolved: " + u.text); save(); renderAll(); }
+function copyAudit() { const txt = S.audit.map(a => fmtDT(a.t) + " — " + a.msg).join("\n"); if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast("Audit copied")); else toast("Copy not available in this browser"); }
+function addAuditNote() { dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", v => { if (v && v.trim()) { audit("Note: " + v.trim()); save(); renderAll(); } }); }
+
+/* ================= checkpoints ================= */
+function statsOf(data) { return { words: data.words.length, lessons: data.lessons.length, canon: data.words.filter(w => w.degree === "C").length + data.lessons.filter(l => l.degree === "C").length, gates: data.gates.filter(g => g.status === "pending").length }; }
+function makeCheckpoint() {
+  dlgPrompt("Save checkpoint", "Name this snapshot", "Checkpoint — " + todayStr(), "Save checkpoint", name => {
+    if (!name || !name.trim()) return;
+    S.checkpoints.push({ id: uid("cp"), name: name.trim(), t: nowISO(), stats: statsOf(S), data: JSON.parse(JSON.stringify({ words: S.words, lessons: S.lessons, people: S.people, tasks: S.tasks, gates: S.gates, unknowns: S.unknowns })) });
+    audit("Checkpoint saved: " + name.trim()); save(); renderAll(); toast("Checkpoint saved");
+  });
+}
+function renderVersions() {
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole language business. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp => `<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.words} words · ${cp.stats.lessons} lessons · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id) {
+  const cp = S.checkpoints.find(x => x.id === id); if (!cp) return;
+  const then = cp.stats, nowS = statsOf(S);
+  const thenIds = new Set(cp.data.words.map(w => w.id)), nowIds = new Set(S.words.map(w => w.id));
+  const added = S.words.filter(w => !thenIds.has(w.id)).length, removed = cp.data.words.filter(w => !nowIds.has(w.id)).length;
+  const promoted = S.words.filter(w => { const o = cp.data.words.find(x => x.id === w.id); return o && o.degree !== "C" && w.degree === "C"; }).length;
+  document.getElementById("compareOut").innerHTML = `<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · words ${then.words} → ${nowS.words} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`;
+}
+function restoreCheckpoint(id) {
+  const cp = S.checkpoints.find(x => x.id === id); if (!cp) return;
+  dlgConfirm("Restore this checkpoint?", "“" + esc(cp.name) + "” will replace the current language business. (Checkpoint the present first if unsure.)", "Restore", () => {
+    const d = JSON.parse(JSON.stringify(cp.data));
+    S.words = d.words; S.lessons = d.lessons; S.people = d.people || []; S.tasks = d.tasks || []; S.gates = d.gates || []; S.unknowns = d.unknowns || [];
+    audit("Restored checkpoint: " + cp.name); save(); renderAll(); toast("Restored");
+  });
+}
+function deleteCheckpoint(id) { const cp = S.checkpoints.find(x => x.id === id); if (!cp) return; dlgConfirm("Delete this checkpoint?", "“" + esc(cp.name) + "” will be removed.", "Delete", () => { S.checkpoints = S.checkpoints.filter(x => x.id !== id); save(); renderAll(); toast("Deleted"); }, true); }
+
+/* ================= settings ================= */
+function renderSettings() {
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Study streak (days)</label><input id="setStreak" type="number" value="${S.settings.streakDays}"></div>
+        <div class="field"><label>Minutes per day</label><input id="setMinDay" type="number" value="${S.settings.minutesPerDay}"></div>
+        <div class="field"><label>Target vocabulary (fluency)</label><input id="setTarget" type="number" value="${S.settings.targetWords}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme === "silver" ? "on" : ""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme === "black" ? "on" : ""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire language business as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties words, lessons, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile() {
+  S.settings.agent = document.getElementById("setAgent").value.trim();
+  S.settings.streakDays = num("setStreak"); S.settings.minutesPerDay = num("setMinDay"); S.settings.targetWords = num("setTarget");
+  save(); renderAll(); toast("Profile saved");
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "keystone-language-backup-" + todayStr() + ".json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 800); audit("Exported language backup"); save();
+}
+function importJSON(e) {
+  const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => {
+    try {
+      const s = JSON.parse(r.result); if (!s || s.version !== 1 || !Array.isArray(s.words)) throw new Error("format");
+      dlgConfirm("Import this backup?", "It replaces the current language business.", "Import", () => {
+        S = s; S.words = S.words || []; S.lessons = S.lessons || []; S.people = S.people || []; S.tasks = S.tasks || [];
+        S.gates = S.gates || []; S.unknowns = S.unknowns || []; S.audit = S.audit || []; S.checkpoints = S.checkpoints || [];
+        S.settings = Object.assign({ agent: "", theme: "silver", welcomed: true, streakDays: 14, minutesPerDay: 25, targetWords: 3000 }, S.settings || {});
+        setTheme(S.settings.theme || "silver"); audit("Imported language backup"); save(); renderAll(); toast("Backup imported");
+      });
+    } catch (err) { dlgAlert("Not a Keystone Language OS backup", "That file is not a Keystone Language OS v1 backup JSON."); }
+  };
+  r.readAsText(f); e.target.value = "";
+}
+function startFresh() {
+  dlgConfirm("Start fresh?", "All words, lessons, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", () => {
+    S.words = []; S.lessons = []; S.people = []; S.tasks = []; S.gates = []; S.unknowns = [];
+    S.audit = [{ t: nowISO(), msg: "Language business cleared — fresh start." }]; save(); renderAll(); toast("Fresh start");
+  }, true);
+}
+function emptyState() {
+  return { version: 1, words: [], lessons: [], people: [], tasks: [], gates: [], unknowns: [],
+    audit: [{ t: nowISO(), msg: "Language OS erased — everything removed. Blank first-run state." }], checkpoints: [],
+    settings: { agent: "", theme: "silver", welcomed: false, streakDays: 0, minutesPerDay: 25, targetWords: 3000 } };
+}
+function resetAll() {
+  dlgConfirm("Erase everything?", "Every word, lesson, person, task, unknown, checkpoint and your profile will be permanently removed. The language business returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", () => {
+    localStorage.removeItem(LS_KEY); S = emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+  }, true);
+}
+
+/* ================= help ================= */
+function renderHelp() {
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every word and lesson is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs what you claim to know?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for study and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>Canon rules</h4><p>A <strong>word</strong> is Canon only when it has been used in a sentence, reviewed, and sits in stage Used. A <strong>lesson</strong> is Canon only when its quiz is passed and it sits in stage Review or Mastered. Both also need scope stated, at least one evidence item, and a recorded human decision-maker — all checked at the Gate Queue.</p>
+    <h4>The Guards</h4><p><strong>Stale-Review Guard:</strong> any word or lesson not reviewed in the last ${STALE_WINDOW_DAYS} days. <strong>Unused-Word Guard:</strong> any word Known for more than ${UNUSED_WINDOW_DAYS} days with no sentence. Both are measured against today, the date the study plan covers, so they fire deterministically whenever the file is opened.</p>
+    <h4>Calculator reference cases (hand-verified)</h4><p>Words per day: 300 ÷ 30 = <strong>10 words/day</strong>. Retention: 100 words, 3 reviews → 87.5% → <strong>88 words</strong>. Streak: 14 days × 25 min = <strong>350 minutes = 5 h 50 min</strong>. Time to fluency: known 300, target 3000, 10/day → <strong>270 days = 38.6 weeks</strong>.</p>
+    <h4>The day loop</h4><p>Learn as Hypothesis → Use in a sentence → Review → Gate (your recorded decision) → Claim it as Canon → Keep it reviewed. <strong>Advance</strong> runs Verify across the whole business at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add words and lessons, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, words and lessons.</p></div>`;
+}
+
+/* ================= in-app dialogs ================= */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger) {
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger ? "danger" : "primary"}" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+}
+function dlgRun() { const f = _dlgOk; _dlgOk = null; closeModal(); if (f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk) {
+  _dlgOk = () => onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def || "")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(() => { const i = document.getElementById("dlgInput"); if (i) { i.focus(); i.select(); i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body) {
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ================= modal / welcome ================= */
+function openModal(html) { document.getElementById("modalBox").innerHTML = html; document.getElementById("modal").classList.add("open"); }
+function closeModal() { document.getElementById("modal").classList.remove("open"); _dlgOk = null; }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function showWelcome() {
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Language OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free language-learning tool. Every word and lesson is a claim with evidence and a trust degree, so nothing you claim to know ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Words that prove themselves</strong><br><span class="hint">300 seeded words in Spanish, French and Japanese — New → Known → Used, with gates only Canon may pass.</span></div>
+      <div><strong>Guards that catch decay</strong><br><span class="hint">Stale reviews and unused words are flagged before they evaporate — with the fix attached.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="startSample()">Start with the sample business</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole tool is one keystroke away.</p>`);
+}
+function startSample() { const theme = S.settings.theme || "silver"; S = seedState(); S.settings.welcomed = true; S.settings.theme = theme; setTheme(theme); save(); closeModal(); renderAll(); toast("Sample business loaded"); }
+function startEmpty() { const theme = S.settings.theme || "silver"; S = emptyState(); S.settings.welcomed = true; S.settings.theme = theme; setTheme(theme); save(); closeModal(); renderAll(); toast("Blank start — add your first word from the Board"); }
+
+/* ================= command palette ================= */
+let palIdx = 0, palItems = [];
+function paletteActions() {
+  return [
+    { label: "Go to Dashboard", run: () => switchView("dashboard") }, { label: "Go to Board", run: () => switchView("board") },
+    { label: "Go to Words", run: () => switchView("words") }, { label: "Go to Lessons", run: () => switchView("lessons") },
+    { label: "Go to Calendar", run: () => switchView("calendar") }, { label: "Go to Tasks", run: () => switchView("tasks") },
+    { label: "Go to Gate Queue", run: () => switchView("gates") }, { label: "Go to People", run: () => switchView("people") },
+    { label: "Go to Reports", run: () => switchView("reports") }, { label: "Go to Checklists & Guard", run: () => switchView("checklists") },
+    { label: "Go to Calculators", run: () => switchView("calculators") }, { label: "Go to Audit & Unknowns", run: () => switchView("audit") },
+    { label: "Go to Checkpoints", run: () => switchView("versions") }, { label: "Go to Settings & Data", run: () => switchView("settings") },
+    { label: "Advance — run verification", run: () => advanceLanguage() },
+    { label: "+ New word", run: () => addItem("word", "New") },
+    { label: "+ New lesson", run: () => addItem("lesson", "New") },
+    { label: "+ New person", run: () => { switchView("people"); editPerson(""); } },
+    { label: "Save checkpoint", run: () => makeCheckpoint() },
+    { label: "Export backup (JSON)", run: () => exportJSON() },
+    { label: "Theme: Silver", run: () => setTheme("silver") }, { label: "Theme: Black", run: () => setTheme("black") }
+  ];
+}
+function openPalette() { document.getElementById("palette").classList.add("open"); const inp = document.getElementById("paletteInput"); inp.value = ""; renderPalette(""); setTimeout(() => inp.focus(), 30); }
+function closePalette() { document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx) {
+  if (!keepIdx) palIdx = 0;
+  q = q.trim().toLowerCase();
+  const acts = paletteActions().filter(a => !q || a.label.toLowerCase().includes(q)).map(a => ({ label: a.label, kind: "Action", run: a.run }));
+  const words = S.words.filter(w => !q || w.term.toLowerCase().includes(q)).slice(0, 6).map(w => ({ label: w.term + " — " + w.translation, kind: "Word · " + w.language, run: () => openWord(w.id) }));
+  const lessons = S.lessons.filter(l => !q || l.title.toLowerCase().includes(q)).slice(0, 4).map(l => ({ label: l.title, kind: "Lesson · " + l.language, run: () => openLesson(l.id) }));
+  const people = S.people.filter(x => !q || x.name.toLowerCase().includes(q)).slice(0, 4).map(x => ({ label: x.name, kind: "Person · " + x.kind, run: () => { switchView("people"); editPerson(x.id); } }));
+  palItems = [...acts, ...words, ...lessons, ...people].slice(0, 14); if (palIdx >= palItems.length) palIdx = 0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it, i) => `<button class="${i === palIdx ? "sel" : ""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i) { const it = palItems[i]; if (!it) return; closePalette(); it.run(); }
+
+/* ================= shell ================= */
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll("nav.side button").forEach(b => b.classList.toggle("active", b.getAttribute("data-view") === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
+  renderAll(); window.scrollTo({ top: 0 });
+}
+function renderAll() {
+  const gc = document.getElementById("gateCount"); const g = pendingGates().length; gc.hidden = g === 0; gc.textContent = g;
+  const tc = document.getElementById("taskCount"); const tn = openTasks().length; tc.hidden = tn === 0; tc.textContent = tn;
+  ({ dashboard: renderDashboard, board: renderBoard, words: renderWords, lessons: renderLessons, calendar: renderCalendar, tasks: renderTasks,
+    gates: renderGates, people: renderPeople, reports: renderReports, checklists: renderChecklists, calculators: renderCalculators,
+    audit: renderAudit, versions: renderVersions, settings: renderSettings, help: renderHelp })[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b => b.addEventListener("click", () => switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e => { if (e.target.id === "palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e => renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { e.preventDefault(); palIdx = Math.min(palIdx + 1, palItems.length - 1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if (e.key === "ArrowUp") { e.preventDefault(); palIdx = Math.max(palIdx - 1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if (e.key === "Enter") { runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e => { searchTerm = e.target.value; if (!["board", "words", "lessons", "people"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+  if (e.key === "Escape") { closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+  if (document.getElementById("palette").classList.contains("open") && ["ArrowDown", "ArrowUp", "Enter"].includes(e.key) && e.target.id !== "paletteInput") {
+    if (e.key === "ArrowDown") { e.preventDefault(); palIdx = Math.min(palIdx + 1, palItems.length - 1); renderPalette(document.getElementById("paletteInput").value, true); }
+    if (e.key === "ArrowUp") { e.preventDefault(); palIdx = Math.max(palIdx - 1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+    if (e.key === "Enter") { runPalette(palIdx); }
+  }
+});
+
+window.KLang = {
+  get S() { return S; }, set S(v) { S = v; }, LS_KEY, WORD_STAGES, LESSON_STAGES, CHECKLISTS, GATE_RULES,
+  get paletteItems() { return palItems; }, get paletteSel() { return palIdx; },
+  guards, calcWordsPerDay, calcRetention, calcStreak, calcFluency,
+  approveGate, askMoreGate, addEvidenceToGate, blockGate, advanceLanguage, markReviewed, gateMissing, pendingGates,
+  startSample, startEmpty, showWelcome, closeModal, closeDrawer, openWord, openLesson, openNewWord, openPalette, renderPalette, switchView, resetAll, dlgRun
+};
+load();
+setTheme(S.settings.theme || "silver");
+save(); renderAll();
+if (!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

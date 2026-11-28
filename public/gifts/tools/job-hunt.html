@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Job Hunt OS — The Job Seeker's Workbench</title>
+<!--
+  KEYSTONE JOB HUNT OS · v1
+  The free job-search workbench for a job seeker.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: Keystone discipline — every application and offer is a claim packet with
+  scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern a signed
+  offer or a binding commitment. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Job-Hunt-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer;white-space:nowrap}
+table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tbl tr:hover td{background:var(--hover)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)}
+.pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)}
+.pill.R{background:var(--bad-bg);color:var(--bad)}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.info{background:var(--info-bg);color:var(--info)}
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+.col{flex:0 0 268px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:11px;min-height:120px}
+.col h4{margin:2px 4px 4px;font-size:13px}
+.col .tot{font-size:12px;color:var(--mut);margin:0 4px 9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 12px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer}
+.card:hover{border-color:var(--line2)}
+.card .t{font-weight:650;font-size:14px;line-height:1.3}
+.card .m{font-size:12.5px;color:var(--mut);margin-top:3px}
+.card .row{display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap}
+.card.dragging{opacity:.45}
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.42);padding:40px 16px;overflow-y:auto}
+.modal.open{display:flex}
+.modalbox{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);width:100%;max-width:640px;padding:26px 28px}
+.modalbox.wide{max-width:860px}
+.modalbox h3{margin:0 0 4px;font-size:20px;font-weight:750}
+.modalbox .msub{color:var(--mut);font-size:13.5px;margin:0 0 16px}
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:var(--panel2);outline:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink);background:var(--panel)}
+.fld textarea{min-height:74px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.frow{grid-template-columns:1fr}}
+.macts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{margin-top:3px}
+.chk.done span{color:var(--mut);text-decoration:line-through}
+.evrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.evrow .x{margin-left:auto;color:var(--bad);background:none;border:none;font-size:16px}
+.hist{font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.hist div{padding:2px 0}
+.warnbox{background:var(--warn-bg);border:1px solid transparent;border-radius:var(--radius-s);padding:12px 15px;margin-bottom:13px;font-size:13.5px}
+.badbox{background:var(--bad-bg);border-radius:var(--radius-s);padding:12px 15px;margin-bottom:13px;font-size:13.5px}
+.okbox{background:var(--ok-bg);border-radius:var(--radius-s);padding:12px 15px;margin-bottom:13px;font-size:13.5px}
+.bar{height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mut);text-align:center;padding:4px 0}
+.cal .cell{min-height:86px;border:1px solid var(--line);border-radius:10px;padding:6px 7px;background:var(--panel);font-size:12.5px}
+.cal .cell.dim{opacity:.45;background:var(--panel2)}
+.cal .cell .n{font-weight:700;font-size:12px}
+.cal .cell .it{display:block;margin-top:3px;font-size:11.5px;line-height:1.25;cursor:pointer}
+.cal .cell .it:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .22s;z-index:200;box-shadow:var(--shadow-lg)}
+.about-ov{position:fixed;inset:0;z-index:160;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pal{position:fixed;inset:0;z-index:150;display:none;background:rgba(0,0,0,.35);padding:90px 16px 16px;align-items:flex-start;justify-content:center}
+.pal.open{display:flex}
+.palbox{background:var(--panel);border-radius:16px;box-shadow:var(--shadow-lg);width:100%;max-width:560px;overflow:hidden}
+.palbox input{width:100%;border:none;outline:none;padding:15px 18px;font-size:16px;background:var(--panel)}
+.pallist{max-height:340px;overflow-y:auto;border-top:1px solid var(--line)}
+.pallist .pi{padding:10px 18px;cursor:pointer;font-size:14px;display:flex;gap:10px;align-items:center}
+.pallist .pi.sel{background:var(--active)}
+.pallist .pi .k{margin-left:auto;font-size:11.5px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:14px}
+.kv b{font-weight:650}
+.auditline{padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.auditline .t{color:var(--mut);font-size:12px;margin-right:8px}
+.progress{font-size:12.5px;color:var(--mut)}
+@media print{header.top,nav.side,.topacts,.macts{display:none!important}.layout{display:block}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Job Hunt OS</div><div class="tag">The job seeker's workbench</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">&#8981;</span><input id="searchBox" placeholder="Search applications, interviews, people…" oninput="setSearch(this.value)"><kbd>Cmd-K</kbd></div>
+  <div class="topacts">
+    <span class="saved" id="savedDot"><span class="dot"></span>Saved</span>
+    <span class="saved" id="storeWarn" style="display:none;color:var(--bad)">Could not save — storage unavailable</span>
+    <div class="seg" role="group" aria-label="Theme"><button id="segSilver" onclick="setTheme('silver')">Silver</button><button id="segBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="openPalette()">Command</button>
+    <button class="btn primary" onclick="openNewApp()">+ New application</button>
+  </div>
+</header>
+<div class="layout">
+<nav class="side" id="sideNav"></nav>
+<main id="main"></main>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modalbox" id="modalBox"></div></div>
+<div class="modal" id="drawer" onclick="if(event.target===this)closeDrawer()"><div class="modalbox wide" id="drawerBox"></div></div>
+<div class="pal" id="pal" onclick="if(event.target===this)closePalette()"><div class="palbox"><input id="palInput" placeholder="Type a command or search…" oninput="palFilter()" onkeydown="palKey(event)"><div class="pallist" id="palList"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Keystone Job Hunt OS · v1 ================= */
+const LS_KEY = "keystoneJobHunt.v1";
+const STAGES_APP = ["Target","Applied","Interview","Offer","Decision"];
+const STAGES_INT = ["Scheduled","Done","Followed-up"];
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const STALE_DAYS = 14;      /* Staleness Guard window: max age of last activity, in days */
+const FOLLOWUP_DAYS = 2;    /* Missing-Follow-up Guard window: days after a Done interview */
+const CHECKLISTS = {
+  app: { name:"Application checklist", items:["Role researched — team, product, hiring bar","CV tailored to this posting","Cover letter tailored to this posting","Portfolio or work samples attached","Application submitted","Logged in tracker with date","Follow-up scheduled"] },
+  prep: { name:"Interview prep checklist", items:["Company and role researched","Interviewer background checked","STAR stories prepared (3–5)","Questions for them prepared","Logistics confirmed — time, link, location","Thank-you note drafted"] },
+  offer: { name:"Offer evaluation checklist", items:["Base salary recorded","Bonus terms recorded","Equity and vesting recorded","Start date agreed","PTO recorded","Remote / hybrid terms recorded","Compared against another offer or a benchmark"] },
+  onboard: { name:"Onboarding checklist", items:["Offer letter signed","Start date and paperwork confirmed","Equipment and access requested","30-60-90 plan drafted","First-week meetings booked"] }
+};
+/* Per-kind gate rulebook (kind -> required evidence aliases + extra Canon conditions).
+   The Gate Queue refusal, Advance-style checks and the editor hint all read this one helper. */
+const GATE_RULES = {
+  application: { label:"Application", evidenceAliases:["cv","resume","cover letter"], extra:["cvAttached","coverAttached"],
+    extraLabel:{ cvAttached:"a tailored CV attached", coverAttached:"a cover letter attached" } },
+  offer: { label:"Offer", evidenceAliases:["terms","offer letter"], extra:["termsRecorded","compared"],
+    extraLabel:{ termsRecorded:"terms recorded", compared:"terms compared against another offer or a benchmark" } }
+};
+const NAV = [
+  ["Work",[["dashboard","Dashboard"],["board","Board"],["apps","Applications"],["interviews","Interviews"],["calendar","Calendar"],["tasks","Tasks"]]],
+  ["Decide",[["gates","Gate Queue"],["people","People"],["reports","Reports"]]],
+  ["Prove",[["checklists","Checklists & Guard"],["calculators","Calculators"],["audit","Audit & Unknowns"],["checkpoints","Checkpoints"]]],
+  ["System",[["settings","Settings & Data"],["help","How it works"]]]
+];
+let S = null;
+let currentView = "dashboard", currentPipeline = "apps", searchTerm = "", sortKey = "updatedAt", sortDir = -1;
+let calCursor = new Date(); calCursor.setDate(1);
+let drawerId = null, drawerKind = null, drawerDirty = false, drawerIsNew = false;
+let armedCallback = null;   /* armed dialog callback — cleared on every modal close */
+let palItems = [], palSel = 0;
+
+function uid(p){ return p + "_" + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+function nowISO(){ return new Date().toISOString(); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysAgoStr(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysBetween(a,b){ if(!a||!b) return null; const da=new Date(a+"T12:00:00"), db=new Date(b+"T12:00:00"); if(isNaN(da)||isNaN(db)) return null; return Math.round((db-da)/86400000); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+
+/* ---------- seed data (dates relative to today so Guards fire whenever first opened) ---------- */
+function blankApp(){ return { id:uid("app"), kind:"application", title:"", company:"", personId:"", stage:"Target", degree:"H", tier:"Medium",
+  salaryMin:0, salaryMax:0, location:"", remote:"On-site", appliedDate:"", lastResponse:"", lastFollowup:"", cvAttached:false, coverAttached:false,
+  scope:"", origin:"", evidence:[], checklistId:"app", checks:{}, notes:"", gateDecision:"", createdAt:nowISO(), updatedAt:nowISO(), history:[] }; }
+function blankInterview(){ return { id:uid("int"), appId:"", title:"", round:"", stage:"Scheduled", date:"", interviewer:"", personId:"",
+  followupSent:"", notes:"", createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankOffer(){ return { id:uid("off"), kind:"offer", appId:"", title:"", salary:0, bonus:0, equity:0, startDate:"", ptoDays:0, remote:"",
+  terms:"", compared:false, degree:"P", tier:"High", scope:"", origin:"", evidence:[], checklistId:"offer", checks:{},
+  gateDecision:"", createdAt:nowISO(), updatedAt:nowISO(), history:[] }; }
+function blankPerson(){ return { id:uid("per"), name:"", kind:"Recruiter", company:"", email:"", phone:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", appId:"", createdAt:nowISO() }; }
+function seedState(){
+  const people = [
+    {name:"Maya Chen", kind:"Recruiter", company:"Northwind Analytics", email:"maya.chen@northwind.example", phone:"(415) 555-0132", notes:"First contact — warm, fast replies.", lastTouch:daysAgoStr(2)},
+    {name:"Daniel Okafor", kind:"Hiring manager", company:"Helios Energy", email:"d.okafor@helios.example", phone:"(206) 555-0187", notes:"Engineering manager, hiring for the modelling team.", lastTouch:daysAgoStr(5)},
+    {name:"Priya Raman", kind:"Recruiter", company:"BluePeak Software", email:"priya@bluepeak.example", phone:"(650) 555-0119", notes:"Agency recruiter, two live roles.", lastTouch:daysAgoStr(9)},
+    {name:"Sam Whitfield", kind:"Hiring manager", company:"Cascade Robotics", email:"sam.w@cascade.example", phone:"(503) 555-0144", notes:"CTO. Prefers a short call before a formal round.", lastTouch:daysAgoStr(1)},
+    {name:"Elena Ruiz", kind:"Recruiter", company:"Summit Financial", email:"elena.ruiz@summit.example", phone:"(212) 555-0161", notes:"Internal recruiter; offer stage for the analyst role.", lastTouch:daysAgoStr(0)}
+  ].map(p=>Object.assign(blankPerson(), p));
+  const P = n => people.find(x=>x.name===n).id;
+  function mkApp(o){ const a=blankApp(); Object.assign(a,o); a.history=[{t:nowISO(),msg:"Created"}]; return a; }
+  const apps = [
+    mkApp({title:"Senior Modelling Engineer", company:"Northwind Analytics", personId:P("Maya Chen"), stage:"Interview", degree:"P", tier:"High", salaryMin:120000, salaryMax:150000, location:"San Francisco, CA", remote:"Hybrid", appliedDate:daysAgoStr(24), lastResponse:daysAgoStr(3), lastFollowup:daysAgoStr(2), cvAttached:true, coverAttached:true, scope:"Senior modelling role on the energy-systems team; start within 6 weeks; hybrid in SF.", origin:"Company careers page", evidence:["Tailored CV — modelling and simulation, 8 pp","Cover letter — energy systems fit"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Portfolio or work samples attached":true,"Application submitted":true,"Logged in tracker with date":true,"Follow-up scheduled":true}, notes:"Recruiter screen done; technical panel next."}),
+    mkApp({title:"Clean Energy Analyst", company:"Helios Energy", personId:P("Daniel Okafor"), stage:"Interview", degree:"P", tier:"High", salaryMin:95000, salaryMax:115000, location:"Seattle, WA", remote:"Remote", appliedDate:daysAgoStr(18), lastResponse:daysAgoStr(6), lastFollowup:daysAgoStr(5), cvAttached:true, coverAttached:true, scope:"Analyst role, decarbonisation modelling; remote, US-based.", origin:"Referral from a former colleague", evidence:["Tailored CV — decarbonisation modelling","Cover letter — Helios mission fit"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true}, notes:"Hiring-manager interview booked."}),
+    mkApp({title:"Simulation Engineer", company:"BluePeak Software", personId:P("Priya Raman"), stage:"Applied", degree:"P", tier:"Medium", salaryMin:110000, salaryMax:135000, location:"Austin, TX", remote:"Hybrid", appliedDate:daysAgoStr(21), lastResponse:"", lastFollowup:"", cvAttached:true, coverAttached:true, scope:"Simulation engineer, product team; applied via agency.", origin:"Agency — Priya Raman", evidence:["Tailored CV — simulation engineering","Cover letter — BluePeak product fit"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true}, notes:"No response yet — this is the stale one; follow up this week."}),
+    mkApp({title:"Robotics Software Engineer", company:"Cascade Robotics", personId:P("Sam Whitfield"), stage:"Applied", degree:"P", tier:"Medium", salaryMin:125000, salaryMax:155000, location:"Portland, OR", remote:"On-site", appliedDate:daysAgoStr(8), lastResponse:daysAgoStr(4), lastFollowup:"", cvAttached:true, coverAttached:true, scope:"Robotics software, trajectory planning.", origin:"LinkedIn job post", evidence:["Tailored CV — trajectory planning"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true}, notes:"Recruiter acknowledged receipt."}),
+    mkApp({title:"Data Scientist, Grid Analytics", company:"Meridian Health", personId:"", stage:"Applied", degree:"H", tier:"Medium", salaryMin:105000, salaryMax:130000, location:"Denver, CO", remote:"Remote", appliedDate:daysAgoStr(5), lastResponse:"", lastFollowup:"", cvAttached:true, coverAttached:false, scope:"Data science on grid-scale analytics.", origin:"Company careers page", evidence:["CV — data science"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true}, notes:"Cover letter still to write."}),
+    mkApp({title:"Research Scientist, Energy Storage", company:"Atlas Logistics", personId:"", stage:"Applied", degree:"H", tier:"Low", salaryMin:100000, salaryMax:125000, location:"Chicago, IL", remote:"Hybrid", appliedDate:daysAgoStr(3), lastResponse:daysAgoStr(1), lastFollowup:"", cvAttached:true, coverAttached:true, scope:"Storage modelling research role.", origin:"Indeed", evidence:["Tailored CV — storage modelling","Cover letter"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true}, notes:"Auto-acknowledgement received."}),
+    mkApp({title:"Financial Analyst, Renewables", company:"Summit Financial", personId:P("Elena Ruiz"), stage:"Offer", degree:"P", tier:"High", salaryMin:115000, salaryMax:130000, location:"New York, NY", remote:"Hybrid", appliedDate:daysAgoStr(42), lastResponse:daysAgoStr(1), lastFollowup:daysAgoStr(1), cvAttached:true, coverAttached:true, scope:"Renewables analyst; offer received, evaluating terms.", origin:"Recruiter — Elena Ruiz", evidence:["Tailored CV — renewables finance","Cover letter — Summit fit","Offer letter — PDF on file"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true,"Follow-up scheduled":true}, notes:"Offer in hand — see Offers."}),
+    mkApp({title:"Product Engineer, Optimisation", company:"Lumen Labs", personId:"", stage:"Offer", degree:"P", tier:"Medium", salaryMin:118000, salaryMax:140000, location:"Remote", remote:"Remote", appliedDate:daysAgoStr(35), lastResponse:daysAgoStr(2), lastFollowup:daysAgoStr(2), cvAttached:true, coverAttached:true, scope:"Optimisation product engineer; verbal offer, written terms pending.", origin:"Company careers page", evidence:["Tailored CV — optimisation","Cover letter"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true}, notes:"Waiting on written terms before any decision."}),
+    mkApp({title:"Process Engineer", company:"Harbor & Pine", personId:"", stage:"Target", degree:"H", tier:"Low", salaryMin:95000, salaryMax:115000, location:"Boston, MA", remote:"On-site", appliedDate:"", lastResponse:"", lastFollowup:"", cvAttached:false, coverAttached:false, scope:"Target only — research before applying.", origin:"Company website", evidence:[], checks:{}, notes:"Interesting team; no application yet."}),
+    mkApp({title:"Modelling Lead", company:"Fieldstone Data", personId:"", stage:"Target", degree:"H", tier:"Low", salaryMin:130000, salaryMax:160000, location:"Remote", remote:"Remote", appliedDate:"", lastResponse:"", lastFollowup:"", cvAttached:false, coverAttached:false, scope:"Target only — senior modelling lead.", origin:"Referral", evidence:[], checks:{}, notes:"Waiting for the posting to open."}),
+    mkApp({title:"Energy Systems Engineer", company:"Copperline Systems", personId:"", stage:"Decision", degree:"P", tier:"Medium", salaryMin:110000, salaryMax:135000, location:"Houston, TX", remote:"Hybrid", appliedDate:daysAgoStr(50), lastResponse:daysAgoStr(20), lastFollowup:daysAgoStr(19), cvAttached:true, coverAttached:true, scope:"Offer declined — location did not work; kept as a record.", origin:"LinkedIn job post", evidence:["Tailored CV","Cover letter","Offer letter — declined"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true,"Follow-up scheduled":true}, notes:"Declined politely; door left open."}),
+    mkApp({title:"Chemical Engineer, Process Design", company:"Aldergrove Bio", personId:"", stage:"Decision", degree:"R", tier:"Low", salaryMin:90000, salaryMax:110000, location:"San Diego, CA", remote:"On-site", appliedDate:daysAgoStr(60), lastResponse:daysAgoStr(45), lastFollowup:"", cvAttached:true, coverAttached:true, scope:"Withdrawn — role changed scope after the first interview.", origin:"Company careers page", evidence:["Tailored CV","Cover letter"], checks:{"Role researched — team, product, hiring bar":true,"CV tailored to this posting":true,"Cover letter tailored to this posting":true,"Application submitted":true,"Logged in tracker with date":true}, notes:"Retracted with reason recorded."})
+  ];
+  const summit = apps.find(a=>a.company==="Summit Financial");
+  const north = apps.find(a=>a.company==="Northwind Analytics");
+  const helios = apps.find(a=>a.company==="Helios Energy");
+  const cascade = apps.find(a=>a.company==="Cascade Robotics");
+  const interviews = [
+    Object.assign(blankInterview(), {appId:north.id, title:"Technical panel — Northwind Analytics", round:"Panel", stage:"Done", date:daysAgoStr(4), interviewer:"Maya Chen + panel", personId:P("Maya Chen"), followupSent:"", notes:"Panel went well; thank-you not yet sent — follow up now."}),
+    Object.assign(blankInterview(), {appId:helios.id, title:"Hiring-manager interview — Helios Energy", round:"Hiring manager", stage:"Scheduled", date:daysAgoStr(-2), interviewer:"Daniel Okafor", personId:P("Daniel Okafor"), followupSent:"", notes:"Prepare STAR stories on decarbonisation work."}),
+    Object.assign(blankInterview(), {appId:cascade.id, title:"Recruiter screen — Cascade Robotics", round:"Screen", stage:"Followed-up", date:daysAgoStr(6), interviewer:"Sam Whitfield", personId:P("Sam Whitfield"), followupSent:daysAgoStr(5), notes:"Thank-you sent; waiting on next round."}),
+    Object.assign(blankInterview(), {appId:north.id, title:"Recruiter screen — Northwind Analytics", round:"Screen", stage:"Followed-up", date:daysAgoStr(10), interviewer:"Maya Chen", personId:P("Maya Chen"), followupSent:daysAgoStr(9), notes:"Screen passed; panel scheduled."})
+  ];
+  const offers = [ Object.assign(blankOffer(), {appId:summit.id, title:"Offer — Financial Analyst, Renewables (Summit Financial)", salary:120000, bonus:10000, equity:40000, startDate:daysAgoStr(-21), ptoDays:20, remote:"Hybrid", terms:"Base $120,000; bonus $10,000; equity $40,000 over 4 years; start in 3 weeks; 20 days PTO; hybrid, 2 days in office.", compared:true, scope:"Written offer from Summit Financial for the renewables analyst role; decision due within one week.", origin:"Recruiter — Elena Ruiz", evidence:["Offer letter — PDF on file","Terms summary — salary, bonus, equity, PTO"], checks:{"Base salary recorded":true,"Bonus terms recorded":true,"Equity and vesting recorded":true,"Start date agreed":true,"PTO recorded":true,"Remote / hybrid terms recorded":true,"Compared against another offer or a benchmark":true}}) ];
+  const tasks = [
+    Object.assign(blankTask(), {title:"Follow up BluePeak — 21 days, no response", due:todayStr(), priority:"High", appId:apps[2].id}),
+    Object.assign(blankTask(), {title:"Send thank-you to Northwind panel", due:todayStr(), priority:"High", appId:apps[0].id}),
+    Object.assign(blankTask(), {title:"Prep STAR stories for Helios interview", due:daysAgoStr(-1), priority:"High", appId:apps[1].id}),
+    Object.assign(blankTask(), {title:"Compare Summit offer against Lumen verbal terms", due:daysAgoStr(-3), priority:"Medium", appId:apps[6].id}),
+    Object.assign(blankTask(), {title:"Tailor cover letter for Meridian Health", due:daysAgoStr(-2), priority:"Medium", appId:apps[4].id}),
+    Object.assign(blankTask(), {title:"Research Fieldstone Data team before applying", due:daysAgoStr(-7), priority:"Low", appId:apps[9].id})
+  ];
+  return { version:1, welcomed:false, profile:{name:""}, settings:{theme:"silver"},
+    apps, interviews, offers, people, tasks,
+    unknowns:[
+      {id:uid("un"), text:"Will Lumen Labs put their verbal offer in writing, and at what number?", owner:"", createdAt:nowISO()},
+      {id:uid("un"), text:"Does Summit's equity vest on a 4-year schedule with a 1-year cliff?", owner:"", createdAt:nowISO()}
+    ],
+    audit:[{t:nowISO(), msg:"Sample business loaded — 12 applications, 4 interviews, 1 offer."}],
+    checkpoints:[] };
+}
+function emptyState(){ return { version:1, welcomed:true, profile:{name:""}, settings:{theme:(S&&S.settings?S.settings.theme:"silver")},
+  apps:[], interviews:[], offers:[], people:[], tasks:[], unknowns:[], audit:[{t:nowISO(), msg:"Started empty."}], checkpoints:[] }; }
+function isGhostApp(a){ return a && !String(a.title||"").trim() && !String(a.company||"").trim() && (!a.evidence||a.evidence.length===0) && !String(a.notes||"").trim(); }
+function dedupeGhosts(s){ const ghosts=s.apps.filter(isGhostApp); if(ghosts.length>1){ s.apps=s.apps.filter(a=>!isGhostApp(a)||a===ghosts[0]); s.audit.unshift({t:nowISO(),msg:"Collapsed "+(ghosts.length-1)+" duplicate blank application(s) on load."}); } return s; }
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot"); if(d) d.style.visibility="visible"; const w=document.getElementById("storeWarn"); if(w) w.style.display="none"; }
+  catch(e){ const w=document.getElementById("storeWarn"); if(w) w.style.display=""; } }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  const a=document.getElementById("segSilver"), b=document.getElementById("segBlack");
+  if(a) a.classList.toggle("on", t==="silver"); if(b) b.classList.toggle("on", t==="black"); save(); }
+function appById(id){ return S.apps.find(a=>a.id===id); }
+function intById(id){ return S.interviews.find(i=>i.id===id); }
+function offById(id){ return S.offers.find(o=>o.id===id); }
+function personById(id){ return S.people.find(p=>p.id===id); }
+function touch(item,msg){ item.updatedAt=nowISO(); if(item.history) item.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function lastActivity(a){ return a.lastResponse || a.lastFollowup || a.appliedDate || ""; }
+/* ---------- Guards ---------- */
+function staleApps(){ /* Staleness Guard: (lastActivity, today, 14 days) */
+  return S.apps.filter(a=>["Applied","Interview"].includes(a.stage) && a.degree!=="R" && !a.lastResponse && !a.lastFollowup && a.appliedDate && daysBetween(a.appliedDate, todayStr())>STALE_DAYS);
+}
+function missingFollowups(){ /* Missing-Follow-up Guard: Done interview, no follow-up, >2 days since interview */
+  return S.interviews.filter(i=>i.stage==="Done" && !i.followupSent && i.date && daysBetween(i.date, todayStr())>FOLLOWUP_DAYS);
+}
+function guardCount(){ return staleApps().length + missingFollowups().length; }
+/* ---------- Gates (per-kind rulebook) ---------- */
+function gateMissing(item){
+  const rule = item.kind==="offer" ? GATE_RULES.offer : GATE_RULES.application;
+  const missing = [];
+  if(!String(item.scope||"").trim()) missing.push("scope stated");
+  if(!item.evidence || item.evidence.length===0) missing.push("at least one evidence item");
+  if(item.kind==="application"){
+    if(!item.cvAttached) missing.push(rule.extraLabel.cvAttached);
+    if(!item.coverAttached) missing.push(rule.extraLabel.coverAttached);
+  } else {
+    if(!String(item.terms||"").trim()) missing.push(rule.extraLabel.termsRecorded);
+    if(!item.compared) missing.push(rule.extraLabel.compared);
+  }
+  return missing;
+}
+function pendingGates(){
+  const out = [];
+  S.apps.forEach(a=>{ if(a.degree==="P" && !a.gateDecision && (a.tier==="High" || ["Interview","Offer","Decision"].includes(a.stage))) out.push(Object.assign({kind:"application"}, a)); });
+  S.offers.forEach(o=>{ if(o.degree==="P" && !o.gateDecision) out.push(Object.assign({kind:"offer"}, o)); });
+  return out;
+}
+function gateItemById(id){ return S.apps.find(a=>a.id===id) || S.offers.find(o=>o.id===id) || null; }
+function gateDecide(id, decision){
+  const item = gateItemById(id); if(!item) return;
+  const name = (S.profile.name||"").trim();
+  if(decision==="Approved"){
+    const missing = gateMissing(item);
+    if(!name) missing.push("a recorded human name (set your name in Settings & Data)");
+    if(missing.length){
+      showDialog("Cannot promote to Canon", "<p>The gate refuses this "+(item.kind==="offer"?"offer":"application")+" — the following are missing:</p><ul>"+missing.map(m=>"<li>"+esc(m)+"</li>").join("")+"</ul><p>Fix the gaps, then ask the gate again. That refusal is the product working as designed.</p>");
+      audit("Gate refused Canon for “"+(item.title||item.company||"(untitled)")+"”: "+missing.join("; "));
+      save(); renderAll(); return;
+    }
+    item.degree="C"; item.gateDecision="Approved";
+    touch(item, "Gate approved by "+name+" — Canon");
+    audit("Gate approved Canon: “"+(item.title||item.company||"(untitled)")+"” by "+name);
+    toast("Canon — approved by "+name); save(); renderAll(); return;
+  }
+  if(decision==="More evidence requested"){
+    item.gateDecision="More evidence requested"; touch(item,"Gate: more evidence requested by "+(name||"decider"));
+    audit("Gate asked for more: “"+(item.title||item.company||"(untitled)")+"”"); save(); renderAll(); return;
+  }
+  if(decision==="Blocked"){
+    item.gateDecision="Blocked"; touch(item,"Gate: blocked by "+(name||"decider"));
+    audit("Gate blocked: “"+(item.title||item.company||"(untitled)")+"”"); save(); renderAll(); return;
+  }
+}
+function requeueGate(id){
+  const item = gateItemById(id); if(!item) return;
+  item.gateDecision=""; touch(item,"Returned to Gate Queue"); audit("Returned to Gate Queue: “"+(item.title||item.company||"(untitled)")+"”"); save(); renderAll();
+}
+
+/* ---------- shared bits ---------- */
+function degreePill(d){ return '<span class="pill '+d+'">'+d+' · '+DEGREES[d]+'</span>'; }
+function matchesSearch(a){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  return [a.title,a.company,a.notes,a.scope,a.origin].some(x=>String(x||"").toLowerCase().includes(q)); }
+function personName(id){ const p=personById(id); return p? p.name : ""; }
+function checkProgress(item){ const cl=CHECKLISTS[item.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>item.checks&&item.checks[i]).length; return {done, total:cl.items.length}; }
+function renderNav(){
+  const gates=pendingGates().length, tasks=S.tasks.filter(t=>!t.done).length, g=guardCount();
+  let h="";
+  NAV.forEach(([grp,items])=>{ h+='<div class="grp">'+grp+'</div>';
+    items.forEach(([k,label])=>{ let badge="";
+      if(k==="gates"&&gates) badge='<span class="n">'+gates+'</span>';
+      if(k==="tasks"&&tasks) badge='<span class="n grey">'+tasks+'</span>';
+      if(k==="checklists"&&g) badge='<span class="n">'+g+'</span>';
+      h+='<button class="'+(currentView===k?"active":"")+'" onclick="switchView(\''+k+'\')">'+label+badge+'</button>'; }); });
+  document.getElementById("sideNav").innerHTML=h;
+}
+function switchView(v){ currentView=v; renderAll(); }
+function setSearch(q){ searchTerm=q; if(!["dashboard","board","apps","interviews"].includes(currentView)) currentView="apps"; renderAll(); }
+function setPipeline(p){ currentPipeline=p; renderBoard(); }
+function renderAll(){ renderNav(); const m=document.getElementById("main");
+  ({dashboard:renderDashboard, board:renderBoard, apps:renderApps, interviews:renderInterviews, calendar:renderCalendar,
+    tasks:renderTasks, gates:renderGates, people:renderPeople, reports:renderReports, checklists:renderChecklists,
+    calculators:renderCalcs, audit:renderAudit, checkpoints:renderCheckpoints, settings:renderSettings, help:renderHelp}[currentView]||renderDashboard)();
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  const el=document.getElementById("view-"+currentView); if(el) el.classList.add("active");
+}
+function viewWrap(id, title, sub, inner){ return '<section class="view" id="view-'+id+'"><div class="rowhead"><div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div><div class="sp"></div></div>'+inner+'</section>'; }
+
+/* ---------- Dashboard ---------- */
+function funnelSVG(){
+  const stages=STAGES_APP.map(s=>({s, n:S.apps.filter(a=>a.stage===s).length}));
+  const max=Math.max(1,...stages.map(x=>x.n));
+  return stages.map(x=>'<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><div style="width:92px;font-size:13px">'+x.s+'</div><div class="bar" style="flex:1"><i style="width:'+Math.round(x.n/max*100)+'%"></i></div><div style="width:26px;text-align:right;font-weight:700">'+x.n+'</div></div>').join("");
+}
+function renderDashboard(){
+  const m=document.getElementById("main");
+  const open=S.apps.filter(a=>a.degree!=="R" && a.stage!=="Decision");
+  const interviews=S.interviews.filter(i=>i.stage!=="Followed-up");
+  const offers=S.offers.length;
+  const canon=S.apps.filter(a=>a.degree==="C").length + S.offers.filter(o=>o.degree==="C").length;
+  const stale=staleApps(), miss=missingFollowups();
+  const due72=S.tasks.filter(t=>!t.done && t.due && daysBetween(todayStr(), t.due)<=3);
+  const conv = S.apps.length? (S.interviews.length/S.apps.length*100) : 0;
+  let guardHtml="";
+  if(stale.length||miss.length){
+    guardHtml='<div class="badbox"><b>Guards firing — '+guardCount()+' item(s) need you.</b><ul style="margin:8px 0 0;padding-left:18px">'
+      + stale.map(a=>'<li>Stale application: <b>'+esc(a.title)+' — '+esc(a.company)+'</b> · applied '+fmtD(a.appliedDate)+', no response and no follow-up for '+daysBetween(a.appliedDate,todayStr())+' days (window '+STALE_DAYS+'). <a href="#" onclick="openAppEditor(\''+a.id+'\');return false">Open</a></li>').join("")
+      + miss.map(i=>'<li>Missing follow-up: <b>'+esc(i.title)+'</b> · interview '+fmtD(i.date)+', Done '+daysBetween(i.date,todayStr())+' days ago, no thank-you sent. <a href="#" onclick="openIntEditor(\''+i.id+'\');return false">Open</a></li>').join("")
+      + '</ul></div>';
+  } else guardHtml='<div class="okbox">No Guard is firing. Nothing stale, no interview waiting on a follow-up.</div>';
+  m.innerHTML=viewWrap("dashboard","Dashboard","Your search this morning: what is live, what is waiting on you, and what is quietly going stale.",
+   '<div class="tiles">'
+   +'<div class="tile"><div class="v">'+open.length+'</div><div class="k">Open applications</div><div class="d">'+S.apps.filter(a=>a.stage==="Interview").length+' in interview</div></div>'
+   +'<div class="tile"><div class="v">'+interviews.length+'</div><div class="k">Interviews open</div><div class="d">'+S.interviews.filter(i=>i.stage==="Scheduled").length+' scheduled</div></div>'
+   +'<div class="tile"><div class="v">'+offers+'</div><div class="k">Offers</div><div class="d">'+S.offers.filter(o=>o.degree==="C").length+' at Canon</div></div>'
+   +'<div class="tile"><div class="v">'+conv.toFixed(1)+'%</div><div class="k">Interview conversion</div><div class="d">'+S.interviews.length+' interviews from '+S.apps.length+' applications</div></div>'
+   +'<div class="tile"><div class="v">'+pendingGates().length+'</div><div class="k">Gates awaiting you</div><div class="d">'+canon+' item(s) at Canon</div></div>'
+   +'<div class="tile"><div class="v">'+due72.length+'</div><div class="k">Tasks due in 72h</div><div class="d">'+S.unknowns.length+' open unknowns</div></div></div>'
+   + guardHtml
+   + '<div class="grid2"><div class="panel"><h3>Application funnel</h3><p class="psub">Applications per stage.</p>'+funnelSVG()+'</div>'
+   + '<div class="panel"><h3>Due in the next 72 hours</h3><p class="psub">Tasks and interviews that cannot wait.</p>'
+   + (due72.length? due72.map(t=>'<div class="auditline"><b>'+esc(t.title)+'</b> · due '+fmtD(t.due)+'</div>').join("") : '<p class="psub">Nothing due in the next 72 hours.</p>')
+   + S.interviews.filter(i=>i.stage==="Scheduled"&&i.date&&daysBetween(todayStr(),i.date)<=3).map(i=>'<div class="auditline"><b>'+esc(i.title)+'</b> · '+fmtD(i.date)+'</div>').join("")
+   + '</div></div>'
+   + '<div class="panel"><h3>Latest audit</h3>'+S.audit.slice(0,6).map(a=>'<div class="auditline"><span class="t">'+fmtDT(a.t)+'</span>'+esc(a.msg)+'</div>').join("")+'</div>');
+}
+
+/* ---------- Board ---------- */
+function appCardHTML(a){
+  const pr=checkProgress(a);
+  return '<div class="card" draggable="true" data-id="'+a.id+'" data-kind="application" onclick="openAppEditor(\''+a.id+'\')">'
+   +'<div class="t">'+esc(a.title||"(untitled)")+'</div><div class="m">'+esc(a.company||"")+(a.location?" · "+esc(a.location):"")+'</div>'
+   +'<div class="row">'+degreePill(a.degree)+'<span class="tag">'+esc(a.tier)+'</span>'+(a.salaryMax?'<span class="tag">'+money(a.salaryMax)+'</span>':"")+'</div>'
+   +'<div class="row"><span class="progress">'+(pr? pr.done+"/"+pr.total+" checklist":"")+(a.evidence&&a.evidence.length?" · "+a.evidence.length+" evidence":"")+'</span>'
+   +(a.appliedDate?'<span class="progress">Applied '+fmtD(a.appliedDate)+'</span>':"")+'</div></div>';
+}
+function intCardHTML(i){
+  const a=appById(i.appId);
+  return '<div class="card" draggable="true" data-id="'+i.id+'" data-kind="interview" onclick="openIntEditor(\''+i.id+'\')">'
+   +'<div class="t">'+esc(i.title||"(untitled)")+'</div><div class="m">'+(a?esc(a.company):"")+' · '+esc(i.round||"")+'</div>'
+   +'<div class="row"><span class="tag">'+esc(i.stage)+'</span>'+(i.date?'<span class="tag">'+fmtD(i.date)+'</span>':"")+'</div>'
+   +'<div class="row"><span class="progress">'+(i.followupSent?"Follow-up sent "+fmtD(i.followupSent):"No follow-up yet")+'</span></div></div>';
+}
+function renderBoard(){
+  const m=document.getElementById("main");
+  const isApps=currentPipeline==="apps";
+  const stages=isApps?STAGES_APP:STAGES_INT;
+  const items=isApps?S.apps.filter(matchesSearch):S.interviews.filter(i=>{ if(!searchTerm) return true; const q=searchTerm.toLowerCase(); return [i.title,i.interviewer,i.notes].some(x=>String(x||"").toLowerCase().includes(q)); });
+  let cols="";
+  stages.forEach(st=>{ const list=items.filter(x=>x.stage===st);
+    cols+='<div class="col" data-stage="'+st+'"><h4>'+st+'</h4><div class="tot">'+list.length+' item(s)'+(isApps&&st==="Applied"?" · "+money(list.reduce((s,a)=>s+(Number(a.salaryMax)||0),0))+" top of range":"")+'</div>'
+      + list.map(x=>isApps?appCardHTML(x):intCardHTML(x)).join("") +'</div>'; });
+  m.innerHTML=viewWrap("board","Board","Two pipelines, one discipline. Drag a card to move it, or click it to open the file.",
+   '<div style="margin-bottom:14px;display:flex;gap:8px;align-items:center"><div class="seg"><button class="'+(isApps?"on":"")+'" onclick="setPipeline(\'apps\')">Applications</button><button class="'+(!isApps?"on":"")+'" onclick="setPipeline(\'interviews\')">Interviews</button></div>'
+   +'<button class="btn small" onclick="'+(isApps?"openNewApp()":"openNewInt()")+'">+ New '+(isApps?"application":"interview")+'</button></div>'
+   +'<div class="board" id="boardCols">'+cols+'</div>');
+  bindDrag();
+}
+function bindDrag(){
+  const cards=document.querySelectorAll("#boardCols .card");
+  cards.forEach(c=>{
+    c.addEventListener("dragstart", e=>{ e.dataTransfer.setData("text/plain", JSON.stringify({id:c.dataset.id, kind:c.dataset.kind})); c.classList.add("dragging"); });
+    c.addEventListener("dragend", ()=>c.classList.remove("dragging"));
+  });
+  document.querySelectorAll("#boardCols .col").forEach(col=>{
+    col.addEventListener("dragover", e=>e.preventDefault());
+    col.addEventListener("drop", e=>{ e.preventDefault(); try{ const d=JSON.parse(e.dataTransfer.getData("text/plain"));
+      const item=d.kind==="interview"? intById(d.id) : appById(d.id); if(!item) return;
+      if(item.stage===col.dataset.stage) return;
+      item.stage=col.dataset.stage; item.updatedAt=nowISO();
+      audit("Moved “"+(item.title||"(untitled)")+"” to "+col.dataset.stage);
+      save(); renderAll(); toast("Moved to "+col.dataset.stage); }catch(err){} });
+  });
+}
+
+/* ---------- Applications table ---------- */
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderApps(); }
+function renderApps(){
+  const m=document.getElementById("main");
+  let list=S.apps.filter(matchesSearch).slice();
+  list.sort((a,b)=>{ const x=a[sortKey], y=b[sortKey]; if(x<y) return -1*sortDir; if(x>y) return 1*sortDir; return 0; });
+  const rows=list.map(a=>'<tr onclick="openAppEditor(\''+a.id+'\')" style="cursor:pointer"><td><b>'+esc(a.title||"(untitled)")+'</b><br><span style="color:var(--mut)">'+esc(a.company||"")+'</span></td><td>'+esc(a.stage)+'</td><td>'+degreePill(a.degree)+'</td><td>'+esc(a.tier)+'</td><td>'+(a.salaryMax?money(a.salaryMin)+"–"+money(a.salaryMax):"—")+'</td><td>'+(a.appliedDate?fmtD(a.appliedDate):"—")+'</td><td>'+(a.lastResponse?fmtD(a.lastResponse):'<span style="color:var(--warn)">No response</span>')+'</td><td>'+esc(personName(a.personId)||"—")+'</td></tr>').join("");
+  m.innerHTML=viewWrap("apps","Applications","Every application in one sortable table. Click a column header to sort; click a row to open the file.",
+   '<div style="margin-bottom:12px"><button class="btn primary" onclick="openNewApp()">+ New application</button></div>'
+   +'<div class="panel" style="padding:8px 12px"><table class="tbl"><thead><tr><th onclick="setSort(\'title\')">Role / Company</th><th onclick="setSort(\'stage\')">Stage</th><th onclick="setSort(\'degree\')">Degree</th><th onclick="setSort(\'tier\')">Tier</th><th>Salary range</th><th onclick="setSort(\'appliedDate\')">Applied</th><th>Last response</th><th>Contact</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+   +'<div class="panel"><h3>Offers ('+S.offers.length+')</h3><p class="psub">Terms recorded, terms compared — then the gate. Total compensation counts equity over a 4-year vest.</p>'
+   + (S.offers.map(o=>{ const a=appById(o.appId); return '<div class="auditline">'+degreePill(o.degree)+' <b>'+esc(o.title)+'</b> · '+money(o.salary)+' base · '+money(totalComp(o.salary,o.bonus,o.equity))+' total comp · '+(o.compared?"compared":"not compared")+' <button class="btn small" onclick="openOffEditor(\''+o.id+'\')">Open offer</button></div>'; }).join("")||'<p class="psub">No offers yet.</p>')
+   +'<div style="margin-top:10px"><button class="btn" onclick="openNewOff(\'\')">+ New offer</button></div></div>');
+}
+
+/* ---------- Interviews ---------- */
+function renderInterviews(){
+  const m=document.getElementById("main");
+  const list=S.interviews.filter(i=>{ if(!searchTerm) return true; const q=searchTerm.toLowerCase(); return [i.title,i.interviewer,i.notes].some(x=>String(x||"").toLowerCase().includes(q)); });
+  const rows=list.map(i=>{ const a=appById(i.appId);
+    return '<tr onclick="openIntEditor(\''+i.id+'\')" style="cursor:pointer"><td><b>'+esc(i.title||"(untitled)")+'</b><br><span style="color:var(--mut)">'+(a?esc(a.company):"")+'</span></td><td>'+esc(i.round||"")+'</td><td><span class="tag">'+esc(i.stage)+'</span></td><td>'+(i.date?fmtD(i.date):"—")+'</td><td>'+esc(i.interviewer||"—")+'</td><td>'+(i.followupSent?fmtD(i.followupSent):'<span style="color:var(--bad)">Not sent</span>')+'</td></tr>'; }).join("");
+  m.innerHTML=viewWrap("interviews","Interviews","Scheduled → Done → Followed-up. An interview is not finished when the call ends — it is finished when the follow-up is sent.",
+   '<div style="margin-bottom:12px"><button class="btn primary" onclick="openNewInt()">+ New interview</button></div>'
+   +'<div class="panel" style="padding:8px 12px"><table class="tbl"><thead><tr><th>Interview</th><th>Round</th><th>Stage</th><th>Date</th><th>Interviewer</th><th>Follow-up</th></tr></thead><tbody>'+rows+'</tbody></table></div>');
+}
+
+/* ---------- Calendar ---------- */
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function renderCalendar(){
+  const m=document.getElementById("main");
+  const y=calCursor.getFullYear(), mo=calCursor.getMonth();
+  const first=new Date(y,mo,1), startDow=first.getDay(), daysIn=new Date(y,mo+1,0).getDate();
+  const items=[];
+  S.apps.forEach(a=>{ if(a.appliedDate) items.push({d:a.appliedDate, label:"Applied: "+(a.title||a.company), id:a.id, kind:"app"}); });
+  S.interviews.forEach(i=>{ if(i.date) items.push({d:i.date, label:"Interview: "+i.title, id:i.id, kind:"int"}); });
+  S.offers.forEach(o=>{ if(o.startDate) items.push({d:o.startDate, label:"Start: "+o.title, id:o.id, kind:"off"}); });
+  S.tasks.forEach(t=>{ if(t.due) items.push({d:t.due, label:"Task: "+t.title, id:t.id, kind:"task"}); });
+  let cells="";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>cells+='<div class="dow">'+d+'</div>');
+  for(let i=0;i<startDow;i++) cells+='<div class="cell dim"></div>';
+  for(let day=1; day<=daysIn; day++){
+    const ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    const dayItems=items.filter(x=>x.d===ds);
+    cells+='<div class="cell'+(ds===todayStr()?"\" style=\"border-color:var(--ink)":"")+'"><div class="n">'+day+'</div>'
+      + dayItems.map(x=>'<span class="it" onclick="'+(x.kind==="app"?"openAppEditor":x.kind==="int"?"openIntEditor":x.kind==="off"?"openOffEditor":"openTaskFocus")+'(\''+x.id+'\')">'+esc(x.label)+'</span>').join("") +'</div>';
+  }
+  m.innerHTML=viewWrap("calendar","Calendar","One clock: application dates, interviews, start dates and tasks on the same grid.",
+   '<div style="margin-bottom:12px;display:flex;gap:8px;align-items:center"><button class="btn small" onclick="calMove(-1)">‹ Prev</button><b>'+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</b><button class="btn small" onclick="calMove(1)">Next ›</button><button class="btn small ghost" onclick="calCursor=new Date();calCursor.setDate(1);renderCalendar()">Today</button></div>'
+   +'<div class="cal">'+cells+'</div>');
+}
+
+/* ---------- Tasks ---------- */
+function addTask(){
+  const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  const t=blankTask(); t.title=v; t.due=document.getElementById("taskDue").value||""; t.priority=document.getElementById("taskPri").value||"Medium";
+  t.appId=document.getElementById("taskApp").value||""; S.tasks.unshift(t);
+  audit("Task added: "+v); save(); renderAll();
+}
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit("Task "+(t.done?"done":"reopened")+": "+t.title); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+function openTaskFocus(id){ switchView("tasks"); }
+function renderTasks(){
+  const m=document.getElementById("main");
+  const open=S.tasks.filter(t=>!t.done), done=S.tasks.filter(t=>t.done);
+  const row=t=>'<div class="chk"><input type="checkbox" '+(t.done?"checked":"")+' onchange="toggleTask(\''+t.id+'\')"><span style="flex:1"><b>'+esc(t.title)+'</b>'+(t.due?' · due '+fmtD(t.due):"")+' <span class="tag">'+esc(t.priority)+'</span>'+(t.appId&&appById(t.appId)?' · <span style="color:var(--mut)">'+esc(appById(t.appId).company||"")+'</span>':"")+'</span><button class="btn ghost small" onclick="deleteTask(\''+t.id+'\')">Delete</button></div>';
+  m.innerHTML=viewWrap("tasks","Tasks","Standalone work next to the applications it serves. Checklist items live inside applications; tasks are everything else.",
+   '<div class="panel"><h3>Add a task</h3><div class="frow"><div class="fld"><label>Task</label><input id="taskNew" placeholder="e.g. Follow up with BluePeak"></div><div class="fld"><label>Due</label><input id="taskDue" type="date"></div></div><div class="frow"><div class="fld"><label>Priority</label><select id="taskPri"><option>High</option><option selected>Medium</option><option>Low</option></select></div><div class="fld"><label>Linked application</label><select id="taskApp"><option value="">— none —</option>'+S.apps.map(a=>'<option value="'+a.id+'">'+esc((a.title||"(untitled)")+" — "+a.company)+'</option>').join("")+'</select></div></div><button class="btn primary" onclick="addTask()">Add task</button></div>'
+   +'<div class="panel"><h3>Open ('+open.length+')</h3>'+(open.map(row).join("")||'<p class="psub">Nothing open.</p>')+'</div>'
+   +'<div class="panel"><h3>Done ('+done.length+')</h3>'+(done.map(row).join("")||'<p class="psub">Nothing done yet.</p>')+'</div>');
+}
+
+/* ---------- Gate Queue ---------- */
+function renderGates(){
+  const m=document.getElementById("main");
+  const pending=pendingGates();
+  const decided=S.apps.concat(S.offers).filter(x=>x.gateDecision && x.degree!=="C");
+  const canon=S.apps.concat(S.offers).filter(x=>x.degree==="C");
+  function gateCard(item){
+    const missing=gateMissing(item);
+    const pr=checkProgress(item);
+    return '<div class="panel"><div class="rowhead"><div><h3>'+esc(item.title||item.company||"(untitled)")+'</h3><p class="psub">'+(item.kind==="offer"?"Offer":"Application")+' · '+esc(item.company||"")+' · '+degreePill(item.degree)+' · Tier '+esc(item.tier)+'</p></div></div>'
+     +'<div class="kv"><b>Scope</b><span>'+esc(item.scope||"— not stated —")+'</span><b>Evidence</b><span>'+(item.evidence&&item.evidence.length? item.evidence.map(esc).join("; ") : "— none —")+'</span>'
+     +(item.kind==="application"? '<b>Tailored CV</b><span>'+(item.cvAttached?"Attached":"Not attached")+'</span><b>Cover letter</b><span>'+(item.coverAttached?"Attached":"Not attached")+'</span>'
+       : '<b>Terms</b><span>'+esc(item.terms||"— not recorded —")+'</span><b>Compared</b><span>'+(item.compared?"Yes — compared":"No — not compared")+'</span>')
+     +'<b>Checklist</b><span>'+(pr? pr.done+"/"+pr.total+" complete":"—")+'</span></div>'
+     +(missing.length? '<div class="warnbox" style="margin-top:12px">Gate would refuse Canon — missing: '+missing.map(esc).join("; ")+'.</div>' : '<div class="okbox" style="margin-top:12px">Warrant complete. Approval still needs your recorded name.</div>')
+     +'<div class="macts"><button class="btn primary" onclick="gateDecide(\''+item.id+'\',\'Approved\')">Approve → Canon</button><button class="btn" onclick="gateDecide(\''+item.id+'\',\'More evidence requested\')">Ask for more</button><button class="btn danger" onclick="gateDecide(\''+item.id+'\',\'Blocked\')">Block</button></div></div>';
+  }
+  m.innerHTML=viewWrap("gates","Gate Queue","Nothing becomes Canon here by accident. Scope, evidence, the tailored CV and cover letter (applications) or recorded and compared terms (offers), and your recorded name — all four, on the record.",
+   (pending.length? pending.map(gateCard).join("") : '<div class="okbox">No gates awaiting you.</div>')
+   + (decided.length? '<h3 style="margin:18px 0 8px">Decided — waiting on more</h3>'+decided.map(x=>'<div class="auditline"><b>'+esc(x.title||x.company||"(untitled)")+'</b> · '+esc(x.gateDecision)+' <button class="btn small ghost" onclick="requeueGate(\''+x.id+'\')">Return to Gate Queue</button></div>').join("") : "")
+   + (canon.length? '<h3 style="margin:18px 0 8px">At Canon</h3>'+canon.map(x=>'<div class="auditline">'+degreePill("C")+' <b>'+esc(x.title||x.company||"(untitled)")+'</b></div>').join("") : ""));
+}
+
+/* ---------- People ---------- */
+function renderPeople(){
+  const m=document.getElementById("main");
+  const rows=S.people.map(p=>{ const n=S.apps.filter(a=>a.personId===p.id).length + S.interviews.filter(i=>i.personId===p.id).length;
+    return '<tr><td><b>'+esc(p.name)+'</b><br><span style="color:var(--mut)">'+esc(p.kind)+' · '+esc(p.company||"")+'</span></td><td>'+esc(p.email||"—")+'<br>'+esc(p.phone||"")+'</td><td>'+(p.lastTouch?fmtD(p.lastTouch):"—")+'</td><td><a href="#" onclick="jumpToApps(\''+esc(p.name)+'\');return false">'+n+' linked</a></td><td>'+esc(p.notes||"")+'</td><td><button class="btn small" onclick="editPerson(\''+p.id+'\')">Edit</button> <button class="btn small ghost" onclick="touchPerson(\''+p.id+'\')">Touched today</button> <button class="btn small ghost" onclick="deletePerson(\''+p.id+'\')">Delete</button></td></tr>'; }).join("");
+  m.innerHTML=viewWrap("people","People","Recruiters and hiring managers. “Touched today” stamps the last-touch date — last-touch is your nurture conscience.",
+   '<div style="margin-bottom:12px"><button class="btn primary" onclick="editPerson(\'\')">+ New person</button></div>'
+   +'<div class="panel" style="padding:8px 12px"><table class="tbl"><thead><tr><th>Name</th><th>Contact</th><th>Last touch</th><th>Linked</th><th>Notes</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>');
+}
+function jumpToApps(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("apps"); }
+function touchPerson(id){ const p=personById(id); if(!p) return; p.lastTouch=todayStr(); audit("Touch recorded: "+p.name); save(); renderAll(); toast("Last touch updated"); }
+function deletePerson(id){ const p=personById(id); if(!p) return;
+  confirmDialog("Delete "+p.name+"?", "<p>This removes the person from your People list. Applications linked to them keep their records.</p>", ()=>{ S.people=S.people.filter(x=>x.id!==id); audit("Person deleted: "+p.name); save(); renderAll(); toast("Deleted"); }); }
+function editPerson(id){
+  const p=id? personById(id) : blankPerson();
+  const isNew=!id;
+  showDialog(isNew?"New person":"Edit person",
+   '<div class="fld"><label>Name</label><input id="peName" value="'+esc(p.name)+'"></div>'
+   +'<div class="frow"><div class="fld"><label>Kind</label><select id="peKind">'+["Recruiter","Hiring manager","Referral","Other"].map(k=>'<option '+(p.kind===k?"selected":"")+'>'+k+'</option>').join("")+'</select></div>'
+   +'<div class="fld"><label>Company</label><input id="peCo" value="'+esc(p.company)+'"></div></div>'
+   +'<div class="frow"><div class="fld"><label>Email</label><input id="peEmail" value="'+esc(p.email)+'"></div><div class="fld"><label>Phone</label><input id="pePhone" value="'+esc(p.phone)+'"></div></div>'
+   +'<div class="fld"><label>Notes</label><textarea id="peNotes">'+esc(p.notes)+'</textarea></div>'
+   +'<div class="macts"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="savePerson(\''+(isNew?"":p.id)+'\')">Save person</button></div>');
+}
+function savePerson(id){
+  let p=id? personById(id) : null;
+  if(!p){ p=blankPerson(); S.people.unshift(p); }
+  p.name=document.getElementById("peName").value.trim(); p.kind=document.getElementById("peKind").value;
+  p.company=document.getElementById("peCo").value.trim(); p.email=document.getElementById("peEmail").value.trim();
+  p.phone=document.getElementById("pePhone").value.trim(); p.notes=document.getElementById("peNotes").value.trim();
+  audit((id?"Edited person: ":"Added person: ")+p.name); save(); closeModal(); renderAll(); toast("Saved");
+}
+
+/* ---------- Reports ---------- */
+function renderReports(){
+  const m=document.getElementById("main");
+  const stages=STAGES_APP.map(s=>{ const l=S.apps.filter(a=>a.stage===s); return {s, n:l.length, top:l.reduce((t,a)=>t+(Number(a.salaryMax)||0),0)}; });
+  const conv=S.apps.length? (S.interviews.length/S.apps.length*100).toFixed(1) : "0.0";
+  const tto=S.offers.map(o=>{ const a=appById(o.appId); return a&&a.appliedDate? daysBetween(a.appliedDate, todayStr()) : null; }).filter(x=>x!=null);
+  const avgTto=tto.length? (tto.reduce((a,b)=>a+b,0)/tto.length).toFixed(0) : "—";
+  const perApp=S.apps.map(a=>{ const pr=checkProgress(a); return '<tr><td><b>'+esc(a.title||"(untitled)")+'</b><br><span style="color:var(--mut)">'+esc(a.company)+'</span></td><td>'+esc(a.stage)+'</td><td>'+degreePill(a.degree)+'</td><td>'+(pr? pr.done+"/"+pr.total:"—")+'</td><td>'+(a.evidence?a.evidence.length:0)+'</td><td>'+(a.gateDecision||"—")+'</td></tr>'; }).join("");
+  m.innerHTML=viewWrap("reports","Reports","The search counted the method's way: funnel, conversion, and per-file health.",
+   '<div class="tiles"><div class="tile"><div class="v">'+S.apps.length+'</div><div class="k">Applications</div></div><div class="tile"><div class="v">'+S.interviews.length+'</div><div class="k">Interviews</div><div class="d">'+conv+'% conversion</div></div><div class="tile"><div class="v">'+S.offers.length+'</div><div class="k">Offers</div></div><div class="tile"><div class="v">'+avgTto+'</div><div class="k">Avg days applied → today (offers)</div></div><div class="tile"><div class="v">'+guardCount()+'</div><div class="k">Guard flags</div></div></div>'
+   +'<div class="panel"><h3>Pipeline by stage</h3><table class="tbl"><thead><tr><th>Stage</th><th>Count</th><th>Top of salary range (sum)</th></tr></thead><tbody>'
+   + stages.map(x=>'<tr><td>'+x.s+'</td><td>'+x.n+'</td><td>'+money(x.top)+'</td></tr>').join("") +'</tbody></table></div>'
+   +'<div class="panel"><h3>Per-file health</h3><table class="tbl"><thead><tr><th>Application</th><th>Stage</th><th>Degree</th><th>Checklist</th><th>Evidence</th><th>Gate</th></tr></thead><tbody>'+perApp+'</tbody></table></div>'
+   +'<button class="btn" onclick="window.print()">Print weekly report</button>');
+}
+
+/* ---------- Checklists & Guard ---------- */
+function renderChecklists(){
+  const m=document.getElementById("main");
+  const stale=staleApps(), miss=missingFollowups();
+  let guardHtml='<div class="panel"><h3>Guards</h3><p class="psub">Two Guards watch the search for its characteristic risks.</p>';
+  guardHtml+='<h4>Stale-Application Guard — window '+STALE_DAYS+' days (last activity vs today)</h4>';
+  guardHtml+= stale.length? stale.map(a=>'<div class="auditline"><span class="tag bad">STALE</span> <b>'+esc(a.title)+' — '+esc(a.company)+'</b> · applied '+fmtD(a.appliedDate)+' · '+daysBetween(a.appliedDate,todayStr())+' days with no response and no follow-up. <a href="#" onclick="openAppEditor(\''+a.id+'\');return false">Open and follow up</a></div>').join("") : '<p class="psub">No stale applications.</p>';
+  guardHtml+='<h4>Missing-Follow-up Guard — window '+FOLLOWUP_DAYS+' days after a Done interview</h4>';
+  guardHtml+= miss.length? miss.map(i=>'<div class="auditline"><span class="tag bad">NO FOLLOW-UP</span> <b>'+esc(i.title)+'</b> · interview '+fmtD(i.date)+' · Done '+daysBetween(i.date,todayStr())+' days ago. <a href="#" onclick="openIntEditor(\''+i.id+'\');return false">Open and send it</a></div>').join("") : '<p class="psub">No interviews waiting on a follow-up.</p>';
+  guardHtml+='</div>';
+  let clHtml='<div class="panel"><h3>Warrant checklists</h3><p class="psub">Attach a checklist to an application or offer in its editor; tick items only as they are truly done.</p>';
+  Object.keys(CHECKLISTS).forEach(k=>{ const cl=CHECKLISTS[k];
+    clHtml+='<h4>'+esc(cl.name)+'</h4>'+cl.items.map(i=>'<div class="chk"><span>'+esc(i)+'</span></div>').join(""); });
+  clHtml+='</div>';
+  m.innerHTML=viewWrap("checklists","Checklists & Guard","The warrant, item by item — and the two Guards that catch what a busy search drops.", guardHtml+clHtml);
+}
+
+/* ---------- Calculators ---------- */
+function calcRate(){ const n=Number(document.getElementById("crN").value)||0, w=Number(document.getElementById("crW").value)||0;
+  document.getElementById("crOut").textContent = w>0 ? (n/w).toFixed(1)+" applications per week" : "Enter weeks greater than 0."; }
+function calcConv(){ const i=Number(document.getElementById("ccI").value)||0, a=Number(document.getElementById("ccA").value)||0;
+  document.getElementById("ccOut").textContent = a>0 ? (i/a*100).toFixed(1)+"% interview conversion ("+i+" of "+a+")" : "Enter applications greater than 0."; }
+function totalComp(sal, bon, eq){ return (Number(sal)||0) + (Number(bon)||0) + (Number(eq)||0)/4; }
+function calcSalary(){ const a=totalComp(document.getElementById("scAS").value, document.getElementById("scAB").value, document.getElementById("scAE").value);
+  const b=totalComp(document.getElementById("scBS").value, document.getElementById("scBB").value, document.getElementById("scBE").value);
+  const diff=a-b;
+  document.getElementById("scOut").textContent="Offer A total compensation: "+money(a)+". Offer B total compensation: "+money(b)+". "
+    + (diff===0? "The offers are equal on total compensation." : (diff>0? "Offer A wins by "+money(diff)+"." : "Offer B wins by "+money(-diff)+"."))
+    + " (Equity counted over a 4-year vest.)"; }
+function calcTTO(){ const a=document.getElementById("ttA").value, b=document.getElementById("ttB").value;
+  const d=daysBetween(a,b);
+  document.getElementById("ttOut").textContent = d==null? "Enter both dates." : d+" days from application to offer."; }
+function renderCalcs(){
+  const m=document.getElementById("main");
+  m.innerHTML=viewWrap("calculators","Calculators","Live numbers for the search. Reference cases are hand-verified — see How it works.",
+   '<div class="grid2">'
+   +'<div class="panel"><h3>Application rate</h3><p class="psub">Applications per week.</p><div class="frow"><div class="fld"><label>Applications</label><input id="crN" type="number" value="12"></div><div class="fld"><label>Weeks</label><input id="crW" type="number" value="6"></div></div><button class="btn primary" onclick="calcRate()">Calculate</button><p id="crOut" style="margin-top:10px;font-weight:650"></p><p class="psub">Reference: 12 applications over 6 weeks = 2.0 per week.</p></div>'
+   +'<div class="panel"><h3>Interview conversion</h3><p class="psub">Interviews ÷ applications.</p><div class="frow"><div class="fld"><label>Interviews</label><input id="ccI" type="number" value="4"></div><div class="fld"><label>Applications</label><input id="ccA" type="number" value="12"></div></div><button class="btn primary" onclick="calcConv()">Calculate</button><p id="ccOut" style="margin-top:10px;font-weight:650"></p><p class="psub">Reference: 4 interviews from 12 applications = 33.3%.</p></div>'
+   +'<div class="panel"><h3>Salary comparison</h3><p class="psub">Total compensation = base + bonus + equity ÷ 4 (four-year vest).</p><div class="frow"><div class="fld"><label>Offer A — base salary</label><input id="scAS" type="number" value="120000"></div><div class="fld"><label>Offer A — bonus</label><input id="scAB" type="number" value="10000"></div></div><div class="frow"><div class="fld"><label>Offer A — equity (total)</label><input id="scAE" type="number" value="40000"></div><div class="fld"><label>Offer B — base salary</label><input id="scBS" type="number" value="130000"></div></div><div class="frow"><div class="fld"><label>Offer B — bonus</label><input id="scBB" type="number" value="5000"></div><div class="fld"><label>Offer B — equity (total)</label><input id="scBE" type="number" value="0"></div></div><button class="btn primary" onclick="calcSalary()">Compare</button><p id="scOut" style="margin-top:10px;font-weight:650"></p><p class="psub">Reference: A $120,000 + $10,000 + $40,000 = $140,000; B $130,000 + $5,000 + $0 = $135,000; A wins by $5,000.</p></div>'
+   +'<div class="panel"><h3>Time-to-offer</h3><p class="psub">Days from application to offer.</p><div class="frow"><div class="fld"><label>Applied date</label><input id="ttA" type="date" value="2026-09-01"></div><div class="fld"><label>Offer date</label><input id="ttB" type="date" value="2026-10-13"></div></div><button class="btn primary" onclick="calcTTO()">Calculate</button><p id="ttOut" style="margin-top:10px;font-weight:650"></p><p class="psub">Reference: applied 2026-09-01, offer 2026-10-13 = 42 days.</p></div>'
+   +'</div>');
+}
+
+/* ---------- Audit & Unknowns ---------- */
+function addUnknown(){ const v=document.getElementById("unNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("un"), text:v, owner:"", createdAt:nowISO()}); audit("Unknown added: "+v); save(); renderAll(); }
+function delUnknown(id){ S.unknowns=S.unknowns.filter(x=>x.id!==id); audit("Unknown resolved/removed"); save(); renderAll(); }
+function addAuditNote(){ const v=document.getElementById("auNew").value.trim(); if(!v) return; audit("Note: "+v); save(); renderAll(); }
+function renderAudit(){
+  const m=document.getElementById("main");
+  m.innerHTML=viewWrap("audit","Audit & Unknowns","The append-only record, and the open questions treated as first-class work.",
+   '<div class="panel"><h3>Unknown Register ('+S.unknowns.length+')</h3><p class="psub">“Equity vesting unknown” on the register is diligence; discovered at the signing table, it is a crisis.</p>'
+   + S.unknowns.map(u=>'<div class="auditline"><b>'+esc(u.text)+'</b> <button class="btn small ghost" onclick="delUnknown(\''+u.id+'\')">Resolve / remove</button></div>').join("")
+   + '<div style="display:flex;gap:8px;margin-top:10px"><input id="unNew" style="flex:1;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:var(--panel2)" placeholder="Add an open question…"><button class="btn primary" onclick="addUnknown()">Add unknown</button></div></div>'
+   + '<div class="panel"><h3>Audit log</h3><div style="display:flex;gap:8px;margin-bottom:10px"><input id="auNew" style="flex:1;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:var(--panel2)" placeholder="Add an (unedittable) audit note…"><button class="btn" onclick="addAuditNote()">Add note</button></div>'
+   + S.audit.map(a=>'<div class="auditline"><span class="t">'+fmtDT(a.t)+'</span>'+esc(a.msg)+'</div>').join("") +'</div>');
+}
+
+/* ---------- Checkpoints ---------- */
+function saveCheckpoint(){ const name=document.getElementById("cpName").value.trim()||("Checkpoint "+fmtDT(nowISO()));
+  const snap=JSON.parse(JSON.stringify(S)); delete snap.checkpoints;
+  S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data:snap}); audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved"); }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(c=>c.id===id); if(!cp) return;
+  confirmDialog("Restore checkpoint “"+cp.name+"”?", "<p>This replaces your current data with the snapshot from "+fmtDT(cp.t)+". Your current state is lost unless you saved a checkpoint of it first.</p>", ()=>{
+    const keep=S.checkpoints; const restored=JSON.parse(JSON.stringify(cp.data)); restored.checkpoints=keep;
+    S=restored; audit("Checkpoint restored: "+cp.name); save(); renderAll(); toast("Checkpoint restored"); }); }
+function deleteCheckpoint(id){ S.checkpoints=S.checkpoints.filter(c=>c.id!==id); audit("Checkpoint deleted"); save(); renderAll(); }
+function compareCheckpoint(id){ const cp=S.checkpoints.find(c=>c.id===id); if(!cp) return;
+  const d=cp.data;
+  const lines=[["Applications", d.apps.length, S.apps.length],["Interviews", d.interviews.length, S.interviews.length],["Offers", d.offers.length, S.offers.length],["People", d.people.length, S.people.length],["Tasks", d.tasks.length, S.tasks.length],["Unknowns", d.unknowns.length, S.unknowns.length]];
+  showDialog("Compare — "+cp.name, "<p>Snapshot from "+fmtDT(cp.t)+" vs now:</p><table class='tbl'><thead><tr><th>Collection</th><th>Then</th><th>Now</th></tr></thead><tbody>"+lines.map(l=>"<tr><td>"+l[0]+"</td><td>"+l[1]+"</td><td>"+l[2]+"</td></tr>").join("")+"</tbody></table>"); }
+function renderCheckpoints(){
+  const m=document.getElementById("main");
+  m.innerHTML=viewWrap("checkpoints","Checkpoints","Named, lossless snapshots of everything — “before the salary negotiation”, “week of …”. Compare shows what changed; Restore asks first.",
+   '<div class="panel"><h3>Save a checkpoint</h3><div style="display:flex;gap:8px"><input id="cpName" style="flex:1;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:var(--panel2)" placeholder="Checkpoint name…"><button class="btn primary" onclick="saveCheckpoint()">Save checkpoint</button></div></div>'
+   +'<div class="panel"><h3>Saved checkpoints ('+S.checkpoints.length+')</h3>'
+   + (S.checkpoints.map(c=>'<div class="auditline"><b>'+esc(c.name)+'</b> · '+fmtDT(c.t)+' <button class="btn small" onclick="compareCheckpoint(\''+c.id+'\')">Compare</button> <button class="btn small" onclick="restoreCheckpoint(\''+c.id+'\')">Restore</button> <button class="btn small ghost" onclick="deleteCheckpoint(\''+c.id+'\')">Delete</button></div>').join("")||'<p class="psub">No checkpoints yet.</p>') +'</div>');
+}
+
+/* ---------- Settings & Data ---------- */
+function exportData(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-job-hunt-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000); audit("Exported backup"); save(); toast("Backup exported"); }
+function importData(input){ const f=input.files&&input.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s||s.version!==1||!Array.isArray(s.apps)) throw new Error("bad file");
+    S=s; audit("Imported backup"); save(); renderAll(); toast("Import complete"); }
+    catch(e){ showDialog("Import failed","<p>That file is not a Keystone Job Hunt OS backup. Nothing was changed.</p>"); } };
+  r.readAsText(f); input.value=""; }
+function startFresh(){ confirmDialog("Clear samples & start fresh?", "<p>This clears every application, interview, offer, person, task, unknown and checkpoint, and blanks your profile. Export a backup first if you want to keep the samples.</p>", ()=>{
+  S=emptyState(); save(); renderAll(); toast("Started fresh"); }); }
+function eraseAll(){ confirmDialog("Erase everything?", "<p>This is a true factory reset: every collection is cleared, your profile is blanked, and the welcome screen appears again. Nothing is reseeded. This cannot be undone.</p>", ()=>{
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  S=emptyState(); S.welcomed=false; S.audit=[{t:nowISO(), msg:"Erased everything — factory reset."}];
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  renderAll(); showWelcome(); toast("Erased — welcome back"); }); }
+function saveProfile(){ S.profile.name=document.getElementById("pfName").value.trim(); audit("Profile updated"); save(); renderAll(); toast("Profile saved"); }
+function renderSettings(){
+  const m=document.getElementById("main");
+  m.innerHTML=viewWrap("settings","Settings & Data","Your name is recorded when you decide gates. Backups are one JSON file — your whole search.",
+   '<div class="panel"><h3>Profile</h3><div class="fld"><label>Your name (recorded at gates)</label><input id="pfName" value="'+esc(S.profile.name)+'" placeholder="e.g. Alex Morgan"></div><button class="btn primary" onclick="saveProfile()">Save profile</button></div>'
+   +'<div class="panel"><h3>Theme</h3><p class="psub">Silver or Black, top right — it persists.</p><div class="seg"><button class="'+(S.settings.theme==="silver"?"on":"")+'" onclick="setTheme(\'silver\')">Silver</button><button class="'+(S.settings.theme==="black"?"on":"")+'" onclick="setTheme(\'black\')">Black</button></div></div>'
+   +'<div class="panel"><h3>Data</h3><p class="psub">Export every Friday; keep the file with your records. Auto-save protects you from a closed tab; only Export protects you from a cleared browser or a dead laptop.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export backup (JSON)</button><label class="btn" style="display:inline-block">Import backup<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label><button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button><button class="btn danger" onclick="eraseAll()">Erase everything</button></div></div>'
+   +'<div class="panel"><h3>Storage</h3><p class="psub">Data lives in this browser under the key <b>keystoneJobHunt.v1</b>. Moving the HTML file to another computer does not move your data — Export/Import is the bridge.</p></div>');
+}
+
+/* ---------- How it works ---------- */
+function renderHelp(){
+  const m=document.getElementById("main");
+  m.innerHTML=viewWrap("help","How it works","One file. No account, no subscription, no server, nothing to install. Open it in any modern browser and work.",
+   '<div class="panel"><h3>The method in plain language</h3><p>Job searches fail in predictable ways: an application nobody followed up, an offer accepted without comparing the terms, a thank-you never sent. The Keystone discipline attacks all three with one rule: nothing counts as settled until its evidence has been seen and a human has said so — on the record.</p>'
+   +'<p>Every application and offer is a claim packet: the claim (role), its scope, its origin, its evidence (the warrant), its checklist, and its degree:</p>'
+   +'<p><b>H — Hypothesis.</b> A target, an idea, an unverified claim. <b>P — Provisional.</b> Evidence is arriving. Fine for applying and interviewing. <b>C — Canon.</b> Admitted at a gate: scope stated, evidence attached, a named human decided. Only Canon may govern a signed offer or a binding commitment. <b>R — Retracted.</b> Withdrawn, with the reason written into the record.</p></div>'
+   +'<div class="panel"><h3>Gates</h3><p>An application becomes Canon only with a tailored CV and a cover letter attached, scope stated, at least one evidence item, and your recorded name. An offer becomes Canon only with terms recorded and compared, plus scope, evidence and your name. The editor refuses Canon; only the Gate Queue grants it. “Ask for more” is a loop: add the requested evidence and the file returns to the queue automatically.</p></div>'
+   +'<div class="panel"><h3>Guards</h3><p><b>Stale-Application Guard</b> — any application in Applied or Interview with no response and no follow-up whose last activity is older than 14 days. <b>Missing-Follow-up Guard</b> — any interview Done more than 2 days ago with no follow-up sent. Both fire on the seeded sample so you can see them work.</p></div>'
+   +'<div class="panel"><h3>Calculators — reference cases (hand-verified)</h3><p>Application rate: 12 applications ÷ 6 weeks = 2.0 per week. Interview conversion: 4 ÷ 12 = 33.3%. Salary comparison: Offer A $120,000 + $10,000 + $40,000 ÷ 4 = $140,000; Offer B $130,000 + $5,000 + $0 = $135,000; A wins by $5,000. Time-to-offer: applied 2026-09-01 to offer 2026-10-13 = 42 days.</p></div>'
+   +'<div class="panel"><h3>Daily routine (10 minutes)</h3><p>Dashboard: decide every gate, or consciously defer it. Clear the Guard list — follow up one stale application, send one thank-you. Run the week: one application a day beats ten in a panic.</p></div>'
+   +'<div class="panel"><h3>Troubleshooting</h3><p>“My work disappeared.” Different browser/profile, or cleared browser data — restore your latest Export via Settings → Import. “The gate won’t approve.” The refusal names the gap: scope, evidence, CV/cover letter or terms, or your name. All are required for Canon — by design. “A blank (untitled) application I don’t remember.” Untouched new applications are drafts that vanish when closed empty; exact duplicate blanks collapse on load (the audit notes it).</p></div>');
+}
+
+/* ---------- Modal system (in-app dialogs only; armed callbacks cleared on close) ---------- */
+function showDialog(title, html){
+  const box=document.getElementById("modalBox");
+  box.innerHTML='<h3>'+title+'</h3><div class="msub"></div>'+html;
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){ armedCallback=null; document.getElementById("modal").classList.remove("open"); document.getElementById("modalBox").innerHTML=""; }
+function confirmDialog(title, html, onYes){
+  armedCallback=onYes;
+  showDialog(title, html+'<div class="macts"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="confirmYes()">Confirm</button></div>');
+}
+function confirmYes(){ const cb=armedCallback; armedCallback=null; closeModal(); if(cb) cb(); }
+
+/* ---------- Editors (drawer) ---------- */
+let drawerItem=null;
+function openDrawerHTML(html){ document.getElementById("drawerBox").innerHTML=html; document.getElementById("drawer").classList.add("open"); }
+function markDirty(){ drawerDirty=true; }
+function closeDrawer(){
+  if(drawerIsNew && drawerItem){
+    if(drawerDirty){
+      /* typed something: collect the typed fields, then keep it as a real record */
+      collectDrawer();
+      if(drawerKind==="application") S.apps.unshift(drawerItem);
+      else if(drawerKind==="interview") S.interviews.unshift(drawerItem);
+      else if(drawerKind==="offer") S.offers.unshift(drawerItem);
+      audit("Added: “"+(drawerItem.title||drawerItem.company||"(untitled)")+"”");
+      save();
+    }
+    /* untouched: discarded — no ghost left behind */
+  }
+  drawerItem=null; drawerId=null; drawerKind=null; drawerDirty=false; drawerIsNew=false;
+  document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBox").innerHTML="";
+  renderAll();
+}
+function openNewApp(){ drawerKind="application"; drawerIsNew=true; drawerDirty=false; drawerItem=blankApp(); drawerId=drawerItem.id; renderAppDrawer(); }
+function openAppEditor(id){ const a=appById(id); if(!a) return; drawerKind="application"; drawerIsNew=false; drawerDirty=false; drawerItem=a; drawerId=a.id; renderAppDrawer(); }
+function openNewInt(){ drawerKind="interview"; drawerIsNew=true; drawerDirty=false; drawerItem=blankInterview(); drawerId=drawerItem.id; renderIntDrawer(); }
+function openIntEditor(id){ const i=intById(id); if(!i) return; drawerKind="interview"; drawerIsNew=false; drawerDirty=false; drawerItem=i; drawerId=i.id; renderIntDrawer(); }
+function openNewOff(appId){ drawerKind="offer"; drawerIsNew=true; drawerDirty=false; drawerItem=blankOffer(); if(appId) drawerItem.appId=appId; drawerId=drawerItem.id; renderOffDrawer(); }
+function openOffEditor(id){ const o=offById(id); if(!o) return; drawerKind="offer"; drawerIsNew=false; drawerDirty=false; drawerItem=o; drawerId=o.id; renderOffDrawer(); }
+function checklistHTML(item){
+  const cl=CHECKLISTS[item.checklistId]; if(!cl) return "";
+  return '<div class="fld"><label>'+esc(cl.name)+'</label>'+cl.items.map(it=>'<label class="chk'+(item.checks&&item.checks[it]?" done":"")+'"><input type="checkbox" data-chk="'+esc(it)+'" '+(item.checks&&item.checks[it]?"checked":"")+' onchange="toggleDrawerCheck(this)"><span>'+esc(it)+'</span></label>').join("")+'</div>';
+}
+function toggleDrawerCheck(box){ collectDrawer(); drawerItem.checks[box.dataset.chk]=box.checked; drawerDirty=true; renderDrawerByKind(); }
+function evidenceHTML(item){
+  return '<div class="fld"><label>Evidence / warrant</label>'
+   + (item.evidence||[]).map((e,i)=>'<div class="evrow"><span>'+esc(e)+'</span><button class="x" onclick="delDrawerEvidence('+i+')" title="Remove">×</button></div>').join("")
+   + '<div style="display:flex;gap:8px;margin-top:8px"><input id="evNew" style="flex:1;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:var(--panel2)" placeholder="Add evidence…"><button class="btn small" onclick="addDrawerEvidence()">Add</button></div></div>';
+}
+function collectDrawer(){
+  if(!drawerItem) return null;
+  const g=id=>document.getElementById(id);
+  if(drawerKind==="application"){
+    const a=drawerItem;
+    a.title=g("f_title").value.trim(); a.company=g("f_company").value.trim(); a.stage=g("f_stage").value;
+    a.degree=g("f_degree").value; a.tier=g("f_tier").value;
+    a.salaryMin=Number(g("f_salMin").value)||0; a.salaryMax=Number(g("f_salMax").value)||0;
+    a.location=g("f_loc").value.trim(); a.remote=g("f_remote").value;
+    a.appliedDate=g("f_applied").value; a.lastResponse=g("f_resp").value; a.lastFollowup=g("f_foll").value;
+    a.cvAttached=g("f_cv").checked; a.coverAttached=g("f_cover").checked;
+    a.personId=g("f_person").value; a.scope=g("f_scope").value.trim(); a.origin=g("f_origin").value.trim();
+    a.notes=g("f_notes").value.trim(); a.checklistId=g("f_checklist").value;
+  } else if(drawerKind==="interview"){
+    const i=drawerItem;
+    i.title=g("f_title").value.trim(); i.appId=g("f_app").value; i.round=g("f_round").value.trim();
+    i.stage=g("f_stage").value; i.date=g("f_date").value; i.interviewer=g("f_who").value.trim();
+    i.personId=g("f_person").value; i.followupSent=g("f_foll").value; i.notes=g("f_notes").value.trim();
+  } else if(drawerKind==="offer"){
+    const o=drawerItem;
+    o.title=g("f_title").value.trim(); o.appId=g("f_app").value;
+    o.salary=Number(g("f_sal").value)||0; o.bonus=Number(g("f_bonus").value)||0; o.equity=Number(g("f_eq").value)||0;
+    o.startDate=g("f_start").value; o.ptoDays=Number(g("f_pto").value)||0; o.remote=g("f_remote").value;
+    o.terms=g("f_terms").value.trim(); o.compared=g("f_comp").checked;
+    o.degree=g("f_degree").value; o.tier=g("f_tier").value;
+    o.scope=g("f_scope").value.trim(); o.origin=g("f_origin").value.trim(); o.checklistId=g("f_checklist").value;
+  }
+  return drawerItem;
+}
+function renderDrawerByKind(){ if(drawerKind==="application") renderAppDrawer(); else if(drawerKind==="interview") renderIntDrawer(); else if(drawerKind==="offer") renderOffDrawer(); }
+function addDrawerEvidence(){
+  const c=collectDrawer(); if(!c) return;
+  const v=document.getElementById("evNew").value.trim(); if(!v) return;
+  c.evidence=c.evidence||[]; c.evidence.push(v); drawerDirty=true;
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; audit("Evidence added — re-queued to Gate Queue: “"+(c.title||"(untitled)")+"”"); toast("Re-queued to Gate Queue"); }
+  else audit("Evidence added to “"+(c.title||"(untitled)")+"”");
+  save(); renderDrawerByKind(); /* reopen by saved id — never as "new" */
+}
+function delDrawerEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1); drawerDirty=true; audit("Evidence removed from “"+(c.title||"(untitled)")+"”: "+gone); save(); renderDrawerByKind(); }
+function saveDrawer(){
+  const prevDegree = drawerItem ? drawerItem.degree : null; /* capture BEFORE collectDrawer overwrites it */
+  const c=collectDrawer(); if(!c) return;
+  const pickedDegree=document.getElementById("f_degree")? document.getElementById("f_degree").value : c.degree;
+  if(pickedDegree==="C" && prevDegree!=="C"){
+    /* Editor refuses Canon — only the Gate Queue grants it. */
+    c.degree = prevDegree || "P";
+    if(drawerIsNew){ if(drawerKind==="application") S.apps.unshift(c); else if(drawerKind==="offer") S.offers.unshift(c); drawerIsNew=false; }
+    touch(c,"Edited"); audit("Edited: “"+(c.title||"(untitled)")+"”"); save(); closeDrawer();
+    showDialog("Canon is granted at the gate", "<p>You set the degree to Canon in the editor. Canon is granted only in the Gate Queue, with scope stated, evidence attached, the tailored CV and cover letter (or recorded and compared terms for an offer), and a recorded human name. Your other edits were saved; the degree stays "+DEGREES[c.degree]+".</p><p>Open the Gate Queue when the warrant is complete.</p>");
+    return;
+  }
+  c.degree=pickedDegree;
+  if(drawerIsNew){ if(drawerKind==="application") S.apps.unshift(c); else if(drawerKind==="interview") S.interviews.unshift(c); else if(drawerKind==="offer") S.offers.unshift(c); drawerIsNew=false; audit("Added: “"+(c.title||"(untitled)")+"”"); }
+  else { touch(c,"Edited"); audit("Edited: “"+(c.title||"(untitled)")+"”"); }
+  save(); closeDrawer(); toast("Saved");
+}
+function deleteDrawer(){
+  const c=drawerItem; if(!c) return;
+  confirmDialog("Delete this "+(drawerKind==="interview"?"interview":drawerKind==="offer"?"offer":"application")+"?",
+    "<p>“"+esc(c.title||c.company||"(untitled)")+"” will be erased. The audit still notes the deletion. For anything that ever mattered, retract instead — it keeps the record.</p>", ()=>{
+    if(drawerKind==="application") S.apps=S.apps.filter(x=>x.id!==c.id);
+    else if(drawerKind==="interview") S.interviews=S.interviews.filter(x=>x.id!==c.id);
+    else S.offers=S.offers.filter(x=>x.id!==c.id);
+    audit("Deleted: “"+(c.title||"(untitled)")+"”"); drawerItem=null; drawerIsNew=false; save(); closeDrawer(); toast("Deleted"); });
+}
+function retractDrawer(){
+  const c=collectDrawer(); if(!c) return;
+  confirmDialog("Retract this "+(drawerKind==="offer"?"offer":"application")+"?",
+    "<p>Retracting keeps everything and marks the claim withdrawn. The reason is written into the record.</p>", ()=>{
+    c.degree="R"; c.gateDecision=""; touch(c,"Retracted"); audit("Retracted: “"+(c.title||"(untitled)")+"”"); save(); closeDrawer(); toast("Retracted"); });
+}
+function renderAppDrawer(){
+  const a=drawerItem;
+  const missing=gateMissing(a);
+  openDrawerHTML('<h3>'+(drawerIsNew?"New application":esc(a.title||"(untitled)"))+'</h3><p class="msub">A claim packet: role, scope, origin, evidence, degree. Canon is granted only at the gate.</p>'
+   +'<div oninput="markDirty()" onchange="markDirty()">'
+   +'<div class="fld"><label>Role title</label><input id="f_title" value="'+esc(a.title)+'" placeholder="e.g. Senior Modelling Engineer"></div>'
+   +'<div class="frow"><div class="fld"><label>Company</label><input id="f_company" value="'+esc(a.company)+'" placeholder="e.g. Northwind Analytics"></div>'
+   +'<div class="fld"><label>Contact</label><select id="f_person"><option value="">— none —</option>'+S.people.map(p=>'<option value="'+p.id+'" '+(a.personId===p.id?"selected":"")+'>'+esc(p.name+" — "+p.company)+'</option>').join("")+'</select></div></div>'
+   +'<div class="frow"><div class="fld"><label>Stage</label><select id="f_stage">'+STAGES_APP.map(s=>'<option '+(a.stage===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>'
+   +'<div class="fld"><label>Degree</label><select id="f_degree">'+Object.keys(DEGREES).map(d=>'<option value="'+d+'" '+(a.degree===d?"selected":"")+'>'+d+' · '+DEGREES[d]+'</option>').join("")+'</select></div></div>'
+   +'<div class="frow"><div class="fld"><label>Consequence tier</label><select id="f_tier">'+["Low","Medium","High"].map(t=>'<option '+(a.tier===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div>'
+   +'<div class="fld"><label>Work arrangement</label><select id="f_remote">'+["On-site","Hybrid","Remote"].map(t=>'<option '+(a.remote===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div></div>'
+   +'<div class="frow"><div class="fld"><label>Salary min</label><input id="f_salMin" type="number" value="'+(a.salaryMin||"")+'"></div><div class="fld"><label>Salary max</label><input id="f_salMax" type="number" value="'+(a.salaryMax||"")+'"></div></div>'
+   +'<div class="fld"><label>Location</label><input id="f_loc" value="'+esc(a.location)+'"></div>'
+   +'<div class="frow"><div class="fld"><label>Applied date</label><input id="f_applied" type="date" value="'+(a.appliedDate||"")+'"></div><div class="fld"><label>Last response</label><input id="f_resp" type="date" value="'+(a.lastResponse||"")+'"></div></div>'
+   +'<div class="fld"><label>Last follow-up sent</label><input id="f_foll" type="date" value="'+(a.lastFollowup||"")+'"></div>'
+   +'<div class="frow"><div class="fld"><label><input id="f_cv" type="checkbox" '+(a.cvAttached?"checked":"")+'> Tailored CV attached</label></div><div class="fld"><label><input id="f_cover" type="checkbox" '+(a.coverAttached?"checked":"")+'> Cover letter attached</label></div></div>'
+   +'<div class="fld"><label>Scope — what this application claims, and by when</label><textarea id="f_scope">'+esc(a.scope)+'</textarea></div>'
+   +'<div class="fld"><label>Origin — where it came from</label><input id="f_origin" value="'+esc(a.origin)+'"></div>'
+   +'<div class="fld"><label>Warrant checklist</label><select id="f_checklist">'+Object.keys(CHECKLISTS).map(k=>'<option value="'+k+'" '+(a.checklistId===k?"selected":"")+'>'+esc(CHECKLISTS[k].name)+'</option>').join("")+'</select></div>'
+   + checklistHTML(a) + evidenceHTML(a)
+   +'<div class="fld"><label>Notes</label><textarea id="f_notes">'+esc(a.notes)+'</textarea></div>'
+   +'</div>'
+   +(missing.length? '<div class="warnbox">Gate would refuse Canon — missing: '+missing.map(esc).join("; ")+'.</div>' : (a.degree==="P"? '<div class="okbox">Warrant complete for Canon — the gate still needs your recorded name.</div>' : ""))
+   +(a.history&&a.history.length? '<div class="hist">'+a.history.slice(0,8).map(h=>'<div>'+fmtDT(h.t)+' — '+esc(h.msg)+'</div>').join("")+'</div>' : "")
+   +'<div class="macts"><button class="btn ghost" onclick="closeDrawer()">Close</button>'
+   +(a.gateDecision? '<button class="btn" onclick="collectDrawer();requeueGate(\''+a.id+'\');closeDrawer()">Return to Gate Queue</button>' : "")
+   +'<button class="btn danger" onclick="retractDrawer()">Retract</button><button class="btn danger" onclick="deleteDrawer()">Delete</button><button class="btn primary" onclick="saveDrawer()">Save</button></div>');
+}
+function renderIntDrawer(){
+  const i=drawerItem;
+  openDrawerHTML('<h3>'+(drawerIsNew?"New interview":esc(i.title||"(untitled)"))+'</h3><p class="msub">Scheduled → Done → Followed-up. The interview ends when the follow-up is sent.</p>'
+   +'<div oninput="markDirty()" onchange="markDirty()">'
+   +'<div class="fld"><label>Title</label><input id="f_title" value="'+esc(i.title)+'" placeholder="e.g. Technical panel — Northwind Analytics"></div>'
+   +'<div class="frow"><div class="fld"><label>Application</label><select id="f_app"><option value="">— none —</option>'+S.apps.map(a=>'<option value="'+a.id+'" '+(i.appId===a.id?"selected":"")+'>'+esc((a.title||"(untitled)")+" — "+a.company)+'</option>').join("")+'</select></div>'
+   +'<div class="fld"><label>Round</label><input id="f_round" value="'+esc(i.round)+'" placeholder="Screen / Hiring manager / Panel"></div></div>'
+   +'<div class="frow"><div class="fld"><label>Stage</label><select id="f_stage">'+STAGES_INT.map(s=>'<option '+(i.stage===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>'
+   +'<div class="fld"><label>Date</label><input id="f_date" type="date" value="'+(i.date||"")+'"></div></div>'
+   +'<div class="frow"><div class="fld"><label>Interviewer</label><input id="f_who" value="'+esc(i.interviewer)+'"></div>'
+   +'<div class="fld"><label>Contact</label><select id="f_person"><option value="">— none —</option>'+S.people.map(p=>'<option value="'+p.id+'" '+(i.personId===p.id?"selected":"")+'>'+esc(p.name+" — "+p.company)+'</option>').join("")+'</select></div></div>'
+   +'<div class="fld"><label>Follow-up sent (date)</label><input id="f_foll" type="date" value="'+(i.followupSent||"")+'"></div>'
+   +'<div class="fld"><label>Notes</label><textarea id="f_notes">'+esc(i.notes)+'</textarea></div></div>'
+   +'<div class="macts"><button class="btn ghost" onclick="closeDrawer()">Close</button>'
+   +(!i.followupSent? '<button class="btn" onclick="collectDrawer();drawerItem.followupSent=todayStr();drawerDirty=true;saveDrawer()">Mark follow-up sent today</button>' : "")
+   +'<button class="btn danger" onclick="deleteDrawer()">Delete</button><button class="btn primary" onclick="saveDrawer()">Save</button></div>');
+}
+function renderOffDrawer(){
+  const o=drawerItem;
+  const missing=gateMissing(o);
+  openDrawerHTML('<h3>'+(drawerIsNew?"New offer":esc(o.title||"(untitled)"))+'</h3><p class="msub">An offer is a claim packet too: terms recorded, terms compared, then the gate.</p>'
+   +'<div oninput="markDirty()" onchange="markDirty()">'
+   +'<div class="fld"><label>Offer title</label><input id="f_title" value="'+esc(o.title)+'" placeholder="e.g. Offer — Financial Analyst (Summit Financial)"></div>'
+   +'<div class="fld"><label>Application</label><select id="f_app"><option value="">— none —</option>'+S.apps.map(a=>'<option value="'+a.id+'" '+(o.appId===a.id?"selected":"")+'>'+esc((a.title||"(untitled)")+" — "+a.company)+'</option>').join("")+'</select></div>'
+   +'<div class="frow"><div class="fld"><label>Base salary</label><input id="f_sal" type="number" value="'+(o.salary||"")+'"></div><div class="fld"><label>Bonus</label><input id="f_bonus" type="number" value="'+(o.bonus||"")+'"></div></div>'
+   +'<div class="frow"><div class="fld"><label>Equity (total)</label><input id="f_eq" type="number" value="'+(o.equity||"")+'"></div><div class="fld"><label>Start date</label><input id="f_start" type="date" value="'+(o.startDate||"")+'"></div></div>'
+   +'<div class="frow"><div class="fld"><label>PTO days</label><input id="f_pto" type="number" value="'+(o.ptoDays||"")+'"></div><div class="fld"><label>Work arrangement</label><select id="f_remote">'+["On-site","Hybrid","Remote",""].map(t=>'<option value="'+t+'" '+(o.remote===t?"selected":"")+'>'+(t||"—")+'</option>').join("")+'</select></div></div>'
+   +'<div class="frow"><div class="fld"><label>Degree</label><select id="f_degree">'+Object.keys(DEGREES).map(d=>'<option value="'+d+'" '+(o.degree===d?"selected":"")+'>'+d+' · '+DEGREES[d]+'</option>').join("")+'</select></div>'
+   +'<div class="fld"><label>Consequence tier</label><select id="f_tier">'+["Low","Medium","High"].map(t=>'<option '+(o.tier===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div></div>'
+   +'<div class="fld"><label>Terms — recorded in full</label><textarea id="f_terms">'+esc(o.terms)+'</textarea></div>'
+   +'<div class="fld"><label><input id="f_comp" type="checkbox" '+(o.compared?"checked":"")+'> Terms compared against another offer or a benchmark</label></div>'
+   +'<div class="fld"><label>Scope</label><textarea id="f_scope">'+esc(o.scope)+'</textarea></div>'
+   +'<div class="fld"><label>Origin</label><input id="f_origin" value="'+esc(o.origin)+'"></div>'
+   +'<div class="fld"><label>Warrant checklist</label><select id="f_checklist">'+Object.keys(CHECKLISTS).map(k=>'<option value="'+k+'" '+(o.checklistId===k?"selected":"")+'>'+esc(CHECKLISTS[k].name)+'</option>').join("")+'</select></div>'
+   + checklistHTML(o) + evidenceHTML(o)
+   +'</div>'
+   +(missing.length? '<div class="warnbox">Gate would refuse Canon — missing: '+missing.map(esc).join("; ")+'.</div>' : '<div class="okbox">Warrant complete for Canon — the gate still needs your recorded name.</div>')
+   +(o.history&&o.history.length? '<div class="hist">'+o.history.slice(0,8).map(h=>'<div>'+fmtDT(h.t)+' — '+esc(h.msg)+'</div>').join("")+'</div>' : "")
+   +'<div class="macts"><button class="btn ghost" onclick="closeDrawer()">Close</button>'
+   +(o.gateDecision? '<button class="btn" onclick="collectDrawer();requeueGate(\''+o.id+'\');closeDrawer()">Return to Gate Queue</button>' : "")
+   +'<button class="btn danger" onclick="retractDrawer()">Retract</button><button class="btn danger" onclick="deleteDrawer()">Delete</button><button class="btn primary" onclick="saveDrawer()">Save</button></div>');
+}
+
+/* ---------- Welcome ---------- */
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+function showWelcome(){
+  showDialog("Welcome to Keystone Job Hunt OS",
+   '<p>One file, no account, no subscription. Your search — applications, interviews, offers, people, guards and gates — lives in this browser, under your control.</p>'
+   +'<p><b>Start with the sample business</b> to explore a realistic search: 12 applications, 4 interviews, 1 offer, with two Guards already firing so you can see them work. <b>Start empty</b> to begin with a blank search.</p>'
+   +'<div class="macts" style="justify-content:flex-start"><button class="btn primary" onclick="loadSamples()">Start with the sample business</button><button class="btn" onclick="startEmpty()">Start empty</button></div>');
+}
+function loadSamples(){ S=seedState(); S.welcomed=true; audit("Welcome: started with the sample business"); save(); closeModal(); renderAll(); }
+function startEmpty(){ S=emptyState(); audit("Welcome: started empty"); save(); closeModal(); renderAll(); }
+
+/* ---------- Command palette ---------- */
+function palCommands(){
+  const cmds=[];
+  NAV.forEach(([,items])=>items.forEach(([k,label])=>cmds.push({label:"Go to "+label, kind:"View", run:()=>switchView(k)})));
+  cmds.push({label:"New application", kind:"Action", run:()=>openNewApp()});
+  cmds.push({label:"New interview", kind:"Action", run:()=>openNewInt()});
+  cmds.push({label:"New offer", kind:"Action", run:()=>openNewOff("")});
+  cmds.push({label:"New task", kind:"Action", run:()=>switchView("tasks")});
+  cmds.push({label:"Export backup", kind:"Action", run:()=>exportData()});
+  cmds.push({label:"Toggle theme", kind:"Action", run:()=>setTheme(S.settings.theme==="silver"?"black":"silver")});
+  S.apps.forEach(a=>cmds.push({label:(a.title||"(untitled)")+" — "+a.company, kind:"Application", run:()=>openAppEditor(a.id)}));
+  S.interviews.forEach(i=>cmds.push({label:i.title, kind:"Interview", run:()=>openIntEditor(i.id)}));
+  S.people.forEach(p=>cmds.push({label:p.name+" — "+p.company, kind:"Person", run:()=>editPerson(p.id)}));
+  return cmds;
+}
+function openPalette(){ document.getElementById("pal").classList.add("open"); const inp=document.getElementById("palInput"); inp.value=""; palSel=0; palFilter(); setTimeout(()=>inp.focus(), 30); }
+function closePalette(){ document.getElementById("pal").classList.remove("open"); }
+function palFilter(){
+  const q=document.getElementById("palInput").value.toLowerCase();
+  palItems=palCommands().filter(c=>!q || c.label.toLowerCase().includes(q));
+  if(palSel>=palItems.length) palSel=Math.max(0, palItems.length-1);
+  document.getElementById("palList").innerHTML=palItems.map((c,i)=>'<div class="pi'+(i===palSel?" sel":"")+'" onclick="palRun('+i+')">'+esc(c.label)+'<span class="k">'+esc(c.kind)+'</span></div>').join("") || '<div class="pi">No matches</div>';
+}
+function palRun(i){ const c=palItems[i]; if(!c) return; closePalette(); c.run(); }
+function palKey(e){
+  if(e.key==="ArrowDown"){ e.preventDefault(); palSel=Math.min(palItems.length-1, palSel+1); palFilter(); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); palSel=Math.max(0, palSel-1); palFilter(); }
+  else if(e.key==="Enter"){ e.preventDefault(); palRun(palSel); }
+  else if(e.key==="Escape"){ closePalette(); }
+}
+
+/* ---------- init ---------- */
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  else if(e.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")) closeAbout();
+    else if(document.getElementById("pal").classList.contains("open")) closePalette();
+    else if(document.getElementById("drawer").classList.contains("open")) closeDrawer();
+    else if(document.getElementById("modal").classList.contains("open")) closeModal();
+  }
+});
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+S=load();
+document.documentElement.setAttribute("data-theme", S.settings.theme||"silver");
+setTheme(S.settings.theme||"silver");
+renderAll();
+if(!S.welcomed) showWelcome();
+window.JobHunt={ state:()=>S, save, pendingGates, staleApps, missingFollowups, gateMissing, gateDecide, requeueGate, totalComp, daysBetween, CHECKLISTS, STAGES_APP, STAGES_INT };
+</script>
+</body>
+</html>

@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Event OS — Event Planning Operations</title>
+<!--
+  KEYSTONE EVENT OS · v1
+  The free event-planning operations tool. One self-contained file.
+  No account, no server, no subscription, works offline from file://.
+  Method: the Keystone discipline — every event and vendor booking is a
+  claim packet with scope, origin, evidence (warrant) and a degree
+  (Hypothesis · Provisional · Canon · Retracted). Only Canon, admitted at
+  a recorded human gate, may govern money, signatures or binding
+  commitments. An event is Canon-ready only when its contingency plan is
+  complete and all its vendors are confirmed; a vendor booking is Canon
+  only when contract and deposit are attached.
+  Free to use, copy and give away. Companion manual: Keystone-Event-OS-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:pointer;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Event OS</div><div class="tag">Event planning operations — warrant, not hype</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">&#8983;</span><input id="searchBox" type="search" placeholder="Search events, vendors, people…" aria-label="Search"><kbd>&#8984;K</kbd></div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme"><button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button><button id="thBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceEvents()">&#9654; Advance</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">&#9783;</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">&#9782;</span><span class="lbl">Board</span></button>
+    <button data-view="events"><span class="ic">&#9776;</span><span class="lbl">Events</span></button>
+    <button data-view="vendors"><span class="ic">&#9670;</span><span class="lbl">Vendors</span></button>
+    <button data-view="runofshow"><span class="ic">&#9200;</span><span class="lbl">Run-of-show</span></button>
+    <button data-view="calendar"><span class="ic">&#9784;</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">&#10003;</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">&#9878;</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Business</div>
+    <button data-view="people"><span class="ic">&#9678;</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">&#8767;</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">&#9745;</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">&#65309;</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">&#8801;</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">&#8635;</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">&#9881;</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-events"></section>
+    <section class="view" id="view-vendors"></section>
+    <section class="view" id="view-runofshow"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-people"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+<footer class="legal"><strong>Keystone Event OS</strong> is free software for event planners — use it, copy it, give it away. It runs entirely in your browser; nothing you type leaves your computer unless you export it. A planning blueprint, not legal or financial advice: contracts, deposits, insurance and licensing requirements differ by jurisdiction and venue and must be applied as your contracts and local rules require.</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box"><input id="paletteInput" placeholder="Type a command, or search events, vendors, people…" autocomplete="off"><div class="res" id="paletteRes"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= constants ================= */
+const LS_KEY = "keystoneEvent.v1";
+const STAGES = ["Inquiry","Consultation","Proposal","Contracted","Planning","Event Week","Event Day","Wrap-up"];
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const EVENT_TYPES = ["Wedding","Corporate","Social","Fundraiser","Conference","Other"];
+const VENDOR_SERVICES = ["Venue","Catering","Florals","Photography","Music / DJ","AV / Sound","Lighting","Rentals","Cake / Dessert","Transport","Security","Coordination","Other"];
+/* Cadence Tracker (reused capability, Open House OS): declarative follow-up
+   sequence as data — steps with day-offsets from the event date. The Guard
+   and the gate read this same state, so a step cannot be done in one place
+   and overdue in another. */
+const CADENCE_STEPS = [
+  { key:"t30", label:"T-30 · Confirm booking and headcount window", offset:-30 },
+  { key:"t7",  label:"T-7 · Confirm final numbers, arrival time and setup needs", offset:-7 },
+  { key:"t1",  label:"T-1 · Confirm vendor is en route and contactable", offset:-1 }
+];
+const CHECKLISTS = {
+  walkthrough:{ label:"Venue walkthrough", items:["Load-in route and times confirmed with venue","Power drops and capacity checked for AV, lighting and catering","Lighting positions and house-light levels agreed","Sound limits and curfew confirmed in writing","Kitchen access, water and refrigeration checked","Restrooms counted and accessible route confirmed","Parking, drop-off and accessibility confirmed","Weather plan agreed (tent, heaters, rain call time)","Emergency exits, first aid and fire plan noted","Final room layout signed off with venue manager"] },
+  dayof:{ label:"Day-of checklist", items:["Vendor arrival times confirmed by phone this morning","Run-of-show printed and in the hands of every lead","Ceremony / keynote rehearsal completed","Guest list and seating plan at the door","Microphones, speakers and playlist tested","Catering headcount and dietary notes confirmed","Photographer shot list handed over","Emergency kit on site (tape, pins, chargers, first aid)","Client briefed on the day's timeline and decision points","Rain / contingency call made by the agreed time","Final payment envelopes prepared for vendors","End-of-night transport and guest departure plan confirmed"] },
+  teardown:{ label:"Teardown checklist", items:["Vendor load-out times confirmed","Rentals counted against the delivery list before trucks leave","Personal items and gifts collected and labelled","Damage walkthrough with venue manager, photographed","Lost property logged and bagged","Final bar / catering counts signed off","Keys, remotes and venue access returned","Room left in the condition the contract requires"] },
+  wrapup:{ label:"Wrap-up checklist", items:["Final vendor payments released and receipts filed","Damage walkthrough notes filed with the venue","Lost property returned or logged","Client debrief held and notes recorded","Final invoice issued and payment tracked","Vendor thank-yous sent","Photos and film delivered to the client","Lessons recorded for the next event of this kind"] }
+};
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const addDays = (iso,n) => { const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankEvent(){ return { id:uid("ev"), title:"", type:"Wedding", stage:"Inquiry", degree:"H", tier:"Medium",
+  clientId:"", venue:"", eventDate:"", guests:0, budget:0, actual:0, scope:"", origin:"", evidence:[],
+  contingency:{ complete:false, plan:"" }, checklistId:"", checks:{}, notes:"",
+  gateName:"", gateDecision:"", gateAt:"", history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankVendor(){ return { id:uid("vd"), name:"", service:"Catering", eventId:"", contact:"", email:"", phone:"",
+  cost:0, contractAttached:false, depositAttached:false, confirmed:false, canon:false,
+  cadence:{ t30:false, t7:false, t1:false }, notes:"", createdAt:nowISO() }; }
+function blankPerson(){ return { id:uid("pp"), name:"", kind:"Client", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", eventId:"", createdAt:nowISO() }; }
+function blankRos(){ return { id:uid("ros"), eventId:"", time:"", item:"", owner:"", vendor:"", status:"Scheduled" }; }
+
+function emptyState(){ return { version:1, events:[], vendors:[], people:[], tasks:[], ros:[],
+  gates:[], unknowns:[], audit:[], checkpoints:[], settings:{ name:"", business:"", theme:"silver", welcomed:false } }; }
+
+function seedState(){
+  const s = emptyState();
+  const P = o => { const p=Object.assign(blankPerson(),o); s.people.push(p); return p; };
+  const amelia = P({name:"Amelia Harper", kind:"Client", email:"amelia.harper@example.com", phone:"555-0142", tags:"wedding, referral", lastTouch:plusDays(-2), notes:"Bride. Wants the evening to feel unhurried; first dance at 20:30."});
+  const daniel = P({name:"Daniel Reyes", kind:"Client", email:"daniel.reyes@technova.example.com", phone:"555-0119", tags:"corporate, launch", lastTouch:plusDays(-1), notes:"Product marketing lead, TechNova. Decision-maker for the launch."});
+  const maya = P({name:"Maya Chen", kind:"Client", email:"maya.chen@example.com", phone:"555-0177", tags:"birthday, garden", lastTouch:todayStr(), notes:"Turning 50. Garden party at home; rain plan matters."});
+  const sofia = P({name:"Sofia Alvarez", kind:"Client", email:"sofia.alvarez@example.com", phone:"555-0108", tags:"gala, annual", lastTouch:plusDays(-5), notes:"Chairs the Alvarez Foundation annual gala."});
+  const sam = P({name:"Sam Okafor", kind:"Vendor contact", email:"sam@foundry.example.com", phone:"555-0193", tags:"venue", notes:"Events manager at The Foundry."});
+  const ruth = P({name:"Ruth Delgado", kind:"Vendor contact", email:"ruth@bloomstem.example.com", phone:"555-0161", tags:"florist", notes:"Lead florist, Bloom & Stem."});
+  const E = o => { const e=Object.assign(blankEvent(),o); e.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.events.push(e); return e; };
+  const e1 = E({ title:"Harper & Cole Wedding — The Foundry", type:"Wedding", stage:"Planning", degree:"P", tier:"High",
+    clientId:amelia.id, venue:"The Foundry", eventDate:plusDays(45), guests:180, budget:42000, actual:31800,
+    scope:"Full wedding day, 180 guests, ceremony and reception at The Foundry, within the $42,000 budget",
+    origin:"Referral from a past client", checklistId:"walkthrough",
+    checks:{ "Load-in route and times confirmed with venue":true, "Power drops and capacity checked for AV, lighting and catering":true, "Lighting positions and house-light levels agreed":true, "Sound limits and curfew confirmed in writing":true },
+    evidence:["Signed venue contract","Signed catering contract","Contingency plan v2"],
+    contingency:{ complete:true, plan:"Rain: ceremony moves into the main hall; tent on standby from 10:00. Power: venue generator covers AV and catering. Key vendor no-show: backup photographer and DJ on call list." },
+    notes:"Sample. The run-of-show for this wedding is complete — see Run-of-show." });
+  const e2 = E({ title:"TechNova Product Launch", type:"Corporate", stage:"Proposal", degree:"P", tier:"High",
+    clientId:daniel.id, venue:"Meridian Hall", eventDate:plusDays(20), guests:240, budget:65000, actual:12000,
+    scope:"Product launch for 240 guests: keynote, demo stations, press wall, reception",
+    origin:"Inbound inquiry from TechNova marketing", checklistId:"", evidence:["Proposal v1 sent"],
+    contingency:{ complete:false, plan:"" },
+    notes:"No contingency plan yet — the Missing-Contingency Guard flags this event." });
+  const e3 = E({ title:"Maya's 50th Birthday — Garden Party", type:"Social", stage:"Event Week", degree:"P", tier:"High",
+    clientId:maya.id, venue:"Chen family garden", eventDate:plusDays(2), guests:60, budget:9500, actual:8200,
+    scope:"Garden party for 60 guests, dinner, speeches, live acoustic set",
+    origin:"Repeat client", checklistId:"dayof",
+    checks:{ "Vendor arrival times confirmed by phone this morning":true },
+    evidence:["Signed catering contract"],
+    contingency:{ complete:true, plan:"Rain: marquee booked and on site from 09:00; dinner moves under cover. Caterer delay: cold menu can hold two hours." },
+    notes:"Event is in two days and the caterer has not confirmed — the Unconfirmed-Vendor Guard flags it." });
+  const e4 = E({ title:"Alvarez Annual Gala", type:"Fundraiser", stage:"Inquiry", degree:"H", tier:"Medium",
+    clientId:sofia.id, venue:"Grand Atrium", eventDate:plusDays(90), guests:320, budget:120000, actual:0,
+    scope:"Annual fundraising gala, 320 guests, auction and dinner",
+    origin:"Annual client — new year, new brief", checklistId:"", evidence:[],
+    contingency:{ complete:false, plan:"Draft only — venue rain cover and AV backup to be written at Proposal stage." },
+    notes:"Early inquiry. No numbers are settled yet." });
+  const V = o => { const v=Object.assign(blankVendor(),o); s.vendors.push(v); return v; };
+  V({ name:"The Foundry", service:"Venue", eventId:e1.id, contact:"Sam Okafor", email:"sam@foundry.example.com", phone:"555-0193", cost:9800, contractAttached:true, depositAttached:true, confirmed:true, cadence:{t30:true,t7:true,t1:false}, notes:"Main hall + terrace. Curfew 23:00." });
+  V({ name:"Savory & Sage", service:"Catering", eventId:e1.id, contact:"Priya Nair", email:"hello@savorysage.example.com", phone:"555-0126", cost:14200, contractAttached:true, depositAttached:true, confirmed:true, cadence:{t30:true,t7:true,t1:false}, notes:"Three courses, 12 dietary covers." });
+  V({ name:"Lena Park Photo", service:"Photography", eventId:e1.id, contact:"Lena Park", email:"lena@lenapark.example.com", phone:"555-0155", cost:3400, contractAttached:true, depositAttached:true, confirmed:true, cadence:{t30:true,t7:true,t1:false}, notes:"14:00–22:00, 400 edited images." });
+  V({ name:"Meridian Hall", service:"Venue", eventId:e2.id, contact:"Tom Beck", email:"events@meridian.example.com", phone:"555-0131", cost:11000, contractAttached:true, depositAttached:false, confirmed:true, cadence:{t30:true,t7:false,t1:false}, notes:"Deposit due before Contracted stage." });
+  V({ name:"Brightstage AV", service:"AV / Sound", eventId:e2.id, contact:"Kofi Mensah", email:"kofi@brightstage.example.com", phone:"555-0188", cost:9600, contractAttached:true, depositAttached:true, confirmed:true, cadence:{t30:true,t7:false,t1:false}, notes:"Keynote stage, LED wall, two roaming mics." });
+  V({ name:"Bloom & Stem", service:"Florals", eventId:e2.id, contact:"Ruth Delgado", email:"ruth@bloomstem.example.com", phone:"555-0161", cost:4200, contractAttached:false, depositAttached:false, confirmed:false, cadence:{t30:true,t7:false,t1:false}, notes:"Quote only — contract not yet issued." });
+  V({ name:"Golden Fork Catering", service:"Catering", eventId:e3.id, contact:"Marco Ruiz", email:"marco@goldenfork.example.com", phone:"555-0149", cost:5100, contractAttached:true, depositAttached:true, confirmed:false, cadence:{t30:false,t7:false,t1:false}, notes:"Has not answered the T-30 or T-7 confirmations. Event is in two days." });
+  V({ name:"Bloom & Stem", service:"Florals", eventId:e3.id, contact:"Ruth Delgado", email:"ruth@bloomstem.example.com", phone:"555-0161", cost:900, contractAttached:true, depositAttached:true, confirmed:true, cadence:{t30:true,t7:true,t1:false}, notes:"Garden arrangements, delivered 11:00." });
+  V({ name:"Marcus Vale — Acoustic", service:"Music / DJ", eventId:e3.id, contact:"Marcus Vale", email:"marcus@example.com", phone:"555-0172", cost:1200, contractAttached:true, depositAttached:true, confirmed:true, cadence:{t30:true,t7:true,t1:false}, notes:"Acoustic set 19:00–21:00." });
+  V({ name:"Grand Atrium", service:"Venue", eventId:e4.id, contact:"Elena Frost", email:"events@grandatrium.example.com", phone:"555-0104", cost:18000, contractAttached:false, depositAttached:false, confirmed:false, cadence:{t30:false,t7:false,t1:false}, notes:"Hold only — no contract yet." });
+  V({ name:"City Lights Rentals", service:"Rentals", eventId:e4.id, contact:"Jo Park", email:"jo@citylights.example.com", phone:"555-0114", cost:6400, contractAttached:false, depositAttached:false, confirmed:false, cadence:{t30:false,t7:false,t1:false}, notes:"Tables, chairs, linens — quote stage." });
+  V({ name:"Northstar Security", service:"Security", eventId:e4.id, contact:"Dan Whitfield", email:"dan@northstar.example.com", phone:"555-0199", cost:2200, contractAttached:false, depositAttached:false, confirmed:false, cadence:{t30:false,t7:false,t1:false}, notes:"Four staff, 18:00–24:00 — quote stage." });
+  const rosLines = [
+    ["13:00","Vendor load-in begins — florals, rentals, AV","Planner","Bloom & Stem / Brightstage","Done"],
+    ["14:00","Photographer arrives; getting-ready coverage","Planner","Lena Park Photo","Done"],
+    ["15:00","Sound check and lighting focus","Planner","Brightstage AV","Done"],
+    ["15:30","Catering kitchen setup complete; tasting sign-off","Caterer","Savory & Sage","Done"],
+    ["16:00","Guest arrival; welcome drinks on the terrace","Planner","The Foundry","Scheduled"],
+    ["16:30","Ceremony begins","Officiant","—","Scheduled"],
+    ["17:00","Ceremony ends; confetti and family portraits","Photographer","Lena Park Photo","Scheduled"],
+    ["17:30","Cocktail hour; canapés and acoustic set","Planner","Savory & Sage","Scheduled"],
+    ["18:30","Guests seated; couple's entrance","Planner","—","Scheduled"],
+    ["18:45","Dinner service — first course","Caterer","Savory & Sage","Scheduled"],
+    ["19:45","Speeches — best man, maid of honour, father of the bride","Planner","—","Scheduled"],
+    ["20:30","First dance; dance floor opens","DJ","—","Scheduled"],
+    ["21:30","Cake cutting and dessert","Caterer","Savory & Sage","Scheduled"],
+    ["23:00","Last dance; guest departure; teardown begins","Planner","The Foundry","Scheduled"]
+  ];
+  rosLines.forEach(l => s.ros.push(Object.assign(blankRos(), { eventId:e1.id, time:l[0], item:l[1], owner:l[2], vendor:l[3], status:l[4] })));
+  s.tasks.push(Object.assign(blankTask(),{title:"Call Golden Fork Catering — confirm Saturday service", due:todayStr(), priority:"High", eventId:e3.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Write TechNova contingency plan", due:plusDays(3), priority:"High", eventId:e2.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Collect Meridian Hall deposit receipt", due:plusDays(2), priority:"Medium", eventId:e2.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Final headcount to Savory & Sage", due:plusDays(38), priority:"Medium", eventId:e1.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Send Alvarez gala proposal", due:plusDays(4), priority:"Medium", eventId:e4.id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Confirm marquee delivery time with Maya", due:plusDays(1), priority:"High", eventId:e3.id}));
+  s.gates.push({ id:uid("gt"), kind:"event", targetId:e1.id, label:"Harper & Cole Wedding — The Foundry",
+    scope:"Deliver the wedding to the agreed run-of-show within the $42,000 budget",
+    evidence:["Signed venue contract","Signed catering contract","Contingency plan v2"], status:"pending", decidedBy:"", reason:"", askedFor:"" });
+  s.gates.push({ id:uid("gt"), kind:"vendor", targetId:s.vendors[2].id, label:"Lena Park Photo — Photography (Harper & Cole Wedding)",
+    scope:"Photography coverage 14:00–22:00, 400 edited images",
+    evidence:["Signed contract attached","Deposit receipt attached"], status:"pending", decidedBy:"", reason:"", askedFor:"" });
+  s.gates.push({ id:uid("gt"), kind:"vendor", targetId:s.vendors[3].id, label:"Meridian Hall — Venue (TechNova Product Launch)",
+    scope:"Venue hire for launch day, 240 guests",
+    evidence:["Signed contract attached"], status:"pending", decidedBy:"", reason:"", askedFor:"" });
+  s.gates.push({ id:uid("gt"), kind:"event", targetId:e2.id, label:"TechNova Product Launch",
+    scope:"Product launch for 240 guests: keynote, demo stations, press wall, reception",
+    evidence:["Proposal v1 sent"], status:"pending", decidedBy:"", reason:"", askedFor:"" });
+  s.unknowns.push({id:uid("unk"), text:"TechNova — is the press wall a TechNova asset or a rental?", linked:e2.id, status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Maya's garden — does the marquee need a permit for a 60-guest private event?", linked:e3.id, status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Event OS initialized with sample business — 4 events, 12 vendors, 1 complete run-of-show."});
+  return s;
+}
+function isGhostEvent(e){ return e && !String(e.title||"").trim() && (!e.evidence||e.evidence.length===0) && !String(e.notes||"").trim() && !e.budget && !e.clientId && !e.checklistId && e.degree==="H" && !e.gateDecision; }
+function dedupeGhosts(s){ const g=s.events.filter(isGhostEvent);
+  if(g.length>1){ const keep=g[0].id, removed=g.length-1;
+    s.events=s.events.filter(e=>!isGhostEvent(e)||e.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank event(s) left by untouched New event clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+    if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="Storage unavailable — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function money2(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}); }
+function eventById(id){ return S.events.find(e=>e.id===id); }
+function vendorById(id){ return S.vendors.find(v=>v.id===id); }
+function personById(id){ return S.people.find(p=>p.id===id); }
+function vendorsFor(eventId){ return S.vendors.filter(v=>v.eventId===eventId); }
+function touch(e,msg){ e.updatedAt=nowISO(); e.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+
+/* ================= Cadence Tracker (shared state) ================= */
+function cadenceDueDate(eventDate, step){ return eventDate ? addDays(eventDate, step.offset) : ""; }
+function vendorOverdueSteps(v){ const ev=eventById(v.eventId); if(!ev||!ev.eventDate) return [];
+  return CADENCE_STEPS.filter(st=>!v.cadence[st.key] && cadenceDueDate(ev.eventDate, st)<todayStr()); }
+function vendorCadenceDone(v){ return CADENCE_STEPS.filter(st=>v.cadence[st.key]).length; }
+function cadenceComplete(v){ return CADENCE_STEPS.every(st=>v.cadence[st.key]); }
+
+/* ================= Guards ================= */
+function guards(){
+  const unconfirmed=[];
+  S.vendors.forEach(v=>{ const ev=eventById(v.eventId); const overdue=vendorOverdueSteps(v);
+    if(overdue.length || (!v.confirmed && ev && ev.eventDate && addDays(ev.eventDate,-7)<todayStr() && ["Planning","Event Week","Event Day"].includes(ev.stage))){
+      unconfirmed.push({ vendor:v, event:ev, overdue }); } });
+  const missingContingency = S.events.filter(e=>!e.contingency.complete && ["Proposal","Contracted","Planning","Event Week","Event Day"].includes(e.stage));
+  return { unconfirmed, missingContingency };
+}
+function pendingGates(){ return S.gates.filter(g=>g.status==="pending"); }
+function overdueEvents(){ return S.events.filter(e=>e.eventDate && e.eventDate<todayStr() && e.stage!=="Wrap-up" && e.degree!=="R"); }
+
+/* ================= calculators (pure, hand-verified) ================= */
+function calcPerGuest(budget, guests){ budget=Number(budget)||0; guests=Number(guests)||0; if(!guests) return null; return budget/guests; }
+function calcBudgetVar(budget, actual){ budget=Number(budget)||0; actual=Number(actual)||0;
+  const v=actual-budget; return { variance:v, pct: budget? 100*v/budget : 0 }; }
+function calcVendorCompare(quotes){ const qs=quotes.map(Number).filter(n=>n>0); if(qs.length<2) return null;
+  const low=Math.min.apply(null,qs), high=Math.max.apply(null,qs); return { lowest:low, highest:high, savings:high-low }; }
+function calcSeating(tables, seatsPer, guests){ tables=Number(tables)||0; seatsPer=Number(seatsPer)||0; guests=Number(guests)||0;
+  const cap=tables*seatsPer; return { capacity:cap, guests, surplus:cap-guests }; }
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ================= modal / confirm (in-app only) ================= */
+let armedConfirm=null;
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); document.getElementById("modalBox").innerHTML=""; armedConfirm=null; }
+function confirmDialog(title, body, confirmLabel, onYes){
+  armedConfirm=onYes;
+  openModal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'>"
+    +"<button class='btn' onclick='closeModal()'>Cancel</button>"
+    +"<button class='btn primary' onclick='fireArmed()'>"+esc(confirmLabel)+"</button></div>");
+}
+function fireArmed(){ const cb=armedConfirm; armedConfirm=null; closeModal(); if(cb) cb(); }
+function infoDialog(title, body){ openModal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn primary' onclick='closeModal()'>Close</button></div>"); }
+
+/* ================= Gate Queue ================= */
+function gateCheck(g, name){
+  if(!String(name||"").trim()) return { ok:false, reason:"No decision-maker name recorded — Canon requires a named human to decide." };
+  if(!String(g.scope||"").trim()) return { ok:false, reason:"Scope is not stated — Canon requires the scope to be written down." };
+  if(!g.evidence || g.evidence.length===0) return { ok:false, reason:"No evidence attached — Canon requires at least one evidence item." };
+  if(g.kind==="event"){ const ev=eventById(g.targetId); if(!ev) return { ok:false, reason:"Event not found." };
+    if(!ev.contingency.complete) return { ok:false, reason:"Contingency plan is incomplete — an event is Canon-ready only when its contingency plan is complete." };
+    const unconf=vendorsFor(ev.id).filter(v=>!v.confirmed);
+    if(unconf.length) return { ok:false, reason:"Vendor not confirmed: "+unconf.map(v=>v.name+" ("+v.service+")").join(", ")+"." };
+    return { ok:true }; }
+  if(g.kind==="vendor"){ const v=vendorById(g.targetId); if(!v) return { ok:false, reason:"Vendor booking not found." };
+    if(!v.contractAttached) return { ok:false, reason:"Contract is not attached — a vendor booking is Canon only when contract and deposit are attached." };
+    if(!v.depositAttached) return { ok:false, reason:"Deposit is not attached — a vendor booking is Canon only when contract and deposit are attached." };
+    return { ok:true }; }
+  return { ok:false, reason:"Unknown gate kind." };
+}
+function approveGate(id, name){
+  const g=S.gates.find(x=>x.id===id); if(!g) return { ok:false, reason:"Gate not found." };
+  const chk=gateCheck(g, name); if(!chk.ok) return chk;
+  g.status="approved"; g.decidedBy=String(name).trim(); g.reason="";
+  if(g.kind==="event"){ const ev=eventById(g.targetId); if(ev){ ev.degree="C"; ev.gateName=g.decidedBy; ev.gateDecision="Approved"; ev.gateAt=nowISO(); touch(ev,"Gate approved by "+g.decidedBy+" — Canon"); } }
+  if(g.kind==="vendor"){ const v=vendorById(g.targetId); if(v){ v.canon=true; v.confirmed=true; } }
+  audit("Gate approved: "+g.label+" — decided by "+g.decidedBy); save(); renderAll(); return { ok:true };
+}
+function askMoreGate(id, askedFor){
+  const g=S.gates.find(x=>x.id===id); if(!g) return;
+  g.status="more"; g.askedFor=askedFor||"More evidence needed"; audit("Gate asked for more: "+g.label+" — "+g.askedFor); save(); renderAll();
+}
+function blockGate(id, reason){
+  const g=S.gates.find(x=>x.id===id); if(!g) return;
+  g.status="blocked"; g.reason=reason||"Blocked at gate"; audit("Gate blocked: "+g.label+" — "+g.reason); save(); renderAll();
+}
+function returnToGate(id){
+  const g=S.gates.find(x=>x.id===id); if(!g) return;
+  g.status="pending"; g.reason=""; audit("Returned to Gate Queue: "+g.label); save(); renderAll();
+}
+function addEvidenceToGate(id, text){
+  const g=S.gates.find(x=>x.id===id); if(!g||!String(text||"").trim()) return;
+  g.evidence.push(String(text).trim());
+  if(g.status==="more"){ g.status="pending"; g.askedFor=""; audit("Evidence added — re-queued: "+g.label); }
+  else audit("Evidence added to gate: "+g.label);
+  save(); renderAll();
+}
+function advanceEvents(){
+  const g=guards(); const ready=[], blocked=[], held=[];
+  S.events.forEach(ev=>{ if(ev.degree==="C"||ev.degree==="R") return;
+    if(!ev.contingency.complete && ["Proposal","Contracted","Planning","Event Week","Event Day"].includes(ev.stage)) blocked.push(ev.title+" — contingency plan incomplete");
+    const unconf=vendorsFor(ev.id).filter(v=>!v.confirmed);
+    unconf.forEach(v=>blocked.push(ev.title+" — vendor not confirmed: "+v.name+" ("+v.service+")"));
+    if(ev.contingency.complete && !unconf.length && ev.stage!=="Inquiry") ready.push(ev.title); });
+  S.gates.filter(x=>x.status==="blocked").forEach(x=>held.push(x.label+" — held at gate: "+(x.reason||"blocked")));
+  const rep={ ready, blocked, held, refused:S.events.filter(e=>e.degree==="C"&&(!e.evidence||!e.evidence.length)).map(e=>e.title+" — Canon with no evidence") };
+  audit("Advance run: "+ready.length+" gate-ready, "+blocked.length+" blocked, "+held.length+" held, "+rep.refused.length+" refused");
+  save(); renderAll();
+  openModal("<h3>Advance — verification report</h3>"
+    +"<p><strong class='ok'>Gate-ready ("+ready.length+")</strong></p>"+(ready.length? "<ul>"+ready.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":"<p class='hint'>None.</p>")
+    +"<p><strong class='bad'>Blocked ("+blocked.length+")</strong></p>"+(blocked.length? "<ul>"+blocked.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":"<p class='hint'>None.</p>")
+    +"<p><strong class='warn'>Held at gate ("+held.length+")</strong></p>"+(held.length? "<ul>"+held.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":"<p class='hint'>None.</p>")
+    +"<p><strong>Refused ("+rep.refused.length+")</strong></p>"+(rep.refused.length? "<ul>"+rep.refused.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":"<p class='hint'>None.</p>")
+    +"<div style='display:flex;justify-content:flex-end'><button class='btn primary' onclick='closeModal()'>Close</button></div>");
+  return rep;
+}
+
+/* ================= navigation / rendering ================= */
+let currentView="dashboard", searchQ="", rosEventId="", calCursor=new Date(), sortKey="eventDate", sortDir=1;
+function switchView(v){ currentView=v;
+  document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));
+  const el=document.getElementById("view-"+v); if(el) el.classList.add("active");
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.dataset.view===v));
+  renderAll(); }
+function renderAll(){ renderNavBadges(); const fns={dashboard:vDashboard,board:vBoard,events:vEvents,vendors:vVendors,runofshow:vRos,calendar:vCalendar,tasks:vTasks,gates:vGates,people:vPeople,reports:vReports,checklists:vChecklists,calculators:vCalculators,audit:vAudit,versions:vVersions,settings:vSettings,help:vHelp};
+  Object.keys(fns).forEach(k=>{ const el=document.getElementById("view-"+k); if(el) el.innerHTML=fns[k](); });
+  if(S.settings.theme) document.documentElement.setAttribute("data-theme", S.settings.theme);
+  const ts=document.getElementById("thSilver"), tb=document.getElementById("thBlack");
+  if(ts){ ts.classList.toggle("on", S.settings.theme==="silver"); tb.classList.toggle("on", S.settings.theme==="black"); } }
+function renderNavBadges(){
+  const open=S.tasks.filter(t=>!t.done).length, tc=document.getElementById("taskCount");
+  if(tc){ tc.hidden=!open; tc.textContent=open; }
+  const pg=pendingGates().length, gc=document.getElementById("gateCount");
+  if(gc){ gc.hidden=!pg; gc.textContent=pg; } }
+function filteredEvents(){ const q=searchQ.trim().toLowerCase();
+  return S.events.filter(e=>!q || (e.title+" "+(e.venue||"")+" "+(e.type||"")).toLowerCase().includes(q)); }
+function degreePill(d){ return "<span class='pill "+d+"'>"+d+" · "+DEGREES[d]+"</span>"; }
+function stagePill(st){ return "<span class='pill soft'>"+esc(st)+"</span>"; }
+function checkProgress(ev){ const cl=CHECKLISTS[ev.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>ev.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+
+/* ---- Dashboard ---- */
+function vDashboard(){
+  const g=guards(); const active=S.events.filter(e=>e.degree!=="R");
+  const totalBudget=active.reduce((a,e)=>a+(Number(e.budget)||0),0);
+  const totalActual=active.reduce((a,e)=>a+(Number(e.actual)||0),0);
+  const canon=S.events.filter(e=>e.degree==="C").length;
+  const unconf=S.vendors.filter(v=>!v.confirmed).length;
+  const due72=S.events.filter(e=>e.eventDate && e.eventDate>=todayStr() && e.eventDate<=plusDays(3));
+  const rows=active.slice().sort((a,b)=>(a.eventDate||"").localeCompare(b.eventDate||"")).slice(0,6);
+  return "<h2>Dashboard</h2><p class='sub'>Your events at a glance — what needs a decision, what is at risk, and what happens next.</p>"
+  + (g.unconfirmed.length||g.missingContingency.length ? "<div class='panel' style='border-color:var(--bad)'><h3 class='bad'>Guard — action needed</h3>"
+    + g.unconfirmed.map(x=>"<p><strong class='bad'>Unconfirmed vendor:</strong> "+esc(x.vendor.name)+" ("+esc(x.vendor.service)+") — "+esc(x.event?x.event.title:"")+(x.overdue.length? " · overdue: "+x.overdue.map(s=>s.label.split(" · ")[0]).join(", "):"")+"</p>").join("")
+    + g.missingContingency.map(e=>"<p><strong class='bad'>Missing contingency plan:</strong> "+esc(e.title)+" — no complete contingency plan past Proposal stage.</p>").join("")
+    + "<button class='btn small' onclick=\"switchView('checklists')\">Open Checklists &amp; Guard</button></div>" : "<div class='panel'><h3 class='ok'>Guard — clear</h3><p class='psub'>No unconfirmed vendors past their cadence dates and no events missing a contingency plan.</p></div>")
+  + "<div class='tiles'>"
+  + "<div class='tile'><div class='v'>"+active.length+"</div><div class='k'>Active events</div><div class='d'>"+canon+" at Canon</div></div>"
+  + "<div class='tile'><div class='v'>"+money(totalBudget)+"</div><div class='k'>Total budget</div><div class='d'>Actual spend "+money(totalActual)+"</div></div>"
+  + "<div class='tile'><div class='v'>"+pendingGates().length+"</div><div class='k'>Gates awaiting you</div><div class='d'>Gate Queue decides Canon</div></div>"
+  + "<div class='tile'><div class='v'>"+unconf+"</div><div class='k'>Vendors unconfirmed</div><div class='d'>of "+S.vendors.length+" booked</div></div>"
+  + "<div class='tile'><div class='v'>"+overdueEvents().length+"</div><div class='k'>Events past date</div><div class='d'>not yet in Wrap-up</div></div>"
+  + "<div class='tile'><div class='v'>"+S.tasks.filter(t=>!t.done).length+"</div><div class='k'>Open tasks</div><div class='d'>"+S.tasks.filter(t=>!t.done&&t.due===todayStr()).length+" due today</div></div></div>"
+  + "<div class='grid2'><div class='panel'><h3>Coming up</h3><p class='psub'>Events in the next 72 hours and the nearest dates.</p>"
+  + (rows.length? rows.map(e=>"<div style='display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)'><div style='flex:1'><strong>"+esc(e.title)+"</strong><br><span class='hint'>"+fmtD(e.eventDate)+" · "+esc(e.venue||"")+" · "+e.guests+" guests</span></div>"+stagePill(e.stage)+degreePill(e.degree)+"</div>").join("") : "<p class='empty'>No events yet.</p>")
+  + "</div><div class='panel'><h3>Pipeline value</h3><p class='psub'>Budget by stage.</p>"
+  + STAGES.map(st=>{ const evs=active.filter(e=>e.stage===st); const v=evs.reduce((a,e)=>a+(Number(e.budget)||0),0);
+      return "<div style='display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)'><span style='flex:1'>"+esc(st)+"</span><span class='hint'>"+evs.length+" event"+(evs.length===1?"":"s")+"</span><strong>"+money(v)+"</strong></div>"; }).join("")
+  + "</div></div>"
+  + "<div class='panel'><h3>Due in the next 72 hours</h3>"+(due72.length? due72.map(e=>"<p><strong>"+esc(e.title)+"</strong> — "+fmtD(e.eventDate)+" · "+esc(e.venue||"")+"</p>").join("") : "<p class='empty'>Nothing due in the next 72 hours.</p>")+"</div>"
+  + "<div class='panel'><h3>Latest audit</h3>"+S.audit.slice(0,5).map(a=>"<div class='log'><div class='row'><span class='when'>"+fmtDT(a.t)+"</span><span>"+esc(a.msg)+"</span></div></div>").join("")+"</div>";
+}
+
+/* ---- Board ---- */
+function vBoard(){
+  const evs=filteredEvents();
+  return "<div class='rowhead'><div><h2>Board</h2><p class='sub'>Every event on its pipeline stage. Click a card to open it.</p></div><div class='sp'></div><button class='btn primary' onclick='openNewEvent()'>+ New event</button></div>"
+  + "<div class='board'>"+STAGES.map(st=>{ const col=evs.filter(e=>e.stage===st);
+    const val=col.reduce((a,e)=>a+(Number(e.budget)||0),0);
+    return "<div class='col'><header><h3>"+esc(st)+"</h3><span class='cnt'>"+col.length+"</span><span class='val'>"+money(val)+"</span></header><div class='cards'>"
+    + col.map(e=>{ const cp=checkProgress(e); const vs=vendorsFor(e.id); const un=vs.filter(v=>!v.confirmed).length;
+      return "<div class='card' onclick=\"openEvent('"+e.id+"')\"><p class='t'>"+esc(e.title||"(untitled)")+"</p><div class='meta'>"+degreePill(e.degree)+"<span class='pill t"+e.tier[0]+"'>"+e.tier+"</span><span class='amt'>"+money(e.budget)+"</span></div>"
+      + "<div class='meta'><span>"+fmtD(e.eventDate)+"</span><span>·</span><span>"+e.guests+" guests</span><span>·</span><span>"+vs.length+" vendors"+(un? " · <span class='bad'>"+un+" unconfirmed</span>":"")+"</span></div>"
+      + (cp? "<div class='meta'><span>"+esc(CHECKLISTS[e.checklistId].label)+"</span><span>"+cp.done+"/"+cp.total+"</span></div><div class='bar'><i style='width:"+cp.pct+"%'></i></div>":"")
+      + (e.contingency.complete? "" : "<div class='meta'><span class='bad'>No contingency plan</span></div>")
+      + "</div>"; }).join("")
+    + "</div><button class='btn small addcard' onclick=\"newEventAtStage('"+esc(st)+"')\">+ New event</button></div>"; }).join("")+"</div>";
+}
+
+/* ---- Events table ---- */
+function vEvents(){
+  let evs=filteredEvents().slice();
+  evs.sort((a,b)=>{ const av=a[sortKey]||"", bv=b[sortKey]||""; return (av<bv?-1:av>bv?1:0)*sortDir; });
+  return "<div class='rowhead'><div><h2>Events</h2><p class='sub'>Every event in one sortable table. Click a column header to sort; click a row to open it.</p></div><div class='sp'></div><button class='btn primary' onclick='openNewEvent()'>+ New event</button></div>"
+  + "<div class='panel'><table><thead><tr>"
+  + "<th onclick=\"sortBy('title')\">Event</th><th onclick=\"sortBy('stage')\">Stage</th><th onclick=\"sortBy('degree')\">Degree</th><th onclick=\"sortBy('eventDate')\">Date</th><th onclick=\"sortBy('guests')\">Guests</th><th onclick=\"sortBy('budget')\">Budget</th><th onclick=\"sortBy('actual')\">Actual</th><th>Vendors</th><th>Contingency</th></tr></thead><tbody>"
+  + (evs.length? evs.map(e=>{ const vs=vendorsFor(e.id); const un=vs.filter(v=>!v.confirmed).length;
+    return "<tr class='clickable' onclick=\"openEvent('"+e.id+"')\"><td><strong>"+esc(e.title||"(untitled)")+"</strong><br><span class='hint'>"+esc(e.venue||"")+"</span></td><td>"+stagePill(e.stage)+"</td><td>"+degreePill(e.degree)+"</td><td class='"+dueState(e.eventDate)+"'>"+fmtD(e.eventDate)+"</td><td>"+e.guests+"</td><td>"+money(e.budget)+"</td><td>"+money(e.actual)+"</td><td>"+vs.length+(un? " <span class='bad'>("+un+" unconfirmed)</span>":"")+"</td><td>"+(e.contingency.complete? "<span class='ok'>Complete</span>":"<span class='bad'>Missing</span>")+"</td></tr>"; }).join("") : "<tr><td colspan='9' class='empty'>No events match.</td></tr>")
+  + "</tbody></table></div>";
+}
+function sortBy(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderAll(); }
+
+/* ---- Vendors ---- */
+function vVendors(){
+  return "<div class='rowhead'><div><h2>Vendors</h2><p class='sub'>Every booking: contract, deposit, confirmation cadence and Canon state. A booking is Canon only when contract and deposit are attached.</p></div><div class='sp'></div><button class='btn primary' onclick='openNewVendor()'>+ New vendor</button></div>"
+  + "<div class='panel'><table><thead><tr><th>Vendor</th><th>Service</th><th>Event</th><th>Cost</th><th>Contract</th><th>Deposit</th><th>Cadence</th><th>Confirmed</th><th>Canon</th><th></th></tr></thead><tbody>"
+  + (S.vendors.length? S.vendors.map(v=>{ const ev=eventById(v.eventId); const od=vendorOverdueSteps(v);
+    return "<tr class='clickable' onclick=\"openVendor('"+v.id+"')\"><td><strong>"+esc(v.name)+"</strong><br><span class='hint'>"+esc(v.contact||"")+"</span></td><td>"+esc(v.service)+"</td><td>"+esc(ev?ev.title:"—")+"</td><td>"+money(v.cost)+"</td>"
+    + "<td>"+(v.contractAttached? "<span class='ok'>Attached</span>":"<span class='bad'>Missing</span>")+"</td>"
+    + "<td>"+(v.depositAttached? "<span class='ok'>Attached</span>":"<span class='bad'>Missing</span>")+"</td>"
+    + "<td>"+vendorCadenceDone(v)+"/"+CADENCE_STEPS.length+(od.length? " <span class='bad'>("+od.length+" overdue)</span>":"")+"</td>"
+    + "<td>"+(v.confirmed? "<span class='ok'>Confirmed</span>":"<span class='bad'>Unconfirmed</span>")+"</td>"
+    + "<td>"+(v.canon? "<span class='pill C'>C · Canon</span>":"<span class='hint'>—</span>")+"</td><td><button class='btn small' onclick=\"event.stopPropagation();openVendor('"+v.id+"')\">Open</button></td></tr>"; }).join("") : "<tr><td colspan='10' class='empty'>No vendors yet.</td></tr>")
+  + "</tbody></table></div>"
+  + "<div class='panel'><h3>Vendor confirmation cadence — Cadence Tracker</h3><p class='psub'>One declarative sequence, read by the Guard, the gate and this table alike: steps with day-offsets from the event date. A step undone past its due date flags the vendor.</p>"
+  + CADENCE_STEPS.map(st=>"<p><strong>"+esc(st.label)+"</strong> — due "+(st.offset<0? Math.abs(st.offset)+" days before the event" : "on the event day")+"</p>").join("")+"</div>";
+}
+
+/* ---- Run-of-show ---- */
+function vRos(){
+  if(!rosEventId || !eventById(rosEventId)) rosEventId = S.events.length? S.events[0].id : "";
+  const ev=eventById(rosEventId);
+  const lines=S.ros.filter(r=>r.eventId===rosEventId).slice().sort((a,b)=>a.time.localeCompare(b.time));
+  const done=lines.filter(l=>l.status==="Done").length;
+  return "<div class='rowhead'><div><h2>Run-of-show</h2><p class='sub'>The minute-by-minute event-day timeline: time, item, owner, vendor and status per line. This is the document the whole day runs on.</p></div><div class='sp'></div></div>"
+  + "<div class='panel'><div class='field' style='max-width:420px'><label>Event</label><select id='rosEventSel' onchange=\"rosEventId=this.value;renderAll()\">"
+  + S.events.map(e=>"<option value='"+e.id+"' "+(e.id===rosEventId?"selected":"")+">"+esc(e.title)+" — "+fmtD(e.eventDate)+"</option>").join("")+"</select></div>"
+  + (ev? "<p class='hint' style='margin-top:10px'>"+lines.length+" lines · "+done+" done · "+(lines.length-done)+" to go</p>"
+    + "<table><thead><tr><th>Time</th><th>Item</th><th>Owner</th><th>Vendor</th><th>Status</th><th></th></tr></thead><tbody>"
+    + (lines.length? lines.map(l=>"<tr><td><strong>"+esc(l.time)+"</strong></td><td>"+esc(l.item)+"</td><td>"+esc(l.owner)+"</td><td>"+esc(l.vendor)+"</td><td>"+(l.status==="Done"? "<span class='ok'>Done</span>":"<span class='pill soft'>"+esc(l.status)+"</span>")+"</td><td><button class='btn small' onclick=\"cycleRos('"+l.id+"')\">"+(l.status==="Done"?"Reopen":"Mark done")+"</button> <button class='btn small danger' onclick=\"deleteRos('"+l.id+"')\">Delete</button></td></tr>").join("") : "<tr><td colspan='6' class='empty'>No run-of-show lines yet for this event.</td></tr>")
+    + "</tbody></table>"
+    + "<h4>Add a line</h4><div class='kv'><div class='field'><label>Time</label><input id='rosTime' type='time' value='12:00'></div><div class='field'><label>Owner</label><input id='rosOwner' placeholder='Planner'></div><div class='field full'><label>Item</label><input id='rosItem' placeholder='What happens at this minute'></div><div class='field'><label>Vendor</label><input id='rosVendor' placeholder='Vendor involved'></div><div class='field'><label>Status</label><select id='rosStatus'><option>Scheduled</option><option>In progress</option><option>Done</option></select></div></div><div style='margin-top:10px'><button class='btn primary' onclick='addRos()'>Add line</button></div>"
+  : "<p class='empty'>No events yet — add an event first.</p>")+"</div>";
+}
+function cycleRos(id){ const l=S.ros.find(r=>r.id===id); if(!l) return; l.status = l.status==="Done" ? "Scheduled" : "Done"; audit("Run-of-show: "+l.time+" "+l.item+" → "+l.status); save(); renderAll(); }
+function deleteRos(id){ confirmDialog("Delete run-of-show line?","This removes the line from the timeline. The audit keeps a note.", "Delete", ()=>{ const l=S.ros.find(r=>r.id===id); S.ros=S.ros.filter(r=>r.id!==id); if(l) audit("Run-of-show line deleted: "+l.time+" "+l.item); save(); renderAll(); }); }
+function addRos(){ const ev=eventById(rosEventId); if(!ev) return;
+  const time=document.getElementById("rosTime").value, item=document.getElementById("rosItem").value.trim();
+  if(!item){ toast("Write the item first"); return; }
+  S.ros.push(Object.assign(blankRos(),{ eventId:ev.id, time:time||"12:00", item, owner:document.getElementById("rosOwner").value.trim()||"Planner", vendor:document.getElementById("rosVendor").value.trim(), status:document.getElementById("rosStatus").value }));
+  audit("Run-of-show line added: "+time+" "+item+" ("+ev.title+")"); save(); renderAll(); }
+
+/* ---- Calendar ---- */
+function vCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDow=first.getDay(), days=new Date(y,m+1,0).getDate();
+  const cells=[]; for(let i=0;i<startDow;i++) cells.push(null);
+  for(let d=1;d<=days;d++) cells.push(d);
+  while(cells.length%7) cells.push(null);
+  const monthName=first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const dayItems = d => { const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const evs=S.events.filter(e=>e.eventDate===iso), tks=S.tasks.filter(t=>t.due===iso);
+    return { iso, evs, tks }; };
+  return "<div class='rowhead'><div><h2>Calendar</h2><p class='sub'>Every event date and task deadline on one clock. Click an item to open it.</p></div><div class='sp'></div>"
+  + "<button class='btn' onclick=\"calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderAll()\">&larr; Prev</button>"
+  + "<button class='btn' onclick=\"calCursor=new Date();renderAll()\">Today</button>"
+  + "<button class='btn' onclick=\"calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderAll()\">Next &rarr;</button></div>"
+  + "<div class='panel'><h3>"+esc(monthName)+"</h3><div class='cal'>"
+  + ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>"<div class='dow'>"+d+"</div>").join("")
+  + cells.map(d=>{ if(!d) return "<div class='day dim'></div>";
+    const it=dayItems(d); const isToday=it.iso===todayStr();
+    return "<div class='day"+(isToday?" today":"")+"'><div class='dn'>"+d+"</div>"
+    + it.evs.map(e=>"<div class='ev' onclick=\"openEvent('"+e.id+"')\">"+esc(e.title)+"</div>").join("")
+    + it.tks.map(t=>"<div class='ev task'>"+(t.done?"✓ ":"")+esc(t.title)+"</div>").join("")+"</div>"; }).join("")
+  + "</div></div>";
+}
+
+/* ---- Tasks ---- */
+function vTasks(){
+  const open=S.tasks.filter(t=>!t.done), done=S.tasks.filter(t=>t.done);
+  const row=t=>{ const ev=eventById(t.eventId);
+    return "<div style='display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)'><input type='checkbox' "+(t.done?"checked":"")+" onchange=\"toggleTask('"+t.id+"')\" style='width:17px;height:17px;accent-color:var(--ink)'><div style='flex:1'><span style='"+(t.done?"text-decoration:line-through;color:var(--mut)":"")+"'>"+esc(t.title)+"</span><br><span class='hint'>"+(ev? esc(ev.title)+" · ":"")+dueLabel(t.due)+"</span></div><span class='pill t"+t.priority[0]+"'>"+t.priority+"</span><button class='btn small danger' onclick=\"deleteTask('"+t.id+"')\">Delete</button></div>"; };
+  return "<div class='rowhead'><div><h2>Tasks</h2><p class='sub'>Standalone work with due dates and priorities, sitting next to the events it serves.</p></div><div class='sp'></div></div>"
+  + "<div class='panel'><h3>Open ("+open.length+")</h3>"+(open.length? open.map(row).join("") : "<p class='empty'>Nothing open.</p>")
+  + "<h4>New task</h4><div class='kv'><div class='field full'><label>Title</label><input id='tkTitle' placeholder='What needs doing'></div><div class='field'><label>Due</label><input id='tkDue' type='date'></div><div class='field'><label>Priority</label><select id='tkPri'><option>Low</option><option selected>Medium</option><option>High</option></select></div><div class='field full'><label>Linked event</label><select id='tkEvent'><option value=''>— none —</option>"+S.events.map(e=>"<option value='"+e.id+"'>"+esc(e.title)+"</option>").join("")+"</select></div></div><div style='margin-top:10px'><button class='btn primary' onclick='addTask()'>Add task</button></div>"
+  + (done.length? "<h4>Done ("+done.length+")</h4>"+done.map(row).join("") : "")+"</div>";
+}
+function addTask(){ const title=document.getElementById("tkTitle").value.trim(); if(!title){ toast("Write the task first"); return; }
+  S.tasks.unshift(Object.assign(blankTask(),{ title, due:document.getElementById("tkDue").value, priority:document.getElementById("tkPri").value, eventId:document.getElementById("tkEvent").value }));
+  audit("Task added: "+title); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit("Task "+(t.done?"done":"reopened")+": "+t.title); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+/* ---- Gate Queue view ---- */
+function vGates(){
+  const list=S.gates;
+  const card=g=>{ const target = g.kind==="event" ? eventById(g.targetId) : vendorById(g.targetId);
+    const chk=g.status==="pending" ? gateCheck(g, S.settings.name||"__test__") : null;
+    const statusPill = g.status==="approved" ? "<span class='pill C'>Approved</span>" : g.status==="blocked" ? "<span class='pill held'>Blocked</span>" : g.status==="more" ? "<span class='pill soft'>Asked for more</span>" : "<span class='pill P'>Pending</span>";
+    return "<div class='panel'><div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'><h3 style='flex:1'>"+esc(g.label)+"</h3>"+statusPill+"<span class='pill soft'>"+(g.kind==="event"?"Event gate":"Vendor booking gate")+"</span></div>"
+    + "<p class='psub'><strong>Scope:</strong> "+esc(g.scope||"(not stated)")+"</p>"
+    + "<p><strong>Evidence ("+g.evidence.length+"):</strong> "+(g.evidence.length? g.evidence.map(e=>"<span class='pill soft'>"+esc(e)+"</span>").join(" ") : "<span class='bad'>none attached</span>")+"</p>"
+    + (g.kind==="event" && target ? "<p class='hint'>Contingency: "+(target.contingency.complete? "complete":"<span class='bad'>incomplete</span>")+" · Vendors confirmed: "+vendorsFor(target.id).filter(v=>v.confirmed).length+"/"+vendorsFor(target.id).length+"</p>" : "")
+    + (g.kind==="vendor" && target ? "<p class='hint'>Contract: "+(target.contractAttached?"attached":"<span class='bad'>not attached</span>")+" · Deposit: "+(target.depositAttached?"attached":"<span class='bad'>not attached</span>")+"</p>" : "")
+    + (g.status==="more" && g.askedFor ? "<p class='warn'>Asked for more: "+esc(g.askedFor)+"</p>" : "")
+    + (g.status==="blocked" && g.reason ? "<p class='bad'>Blocked: "+esc(g.reason)+"</p>" : "")
+    + (g.status==="approved" ? "<p class='ok'>Approved by "+esc(g.decidedBy)+" — Canon granted.</p>" : "")
+    + "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px'>"
+    + "<input id='gateName_"+g.id+"' placeholder='Decision-maker name' value='"+esc(S.settings.name||"")+"' style='padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);min-width:200px'>"
+    + "<button class='btn primary' onclick=\"decideGate('"+g.id+"')\">Approve — Canon</button>"
+    + "<button class='btn' onclick=\"askMorePrompt('"+g.id+"')\">Ask for more</button>"
+    + "<button class='btn' onclick=\"blockPrompt('"+g.id+"')\">Block</button>"
+    + "<input id='gateEv_"+g.id+"' placeholder='Add evidence…' style='padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);min-width:180px'>"
+    + "<button class='btn small' onclick=\"addEvidenceFromInput('"+g.id+"')\">Add evidence</button>"
+    + (g.status!=="pending" && g.status!=="approved" ? "<button class='btn small' onclick=\"returnToGate('"+g.id+"')\">Return to Gate Queue</button>" : "")
+    + "</div>"
+    + (g.status==="pending" && chk && !chk.ok ? "<p class='bad' style='margin-top:8px'>Would refuse now: "+esc(chk.reason)+"</p>" : "")
+    + "</div>"; };
+  return "<h2>Gate Queue</h2><p class='sub'>Canon is granted here and nowhere else. Each entry shows the claim, its scope and its evidence — the whole warrant in one view. Approval needs scope, at least one evidence item, and a named human decision-maker. The refusal names the gap.</p>"
+  + (list.length? list.map(card).join("") : "<div class='panel'><p class='empty'>No gates yet. High-tier Provisional events and vendor bookings appear here when you send them for a decision.</p></div>")
+  + "<div class='panel'><h3>Send an item to the gate</h3><p class='psub'>Pick an event or a vendor booking that is ready for a Canon decision.</p><div class='kv'><div class='field'><label>Event</label><select id='ngEvent'><option value=''>— none —</option>"+S.events.map(e=>"<option value='"+e.id+"'>"+esc(e.title)+"</option>").join("")+"</select></div><div class='field'><label>Vendor booking</label><select id='ngVendor'><option value=''>— none —</option>"+S.vendors.map(v=>"<option value='"+v.id+"'>"+esc(v.name)+" — "+esc(v.service)+"</option>").join("")+"</select></div><div class='field full'><label>Scope (required for Canon)</label><input id='ngScope' placeholder='What exactly is being decided'></div></div><div style='margin-top:10px'><button class='btn primary' onclick='newGate()'>Send to Gate Queue</button></div></div>";
+}
+function decideGate(id){ const nameEl=document.getElementById("gateName_"+id); const name=nameEl? nameEl.value : "";
+  const r=approveGate(id, name);
+  if(!r.ok) infoDialog("Gate refused", r.reason+" Fix it, then decide again.");
+  else toast("Canon granted — decided by "+name); }
+function addEvidenceFromInput(id){ const el=document.getElementById("gateEv_"+id); if(!el) return; addEvidenceToGate(id, el.value); }
+function askMorePrompt(id){ openModal("<h3>Ask for more</h3><p>What is missing? This stays Provisional until the evidence arrives — and returns to the queue automatically when it does.</p><div class='field'><label>What is needed</label><input id='askMoreText' placeholder='e.g. Signed contract from the venue'></div><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick=\"askMoreGate('"+id+"', document.getElementById('askMoreText').value); closeModal();\">Record request</button></div>"); }
+function blockPrompt(id){ openModal("<h3>Block this item</h3><p>Blocked items stay held. Advance reports them as blocked and never marks them gate-ready behind your back.</p><div class='field'><label>Reason</label><input id='blockText' placeholder='Why is this held?'></div><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick=\"blockGate('"+id+"', document.getElementById('blockText').value); closeModal();\">Block item</button></div>"); }
+function newGate(){ const evId=document.getElementById("ngEvent").value, vdId=document.getElementById("ngVendor").value, scope=document.getElementById("ngScope").value.trim();
+  if(!scope){ toast("Write the scope first — Canon requires it"); return; }
+  if(evId){ const ev=eventById(evId); S.gates.unshift({id:uid("gt"), kind:"event", targetId:evId, label:ev.title, scope, evidence:ev.evidence.slice(), status:"pending", decidedBy:"", reason:"", askedFor:""}); }
+  else if(vdId){ const v=vendorById(vdId); const ev=eventById(v.eventId); S.gates.unshift({id:uid("gt"), kind:"vendor", targetId:vdId, label:v.name+" — "+v.service+(ev? " ("+ev.title+")":""), scope, evidence:[], status:"pending", decidedBy:"", reason:"", askedFor:""}); }
+  else { toast("Pick an event or a vendor booking"); return; }
+  audit("Sent to Gate Queue"); save(); renderAll(); }
+
+/* ---- People ---- */
+function vPeople(){
+  return "<div class='rowhead'><div><h2>People</h2><p class='sub'>Clients and vendor contacts. “Touched today” stamps the last-touch date — last-touch is your nurture conscience.</p></div><div class='sp'></div><button class='btn primary' onclick='openNewPerson()'>+ New person</button></div>"
+  + "<div class='panel'><table><thead><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th>Events</th><th></th></tr></thead><tbody>"
+  + (S.people.length? S.people.map(p=>{ const n=S.events.filter(e=>e.clientId===p.id).length;
+    return "<tr class='clickable' onclick=\"openPerson('"+p.id+"')\"><td><strong>"+esc(p.name)+"</strong></td><td>"+esc(p.kind)+"</td><td>"+esc(p.email||"")+"<br><span class='hint'>"+esc(p.phone||"")+"</span></td><td>"+esc(p.tags||"")+"</td><td>"+(p.lastTouch? fmtD(p.lastTouch):"—")+"</td><td>"+n+"</td><td><button class='btn small' onclick=\"event.stopPropagation();touchPerson('"+p.id+"')\">Touched today</button></td></tr>"; }).join("") : "<tr><td colspan='7' class='empty'>No people yet.</td></tr>")
+  + "</tbody></table></div>";
+}
+function touchPerson(id){ const p=personById(id); if(!p) return; p.lastTouch=todayStr(); audit("Touched today: "+p.name); save(); renderAll(); }
+
+/* ---- Reports ---- */
+function vReports(){
+  const g=guards(); const active=S.events.filter(e=>e.degree!=="R");
+  const totalBudget=active.reduce((a,e)=>a+(Number(e.budget)||0),0), totalActual=active.reduce((a,e)=>a+(Number(e.actual)||0),0);
+  const perGuest=active.filter(e=>e.guests).map(e=>({t:e.title, v:calcPerGuest(e.budget,e.guests)}));
+  return "<h2>Reports</h2><p class='sub'>The business counted the method's way: budget against actual, vendor status, degree distribution, and the pipeline-by-stage matrix.</p>"
+  + "<div class='tiles'><div class='tile'><div class='v'>"+money(totalBudget)+"</div><div class='k'>Total budget</div><div class='d'>across "+active.length+" active events</div></div>"
+  + "<div class='tile'><div class='v'>"+money(totalActual)+"</div><div class='k'>Actual spend</div><div class='d'>"+(totalBudget? Math.round(100*totalActual/totalBudget)+"% of budget" : "—")+"</div></div>"
+  + "<div class='tile'><div class='v'>"+S.vendors.filter(v=>v.confirmed).length+"/"+S.vendors.length+"</div><div class='k'>Vendors confirmed</div><div class='d'>"+S.vendors.filter(v=>!v.confirmed).length+" still unconfirmed</div></div>"
+  + "<div class='tile'><div class='v'>"+S.vendors.filter(v=>v.canon).length+"</div><div class='k'>Vendor bookings at Canon</div><div class='d'>contract + deposit attached</div></div></div>"
+  + "<div class='grid2'><div class='panel'><h3>Budget vs actual per event</h3>"
+  + (active.length? active.map(e=>{ const bv=calcBudgetVar(e.budget,e.actual);
+    return "<div style='display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)'><span style='flex:1'>"+esc(e.title)+"</span><span>"+money(e.budget)+"</span><span>"+money(e.actual)+"</span><span class='"+(bv.variance<=0?"ok":"bad")+"'>"+(bv.variance<=0?"":"+")+money(bv.variance)+" ("+bv.pct.toFixed(1)+"%)</span></div>"; }).join("") : "<p class='empty'>No events.</p>")+"</div>"
+  + "<div class='panel'><h3>Per-guest cost per event</h3>"+(perGuest.length? perGuest.map(x=>"<div style='display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)'><span style='flex:1'>"+esc(x.t)+"</span><strong>"+money2(x.v)+" / guest</strong></div>").join("") : "<p class='empty'>No events with guests.</p>")+"</div></div>"
+  + "<div class='panel'><h3>Pipeline by stage</h3><table><thead><tr><th>Stage</th><th>Events</th><th>Budget</th><th>Actual</th></tr></thead><tbody>"
+  + STAGES.map(st=>{ const evs=active.filter(e=>e.stage===st);
+    return "<tr><td>"+esc(st)+"</td><td>"+evs.length+"</td><td>"+money(evs.reduce((a,e)=>a+(Number(e.budget)||0),0))+"</td><td>"+money(evs.reduce((a,e)=>a+(Number(e.actual)||0),0))+"</td></tr>"; }).join("")+"</tbody></table></div>"
+  + "<div class='panel'><h3>Degree distribution</h3>"+Object.keys(DEGREES).map(d=>{ const n=S.events.filter(e=>e.degree===d).length;
+    return "<p>"+degreePill(d)+" — "+n+" event"+(n===1?"":"s")+"</p>"; }).join("")+"</div>"
+  + "<div class='panel'><h3>Guard status</h3><p>Unconfirmed vendors flagged: <strong class='"+(g.unconfirmed.length?"bad":"ok")+"'>"+g.unconfirmed.length+"</strong> · Events missing a contingency plan: <strong class='"+(g.missingContingency.length?"bad":"ok")+"'>"+g.missingContingency.length+"</strong></p>"
+  + (g.unconfirmed.length? g.unconfirmed.map(x=>"<p class='bad'>"+esc(x.vendor.name)+" — "+esc(x.event?x.event.title:"")+"</p>").join("") : "")
+  + (g.missingContingency.length? g.missingContingency.map(e=>"<p class='bad'>"+esc(e.title)+" — contingency plan missing</p>").join("") : "")
+  + "<div style='margin-top:10px'><button class='btn' onclick='window.print()'>Print report</button></div></div>";
+}
+
+/* ---- Checklists & Guard ---- */
+function vChecklists(){
+  const g=guards();
+  const evOpts=S.events.map(e=>"<option value='"+e.id+"'>"+esc(e.title)+"</option>").join("");
+  return "<h2>Checklists &amp; Guard</h2><p class='sub'>Warrant checklists drawn from real event procedures, plus the two Guards that catch the characteristic risks before they reach a client.</p>"
+  + "<div class='panel' style='border-color:"+(g.unconfirmed.length||g.missingContingency.length?"var(--bad)":"var(--line)")+"'><h3>Guards</h3>"
+  + "<h4>Unconfirmed-Vendor Guard</h4>"+(g.unconfirmed.length? g.unconfirmed.map(x=>"<p><strong class='bad'>"+esc(x.vendor.name)+"</strong> ("+esc(x.vendor.service)+") — "+esc(x.event?x.event.title:"")+(x.overdue.length? " · overdue cadence steps: "+x.overdue.map(s=>esc(s.label)).join("; "):" · unconfirmed with the event near")+"</p>").join("") : "<p class='ok'>No unconfirmed vendors past their cadence dates.</p>")
+  + "<h4>Missing-Contingency Guard</h4>"+(g.missingContingency.length? g.missingContingency.map(e=>"<p><strong class='bad'>"+esc(e.title)+"</strong> — no complete contingency plan past Proposal stage.</p>").join("") : "<p class='ok'>Every event past Proposal has a complete contingency plan.</p>")+"</div>"
+  + "<div class='panel'><h3>Vendor confirmation cadence — live state</h3><p class='psub'>Same Cadence Tracker state the Guard and the gate read. Tick a step only when it really happened.</p><table><thead><tr><th>Vendor</th><th>Event</th><th>T-30</th><th>T-7</th><th>T-1</th><th>Confirmed</th></tr></thead><tbody>"
+  + S.vendors.map(v=>{ const ev=eventById(v.eventId);
+    return "<tr><td><strong>"+esc(v.name)+"</strong></td><td>"+esc(ev?ev.title:"—")+"</td>"
+    + CADENCE_STEPS.map(st=>{ const due=cadenceDueDate(ev?ev.eventDate:"", st); const od=!v.cadence[st.key] && due && due<todayStr();
+      return "<td><label style='display:flex;gap:6px;align-items:center'><input type='checkbox' "+(v.cadence[st.key]?"checked":"")+" onchange=\"toggleCadence('"+v.id+"','"+st.key+"')\"> <span class='"+(od?"bad":"")+"'>"+fmtD(due)+"</span></label></td>"; }).join("")
+    + "<td>"+(v.confirmed? "<span class='ok'>Yes</span>":"<span class='bad'>No</span>")+"</td></tr>"; }).join("")+"</tbody></table></div>"
+  + "<div class='panel'><h3>Warrant checklists</h3><p class='psub'>Attach a checklist to an event in its editor, then tick items only as they are truly done. Advance verifies them.</p>"
+  + Object.entries(CHECKLISTS).map(([id,cl])=>"<div style='margin-bottom:14px'><h4>"+esc(cl.label)+" ("+cl.items.length+" items)</h4>"+cl.items.map(i=>"<div class='checkitem'><span class='ct'>"+esc(i)+"</span></div>").join("")+"</div>").join("")+"</div>";
+}
+function toggleCadence(vendorId, key){ const v=vendorById(vendorId); if(!v) return;
+  v.cadence[key]=!v.cadence[key];
+  if(cadenceComplete(v) && !v.confirmed){ v.confirmed=true; audit("Cadence complete — vendor confirmed: "+v.name); }
+  if(!cadenceComplete(v) && v.confirmed && !v.canon){ /* keep confirmed until planner unconfirms explicitly */ }
+  audit("Cadence step "+key+" "+(v.cadence[key]?"done":"reopened")+" for "+v.name); save(); renderAll(); }
+
+/* ---- Calculators ---- */
+function vCalculators(){
+  return "<h2>Calculators</h2><p class='sub'>Live numbers for real planning decisions. Reference cases are hand-verified: per-guest $42,000 / 180 = $233.33; budget vs actual $42,000 vs $31,800 = −$10,200 (−24.29%); vendor quotes $7,800 / $8,500 / $9,200 → cheapest $7,800, saves $1,400; seating 18 × 10 = 180 for 180 guests — exact fit.</p>"
+  + "<div class='grid2'>"
+  + "<div class='panel'><h3>Per-guest cost</h3><p class='psub'>Total budget divided by guest count.</p><div class='kv'><div class='field'><label>Total budget ($)</label><input id='pgBudget' type='number' value='42000' oninput='calcPerGuestUI()'></div><div class='field'><label>Guests</label><input id='pgGuests' type='number' value='180' oninput='calcPerGuestUI()'></div></div><div class='calc-out' id='pgOut'></div></div>"
+  + "<div class='panel'><h3>Budget vs actual</h3><p class='psub'>Variance and variance % — under budget is negative variance.</p><div class='kv'><div class='field'><label>Budget ($)</label><input id='bvBudget' type='number' value='42000' oninput='calcBudgetUI()'></div><div class='field'><label>Actual spend ($)</label><input id='bvActual' type='number' value='31800' oninput='calcBudgetUI()'></div></div><div class='calc-out' id='bvOut'></div></div>"
+  + "<div class='panel'><h3>Vendor comparison</h3><p class='psub'>Three quotes for the same service — cheapest wins, savings shown against the highest.</p><div class='kv'><div class='field'><label>Quote A ($)</label><input id='vcA' type='number' value='7800' oninput='calcVendorUI()'></div><div class='field'><label>Quote B ($)</label><input id='vcB' type='number' value='8500' oninput='calcVendorUI()'></div><div class='field'><label>Quote C ($)</label><input id='vcC' type='number' value='9200' oninput='calcVendorUI()'></div></div><div class='calc-out' id='vcOut'></div></div>"
+  + "<div class='panel'><h3>Seating capacity</h3><p class='psub'>Tables × seats per table against the guest count.</p><div class='kv'><div class='field'><label>Tables</label><input id='scTables' type='number' value='18' oninput='calcSeatingUI()'></div><div class='field'><label>Seats per table</label><input id='scSeats' type='number' value='10' oninput='calcSeatingUI()'></div><div class='field'><label>Guests</label><input id='scGuests' type='number' value='180' oninput='calcSeatingUI()'></div></div><div class='calc-out' id='scOut'></div></div>"
+  + "</div>";
+}
+function calcPerGuestUI(){ const el=document.getElementById("pgOut"); if(!el) return;
+  const v=calcPerGuest(document.getElementById("pgBudget").value, document.getElementById("pgGuests").value);
+  el.innerHTML = v==null ? "<p class='hint'>Enter a guest count.</p>" : "<div class='big'>"+money2(v)+" per guest</div><p class='hint'>"+money(document.getElementById("pgBudget").value)+" / "+document.getElementById("pgGuests").value+" guests</p>"; }
+function calcBudgetUI(){ const el=document.getElementById("bvOut"); if(!el) return;
+  const r=calcBudgetVar(document.getElementById("bvBudget").value, document.getElementById("bvActual").value);
+  el.innerHTML="<div class='big "+(r.variance<=0?"ok":"bad")+"'>"+(r.variance<=0?"":"+")+money(r.variance)+" ("+r.pct.toFixed(2)+"%)</div><p class='hint'>Actual "+money(document.getElementById("bvActual").value)+" against a "+money(document.getElementById("bvBudget").value)+" budget. Negative means under budget.</p>"; }
+function calcVendorUI(){ const el=document.getElementById("vcOut"); if(!el) return;
+  const r=calcVendorCompare([document.getElementById("vcA").value, document.getElementById("vcB").value, document.getElementById("vcC").value]);
+  el.innerHTML = !r ? "<p class='hint'>Enter at least two quotes.</p>" : "<div class='big'>Cheapest: "+money(r.lowest)+"</div><p class='hint'>Saves "+money(r.savings)+" against the highest quote ("+money(r.highest)+").</p>"; }
+function calcSeatingUI(){ const el=document.getElementById("scOut"); if(!el) return;
+  const r=calcSeating(document.getElementById("scTables").value, document.getElementById("scSeats").value, document.getElementById("scGuests").value);
+  const verdict = r.surplus>0 ? r.surplus+" spare seats" : r.surplus<0 ? Math.abs(r.surplus)+" seats short — add tables" : "Exact fit";
+  el.innerHTML="<div class='big'>"+r.capacity+" seats for "+r.guests+" guests</div><p class='hint'>"+verdict+".</p>"; }
+
+/* ---- Audit & Unknowns ---- */
+function vAudit(){
+  return "<h2>Audit &amp; Unknowns</h2><p class='sub'>The append-only record of everything that happened, and the open questions that are still unanswered. An unknown on the register is diligence; discovered on event day, it is a crisis.</p>"
+  + "<div class='grid2'><div class='panel'><h3>Unknown Register</h3>"
+  + (S.unknowns.length? S.unknowns.map(u=>"<div style='display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)'><div style='flex:1'><span style='"+(u.status==="Resolved"?"text-decoration:line-through;color:var(--mut)":"")+"'>"+esc(u.text)+"</span><br><span class='hint'>"+fmtDT(u.createdAt)+"</span></div><span class='pill "+(u.status==="Resolved"?"C":"P")+"'>"+u.status+"</span>"+(u.status!=="Resolved"? "<button class='btn small' onclick=\"resolveUnknown('"+u.id+"')\">Resolve</button>":"")+"</div>").join("") : "<p class='empty'>No open unknowns.</p>")
+  + "<h4>Add an unknown</h4><div class='field'><input id='unkText' placeholder='What do we not know yet?'></div><div style='margin-top:8px'><button class='btn primary' onclick='addUnknown()'>Add unknown</button></div></div>"
+  + "<div class='panel'><h3>Audit log</h3><div class='field'><input id='auditNote' placeholder='Add your own (unedittable) audit note…'></div><div style='margin:8px 0'><button class='btn small' onclick='addAuditNote()'>Add note</button> <button class='btn small' onclick='copyAudit()'>Copy audit</button></div><div class='log'>"
+  + S.audit.slice(0,80).map(a=>"<div class='row'><span class='when'>"+fmtDT(a.t)+"</span><span>"+esc(a.msg)+"</span></div>").join("")+"</div></div></div>";
+}
+function addUnknown(){ const t=document.getElementById("unkText").value.trim(); if(!t){ toast("Write the unknown first"); return; }
+  S.unknowns.unshift({id:uid("unk"), text:t, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown added: "+t); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function addAuditNote(){ const t=document.getElementById("auditNote").value.trim(); if(!t) return; audit("Note: "+t); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>a.t+" — "+a.msg).join("\n");
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")); else toast("Copy not available in this browser"); }
+
+/* ---- Checkpoints ---- */
+function vVersions(){
+  return "<h2>Checkpoints</h2><p class='sub'>Named, lossless snapshots of everything. Compare shows what changed since; Restore asks first.</p>"
+  + "<div class='panel'><div class='kv'><div class='field full'><label>Checkpoint name</label><input id='cpName' placeholder='e.g. Before the TechNova proposal'></div></div><div style='margin-top:10px'><button class='btn primary' onclick='saveCheckpoint()'>Save checkpoint</button></div></div>"
+  + (S.checkpoints.length? S.checkpoints.map(cp=>"<div class='panel'><div style='display:flex;gap:10px;align-items:center'><h3 style='flex:1'>"+esc(cp.name)+"</h3><span class='hint'>"+fmtDT(cp.t)+"</span><button class='btn small' onclick=\"compareCheckpoint('"+cp.id+"')\">Compare</button><button class='btn small' onclick=\"restoreCheckpoint('"+cp.id+"')\">Restore</button><button class='btn small danger' onclick=\"deleteCheckpoint('"+cp.id+"')\">Delete</button></div><p class='hint'>"+cp.stats+"</p><div id='cpDiff_"+cp.id+"'></div></div>").join("") : "<div class='panel'><p class='empty'>No checkpoints yet.</p></div>");
+}
+function snapshotStats(s){ return s.events.length+" events · "+s.vendors.length+" vendors · "+s.people.length+" people · "+s.tasks.length+" tasks · "+s.ros.length+" run-of-show lines"; }
+function saveCheckpoint(){ const name=document.getElementById("cpName").value.trim()||("Checkpoint "+fmtDT(nowISO()));
+  const data=JSON.parse(JSON.stringify(S));
+  S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), stats:snapshotStats(S), data});
+  audit("Checkpoint saved: "+name); save(); renderAll(); }
+function compareCheckpoint(id){ const cp=S.checkpoints.find(c=>c.id===id); if(!cp) return;
+  const el=document.getElementById("cpDiff_"+id);
+  const diffs=[];
+  if(cp.data.events.length!==S.events.length) diffs.push("Events: "+cp.data.events.length+" → "+S.events.length);
+  if(cp.data.vendors.length!==S.vendors.length) diffs.push("Vendors: "+cp.data.vendors.length+" → "+S.vendors.length);
+  if(cp.data.tasks.length!==S.tasks.length) diffs.push("Tasks: "+cp.data.tasks.length+" → "+S.tasks.length);
+  const changed=S.events.filter(e=>{ const o=cp.data.events.find(x=>x.id===e.id); return o && (o.stage!==e.stage||o.degree!==e.degree||o.actual!==e.actual); });
+  changed.forEach(e=>diffs.push("Changed: "+e.title+" ("+e.stage+", "+DEGREES[e.degree]+")"));
+  el.innerHTML = diffs.length? "<p>"+diffs.map(esc).join("<br>")+"</p>" : "<p class='hint'>No changes since this checkpoint.</p>"; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(c=>c.id===id); if(!cp) return;
+  confirmDialog("Restore checkpoint?", "This replaces your current data with \""+cp.name+"\" ("+cp.stats+"). Your current state is lost unless you saved a checkpoint of it first.", "Restore", ()=>{
+    const keep=S.checkpoints; const restored=JSON.parse(JSON.stringify(cp.data)); restored.checkpoints=keep; S=restored;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Checkpoint restored"); }); }
+function deleteCheckpoint(id){ S.checkpoints=S.checkpoints.filter(c=>c.id!==id); audit("Checkpoint deleted"); save(); renderAll(); }
+
+/* ---- Settings & Data ---- */
+function vSettings(){
+  return "<h2>Settings &amp; Data</h2><p class='sub'>Your profile (recorded at gates), your theme, and your whole business as one JSON file.</p>"
+  + "<div class='grid2'><div class='panel'><h3>Profile</h3><div class='kv'><div class='field'><label>Your name</label><input id='setName' value='"+esc(S.settings.name||"")+"' placeholder='Recorded when you decide gates'></div><div class='field'><label>Business</label><input id='setBiz' value='"+esc(S.settings.business||"")+"' placeholder='e.g. Harper Events'></div></div><div style='margin-top:10px'><button class='btn primary' onclick='saveProfile()'>Save profile</button></div></div>"
+  + "<div class='panel'><h3>Theme</h3><p class='psub'>Silver or black — persisted with your data.</p><div class='seg'><button class='"+(S.settings.theme==="silver"?"on":"")+"' onclick=\"setTheme('silver')\">Silver</button><button class='"+(S.settings.theme==="black"?"on":"")+"' onclick=\"setTheme('black')\">Black</button></div></div></div>"
+  + "<div class='panel'><h3>Data</h3><p class='psub'>Export is your backup: one JSON file is your whole business. Import replaces the current data — export first if you want to keep it.</p>"
+  + "<div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn' onclick='exportJSON()'>Export JSON</button>"
+  + "<label class='btn' style='display:inline-flex;align-items:center'>Import JSON<input type='file' id='importFile' accept='.json,application/json' style='display:none' onchange='importJSON(event)'></label>"
+  + "<button class='btn' onclick='startFresh()'>Clear samples &amp; start fresh</button>"
+  + "<button class='btn danger' onclick='erasePrompt()'>Erase everything</button></div>"
+  + "<p class='hint' style='margin-top:10px'>Storage: "+(S.events.length)+" events · "+S.vendors.length+" vendors · "+S.people.length+" people · "+S.tasks.length+" tasks · "+S.ros.length+" run-of-show lines · "+S.checkpoints.length+" checkpoints.</p></div>";
+}
+function saveProfile(){ S.settings.name=document.getElementById("setName").value.trim(); S.settings.business=document.getElementById("setBiz").value.trim(); audit("Profile updated"); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-event-os-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000); audit("Exported JSON backup"); save(); }
+function importJSON(ev){ const f=ev.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s||s.version!==1||!Array.isArray(s.events)) throw new Error("bad file");
+      S=dedupeGhosts(s); audit("Imported JSON backup"); save(); renderAll(); toast("Import complete"); }
+    catch(e){ infoDialog("Import failed","That file is not a Keystone Event OS backup."); } };
+  r.readAsText(f); }
+function startFresh(){ confirmDialog("Start fresh?","This clears the sample business and leaves you with empty events, vendors and people. Export a backup first if you want to keep the samples.", "Start fresh", ()=>{
+  const theme=S.settings.theme; S=emptyState(); S.settings.theme=theme; S.settings.welcomed=true; audit("Started fresh — samples cleared"); save(); renderAll(); toast("Fresh start — samples cleared"); }); }
+function erasePrompt(){ confirmDialog("Erase everything?","This is a true factory reset: every event, vendor, person, task, checkpoint and audit entry is cleared, your profile is blanked, and the welcome screen returns. Nothing is reseeded.", "Erase everything", ()=>eraseAll()); }
+function eraseAll(){ try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  S=emptyState(); setTheme("silver");
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  closeDrawer(); closeModal(); switchView("dashboard"); showWelcome(); toast("Everything erased"); }
+
+/* ---- How it works ---- */
+function vHelp(){
+  return "<h2>How it works</h2><p class='sub'>The method in plain language, and the routine that makes it pay.</p>"
+  + "<div class='panel'><h3>The method</h3><p>Event work fails in predictable ways: a vendor nobody confirmed, a rain plan nobody wrote, a budget nobody tracked. The Keystone discipline attacks all three with one rule: nothing counts as settled until its evidence has been seen and a human has said so — on the record.</p>"
+  + "<p>Every event is a claim packet: the claim (title), its scope, its origin, its evidence (the warrant), its checklists, its vendors, its run-of-show, and its degree:</p><p><strong>H — Hypothesis.</strong> An idea, an inquiry, an unverified claim. Useful, and labelled as such.<br><strong>P — Provisional.</strong> Evidence is arriving. Fine for planning, drafts and scheduling.<br><strong>C — Canon.</strong> Admitted at a gate: scope stated, evidence attached, a named human decided. Only Canon may govern money, signatures or binding commitments.<br><strong>R — Retracted.</strong> Withdrawn, with the reason written into the record.</p>"
+  + "<p><strong>Gates.</strong> An event is Canon-ready only when its contingency plan is complete and all its vendors are confirmed. A vendor booking is Canon only when contract and deposit are attached. The editor refuses Canon — only the Gate Queue grants it.</p>"
+  + "<p><strong>Guards.</strong> The Unconfirmed-Vendor Guard flags any vendor whose confirmation cadence step is undone past its due date. The Missing-Contingency Guard flags any event past Proposal with no complete contingency plan. Both read live state, so fixing the underlying fact clears the flag.</p>"
+  + "<p><strong>Cadence Tracker.</strong> Vendor confirmation is a declarative sequence — T-30, T-7, T-1 — defined once as data. The Guard, the gate and the Checklists view all read the same cadence state.</p></div>"
+  + "<div class='panel'><h3>Daily routine (10 minutes)</h3><p>Dashboard: decide every gate, or consciously defer it. Clear the Guard — confirm one vendor, finish one contingency plan. Run Advance once. Check the run-of-show for the nearest event.</p><h3>Weekly (30 minutes)</h3><p>Venue walkthrough checklist on every event inside 30 days. Unknown Register: every unknown gets an owner and a next step. Reports: which events are over budget, which vendors are unconfirmed. Checkpoint, then Export a backup.</p></div>"
+  + "<div class='panel'><h3>Keyboard</h3><p>Cmd-K / Ctrl-K opens the command palette. Arrow keys move, Enter runs, Escape closes. The search box at the top filters events as you type.</p><h3>Limits, honestly</h3><p>One planner, one browser at a time. No sync between devices (Export/Import is the bridge), no sending, no venue or payment connections. What it does — completely, and for free — is run your events on proved claims: every event evidenced, gated, calendared and auditable.</p></div>";
+}
+
+/* ================= editor drawer ================= */
+let drawerMode=null, drawerId=null, draftEvent=null, draftVendor=null, draftPerson=null, prevDegree="H";
+function openDrawer(html, title){ const d=document.getElementById("drawer");
+  d.innerHTML="<header><h3>"+esc(title)+"</h3><button class='btn ghost' onclick='closeDrawer()'>✕</button></header><div class='body'>"+html+"</div><footer><button class='btn primary' onclick='saveDrawer()'>Save</button><button class='btn' onclick='closeDrawer()'>Close</button><span class='hint' id='drawerHint'></span></footer>";
+  d.classList.add("open"); document.getElementById("scrim").classList.add("open"); }
+function closeDrawer(){
+  if(drawerMode==="newEvent" && draftEvent){ collectEvent(draftEvent); if(isGhostEvent(draftEvent)){ /* untouched draft: discard, no ghost */ } else { S.events.unshift(draftEvent); audit("Event created: "+(draftEvent.title||"(untitled)")); } draftEvent=null; }
+  if(drawerMode==="newVendor" && draftVendor){ collectVendor(draftVendor); if(!String(draftVendor.name||"").trim() && !draftVendor.cost){ /* untouched draft discarded */ } else { S.vendors.unshift(draftVendor); audit("Vendor added: "+draftVendor.name); } draftVendor=null; }
+  if(drawerMode==="newPerson" && draftPerson){ collectPerson(draftPerson); if(!String(draftPerson.name||"").trim()){ /* discarded */ } else { S.people.unshift(draftPerson); audit("Person added: "+draftPerson.name); } draftPerson=null; }
+  if(drawerMode==="editEvent" && drawerId){ const e=eventById(drawerId); if(e) collectEvent(e); }
+  if(drawerMode==="editVendor" && drawerId){ const v=vendorById(drawerId); if(v) collectVendor(v); }
+  if(drawerMode==="editPerson" && drawerId){ const p=personById(drawerId); if(p) collectPerson(p); }
+  drawerMode=null; drawerId=null;
+  document.getElementById("drawer").classList.remove("open"); document.getElementById("scrim").classList.remove("open");
+  save(); renderAll(); }
+function saveDrawer(){ closeDrawer(); toast("Saved"); }
+function degreeSelectHTML(e){ return "<select id='f_degree' onchange=\"refuseCanon(this)\">"+Object.keys(DEGREES).map(d=>"<option value='"+d+"' "+(e.degree===d?"selected":"")+">"+d+" · "+DEGREES[d]+"</option>").join("")+"</select>"; }
+function refuseCanon(sel){ if(sel.value==="C"){ sel.value=prevDegree;
+    infoDialog("Canon is granted only at the Gate Queue","The editor cannot grant Canon. Send the event to the Gate Queue with its scope and evidence, and a named human decides there."); }
+  else prevDegree=sel.value; }
+function openNewEvent(){ draftEvent=blankEvent(); drawerMode="newEvent"; prevDegree="H"; openDrawer(eventFormHTML(draftEvent, true), "New event"); }
+function newEventAtStage(st){ openNewEvent(); draftEvent.stage=st; const s=document.getElementById("f_stage"); if(s) s.value=st; }
+function openEvent(id){ const e=eventById(id); if(!e) return; drawerMode="editEvent"; drawerId=id; prevDegree=e.degree; openDrawer(eventFormHTML(e, false), e.title||"(untitled)"); }
+function eventFormHTML(e, isNew){
+  const cl=e.checklistId? CHECKLISTS[e.checklistId]:null;
+  return "<div class='kv'>"
+  + "<div class='field full'><label>Title</label><input id='f_title' value='"+esc(e.title)+"' placeholder='e.g. Harper & Cole Wedding — The Foundry'></div>"
+  + "<div class='field'><label>Type</label><select id='f_type'>"+EVENT_TYPES.map(t=>"<option "+(e.type===t?"selected":"")+">"+t+"</option>").join("")+"</select></div>"
+  + "<div class='field'><label>Stage</label><select id='f_stage'>"+STAGES.map(s=>"<option "+(e.stage===s?"selected":"")+">"+s+"</option>").join("")+"</select></div>"
+  + "<div class='field'><label>Degree</label>"+degreeSelectHTML(e)+"</div>"
+  + "<div class='field'><label>Consequence tier</label><select id='f_tier'>"+TIERS.map(t=>"<option "+(e.tier===t?"selected":"")+">"+t+"</option>").join("")+"</select></div>"
+  + "<div class='field'><label>Client</label><select id='f_client'><option value=''>— none —</option>"+S.people.map(p=>"<option value='"+p.id+"' "+(e.clientId===p.id?"selected":"")+">"+esc(p.name)+"</option>").join("")+"</select></div>"
+  + "<div class='field'><label>Venue</label><input id='f_venue' value='"+esc(e.venue)+"' placeholder='Venue name'></div>"
+  + "<div class='field'><label>Event date</label><input id='f_date' type='date' value='"+esc(e.eventDate)+"'></div>"
+  + "<div class='field'><label>Guests</label><input id='f_guests' type='number' value='"+e.guests+"'></div>"
+  + "<div class='field'><label>Budget ($)</label><input id='f_budget' type='number' value='"+e.budget+"'></div>"
+  + "<div class='field'><label>Actual spend ($)</label><input id='f_actual' type='number' value='"+e.actual+"'></div>"
+  + "<div class='field full'><label>Scope (required for Canon)</label><textarea id='f_scope'>"+esc(e.scope)+"</textarea></div>"
+  + "<div class='field full'><label>Origin</label><input id='f_origin' value='"+esc(e.origin)+"'></div>"
+  + "<div class='field full'><label>Contingency plan</label><textarea id='f_contingency' placeholder='What happens if it rains, a vendor no-shows, power fails…'>"+esc(e.contingency.plan)+"</textarea></div>"
+  + "<div class='field'><label>Contingency complete</label><select id='f_contComplete'><option value='no' "+(!e.contingency.complete?"selected":"")+">No — plan incomplete</option><option value='yes' "+(e.contingency.complete?"selected":"")+">Yes — plan complete</option></select></div>"
+  + "<div class='field'><label>Warrant checklist</label><select id='f_checklist' onchange='renderAll();openEventKeepChecklist(this.value)'><option value=''>— none —</option>"+Object.entries(CHECKLISTS).map(([id,cl2])=>"<option value='"+id+"' "+(e.checklistId===id?"selected":"")+">"+esc(cl2.label)+"</option>").join("")+"</select></div>"
+  + "<div class='field full'><label>Notes</label><textarea id='f_notes'>"+esc(e.notes)+"</textarea></div></div>"
+  + "<h4>Evidence / warrant</h4><div id='evList'>"+e.evidence.map((ev,i)=>"<div class='evrow'><input value='"+esc(ev)+"' data-evi='"+i+"'><button class='btn small danger' onclick=\"removeEvidence("+i+")\">Remove</button></div>").join("")+"</div>"
+  + "<div class='evrow'><input id='evNew' placeholder='Add evidence…'><button class='btn small' onclick='addEvidence()'>Add</button></div>"
+  + (cl? "<h4>"+esc(cl.label)+"</h4>"+cl.items.map(it=>"<label class='checkitem "+(e.checks[it]?"done":"")+"'><input type='checkbox' data-check='"+esc(it)+"' "+(e.checks[it]?"checked":"")+" onchange=\"toggleCheck(this)\"><span class='ct'>"+esc(it)+"</span></label>").join("") : "")
+  + "<h4>Lineage</h4><div class='hist'>"+(e.history||[]).slice(0,10).map(h=>"<div class='row'><span class='hint'>"+fmtDT(h.t)+"</span> — "+esc(h.msg)+"</div>").join("")+"</div>"
+  + (e.gateDecision? "<p class='hint'>Gate decision: "+esc(e.gateDecision)+" by "+esc(e.gateName||"")+"</p><button class='btn small' onclick=\"returnToGateByEvent('"+e.id+"')\">Return to Gate Queue</button> " : "")
+  + "<button class='btn small danger' onclick=\"deleteEvent('"+e.id+"')\">Delete event</button>";
+}
+function openEventKeepChecklist(v){ /* checklist select change: collect first, then re-render drawer */
+  const e = drawerMode==="editEvent" ? eventById(drawerId) : draftEvent; if(!e) return;
+  collectEvent(e); e.checklistId=v; e.checks=e.checks||{};
+  const d=document.getElementById("drawer"); if(d){ openDrawer(eventFormHTML(e,false), e.title||"(untitled)"); } }
+function collectEvent(e){ const g=id=>document.getElementById(id); if(!g("f_title")) return;
+  e.title=g("f_title").value.trim(); e.type=g("f_type").value; e.stage=g("f_stage").value;
+  const deg=g("f_degree").value; e.degree = deg==="C" ? e.degree : deg; /* editor never grants Canon */
+  e.tier=g("f_tier").value; e.clientId=g("f_client").value; e.venue=g("f_venue").value.trim();
+  e.eventDate=g("f_date").value; e.guests=Number(g("f_guests").value)||0; e.budget=Number(g("f_budget").value)||0; e.actual=Number(g("f_actual").value)||0;
+  e.scope=g("f_scope").value.trim(); e.origin=g("f_origin").value.trim(); e.notes=g("f_notes").value.trim();
+  e.contingency.plan=g("f_contingency").value.trim(); e.contingency.complete=g("f_contComplete").value==="yes";
+  e.checklistId=g("f_checklist").value;
+  document.querySelectorAll("#evList input[data-evi]").forEach(inp=>{ const i=Number(inp.dataset.evi); if(e.evidence[i]!=null) e.evidence[i]=inp.value.trim(); });
+  e.evidence=e.evidence.filter(x=>x);
+  document.querySelectorAll("input[data-check]").forEach(inp=>{ e.checks[inp.dataset.check]=inp.checked; });
+  touch(e,"Edited"); }
+function addEvidence(){ const e = drawerMode==="editEvent" ? eventById(drawerId) : draftEvent; if(!e) return;
+  collectEvent(e); const nv=document.getElementById("evNew").value.trim(); if(!nv) return;
+  e.evidence.push(nv);
+  /* adding evidence re-queues a gate that asked for more */
+  S.gates.filter(gt=>gt.kind==="event"&&gt.targetId===e.id&&gt.status==="more").forEach(gt=>{ gt.status="pending"; gt.askedFor=""; gt.evidence=e.evidence.slice(); audit("Evidence added — re-queued: "+gt.label); });
+  save(); openDrawer(eventFormHTML(e,false), e.title||"(untitled)"); }
+function removeEvidence(i){ const e = drawerMode==="editEvent" ? eventById(drawerId) : draftEvent; if(!e) return;
+  collectEvent(e); e.evidence.splice(i,1); save(); openDrawer(eventFormHTML(e,false), e.title||"(untitled)"); }
+function toggleCheck(inp){ const e = drawerMode==="editEvent" ? eventById(drawerId) : draftEvent; if(!e) return;
+  e.checks[inp.dataset.check]=inp.checked; inp.closest(".checkitem").classList.toggle("done", inp.checked); save(); }
+function returnToGateByEvent(id){ const g=S.gates.find(x=>x.kind==="event"&&x.targetId===id&&(x.status==="more"||x.status==="blocked"));
+  if(g){ returnToGate(g.id); toast("Returned to Gate Queue"); } else { toast("No decided gate to return for this event"); } }
+function deleteEvent(id){ confirmDialog("Delete event?","This erases the event and its run-of-show lines. The audit keeps a note. Retracting (degree R) keeps the record instead.", "Delete", ()=>{
+  const e=eventById(id); S.events=S.events.filter(x=>x.id!==id); S.ros=S.ros.filter(r=>r.eventId!==id); S.vendors=S.vendors.filter(v=>v.eventId!==id);
+  if(e) audit("Event deleted: "+e.title); closeDrawer(); save(); renderAll(); }); }
+function openNewVendor(){ draftVendor=blankVendor(); drawerMode="newVendor"; openDrawer(vendorFormHTML(draftVendor), "New vendor"); }
+function openVendor(id){ const v=vendorById(id); if(!v) return; drawerMode="editVendor"; drawerId=id; openDrawer(vendorFormHTML(v), v.name); }
+function vendorFormHTML(v){
+  return "<div class='kv'>"
+  + "<div class='field full'><label>Vendor name</label><input id='v_name' value='"+esc(v.name)+"' placeholder='e.g. Savory & Sage'></div>"
+  + "<div class='field'><label>Service</label><select id='v_service'>"+VENDOR_SERVICES.map(s=>"<option "+(v.service===s?"selected":"")+">"+s+"</option>").join("")+"</select></div>"
+  + "<div class='field'><label>Event</label><select id='v_event'>"+S.events.map(e=>"<option value='"+e.id+"' "+(v.eventId===e.id?"selected":"")+">"+esc(e.title)+"</option>").join("")+"</select></div>"
+  + "<div class='field'><label>Contact person</label><input id='v_contact' value='"+esc(v.contact)+"'></div>"
+  + "<div class='field'><label>Email</label><input id='v_email' value='"+esc(v.email)+"'></div>"
+  + "<div class='field'><label>Phone</label><input id='v_phone' value='"+esc(v.phone)+"'></div>"
+  + "<div class='field'><label>Cost ($)</label><input id='v_cost' type='number' value='"+v.cost+"'></div>"
+  + "<div class='field'><label>Contract attached</label><select id='v_contract'><option value='no' "+(!v.contractAttached?"selected":"")+">No</option><option value='yes' "+(v.contractAttached?"selected":"")+">Yes</option></select></div>"
+  + "<div class='field'><label>Deposit attached</label><select id='v_deposit'><option value='no' "+(!v.depositAttached?"selected":"")+">No</option><option value='yes' "+(v.depositAttached?"selected":"")+">Yes</option></select></div>"
+  + "<div class='field'><label>Confirmed</label><select id='v_confirmed'><option value='no' "+(!v.confirmed?"selected":"")+">No</option><option value='yes' "+(v.confirmed?"selected":"")+">Yes</option></select></div>"
+  + "<div class='field full'><label>Notes</label><textarea id='v_notes'>"+esc(v.notes)+"</textarea></div></div>"
+  + "<h4>Confirmation cadence</h4>"+CADENCE_STEPS.map(st=>{ const ev=eventById(v.eventId); const due=cadenceDueDate(ev?ev.eventDate:"", st);
+    return "<label class='checkitem "+(v.cadence[st.key]?"done":"")+"'><input type='checkbox' data-cad='"+st.key+"' "+(v.cadence[st.key]?"checked":"")+" onchange=\"toggleCadenceDrawer(this)\"><span class='ct'>"+esc(st.label)+" — due "+fmtD(due)+"</span></label>"; }).join("")
+  + "<p class='hint'>Canon for a vendor booking requires contract and deposit attached — decided in the Gate Queue, not here.</p>"
+  + "<button class='btn small danger' onclick=\"deleteVendor('"+v.id+"')\">Delete vendor</button>";
+}
+function toggleCadenceDrawer(inp){ const v = drawerMode==="editVendor" ? vendorById(drawerId) : draftVendor; if(!v) return;
+  v.cadence[inp.dataset.cad]=inp.checked; if(cadenceComplete(v)) v.confirmed=true; save(); }
+function collectVendor(v){ const g=id=>document.getElementById(id); if(!g("v_name")) return;
+  v.name=g("v_name").value.trim(); v.service=g("v_service").value; v.eventId=g("v_event").value;
+  v.contact=g("v_contact").value.trim(); v.email=g("v_email").value.trim(); v.phone=g("v_phone").value.trim();
+  v.cost=Number(g("v_cost").value)||0; v.contractAttached=g("v_contract").value==="yes"; v.depositAttached=g("v_deposit").value==="yes";
+  v.confirmed=g("v_confirmed").value==="yes"; v.notes=g("v_notes").value.trim();
+  document.querySelectorAll("input[data-cad]").forEach(inp=>{ v.cadence[inp.dataset.cad]=inp.checked; }); }
+function deleteVendor(id){ confirmDialog("Delete vendor?","This removes the booking from the event.", "Delete", ()=>{
+  const v=vendorById(id); S.vendors=S.vendors.filter(x=>x.id!==id); if(v) audit("Vendor deleted: "+v.name); closeDrawer(); save(); renderAll(); }); }
+function openNewPerson(){ draftPerson=blankPerson(); drawerMode="newPerson"; openDrawer(personFormHTML(draftPerson), "New person"); }
+function openPerson(id){ const p=personById(id); if(!p) return; drawerMode="editPerson"; drawerId=id; openDrawer(personFormHTML(p), p.name); }
+function personFormHTML(p){
+  return "<div class='kv'>"
+  + "<div class='field full'><label>Name</label><input id='p_name' value='"+esc(p.name)+"'></div>"
+  + "<div class='field'><label>Kind</label><select id='p_kind'>"+["Client","Vendor contact","Venue contact","Supplier","Other"].map(k=>"<option "+(p.kind===k?"selected":"")+">"+k+"</option>").join("")+"</select></div>"
+  + "<div class='field'><label>Last touch</label><input id='p_touch' type='date' value='"+esc(p.lastTouch)+"'></div>"
+  + "<div class='field'><label>Email</label><input id='p_email' value='"+esc(p.email)+"'></div>"
+  + "<div class='field'><label>Phone</label><input id='p_phone' value='"+esc(p.phone)+"'></div>"
+  + "<div class='field full'><label>Tags</label><input id='p_tags' value='"+esc(p.tags)+"'></div>"
+  + "<div class='field full'><label>Notes</label><textarea id='p_notes'>"+esc(p.notes)+"</textarea></div></div>"
+  + "<button class='btn small danger' onclick=\"deletePerson('"+p.id+"')\">Delete person</button>";
+}
+function collectPerson(p){ const g=id=>document.getElementById(id); if(!g("p_name")) return;
+  p.name=g("p_name").value.trim(); p.kind=g("p_kind").value; p.lastTouch=g("p_touch").value;
+  p.email=g("p_email").value.trim(); p.phone=g("p_phone").value.trim(); p.tags=g("p_tags").value.trim(); p.notes=g("p_notes").value.trim(); }
+function deletePerson(id){ confirmDialog("Delete person?","Linked events keep working; their client link is cleared.", "Delete", ()=>{
+  const p=personById(id); S.people=S.people.filter(x=>x.id!==id); S.events.forEach(e=>{ if(e.clientId===id) e.clientId=""; });
+  if(p) audit("Person deleted: "+p.name); closeDrawer(); save(); renderAll(); }); }
+
+/* ================= palette / search / welcome ================= */
+let paletteItems=[], paletteSel=0;
+function paletteCommands(){ return [
+  {label:"Go to Dashboard", kind:"View", run:()=>switchView("dashboard")},
+  {label:"Go to Board", kind:"View", run:()=>switchView("board")},
+  {label:"Go to Events", kind:"View", run:()=>switchView("events")},
+  {label:"Go to Vendors", kind:"View", run:()=>switchView("vendors")},
+  {label:"Go to Run-of-show", kind:"View", run:()=>switchView("runofshow")},
+  {label:"Go to Calendar", kind:"View", run:()=>switchView("calendar")},
+  {label:"Go to Tasks", kind:"View", run:()=>switchView("tasks")},
+  {label:"Go to Gate Queue", kind:"View", run:()=>switchView("gates")},
+  {label:"Go to People", kind:"View", run:()=>switchView("people")},
+  {label:"Go to Reports", kind:"View", run:()=>switchView("reports")},
+  {label:"Go to Checklists & Guard", kind:"View", run:()=>switchView("checklists")},
+  {label:"Go to Calculators", kind:"View", run:()=>switchView("calculators")},
+  {label:"Go to Audit & Unknowns", kind:"View", run:()=>switchView("audit")},
+  {label:"Go to Checkpoints", kind:"View", run:()=>switchView("versions")},
+  {label:"Go to Settings & Data", kind:"View", run:()=>switchView("settings")},
+  {label:"Go to How it works", kind:"View", run:()=>switchView("help")},
+  {label:"New event", kind:"Action", run:()=>openNewEvent()},
+  {label:"New vendor", kind:"Action", run:()=>openNewVendor()},
+  {label:"Run Advance", kind:"Action", run:()=>advanceEvents()},
+  {label:"Export JSON", kind:"Action", run:()=>exportJSON()},
+  {label:"Toggle theme", kind:"Action", run:()=>setTheme(S.settings.theme==="silver"?"black":"silver")}
+]; }
+function openPalette(){ document.getElementById("palette").classList.add("open"); const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); inp.focus(); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q){
+  const query=q.trim().toLowerCase();
+  const cmds=paletteCommands().filter(c=>!query||c.label.toLowerCase().includes(query));
+  const evs=S.events.filter(e=>!query||e.title.toLowerCase().includes(query)).slice(0,6).map(e=>({label:e.title, kind:"Event · "+e.stage, run:()=>openEvent(e.id)}));
+  const vds=S.vendors.filter(v=>!query||v.name.toLowerCase().includes(query)).slice(0,5).map(v=>({label:v.name+" — "+v.service, kind:"Vendor", run:()=>openVendor(v.id)}));
+  const ppl=S.people.filter(p=>!query||p.name.toLowerCase().includes(query)).slice(0,5).map(p=>({label:p.name, kind:"Person", run:()=>openPerson(p.id)}));
+  paletteItems=cmds.concat(evs,vds,ppl);
+  if(paletteSel>=paletteItems.length) paletteSel=Math.max(0,paletteItems.length-1);
+  document.getElementById("paletteRes").innerHTML = paletteItems.length
+    ? paletteItems.map((it,i)=>"<button class='"+(i===paletteSel?"sel":"")+"' onclick='runPalette("+i+")'><span>"+esc(it.label)+"</span><span class='k hint'>"+esc(it.kind)+"</span></button>").join("")
+    : "<p class='empty'>No matches.</p>";
+}
+function runPalette(i){ const it=paletteItems[i]; if(!it) return; closePalette(); it.run(); }
+function showWelcome(){
+  openModal("<div class='welcome-hero'><div class='mark'>K</div><h3 style='margin-top:12px'>Keystone Event OS</h3><p>Event planning operations — every event evidenced, gated, calendared and auditable. One file, no account, no server.</p></div>"
+  + "<div style='display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap'>"
+  + "<button class='btn primary' onclick='startSample()'>Start with the sample business</button>"
+  + "<button class='btn' onclick='startEmpty()'>Start empty</button></div>"
+  + "<p class='hint' style='text-align:center;margin-top:14px'>The sample business has 4 events, 12 vendors and a complete run-of-show — including one unconfirmed vendor and one missing contingency plan, so both Guards fire on first open.</p>");
+}
+function startSample(){ S=seedState(); S.settings.welcomed=true; save(); closeModal(); renderAll(); toast("Sample business loaded"); }
+function startEmpty(){ const theme=S.settings.theme; S=emptyState(); S.settings.theme=theme; S.settings.welcomed=true; save(); closeModal(); renderAll(); toast("Empty workspace — ready for your events"); }
+
+/* ================= init ================= */
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); return; }
+  if(e.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")){ closeAbout(); return; }
+    if(document.getElementById("palette").classList.contains("open")){ closePalette(); return; }
+    if(document.getElementById("modal").classList.contains("open")){ closeModal(); return; }
+    if(document.getElementById("drawer").classList.contains("open")){ closeDrawer(); return; }
+    closeAbout();
+  }
+  if(document.getElementById("palette").classList.contains("open")){
+    if(e.key==="ArrowDown"){ e.preventDefault(); paletteSel=Math.min(paletteSel+1, paletteItems.length-1); renderPalette(document.getElementById("paletteInput").value); }
+    if(e.key==="ArrowUp"){ e.preventDefault(); paletteSel=Math.max(paletteSel-1, 0); renderPalette(document.getElementById("paletteInput").value); }
+    if(e.key==="Enter"){ e.preventDefault(); runPalette(paletteSel); }
+  }
+});
+document.getElementById("paletteInput").addEventListener("input", e=>{ paletteSel=0; renderPalette(e.target.value); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("scrim").addEventListener("click", ()=>closeDrawer());
+document.getElementById("searchBox").addEventListener("input", e=>{ searchQ=e.target.value; if(currentView==="board"||currentView==="events") renderAll(); });
+document.querySelectorAll("nav.side button").forEach(b=>b.addEventListener("click", ()=>switchView(b.dataset.view)));
+renderAll();
+if(!S.settings.welcomed) showWelcome();
+else { calcPerGuestUI(); calcBudgetUI(); calcVendorUI(); calcSeatingUI(); }
+/* refresh calculator outputs whenever the Calculators view renders */
+const _origRenderAll = renderAll;
+renderAll = function(){ _origRenderAll(); calcPerGuestUI(); calcBudgetUI(); calcVendorUI(); calcSeatingUI(); };
+renderAll();
+window.KEvent = { get S(){ return S; }, set S(v){ S=v; }, LS_KEY, STAGES, CADENCE_STEPS, CHECKLISTS,
+  guards, pendingGates, approveGate, gateCheck, askMoreGate, blockGate, addEvidenceToGate,
+  calcPerGuest, calcBudgetVar, calcVendorCompare, calcSeating,
+  openNewEvent, openEvent, closeDrawer, eraseAll, startSample, startEmpty, seedState, emptyState,
+  advanceEvents, switchView, openPalette, renderPalette, get paletteItems(){ return paletteItems; }, get paletteSel(){ return paletteSel; } };
+</script>
+</body>
+</html>

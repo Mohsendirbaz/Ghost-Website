@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Garden OS — The Garden Canvas</title>
+<!--
+  KEYSTONE GARDEN OS · v1
+  The free garden canvas for a gardener running a productive plot.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every bed is a claim packet
+  with scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional ·
+  Canon · Retracted). Only Canon, admitted at a recorded human gate, may govern
+  what counts as grown, harvested and proved. A bed is Canon only when planted,
+  watered on schedule, and harvested — the Planting + Watering + Harvest bundle
+  complete, the bed in the Harvested stage, and a human name on the decision.
+  The Missed-Watering Guard flags any bed past its watering interval; the Frost
+  Guard flags any tender crop facing frost inside seven days. One clock, one
+  memory, one audit. Free to use, copy and give away.
+  Companion manual: Keystone-Garden-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.guard{background:var(--bad-bg);border:1px solid var(--bad);border-radius:var(--radius);padding:15px 18px;margin-bottom:15px}
+.guard h3{color:var(--bad);margin:0 0 4px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">G</div>
+    <div><div class="name">Keystone Garden OS</div><div class="tag">The garden canvas — one garden, proved</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search beds, crops, family…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">&#9635;</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">&#9638;</span><span class="lbl">Board</span></button>
+    <button data-view="beds"><span class="ic">&#9776;</span><span class="lbl">Beds</span></button>
+    <button data-view="crops"><span class="ic">&#9998;</span><span class="lbl">Crops</span></button>
+    <button data-view="calendar"><span class="ic">&#9646;</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">&#10003;</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">&#9878;</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Year</div>
+    <button data-view="contacts"><span class="ic">&#9673;</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">&#8767;</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">&#9745;</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">&#65309;</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">&#8801;</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">&#8635;</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">&#9881;</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-beds"></section>
+    <section class="view" id="view-crops"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Garden OS</strong> is free software for gardens — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A planning tool, not a parenting or financial authority: your garden's own rules govern.
+  Nothing here is legal, tax or financial advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search beds, crops, gardeners…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneGarden.v1";
+const PIPELINES = {
+  beds: { label:"Beds", stages:["Planned","Planted","Growing","Harvested","Canon"] }
+};
+const AREAS = { NORTH:"North border", SOUTH:"South border", EAST:"East border", WEST:"West border", RAISED:"Raised beds", GREEN:"Greenhouse", HERB:"Herb corner" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Raised bed","Ground bed","Container","Greenhouse bed","Herb bed","Other"];
+const CONTACT_KINDS = ["Gardener","Helper","Neighbour","Supplier","Other"];
+const CROP_KINDS = ["Vegetable","Herb","Fruit","Flower"];
+
+const CHECKLISTS = {
+  planting:{label:"Planting", items:["Bed dug over and prepared","Compost or manure added","Soil levelled and raked","Seeds sown or seedlings planted","Spacing marked","Bed labelled with crop and date","Watered in after planting","Sowing date recorded"]},
+  watering:{label:"Watering", items:["Soil moisture checked before watering","Watered at the base, not the leaves","Watered early morning or evening","Interval for the bed checked","Watering logged with the date","Plants checked for wilting or pests while watering"]},
+  harvest:{label:"Harvest", items:["Picked at the right size","Harvested in the morning","Clean secateurs or scissors used","Harvest weighed","Yield recorded","Stored, cooked or shared the same day","Spent plants cleared"]},
+  seasonal:{label:"Seasonal close", items:["Spent crops cleared","Healthy waste composted","Green manure sown on bare beds","Tools cleaned and oiled","Seed packets stored dry and labelled","Notes written on what worked","Next year's rotation planned","Bare beds covered"]}
+};
+/* Gate Bundle (Listing Launch capability): Canon requires a named bundle of
+   checklists complete — Planting + Watering + Harvest — not a single list.
+   The Gate Queue refuses approval naming the incomplete bundle lists;
+   Advance reports the missing bundle items; the Board shows bundle progress
+   per bed. */
+const GATE_BUNDLE = ["planting","watering","harvest"];
+const FROST_WINDOW_DAYS = 7;
+function bundleKeys(c){ return GATE_BUNDLE.slice(); }
+function confirmingStage(c){ return "Harvested"; }
+function dateAdd(iso, days){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); if(isNaN(d)) return ""; d.setDate(d.getDate()+days); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function cropById(id){ return S.crops.find(x=>x.id===id); }
+function bedCrop(c){ return c.cropId? cropById(c.cropId) : null; }
+/* Watered on schedule: the last watering plus the bed's interval must still
+   reach today. A bed never watered after planting is not on schedule. */
+function wateredOnSchedule(c){ if(!c.lastWatered) return false; return dateAdd(c.lastWatered, Number(c.wateringInterval)||0) >= todayStr(); }
+function wateringOverdueDays(c){ if(!c.lastWatered) return null; const nxt=dateAdd(c.lastWatered, Number(c.wateringInterval)||0); return Math.round((new Date(todayStr()+"T12:00:00")-new Date(nxt+"T12:00:00"))/86400000); }
+/* Missed-Watering Guard (Staleness Guard pattern: last-watered date vs
+   schedule interval). */
+function missedWateringHits(){
+  return S.cards.filter(c=> c.pipeline==="beds" && c.degree!=="R" && ["Planted","Growing","Harvested"].includes(c.stage) && !wateredOnSchedule(c));
+}
+/* Frost Guard (Deadline-Window Guard pattern, 7-day window): a tender crop
+   whose first-frost date falls inside the window or has already passed,
+   unless its bed is already harvested. */
+function frostGuardHits(){
+  return S.crops.filter(x=> x.tender && x.frostDate && x.frostDate <= plusDays(FROST_WINDOW_DAYS)
+    && !S.cards.some(c=> c.cropId===x.id && ["Harvested","Canon"].includes(c.stage) && c.degree!=="R"));
+}
+function frostDaysLeft(x){ return Math.round((new Date(x.frostDate+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/86400000); }
+function expectedYield(c){ const cr=bedCrop(c); if(!cr) return 0; return (Number(c.value)||0) * (Number(cr.yieldPerSqM)||0); }
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankCard(){ return { id:uid("card"), title:"", type:"Raised bed", pipeline:"beds", stage:"Planned", division:"NORTH",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, contactId:"", cropId:"", sowDate:"", lastWatered:"", wateringInterval:3, checklistId:"", checks:{}, notes:"", gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Gardener", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankCrop(){ return { id:uid("cr"), name:"", variety:"", kind:"Vegetable", tender:false, frostDate:"", daysToHarvest:60, yieldPerSqM:2, seedPrice:3, coverage:6, sowDate:"", notes:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+/* ---- Gate Bundle helpers ---- */
+function bundleProgress(c){
+  let done=0, total=0;
+  bundleKeys(c).forEach(k=>{ CHECKLISTS[k].items.forEach(i=>{ total++; if(c.checks[i]) done++; }); });
+  return { done, total, pct: total? Math.round(100*done/total) : 0 };
+}
+function bundleComplete(c){ const p=bundleProgress(c); return p.total>0 && p.done===p.total; }
+function bundleMissing(c){
+  const out=[];
+  bundleKeys(c).forEach(k=>{ const miss=CHECKLISTS[k].items.filter(i=>!c.checks[i]);
+    if(miss.length) out.push({ list:CHECKLISTS[k].label, missing:miss }); });
+  return out;
+}
+function listProgress(c, key){ const items=CHECKLISTS[key].items;
+  const done=items.filter(i=>c.checks[i]).length; return { done, total:items.length, pct:Math.round(100*done/items.length) }; }
+function totalExpectedYield(){ return S.cards.filter(c=>c.degree!=="R").reduce((a,c)=>a+expectedYield(c),0); }
+function yieldByBed(){ return S.cards.filter(c=>c.degree!=="R").map(c=>({bed:c, crop:bedCrop(c), kg:expectedYield(c)})).sort((a,b)=>b.kg-a.kg); }
+
+function seedState(){
+  const s = { version:1, cards:[], contacts:[], crops:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"Rosa Alvarez", institution:"The Alvarez garden", theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankContact(),o); s.contacts.push(c); return c; };
+  const rosa = C({name:"Rosa Alvarez", kind:"Gardener", email:"rosa@alvarez-garden.test", phone:"555-0101", tags:"head gardener", lastTouch:plusDays(-1), notes:"Rosa. Head gardener — plans the beds, keeps the watering log, and decides the gates."});
+  const tom = C({name:"Tom Ellis", kind:"Helper", email:"", phone:"", tags:"weekends", lastTouch:plusDays(-2), notes:"Tom. Weekend helper — digging, watering, heavy lifting."});
+  const priya = C({name:"Priya Shah", kind:"Helper", email:"", phone:"", tags:"evenings", lastTouch:plusDays(-1), notes:"Priya. Evening helper — watering rounds and harvesting."});
+  const sam = C({name:"Sam Carter", kind:"Neighbour", email:"", phone:"", tags:"seed swap", lastTouch:plusDays(-3), notes:"Sam. Next-door neighbour — seed swaps and holiday watering."});
+  const CR = (o)=>{ const x=Object.assign(blankCrop(),o); s.crops.push(x); return x; };
+  const tomatoes = CR({name:"Tomatoes", variety:"Cherry", kind:"Vegetable", tender:true, frostDate:plusDays(30), daysToHarvest:70, yieldPerSqM:2.5, seedPrice:3.50, coverage:6, sowDate:plusDays(-60), notes:"Cherry tomatoes — heavy cropper, needs staking and regular water."});
+  const basil = CR({name:"Basil", variety:"Sweet Genovese", kind:"Herb", tender:true, frostDate:plusDays(4), daysToHarvest:45, yieldPerSqM:0.8, seedPrice:2.50, coverage:4, sowDate:plusDays(-10), notes:"Sweet Genovese basil — tender; the first frost will finish it."});
+  const courgettes = CR({name:"Courgettes", variety:"Defender", kind:"Vegetable", tender:true, frostDate:plusDays(21), daysToHarvest:55, yieldPerSqM:3.0, seedPrice:3.00, coverage:8, sowDate:plusDays(-45), notes:"Defender courgettes — pick small and often."});
+  const lettuce = CR({name:"Lettuce", variety:"Little Gem", kind:"Vegetable", tender:false, frostDate:"", daysToHarvest:45, yieldPerSqM:1.5, seedPrice:2.00, coverage:5, sowDate:plusDays(-50), notes:"Little Gem lettuce — cut-and-come-again."});
+  const carrots = CR({name:"Carrots", variety:"Nantes 2", kind:"Vegetable", tender:false, frostDate:"", daysToHarvest:70, yieldPerSqM:2.0, seedPrice:2.50, coverage:6, sowDate:plusDays(5), notes:"Nantes 2 carrots — sow direct, thin to 5 cm."});
+  const beans = CR({name:"Runner Beans", variety:"Scarlet", kind:"Vegetable", tender:true, frostDate:plusDays(14), daysToHarvest:60, yieldPerSqM:1.8, seedPrice:3.00, coverage:8, sowDate:plusDays(-90), notes:"Scarlet runner beans — tall canes, pick before they get stringy."});
+  const potatoes = CR({name:"Potatoes", variety:"Charlotte", kind:"Vegetable", tender:false, frostDate:"", daysToHarvest:90, yieldPerSqM:3.5, seedPrice:4.50, coverage:10, sowDate:plusDays(-80), notes:"Charlotte potatoes — second earlies, earth up as they grow."});
+  const kale = CR({name:"Kale", variety:"Cavolo Nero", kind:"Vegetable", tender:false, frostDate:"", daysToHarvest:60, yieldPerSqM:1.2, seedPrice:2.50, coverage:5, sowDate:plusDays(-40), notes:"Cavolo Nero kale — stands through winter."});
+  const spinach = CR({name:"Spinach", variety:"Perpetual", kind:"Vegetable", tender:false, frostDate:"", daysToHarvest:40, yieldPerSqM:1.0, seedPrice:2.00, coverage:4, sowDate:plusDays(-20), notes:"Perpetual spinach — pick outer leaves."});
+  const strawberries = CR({name:"Strawberries", variety:"Mara des Bois", kind:"Fruit", tender:true, frostDate:plusDays(10), daysToHarvest:90, yieldPerSqM:1.5, seedPrice:5.00, coverage:4, sowDate:plusDays(-100), notes:"Mara des Bois strawberries — small, sweet, everbearing."});
+  const chives = CR({name:"Chives", variety:"Common", kind:"Herb", tender:false, frostDate:"", daysToHarvest:30, yieldPerSqM:0.5, seedPrice:2.00, coverage:3, sowDate:plusDays(-30), notes:"Common chives — snip, don't pull."});
+  const marigolds = CR({name:"Marigolds", variety:"French", kind:"Flower", tender:true, frostDate:plusDays(28), daysToHarvest:50, yieldPerSqM:0, seedPrice:2.00, coverage:4, sowDate:plusDays(-15), notes:"French marigolds — companion planting, keeps aphids off the tomatoes."});
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  const chk=(items)=>{ const m={}; items.forEach(i=>{ m[i]=true; }); return m; };
+  const allBundle=chk([].concat(CHECKLISTS.planting.items, CHECKLISTS.watering.items, CHECKLISTS.harvest.items));
+  const bd=(o)=>mk(Object.assign({type:"Raised bed", pipeline:"beds", degree:"P", tier:"Medium", value:0, wateringInterval:3}, o));
+  bd({title:"North Bed — Tomatoes", stage:"Growing", degree:"P", tier:"High", division:"NORTH", contactId:rosa.id, cropId:tomatoes.id, value:4, sowDate:plusDays(-60), lastWatered:plusDays(-5), wateringInterval:3, due:plusDays(10), checks:chk([].concat(CHECKLISTS.planting.items, CHECKLISTS.watering.items.slice(0,3))), evidence:["Photo of tomato plants"], origin:"Spring planting plan", scope:"Four square metres of Cherry tomatoes, staked and watered every 3 days, harvest from late November", notes:"Sample. Last watered 5 days ago on a 3-day interval — the Missed-Watering Guard fires on this bed."});
+  bd({title:"South Bed — Courgettes", stage:"Growing", degree:"P", tier:"Medium", division:"SOUTH", contactId:priya.id, cropId:courgettes.id, value:6, sowDate:plusDays(-45), lastWatered:todayStr(), wateringInterval:2, due:plusDays(10), checks:chk([].concat(CHECKLISTS.planting.items, CHECKLISTS.watering.items.slice(0,4))), evidence:["Photo of courgette flowers"], origin:"Spring planting plan", scope:"Six square metres of Defender courgettes, watered every 2 days, picked small and often"});
+  bd({title:"Herb Bed — Basil", stage:"Planted", degree:"P", tier:"High", division:"HERB", contactId:rosa.id, cropId:basil.id, value:1, sowDate:plusDays(-10), lastWatered:plusDays(-1), wateringInterval:2, due:plusDays(35), checks:chk([].concat(CHECKLISTS.planting.items.slice(0,6), CHECKLISTS.watering.items.slice(0,2))), evidence:[], origin:"Spring planting plan", scope:"One square metre of Sweet Genovese basil in the herb corner", notes:"Sample. Basil is tender and the first frost is due in 4 days — the Frost Guard fires on this crop."});
+  bd({title:"Raised Bed — Lettuce", stage:"Harvested", degree:"P", tier:"High", division:"RAISED", contactId:priya.id, cropId:lettuce.id, value:3, sowDate:plusDays(-50), lastWatered:plusDays(-1), wateringInterval:2, due:plusDays(-5), checks:allBundle, evidence:["Photo of harvested lettuce","Weigh-in: 7.5 kg"], origin:"Spring planting plan", scope:"Three square metres of Little Gem lettuce, harvested in the morning and weighed"});
+  bd({title:"East Bed — Carrots", stage:"Planned", degree:"H", tier:"Low", division:"EAST", contactId:tom.id, cropId:carrots.id, value:4, sowDate:"", lastWatered:"", wateringInterval:3, due:plusDays(75), checks:{}, evidence:[], origin:"Autumn sowing plan", scope:"Four square metres of Nantes 2 carrots, sown direct and thinned to 5 cm"});
+  bd({title:"West Bed — Beans", stage:"Canon", degree:"C", tier:"Medium", division:"WEST", contactId:tom.id, cropId:beans.id, value:5, sowDate:plusDays(-90), lastWatered:plusDays(-3), wateringInterval:3, due:plusDays(-30), checks:allBundle, evidence:["Photo of bean harvest","Weigh-in: 9 kg"], gateName:"Rosa Alvarez", gateDecision:"Approved", gateAt:nowISO(), origin:"Spring planting plan", scope:"Five square metres of Scarlet runner beans on tall canes, picked before they get stringy"});
+  s.tasks.push(Object.assign(blankTask(),{title:"Water the North Bed today", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Buy compost", due:plusDays(2), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Cover the Basil bed before the frost", due:plusDays(3), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Order seed potatoes", due:plusDays(5), priority:"Low"}));
+  s.unknowns.push({id:uid("unk"), text:"Is the soil pH right for the tomatoes?", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Which bed had blight last year?", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Garden OS initialized with sample data — a garden of four, six beds and twelve crops. Replace it with your own garden whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.contactId && !c.cropId && !c.sowDate && !c.lastWatered && !c.propertyId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank item(s) left by untouched “New item” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1){ if(!Array.isArray(s.crops)) s.crops=[]; return dedupeGhosts(s); } } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ return bundleProgress(c); }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Harvested" && c.stage!=="Canon"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+
+
+
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "beds";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const who=contactById(c.contactId);
+  const cr=bedCrop(c); return [c.title,c.type,c.scope,c.origin,c.notes,c.division, cr?cr.name:"", who?who.name:""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+
+/* ---------- dashboard ---------- */
+function funnelSVG(){
+  return Object.entries(PIPELINES).map(([k,p])=>{
+    const rows = p.stages.map(st=>{
+      const cards=S.cards.filter(c=>c.pipeline===k && c.stage===st && c.degree!=="R");
+      return {label:st, n:cards.length};
+    });
+    const max=Math.max(1,...rows.map(r=>r.n));
+    return `<h4>${esc(p.label)}</h4>` + rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+    <span style="flex:0 0 108px;font-weight:600">${r.label}</span>
+    <div class="bar" style="flex:1"><i style="width:${Math.round(100*r.n/max)}%"></i></div>
+    <span style="flex:0 0 60px;text-align:right" class="hint">${r.n} item${r.n===1?"":"s"}</span></div>`).join("");
+  }).join("");
+}
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function guardBanner(){
+  const miss=missedWateringHits(), frost=frostGuardHits();
+  if(!miss.length && !frost.length) return "";
+  let h="";
+  if(miss.length) h+=`<h3>Missed-Watering Guard — ${miss.length} bed${miss.length===1?"":"s"} past its watering interval</h3>` +
+    miss.map(c=>{ const d=wateringOverdueDays(c); const cr=bedCrop(c);
+      return `<div><strong>${esc(c.title)}</strong>${cr? " · "+esc(cr.name):""} — last watered ${c.lastWatered? fmtD(c.lastWatered):"never"} on a ${c.wateringInterval}-day interval${d!=null && d>0? ` (${d} day${d===1?"":"s"} overdue)`:""}; <strong>water it today and log it</strong>.</div>
+      <div style="margin-top:6px"><button class="btn small" onclick="openDrawer('${c.id}')">Open bed</button>
+      <button class="btn small" onclick="switchView('checklists')">Guard details</button></div>`; }).join("");
+  if(frost.length) h+=`<h3 style="margin-top:10px">Frost Guard — ${frost.length} tender crop${frost.length===1?"":"s"} facing frost inside 7 days</h3>` +
+    frost.map(x=>{ const d=frostDaysLeft(x); const bed=S.cards.find(c=>c.cropId===x.id && c.degree!=="R");
+      return `<div><strong>${esc(x.name)} (${esc(x.variety)})</strong>${bed? " · "+esc(bed.title):""} — first frost ${fmtD(x.frostDate)} (${d<0? Math.abs(d)+" day"+(Math.abs(d)===1?"":"s")+" ago" : d===0? "today" : "in "+d+" day"+(d===1?"":"s")}) — <strong>cover it or harvest before the frost</strong>.</div>`; }).join("");
+  return `<div class="guard">${h}
+    <p class="hint" style="margin:8px 0 0">Water on schedule and frost are the two ways a garden loses a crop overnight. Both Guards name the bed and the crop — act on the name, not the count.</p></div>`;
+}
+
+function renderDashboard(){
+  const gates=pendingGates(), miss=missedWateringHits(), frost=frostGuardHits();
+  const totalY=totalExpectedYield();
+  const canon=S.cards.filter(c=>c.degree==="C").length;
+  const harvested=S.cards.filter(c=>c.stage==="Harvested" && c.degree!=="R").length;
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "gardener")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">Advance</button></div>
+    <div style="height:18px"></div>
+    ${guardBanner()}
+    <div class="tiles">
+      <div class="tile"><div class="v">${canon}</div><div class="k">Beds at Canon</div><div class="d hint">${S.cards.filter(c=>c.degree!=="R").length} beds in the garden</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"harvests to approve":"all approved"}</div></div>
+      <div class="tile"><div class="v">${miss.length}</div><div class="k">Beds needing water</div><div class="d ${miss.length?"bad":"hint"}">${miss.length?"past their watering interval":"all watered on schedule"}</div></div>
+      <div class="tile"><div class="v">${frost.length}</div><div class="k">Crops facing frost</div><div class="d ${frost.length?"warn":"hint"}">${frost.length?"inside the 7-day window":"no frost in the next 7 days"}</div></div>
+      <div class="tile"><div class="v">${totalY.toFixed(1)} kg</div><div class="k">Expected yield</div><div class="d hint">${harvested} bed${harvested===1?"":"s"} harvested · ${S.crops.length} crops in the catalogue</div></div>
+      <div class="tile"><div class="v">${S.unknowns.filter(u=>u.status==="Open").length}</div><div class="k">Open unknowns</div><div class="d hint">named, not lurking</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Beds by stage</h3><p class="psub">Planned → Planted → Growing → Harvested → Canon. Only Harvested beds, watered on schedule with the bundle complete, can become Canon.</p>${funnelSVG()}
+        <h4>Expected yield by bed</h4>
+        ${yieldByBed().map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 170px;font-weight:600">${esc(r.bed.title)}</span>
+          <div class="bar" style="flex:1"><i style="width:${totalY? Math.round(100*r.kg/totalY):0}%"></i></div>
+          <span style="flex:0 0 110px;text-align:right" class="hint">${r.kg.toFixed(1)} kg${r.crop? " · "+esc(r.crop.name):""}</span></div>`).join("")}
+        <p class="hint">Yield = bed area × the crop's yield per square metre, from the same numbers the Beds table and Reports use.</p>
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(AREAS[c.division])} · evidence: ${c.evidence.length} · bundle ${bundleProgress(c).done}/${bundleProgress(c).total} · needs stage “Harvested”${wateredOnSchedule(c)?" · watered on schedule":' · <span class="bad">not watered on schedule</span>'}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>Next 72 hours</h3>
+          ${miss.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">needs water — last watered ${c.lastWatered? fmtD(c.lastWatered):"never"}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${frost.map(x=>`<div class="checkitem"><span style="flex:1"><strong>${esc(x.name)} (${esc(x.variety)})</strong> <span class="bad">frost ${fmtD(x.frostDate)}</span></span><button class="btn small" onclick="switchView('crops')">Crops</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!miss.length && !frost.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const who=contactById(c.contactId); const cr=bedCrop(c);
+  const miss = ["Planted","Growing","Harvested"].includes(c.stage) && !wateredOnSchedule(c);
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(AREAS[c.division]||c.division)}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${cr?`<span class="amt">${esc(cr.name)} · ${esc(cr.variety)}</span>`:""}
+      ${c.value?`<span>${c.value} m²</span>`:""}
+      ${who?`<span>◉ ${esc(who.name)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.lastWatered?`<span class="${miss?"overdue":""}">watered ${fmtD(c.lastWatered)} · every ${c.wateringInterval}d</span>`:`<span class="${miss?"overdue":""}">not watered yet</span>`}
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      <span>evidence ${c.evidence.length}</span><span>bundle ${p.done}/${p.total}</span>
+      ${cr?`<span>yield ${expectedYield(c).toFixed(1)} kg</span>`:""}
+    </div>
+    <div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>
+  </article>`;
+}
+
+function renderBoard(){
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag beds along the garden pipeline: Planned → Planted → Growing → Harvested → Canon. Only Harvested beds, watered on schedule with the Planting + Watering + Harvest bundle complete, can become Canon. The bar under each card is the bundle that gates Canon.</p></div>
+    <span class="sp"></span>
+    <button class="btn primary" onclick="addCard('beds','Planned')">+ New bed</button></div>
+    <div style="height:16px"></div>
+    ${Object.entries(PIPELINES).map(([k,p])=>`
+    <h3 style="margin:4px 0 10px">${esc(p.label)}</h3>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===k && c.stage===st && matchesSearch(c));
+      return `<div class="col" data-pipe="${k}" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${k}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`).join("")}
+    <div class="panel"><h3>Planting calendar — next harvests</h3><p class="psub">Sowing date + days to harvest, from the crop catalogue. A bed is ready only when it is harvested and its bundle is complete.</p>
+    ${S.cards.filter(c=>c.degree!=="R" && c.due).slice().sort((a,b)=>a.due<b.due?-1:1).map(c=>{ const cr=bedCrop(c); const p=checkProgress(c);
+      return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong>${cr? " · "+esc(cr.name):""}<br><span class="hint">${c.sowDate? "sown "+fmtD(c.sowDate)+" · ":""}harvest ${fmtD(c.due)} · bundle ${p.done}/${p.total} · ${esc(c.stage)}</span></span>
+      ${p.done===p.total && c.stage==="Harvested"? '<span class="pill ready">gate-ready</span>' : '<span class="pill held">not ready</span>'}
+      <button class="btn small" onclick="openDrawer('${c.id}')">Open bed</button></div>`; }).join("") || `<p class="empty">No beds with harvest dates yet.</p>`}
+    </div>`;
+  bindDrag();
+}
+
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return;
+      const pipe=col.getAttribute("data-pipe"); if(c.pipeline!==pipe) return;
+      const st=col.getAttribute("data-stage");
+      if(c.stage!==st){ c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.type = pipeline==="beds" ? "Bed" : "Bed";
+  S.cards.unshift(c); audit("Created "+c.type.toLowerCase()+" in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+/* ---------- beds & beds tables ---------- */
+function renderBeds(){
+  let rows=S.cards.filter(c=>c.pipeline==="beds" && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-beds").innerHTML = `
+    <div class="rowhead"><div><h2>Beds</h2><p class="sub" style="margin-bottom:0">Every bed in the garden, in one table. Click a row to open it. A bed is Canon only when it is planted, watered on schedule, and harvested.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('beds','Planned')">+ New bed</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Bed")}<th>Crop</th><th>Stage</th>${th("degree","Degree")}<th>Tier</th>${th("value","Area")}<th>Last watered</th>${th("due","Harvest due")}<th>Evidence</th><th>Bundle</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); const who=contactById(c.contactId); const cr=bedCrop(c);
+      const miss=["Planted","Growing","Harvested"].includes(c.stage) && !wateredOnSchedule(c);
+      return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(AREAS[c.division]||c.division)}${who? " · "+esc(who.name):""}</span></td>
+      <td>${cr? esc(cr.name):"—"}</td>
+      <td>${esc(c.stage)}${miss? ' <span class="bad">· needs water</span>':""}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${c.value? c.value+" m²":"—"}</td>
+      <td class="${miss?"overdue":""}">${c.lastWatered? fmtD(c.lastWatered)+" · "+c.wateringInterval+"d":"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p.done}/${p.total}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="11" class="empty">No beds match.</td></tr>`}
+    </table></div>`;
+}
+
+function addCrop(){ const t=document.getElementById("crName").value.trim(); if(!t) return;
+  S.crops.push(Object.assign(blankCrop(),{name:t, variety:document.getElementById("crVariety").value.trim(),
+    kind:document.getElementById("crKind").value, tender:document.getElementById("crTender").checked,
+    frostDate:document.getElementById("crFrost").value, daysToHarvest:Math.max(1, Number(document.getElementById("crDays").value)||60),
+    yieldPerSqM:Math.max(0, Number(document.getElementById("crYield").value)||0),
+    seedPrice:Math.max(0, Number(document.getElementById("crPrice").value)||0),
+    coverage:Math.max(0.5, Number(document.getElementById("crCoverage").value)||6),
+    sowDate:document.getElementById("crSow").value, notes:document.getElementById("crNotes").value.trim()}));
+  audit("Crop added: "+t); save(); renderAll(); }
+function deleteCrop(id){ const x=cropById(id); if(!x) return;
+  dlgConfirm("Delete this crop?", `“${esc(x.name)}” will be removed from the catalogue. Beds planted with it keep their history but lose the crop link.`, "Delete", ()=>{
+    S.crops=S.crops.filter(y=>y.id!==id); S.cards.forEach(c=>{ if(c.cropId===id) c.cropId=""; });
+    audit("Deleted crop: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+function renderCrops(){
+  const rows=S.crops.slice().sort((a,b)=> (a.kind<b.kind?-1:1) || (a.name<b.name?-1:1));
+  const cal=S.crops.filter(x=>x.sowDate).map(x=>({x, harvest:dateAdd(x.sowDate, Number(x.daysToHarvest)||0)})).sort((a,b)=> (a.harvest||"9999")<(b.harvest||"9999")?-1:1);
+  const frost=frostGuardHits();
+  document.getElementById("view-crops").innerHTML = `
+    <div class="rowhead"><div><h2>Crops</h2><p class="sub" style="margin-bottom:0">The crop catalogue — every variety in the garden, its frost date, its days to harvest, and the planting calendar computed from it. Tender crops face the Frost Guard; hardy crops stand through winter.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:16px"></div>
+    ${frost.length? `<div class="guard"><h3>Frost Guard — ${frost.length} tender crop${frost.length===1?"":"s"} facing frost inside 7 days</h3>
+      ${frost.map(x=>{ const d=frostDaysLeft(x); const bed=S.cards.find(c=>c.cropId===x.id && c.degree!=="R");
+        return `<div><strong>${esc(x.name)} (${esc(x.variety)})</strong>${bed? " · "+esc(bed.title):""} — first frost ${fmtD(x.frostDate)} (${d<0? Math.abs(d)+" day"+(Math.abs(d)===1?"":"s")+" ago" : d===0? "today" : "in "+d+" day"+(d===1?"":"s")}) — <strong>cover it or harvest before the frost</strong>.</div>`; }).join("")}</div>`:""}
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Crop</th><th>Variety</th><th>Kind</th><th>Tender</th><th>First frost</th><th>Days to harvest</th><th>Sown</th><th>Expected harvest</th><th>Yield / m²</th><th>Seed price</th><th>Beds</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.cropId===x.id && c.degree!=="R").length;
+      const isFrost=frost.some(f=>f.id===x.id);
+      return `<tr>
+      <td><strong>${esc(x.name)}</strong>${isFrost?' <span class="bad">· frost</span>':""}${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td>${esc(x.variety)}</td><td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${x.tender? '<span class="warn">tender</span>' : '<span class="ok">hardy</span>'}</td>
+      <td class="${isFrost?"overdue":""}">${x.frostDate? fmtD(x.frostDate):"—"}</td>
+      <td>${x.daysToHarvest} days</td>
+      <td>${x.sowDate? fmtD(x.sowDate):"—"}</td>
+      <td>${x.sowDate? fmtD(dateAdd(x.sowDate, Number(x.daysToHarvest)||0)):"—"}</td>
+      <td>${x.yieldPerSqM} kg</td><td>$${Number(x.seedPrice).toFixed(2)}</td>
+      <td>${n? `<a href="#" onclick="jumpToBeds('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td><button class="btn small ghost" onclick="deleteCrop('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="12" class="empty">No crops yet.</td></tr>`}
+    </table></div>
+    <div class="panel"><h3>Planting calendar</h3><p class="psub">Sowing date + days to harvest = expected harvest date. The calendar reads the same sowing dates the beds carry, so it can never disagree with them.</p>
+      ${cal.map(r=>`<div class="checkitem"><span style="flex:1"><strong>${esc(r.x.name)}</strong> (${esc(r.x.variety)}) — sown ${fmtD(r.x.sowDate)} + ${r.x.daysToHarvest} days</span><span class="hint">harvest ${r.harvest? fmtD(r.harvest):"—"}</span></div>`).join("") || `<p class="empty">No sowing dates recorded yet.</p>`}
+      <h4>Add a crop</h4>
+      <div class="evrow"><input id="crName" placeholder="Crop — e.g. Tomatoes">
+      <input id="crVariety" placeholder="Variety — e.g. Cherry" style="flex:0 0 150px">
+      <select id="crKind" style="flex:0 0 130px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">${CROP_KINDS.map(k=>`<option>${k}</option>`).join("")}</select>
+      <label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="crTender" style="width:17px;height:17px;accent-color:var(--ink)"> Tender</label>
+      <input id="crFrost" type="date" title="First frost date" style="flex:0 0 150px"></div>
+      <div class="evrow"><input id="crDays" type="number" min="1" placeholder="Days to harvest — e.g. 70" style="flex:0 0 170px">
+      <input id="crYield" type="number" min="0" step="0.1" placeholder="Yield kg / m² — e.g. 2.5" style="flex:0 0 170px">
+      <input id="crPrice" type="number" min="0" step="0.5" placeholder="Seed price $ — e.g. 3.50" style="flex:0 0 170px">
+      <input id="crCoverage" type="number" min="0.5" step="0.5" placeholder="Coverage m² / packet — e.g. 6" style="flex:0 0 190px">
+      <input id="crSow" type="date" title="Sowing date" style="flex:0 0 150px"></div>
+      <div class="evrow"><input id="crNotes" placeholder="Notes — e.g. Needs staking and regular water">
+      <button class="btn primary" onclick="addCrop()">Add crop</button></div></div>`;
+}
+
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderAll(); }
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from beds and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the beds and crops it serves. Checklist items live inside each bed; tasks are everything else.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Buy compost">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to bed… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional beds wait here for a recorded human decision. Approval promotes a bed to
+    <strong>Canon</strong> — only with scope stated, evidence attached, its Planting + Watering + Harvest bundle complete, the bed in the <strong>“Harvested”</strong> stage, watered on schedule, and your name on the decision. Only Canon counts as grown, harvested and proved.</p>
+    ${g.length? g.map(c=>{ const bp=bundleProgress(c); const miss=bundleMissing(c);
+      const needStage=confirmingStage(c); const cr=bedCrop(c);
+      return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(AREAS[c.division])}</span>
+      <span class="hint">${esc(c.type)}${cr? " · "+esc(cr.name):""} · ${esc(PIPELINES[c.pipeline].label)} → ${esc(c.stage)}${c.value? " · "+c.value+" m²":""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Bundle (${bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")}):</strong> ${bp.done}/${bp.total} complete${miss.length? ' — <span class="bad">incomplete: '+esc(miss.map(m=>m.list+" ("+m.missing.length+" left)").join("; "))+'</span>' : ' — <span class="ok">complete</span>'}<br>
+      <strong>Confirming stage:</strong> ${c.stage===needStage? '<span class="ok">'+esc(needStage)+' — reached</span>' : '<span class="bad">needs stage “'+esc(needStage)+'” — currently “'+esc(c.stage)+'”</span>'}<br>
+      <strong>Watered on schedule:</strong> ${wateredOnSchedule(c)? '<span class="ok">yes — last watered '+fmtD(c.lastWatered)+', every '+c.wateringInterval+' days</span>' : '<span class="bad">no — last watered '+(c.lastWatered? fmtD(c.lastWatered):"never")+', every '+c.wateringInterval+' days</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open bed</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional beds will appear here automatically.</p></div>`}`;
+}
+
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached");
+    bundleMissing(c).forEach(m=> problems.push(m.list+" checklist incomplete ("+m.missing.length+" item"+(m.missing.length===1?"":"s")+" left)"));
+    if(c.stage!==confirmingStage(c)) problems.push("confirming stage not reached — needs stage “"+confirmingStage(c)+"” (currently “"+c.stage+"”)");
+    if(!wateredOnSchedule(c)) problems.push("not watered on schedule — last watered "+(c.lastWatered? fmtD(c.lastWatered) : "never")+" on a "+c.wateringInterval+"-day interval (next watering was "+(c.lastWatered? fmtD(dateAdd(c.lastWatered, Number(c.wateringInterval)||0)) : "—")+")");
+    if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the bed and complete the warrant first."); return; }
+    c.degree="C"; c.stage="Canon"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  const frost=frostGuardHits();
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    bundleMissing(c).forEach(m=> missing.push(m.list+" checklist "+(CHECKLISTS[bundleKeys(c).find(k=>CHECKLISTS[k].label===m.list)].items.length - m.missing.length)+"/"+CHECKLISTS[bundleKeys(c).find(k=>CHECKLISTS[k].label===m.list)].items.length+" — next: "+m.missing[0]));
+    if(["Planted","Growing","Harvested"].includes(c.stage) && !wateredOnSchedule(c))
+      missing.push("Missed-Watering Guard: last watered "+(c.lastWatered? fmtD(c.lastWatered) : "never")+", "+c.wateringInterval+"-day interval — next watering was "+(c.lastWatered? fmtD(dateAdd(c.lastWatered, Number(c.wateringInterval)||0)) : "—"));
+    const cr=bedCrop(c);
+    if(cr && frost.some(f=>f.id===cr.id) && !["Harvested","Canon"].includes(c.stage))
+      missing.push("Frost Guard: "+cr.name+" faces frost on "+fmtD(cr.frostDate)+" — cover it or harvest");
+    if(c.degree==="C" && !bundleComplete(c)){ refused.push({c, reason:"Canon without a complete bundle — demote or complete the checklists"}); c.gateReady=false; return; }
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Canon"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length} · crops facing frost ${frost.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <h4 style="color:var(--warn)">Crops facing frost · ${frost.length}</h4>${li(frost,x=>{ const d=frostDaysLeft(x); const bed=S.cards.find(c=>c.cropId===x.id && c.degree!=="R"); return `<li><strong>${esc(x.name)} (${esc(x.variety)})</strong>${bed? " · "+esc(bed.title):""} — first frost ${fmtD(x.frostDate)} (${d<0? Math.abs(d)+" days ago" : d===0? "today" : "in "+d+" days"})</li>`; })}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- drawer: item editor ---------- */
+let drawerCardId=null;
+function checklistSection(c, key){
+  const cl=CHECKLISTS[key]; const p=listProgress(c,key);
+  const inBundle=bundleKeys(c).includes(key);
+  return `<h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">${esc(cl.label)} · ${p.done}/${p.total}${inBundle?' · Gates Canon':''}</h4>
+  ${cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("")}`;
+}
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const bp=bundleProgress(c);
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New bed"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Area</label><select id="f_division">${Object.entries(AREAS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Harvest due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Bed area (m²)</label><input id="f_value" type="number" min="0" step="0.5" value="${c.value||""}"></div>
+        <div class="field"><label>Assigned to</label><select id="f_contact"><option value="">— none —</option>${S.contacts.map(x=>`<option value="${x.id}" ${c.contactId===x.id?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Crop</label><select id="f_crop"><option value="">— none —</option>${S.crops.map(x=>`<option value="${x.id}" ${c.cropId===x.id?"selected":""}>${esc(x.name)} (${esc(x.variety)})</option>`).join("")}</select></div>
+        <div class="field"><label>Sowing date</label><input id="f_sow" type="date" value="${esc(c.sowDate)}"></div>
+        <div class="field"><label>Last watered</label><input id="f_lastWatered" type="date" value="${esc(c.lastWatered)}"></div>
+        <div class="field"><label>Watering interval (days)</label><input id="f_interval" type="number" min="1" step="1" value="${c.wateringInterval||3}"></div>
+        <div class="field full"><label>Scope — what “done” means, and by when (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Four square metres of Cherry tomatoes, watered every 3 days"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — photo, weigh-in, note…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional beds wait in the Gate Queue.</p>
+      <p class="hint" style="margin:6px 0 0">Gating bundle (${bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")}): <strong>${bp.done}/${bp.total}</strong>${bundleComplete(c)?' — <span class="ok">complete</span>':' — incomplete'} · Confirming stage: <strong>“${confirmingStage(c)}”</strong>${c.stage===confirmingStage(c)?' — <span class="ok">reached</span>':' — not reached'} · Watered on schedule: ${wateredOnSchedule(c)?' <span class="ok">yes</span>':' <span class="bad">no</span>'}</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the bed can be decided again.</span></div>`:""}
+      ${checklistSection(c,"planting")}
+      ${checklistSection(c,"watering")}
+      ${checklistSection(c,"harvest")}
+      ${checklistSection(c,"seasonal")}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_pipeline").addEventListener("change", e=>{
+    document.getElementById("f_stage").innerHTML = PIPELINES[e.target.value].stages.map(s=>`<option>${esc(s)}</option>`).join(""); });
+}
+
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  const prevDegree=c.degree;
+  c.title=g("f_title").value.trim(); c.type=g("f_type").value; c.division=g("f_division").value;
+  c.pipeline=g("f_pipeline").value; c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value; c.value=Math.max(0, Number(g("f_value").value)||0);
+  c.contactId=g("f_contact").value; c.cropId=g("f_crop").value;
+  c.sowDate=g("f_sow").value; c.lastWatered=g("f_lastWatered").value;
+  c.wateringInterval=Math.max(1, Number(g("f_interval").value)||3);
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  const nd=g("f_degree").value;
+  if(nd!==prevDegree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, the "+bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")+" bundle complete, the confirming stage (“"+confirmingStage(c)+"”) reached, watering on schedule, and a recorded human decision. This bed stays at <strong>"+DEGREES[prevDegree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { c.degree=nd; touch(c,`Degree ${prevDegree} → ${nd}`); audit(`Degree: “${c.title}” ${prevDegree} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this item?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted item: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people ---------- */
+function renderContacts(){
+  const rows=S.contacts.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Gardeners and helpers — linked to their beds and crops.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th>Items</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.contactId===x.id).length; return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td class="hint">${esc(x.tags)}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToBeds('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editContact(id){
+  const x=id? contactById(id) : blankContact(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="ct_kind">${CONTACT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="ct_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveContact('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveContact(id, isNew){
+  const x=isNew? blankContact() : contactById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("ct_name").trim(); x.kind=g("ct_kind"); x.lastTouch=g("ct_touch"); x.email=g("ct_email").trim();
+  x.phone=g("ct_phone").trim(); x.tags=g("ct_tags"); x.notes=g("ct_notes");
+  if(isNew) S.contacts.unshift(x);
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToBeds(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("beds"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed. Linked beds and crops keep their history but lose the link.`, "Delete", ()=>{
+    S.contacts=S.contacts.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.contactId===id) c.contactId=""; });
+    audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const totalY=totalExpectedYield();
+  const harvested=S.cards.filter(c=>c.stage==="Harvested");
+  const miss=missedWateringHits(), frost=frostGuardHits();
+  const due14=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(14) && c.degree!=="R").length;
+  const yb=yieldByBed();
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The garden counted the way the method counts: realization and verification separately, and every kilo traced to a bed and a crop.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Beds at Canon</div><div class="d ok">proved beds</div></div>
+      <div class="tile"><div class="v">${harvested.length}</div><div class="k">Harvested beds</div><div class="d">${harvested.filter(c=>c.degree==="C").length} of them at Canon</div></div>
+      <div class="tile"><div class="v">${totalY.toFixed(1)} kg</div><div class="k">Expected yield</div><div class="d">area × yield per m²</div></div>
+      <div class="tile"><div class="v">${miss.length}</div><div class="k">Beds needing water</div><div class="d ${miss.length?"bad":"hint"}">${miss.length?"past their watering interval":"all watered on schedule"}</div></div>
+      <div class="tile"><div class="v">${frost.length}</div><div class="k">Crops facing frost</div><div class="d ${frost.length?"warn":"hint"}">${frost.length?"inside the 7-day window":"no frost in the next 7 days"}</div></div>
+      <div class="tile"><div class="v">${due14}</div><div class="k">Due in 14 days</div><div class="d hint">harvests</div></div>
+    </div>
+    <div class="panel"><h3>Beds by stage</h3>
+    ${Object.entries(PIPELINES).map(([k,p])=>`<h4>${esc(p.label)}</h4><div style="overflow-x:auto"><table>
+      <tr>${p.stages.map(s=>`<th>${esc(s)}</th>`).join("")}</tr>
+      <tr>${p.stages.map(st=>{ const n=S.cards.filter(c=>c.pipeline===k && c.stage===st && c.degree!=="R").length; return `<td>${n? `<strong>${n}</strong>`:"·"}</td>`; }).join("")}</tr>
+    </table></div>`).join("")}
+    <p class="hint">Garden targets from the method: every bed Canon-gated only after planting, watering on schedule and harvesting · no bed past its watering interval · no tender crop facing frost unprotected · every harvest weighed and recorded. Track them here as your counts grow.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Expected yield by bed</h3>
+        <p class="hint">${totalY.toFixed(1)} kg across ${S.cards.filter(c=>c.degree!=="R").length} beds · from bed area × the crop's yield per square metre</p>
+        ${yb.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 170px;font-weight:600">${esc(r.bed.title)}</span>
+          <div class="bar" style="flex:1"><i style="width:${totalY? Math.round(100*r.kg/totalY):0}%"></i></div><span class="hint">${r.kg.toFixed(1)} kg${r.crop? " · "+esc(r.crop.name):""}</span></div>`).join("") || `<p class="empty">No beds yet.</p>`}
+        <p class="hint">${miss.length? `<span class="bad">${miss.length} bed(s) past their watering interval — water today and log it.</span>` : `<span class="ok">Every bed is watered on schedule.</span>`}</p>
+        <p class="hint">${frost.length? `<span class="bad">${frost.length} tender crop(s) facing frost inside 7 days — cover or harvest.</span>` : `<span class="ok">No tender crop faces frost in the next 7 days.</span>`}</p>
+      </div>
+      <div class="panel"><h3>Completion &amp; degree distribution</h3>
+        <p class="hint">${S.cards.filter(c=>c.degree!=="R").length} beds · ${S.crops.length} crops · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints</p>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>Watering status</h4>
+        ${S.cards.filter(c=>c.degree!=="R").map(c=>{ const ok=wateredOnSchedule(c); const planted=["Planted","Growing","Harvested"].includes(c.stage);
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:1">${esc(c.title)} · ${esc(c.stage)}</span><span class="hint">${!planted? "not planted yet" : c.lastWatered? "last watered "+fmtD(c.lastWatered)+" · every "+c.wateringInterval+"d" : "never watered"}${planted? (ok?' · <span class="ok">on schedule</span>':' · <span class="bad">overdue</span>'):''}</span></div>`; }).join("") || `<p class="empty">No beds.</p>`}
+      </div>
+    </div>`;
+}
+
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const miss=missedWateringHits(), frost=frostGuardHits();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The garden's standard procedures as warrant checklists — tick them in each bed's editor; Advance verifies the gating bundle. The Guards run here and on the Dashboard.</p>
+    ${miss.length? `<div class="guard"><h3>Missed-Watering Guard — ${miss.length} bed${miss.length===1?"":"s"} past its watering interval</h3>
+      ${miss.map(c=>{ const d=wateringOverdueDays(c); const cr=bedCrop(c); const who=contactById(c.contactId);
+        return `<div style="margin-bottom:10px"><strong>${esc(c.title)}</strong>${cr? " · "+esc(cr.name):""}${who? " · "+esc(who.name):""} — last watered ${c.lastWatered? fmtD(c.lastWatered):"never"}, ${c.wateringInterval}-day interval${d!=null && d>0? ` (${d} day${d===1?"":"s"} overdue)`:""}.<br>
+        <span class="hint">Next step: water at the base this morning or evening, check for wilting, and log the watering with today's date.</span><br>
+        <button class="btn small" style="margin-top:6px" onclick="openDrawer('${c.id}')">Open bed</button></div>`; }).join("")}
+      <p class="hint" style="margin:4px 0 0">A bed that is dry is a bed that is losing its crop. Water it, then log it — the Guard clears the moment the watering is recorded.</p></div>`
+    : `<div class="panel"><p><strong class="ok">Missed-Watering Guard: clear.</strong> <span class="hint">Every planted bed is watered on schedule.</span></p></div>`}
+    ${frost.length? `<div class="guard"><h3>Frost Guard — ${frost.length} tender crop${frost.length===1?"":"s"} facing frost inside 7 days</h3>
+      ${frost.map(x=>{ const d=frostDaysLeft(x); const bed=S.cards.find(c=>c.cropId===x.id && c.degree!=="R");
+        return `<div style="margin-bottom:10px"><strong>${esc(x.name)} (${esc(x.variety)})</strong>${bed? " · "+esc(bed.title):""} — first frost ${fmtD(x.frostDate)} (${d<0? Math.abs(d)+" day"+(Math.abs(d)===1?"":"s")+" ago" : d===0? "today" : "in "+d+" day"+(d===1?"":"s")}).<br>
+        <span class="hint">Next step: cover with fleece or cloches tonight, or harvest what is ready before the frost.</span><br>
+        <button class="btn small" style="margin-top:6px" onclick="switchView('crops')">Open crops</button></div>`; }).join("")}
+      <p class="hint" style="margin:4px 0 0">Frost does not negotiate. A tender crop with a frost date inside the window needs covering or harvesting — today, not tomorrow.</p></div>`
+    : `<div class="panel"><p><strong class="ok">Frost Guard: clear.</strong> <span class="hint">No tender crop faces frost in the next 7 days.</span></p></div>`}
+    <div class="panel"><h3>Bundle progress per bed</h3><p class="psub">The Planting + Watering + Harvest bundle gates Canon. A bed with a complete bundle and the Harvested stage is ready for the Gate Queue.</p>
+      ${S.cards.filter(c=>c.degree!=="R").map(c=>{ const p=bundleProgress(c);
+        return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> · ${esc(c.stage)}<br><span class="hint">bundle ${p.done}/${p.total}</span></span>
+        <div class="bar" style="flex:0 0 120px"><i style="width:${p.pct}%"></i></div>
+        ${bundleComplete(c)? '<span class="pill ready">bundle complete</span>' : '<span class="pill held">bundle incomplete</span>'}
+        <button class="btn small" onclick="openDrawer('${c.id}')">Open bed</button></div>`; }).join("") || `<p class="empty">No beds yet.</p>`}
+    </div>
+    <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists · ${Object.values(CHECKLISTS).reduce((a,v)=>a+v.items.length,0)} items</h3>
+      ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items${GATE_BUNDLE.includes(k)?" · Gates Canon":""}</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+    </div>`;
+}
+
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">The four numbers a garden runs on: what a bed will yield, when to water it, when to harvest it, and what the seed costs.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Yield per bed</h3><p class="psub">Bed area (m²) × yield per m² (kg/m²). Reference: 4 m² × 2.5 kg/m² = 10.0 kg.</p><div class="kv">
+        <div class="field"><label>Bed area (m²)</label><input type="number" id="ydArea" step="0.5"></div>
+        <div class="field"><label>Yield per m² (kg)</label><input type="number" id="ydPerSqM" step="0.1"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcYield()">Compute yield</button><div id="ydOut"></div>
+        <p class="hint">Use the crop's yield per m² from the Crops catalogue. Weigh the real harvest and compare — the gap is what the garden teaches you.</p></div>
+      <div class="panel"><h3>Watering schedule</h3><p class="psub">Next watering = last-watered date + interval (days). Reference: last watered 20 Nov 2026 + 3 days = 23 Nov 2026.</p><div class="kv">
+        <div class="field"><label>Last watered</label><input type="date" id="wtLast"></div>
+        <div class="field"><label>Watering interval (days)</label><input type="number" id="wtInterval" step="1"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcWatering()">Compute next watering</button><div id="wtOut"></div>
+        <p class="hint">Water at the base, early morning or evening — and log the date, or the Missed-Watering Guard will be the one to tell you.</p></div>
+      <div class="panel"><h3>Planting calendar</h3><p class="psub">Harvest date = sowing date + days to harvest. Reference: sown 1 Mar 2026 + 70 days = 10 May 2026.</p><div class="kv">
+        <div class="field"><label>Sowing date</label><input type="date" id="pcSow"></div>
+        <div class="field"><label>Days to harvest</label><input type="number" id="pcDays" step="1"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcCalendar()">Compute harvest date</button><div id="pcOut"></div>
+        <p class="hint">The same arithmetic builds the planting calendar in Crops — sowing date plus days to harvest, for every variety.</p></div>
+      <div class="panel"><h3>Seed cost</h3><p class="psub">Packets needed = bed area ÷ coverage per packet (rounded up); cost = packets × price per packet. Reference: 12 m² ÷ 6 m² per packet = 2 packets × $4.50 = $9.00.</p><div class="kv">
+        <div class="field"><label>Bed area (m²)</label><input type="number" id="scArea" step="0.5"></div>
+        <div class="field"><label>Coverage per packet (m²)</label><input type="number" id="scCoverage" step="0.5"></div>
+        <div class="field"><label>Price per packet ($)</label><input type="number" id="scPrice" step="0.05"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcSeedCost()">Compute seed cost</button><div id="scOut"></div>
+        <p class="hint">Buy the packet, not the promise: one packet covers what the packet says it covers, and the garden keeps the receipt.</p></div>
+    </div>`;
+}
+function calcYield(){
+  const a=num("ydArea"), p=num("ydPerSqM");
+  const y=a*p;
+  document.getElementById("ydOut").innerHTML=`<div class="calc-out"><div class="big">${y.toFixed(1)} kg</div>
+  <div>${a} m² × ${p} kg/m²</div>
+  <div class="hint">Expected yield for this bed. Record the weighed harvest when it comes in.</div></div>`;
+}
+function calcWatering(){
+  const last=document.getElementById("wtLast").value, iv=Math.max(1, Math.round(num("wtInterval"))||1);
+  if(!last){ document.getElementById("wtOut").innerHTML=`<div class="calc-out"><div class="big">Pick a last-watered date</div></div>`; return; }
+  const next=dateAdd(last, iv);
+  const diff=Math.round((new Date(next+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/86400000);
+  const status= diff<0? `Overdue by ${Math.abs(diff)} day${Math.abs(diff)===1?"":"s"} — water today.` : diff===0? "Due today — water today." : `Due in ${diff} day${diff===1?"":"s"}.`;
+  document.getElementById("wtOut").innerHTML=`<div class="calc-out"><div class="big">Next watering: ${fmtD(next)}</div>
+  <div>Last watered ${fmtD(last)} + ${iv} day${iv===1?"":"s"}</div>
+  <div class="hint">${status}</div></div>`;
+}
+function calcCalendar(){
+  const sow=document.getElementById("pcSow").value, days=Math.max(1, Math.round(num("pcDays"))||1);
+  if(!sow){ document.getElementById("pcOut").innerHTML=`<div class="calc-out"><div class="big">Pick a sowing date</div></div>`; return; }
+  const harvest=dateAdd(sow, days);
+  document.getElementById("pcOut").innerHTML=`<div class="calc-out"><div class="big">Harvest: ${fmtD(harvest)}</div>
+  <div>Sown ${fmtD(sow)} + ${days} days to harvest</div>
+  <div class="hint">Put it on the calendar — and on the bed label, so the date is where the work is.</div></div>`;
+}
+function calcSeedCost(){
+  const area=num("scArea"), cov=num("scCoverage"), price=num("scPrice");
+  const packets= cov>0? Math.ceil(area/cov) : 0;
+  const cost=packets*price;
+  document.getElementById("scOut").innerHTML=`<div class="calc-out"><div class="big">${packets} packet${packets===1?"":"s"} · $${cost.toFixed(2)}</div>
+  <div>${area} m² ÷ ${cov} m² per packet = ${packets} packet${packets===1?"":"s"} × $${price.toFixed(2)} per packet</div>
+  <div class="hint">Packets are rounded up — a half-empty packet still costs a whole packet.</div></div>`;
+}
+
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Is the soil pH right for the tomatoes?"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole garden", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, contacts:S.contacts, crops:S.crops, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole garden — “the year as submitted”, “before the crop-week change”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} items · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · items ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current garden. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.contacts=d.contacts||[]; S.crops=d.crops||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Garden name</label><input id="setInst" value="${esc(S.settings.institution)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire garden as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties beds, crops, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the garden to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.institution=document.getElementById("setInst").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-garden-os-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported Garden OS backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current garden.", "Import", ()=>{
+      S=s; S.contacts=S.contacts||[]; S.crops=S.crops||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({agent:"",institution:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported Garden OS backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Garden OS backup", "That file is not a Keystone Garden OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All beds, crops, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.contacts=[]; S.crops=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Garden cleared — fresh start."}]; save(); renderAll(); toast("Fresh garden");
+}, true); }
+function emptyState(){ return { version:1, cards:[], contacts:[], crops:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Garden erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", institution:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every bed, crop, person, task, unknown, checkpoint and your profile will be permanently removed. The garden returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every bed is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Counts as grown, harvested and proved?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The Gate Bundle</h4><p>A bed becomes Canon only when it is <strong>planted, watered on schedule, and harvested</strong>: the Planting + Watering + Harvest bundle complete, the bed in the <strong>“Harvested”</strong> stage, watering on schedule (last watering within its interval), plus scope stated, evidence attached, and a named human deciding at the Gate Queue. The editor cannot grant Canon.</p>
+    <h4>The Guards</h4><p>The <strong>Missed-Watering Guard</strong> flags any planted bed past its watering interval — last-watered date against the schedule, in days. The <strong>Frost Guard</strong> flags any tender crop whose first-frost date falls inside the next 7 days. Both show on the Dashboard and in Checklists &amp; Guard, with the exact beds and crops named.</p>
+    <h4>The planting calendar</h4><p>Every crop carries a sowing date and days to harvest; the calendar is sowing date + days to harvest. It is computed from the same dates the beds carry, so it can never disagree with them.</p>
+    <h4>The garden loop</h4><p>Plan as Hypothesis → Plant → Water on schedule → Grow → Harvest and weigh → Gate (a recorded decision) → Canon. <strong>Advance</strong> runs Verify across the whole garden at once and reports gate-ready / blocked / held / refused, plus crops facing frost.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a bed is harvested when it is weighed, not when it is claimed).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add beds and crops, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, beds and people.</p></div>`;
+}
+
+/* ---------- in-app dialogs (native alert/confirm/prompt are never used) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">G</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Garden OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free garden canvas for a gardener running a productive plot. Every bed — planned, planted, growing, harvested — organized as claims with evidence and a trust degree, so nothing counts until it has been watered on schedule, harvested and weighed.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>A garden that proves itself</strong><br><span class="hint">One pipeline — Beds — with a gate only Canon may pass, and a crop catalogue that computes your planting calendar.</span></div>
+      <div><strong>Guards that watch the beds</strong><br><span class="hint">The Missed-Watering Guard flags any bed past its watering interval, and the Frost Guard flags any tender crop facing frost inside seven days.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample garden</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole garden is one keystroke away.</p>`);
+}
+
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample garden loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample garden loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank garden — add your first bed from the Board"); }
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Beds", run:()=>switchView("beds")}, {label:"Go to Crops", run:()=>switchView("crops")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("contacts")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"Advance — run verification", run:()=>advanceFiles()},
+    {label:"+ New bed", run:()=>addCard("beds","Planned")},
+    {label:"+ New crop", run:()=>{ switchView("crops"); }},
+    {label:"+ New person", run:()=>{ switchView("contacts"); editContact(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:(c.pipeline==="beds"?"Bed":"Bed")+" · "+c.stage, run:()=>openDrawer(c.id)}));
+  const people=S.contacts.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("contacts"); editContact(x.id); }}));
+  const crops=S.crops.filter(x=>!q || x.title.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.title, kind:"Crop · "+x.kind+(x.time?" · "+x.time:""), run:()=>{ switchView("crops"); }}));
+  palItems=[...acts, ...cards, ...people, ...crops].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, beds:renderBeds, crops:renderCrops, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, contacts:renderContacts, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","beds","crops","contacts"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Ledger OS — Bookkeeping for Small Business Owners</title>
+<!--
+  KEYSTONE LEDGER OS · v1
+  The free self-contained bookkeeping / accounting dashboard for small business
+  owners acting as their own accountants.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every invoice, bill and close item is a claim
+  packet with scope, origin, evidence (warrant) and a degree (Hypothesis ·
+  Provisional · Canon · Retracted). Only Canon, admitted at a recorded human
+  gate, may govern money, payments or tax filings. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Ledger-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88}.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}.btn.danger{color:var(--bad);border-color:var(--bad)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)}.pill.P{background:var(--info-bg);color:var(--info)}.pill.C{background:var(--ok-bg);color:var(--ok)}.pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)}.pill.tM{background:var(--warn-bg);color:var(--warn)}.pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}.pill.ready{background:var(--ok-bg);color:var(--ok)}.pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease,box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}.cal .day.today{border-color:var(--ink);border-width:1.5px}.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}.cal .ev.tax{background:var(--warn-bg);border-color:transparent}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){.field input,.field select,.field textarea,.evrow input{font-size:16px}}
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Ledger OS</div><div class="tag">Bookkeeping for owners — warrant, not guesswork</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">⌕</span><input id="searchBox" type="search" placeholder="Search invoices, bills, customers, vendors…" aria-label="Search"><kbd>⌘K</kbd></div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme"><button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button><button id="thBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="transactions"><span class="ic">⇄</span><span class="lbl">Transactions</span></button>
+    <button data-view="invoices"><span class="ic">▤</span><span class="lbl">Invoices</span></button>
+    <button data-view="bills"><span class="ic">▥</span><span class="lbl">Bills &amp; Vendors</span></button>
+    <button data-view="customers"><span class="ic">◉</span><span class="lbl">Customers</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Business</div>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-transactions"></section>
+    <section class="view" id="view-invoices"></section>
+    <section class="view" id="view-bills"></section>
+    <section class="view" id="view-customers"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+<footer class="legal"><strong>Keystone Ledger OS</strong> is free software for small business owners — use it, copy it, give it away. It runs entirely in your browser; nothing you type leaves your computer unless you export it. A jurisdiction-agnostic blueprint: tax, VAT/GST, payroll and filing rules differ by jurisdiction and must be applied as your accountant and regulator require. Nothing here is legal, tax or accounting advice.</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box"><input id="paletteInput" placeholder="Type a command, or search invoices, bills, customers, vendors…" autocomplete="off"><div class="res" id="paletteRes"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneLedger.v1";
+const PIPELINES = {
+  invoices:{ label:"Invoices", stages:["Draft","Sent","Viewed","Paid","Overdue"] },
+  bills:{ label:"Bills", stages:["Received","Approved","Scheduled","Paid"] },
+  close:{ label:"Month-end close", stages:["Open","Reconciling","Review","Closed"] }
+};
+const DIVISIONS = { O1:"O1 · Governance", O2:"O2 · Sales & Invoicing", O3:"O3 · Purchasing & Bills", O4:"O4 · Close & Reconciliation", O5:"O5 · Tax & Filing", O6:"O6 · Cash & Payroll" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Invoice","Bill","Close item","Tax filing","Payroll","Expense","Adjustment","Other"];
+const CHECKLISTS = {
+  monthEnd:{label:"Month-end close", items:["Bank reconciliation — every statement line matched or explained","AR review — every open invoice aged, overdue chased","AP review — every bill approved, scheduled or queried","Payroll — hours, rates and employer burden checked","Tax provisions — sales tax / VAT accrued for the month","Inventory / work-in-progress counted or estimated"]},
+  yearEnd:{label:"Year-end & tax preparation", items:["All twelve month-end closes complete and Canon","Year-end bank reconciliation signed off","Fixed assets, depreciation and disposals listed","Receivables written off or provided for, with reasons","Payroll year-end totals reconciled to filings","Tax return pack assembled — income, expenses, deductions","Accountant / adviser review booked and evidence filed"]},
+  vendorOnboard:{label:"New vendor onboarding", items:["Vendor identity and contact verified","Payment details verified by a second channel (not email alone)","Tax / VAT registration number recorded","Payment terms and due dates agreed in writing","First bill checked against quote before approval"]},
+  invoiceFollow:{label:"Invoice follow-up cadence", items:["Day 0 — invoice sent, terms stated on the invoice","Day 7 — friendly reminder if unpaid","Day 14 — second reminder, phone call","Day 21 — firm reminder, late fee stated","Day 30 — final demand before escalation","Overdue 30+ days — escalation decision recorded"]},
+  customerOnboard:{label:"New customer onboarding", items:["Customer identity, billing address and contact recorded","Payment terms and late-fee policy agreed in writing","Deposit or first-payment terms set where applicable","Work scope and price confirmed before work starts","Invoice template and numbering checked"]},
+};
+const TX_CATEGORIES = ["Sales income","Service income","Rent","Software","Supplies","Contractors","Payroll","Marketing","Travel","Utilities","Tax","Other"];
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function blankCard(){ return { id:uid("card"), title:"", type:"Invoice", pipeline:"invoices", stage:"Draft", division:"O2",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, customerId:"", vendorId:"", checklistId:"", checks:{}, notes:"", gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankCustomer(){ return { id:uid("cu"), name:"", kind:"Customer", email:"", phone:"", terms:"Net 14", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankVendor(){ return { id:uid("ve"), name:"", category:"", email:"", phone:"", terms:"Net 30", taxId:"", notes:"", createdAt:nowISO() }; }
+function blankTx(){ return { id:uid("tx"), date:todayStr(), kind:"Expense", category:"Other", description:"", amount:0, customerId:"", vendorId:"", receipt:false, createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+function blankEvent(){ return { id:uid("ev"), title:"", date:todayStr(), kind:"Tax deadline", notes:"" }; }
+
+function seedState(){
+  const s = { version:1, cards:[], customers:[], vendors:[], transactions:[], tasks:[], unknowns:[], audit:[], checkpoints:[], taxEvents:[],
+    warrants:{ monthEnd:{"Bank reconciliation — every statement line matched or explained":true,"AR review — every open invoice aged, overdue chased":true}, yearEnd:{}, vendorOnboard:{}, invoiceFollow:{}, customerOnboard:{} },
+    settings:{ owner:"", business:"Northlight Design Studio", theme:"silver", welcomed:false, cashBalance:42800, monthlyBurn:9400, taxRate:20, receiptThreshold:100 } };
+  const CU = (o)=>{ const c=Object.assign(blankCustomer(),o); s.customers.push(c); return c; };
+  const VE = (o)=>{ const v=Object.assign(blankVendor(),o); s.vendors.push(v); return v; };
+  const bramble = CU({name:"Bramble Coffee Co.", email:"accounts@bramble.example.com", phone:"555-0201", terms:"Net 14", lastTouch:plusDays(-3), notes:"Cafe chain — three sites. Pays reliably, usually day 10."});
+  const fern = CU({name:"Fern & Field", email:"hello@fernfield.example.com", phone:"555-0202", terms:"Net 30", lastTouch:plusDays(-9), notes:"Garden centre. One invoice overdue — chase on the cadence."});
+  const alder = CU({name:"Alder Hotel", email:"finance@alderhotel.example.com", phone:"555-0203", terms:"Net 14", lastTouch:plusDays(-1), notes:"Boutique hotel. Largest customer this quarter."});
+  const juniper = CU({name:"Juniper Bakery", email:"orders@juniper.example.com", phone:"555-0204", terms:"Net 7", lastTouch:plusDays(-5), notes:"Small bakery — small jobs, fast payment."});
+  const adobe = VE({name:"Adobe", category:"Software", email:"billing@adobe.example.com", terms:"Monthly", taxId:"VAT GB 123 4567", notes:"Creative Cloud, monthly subscription."});
+  const meridian = VE({name:"Meridian Workspace", category:"Rent", email:"billing@meridian.example.com", terms:"Monthly in advance", notes:"Studio rent, due 1st of month."});
+  const figma = VE({name:"Figma", category:"Software", email:"billing@figma.example.com", terms:"Monthly", notes:"Design tool, 3 seats."});
+  const paper = VE({name:"Paper Source", category:"Supplies", email:"sales@papersource.example.com", terms:"Net 30", notes:"Print stock and packaging."});
+  const harper = VE({name:"Harper Accounting", category:"Professional", email:"office@harper.example.com", terms:"Net 30", notes:"Accountant — quarterly review and year-end."});
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  mk({title:"INV-1041 — Bramble Coffee · Brand identity", type:"Invoice", pipeline:"invoices", stage:"Sent", division:"O2", degree:"P", tier:"Medium", due:plusDays(5), value:4800, customerId:bramble.id, checklistId:"invoiceFollow", checks:{"Day 0 — invoice sent, terms stated on the invoice":true}, evidence:["Signed proposal — brand identity scope"], origin:"Signed proposal", scope:"Brand identity for three cafe sites, as proposed"});
+  mk({title:"INV-1042 — Fern & Field · Packaging design", type:"Invoice", pipeline:"invoices", stage:"Viewed", division:"O2", degree:"P", tier:"Medium", due:plusDays(2), value:6200, customerId:fern.id, checklistId:"invoiceFollow", checks:{"Day 0 — invoice sent, terms stated on the invoice":true,"Day 7 — friendly reminder if unpaid":true}, evidence:["Approved artwork files","Delivery note"], origin:"Purchase order 881", scope:"Packaging for spring range"});
+  mk({title:"INV-1043 — Alder Hotel · Website redesign", type:"Invoice", pipeline:"invoices", stage:"Paid", division:"O2", degree:"C", tier:"High", due:plusDays(-4), value:9500, customerId:alder.id, evidence:["Signed contract","Bank receipt — payment received"], gateName:"Self (recorded)", gateDecision:"Approved", gateAt:nowISO(), origin:"Contract", scope:"Website redesign, delivered and paid"});
+  mk({title:"INV-1044 — Bramble Coffee · Menu design", type:"Invoice", pipeline:"invoices", stage:"Draft", division:"O2", degree:"H", tier:"Low", due:plusDays(9), value:1850, customerId:bramble.id, origin:"Email request", scope:"Seasonal menu — draft only, not yet sent"});
+  mk({title:"INV-1038 — Fern & Field · Logo refresh", type:"Invoice", pipeline:"invoices", stage:"Overdue", division:"O2", degree:"P", tier:"High", due:plusDays(-6), value:3400, customerId:fern.id, checklistId:"invoiceFollow", checks:{"Day 0 — invoice sent, terms stated on the invoice":true,"Day 7 — friendly reminder if unpaid":true,"Day 14 — second reminder, phone call":true}, evidence:["Invoice copy","Reminder emails"], origin:"Purchase order 812", scope:"Logo refresh — overdue, follow the cadence"});
+  mk({title:"INV-1045 — Alder Hotel · Social templates", type:"Invoice", pipeline:"invoices", stage:"Sent", division:"O2", degree:"P", tier:"Medium", due:plusDays(7), value:2300, customerId:alder.id, evidence:["Delivery note"], origin:"Email order", scope:"Social templates, 12 formats"});
+  mk({title:"INV-1035 — Juniper Bakery · Shop signage", type:"Invoice", pipeline:"invoices", stage:"Paid", division:"O2", degree:"C", tier:"Medium", due:plusDays(-18), value:7900, customerId:juniper.id, evidence:["Signed quote","Bank receipt — payment received"], gateName:"Self (recorded)", gateDecision:"Approved", gateAt:nowISO(), origin:"Signed quote", scope:"Shop signage, delivered and paid"});
+  mk({title:"INV-1046 — Juniper Bakery · Loyalty cards", type:"Invoice", pipeline:"invoices", stage:"Draft", division:"O2", degree:"H", tier:"Low", due:plusDays(12), value:1200, customerId:juniper.id, origin:"Phone request", scope:"Loyalty card print — draft only"});
+  mk({title:"BILL — Adobe Creative Cloud · Nov", type:"Bill", pipeline:"bills", stage:"Paid", division:"O3", degree:"C", tier:"Low", due:plusDays(-23), value:62.99, vendorId:adobe.id, evidence:["Adobe invoice","Card statement"], gateName:"Self (recorded)", gateDecision:"Approved", gateAt:nowISO(), origin:"Subscription", scope:"Creative Cloud monthly subscription"});
+  mk({title:"BILL — Adobe Creative Cloud · duplicate?", type:"Bill", pipeline:"bills", stage:"Received", division:"O3", degree:"H", tier:"Medium", due:plusDays(-23), value:62.99, vendorId:adobe.id, origin:"Subscription", scope:"Same vendor, amount and date as a paid bill — check before paying"});
+  mk({title:"BILL — Meridian Workspace · Studio rent", type:"Bill", pipeline:"bills", stage:"Scheduled", division:"O3", degree:"P", tier:"High", due:plusDays(6), value:2400, vendorId:meridian.id, evidence:["Lease agreement","Rent invoice"], origin:"Lease", scope:"Studio rent, monthly in advance"});
+  mk({title:"BILL — Harper Accounting · Q3 review", type:"Bill", pipeline:"bills", stage:"Approved", division:"O3", degree:"P", tier:"High", due:plusDays(10), value:850, vendorId:harper.id, evidence:["Engagement letter","Q3 review report"], origin:"Engagement letter", scope:"Quarterly accounts review"});
+  mk({title:"BILL — Paper Source · Print stock", type:"Bill", pipeline:"bills", stage:"Received", division:"O3", degree:"H", tier:"Medium", due:plusDays(14), value:410, vendorId:paper.id, origin:"Order 447", scope:"Print stock — check against order before approval"});
+  mk({title:"BILL — Figma · 3 seats", type:"Bill", pipeline:"bills", stage:"Paid", division:"O3", degree:"C", tier:"Low", due:plusDays(-12), value:180, vendorId:figma.id, evidence:["Figma invoice","Card statement"], gateName:"Self (recorded)", gateDecision:"Approved", gateAt:nowISO(), origin:"Subscription", scope:"Design tool, 3 seats"});
+  mk({title:"Month-end close — November", type:"Close item", pipeline:"close", stage:"Reconciling", division:"O4", degree:"P", tier:"High", due:plusDays(4), value:0, checklistId:"monthEnd", checks:{"Bank reconciliation — every statement line matched or explained":true,"AR review — every open invoice aged, overdue chased":true}, evidence:["Bank statement — November"], origin:"Monthly close", scope:"Close November: reconcile, review AR/AP, payroll, tax provisions"});
+  mk({title:"Tax filing — VAT/GST return Q4", type:"Tax filing", pipeline:"close", stage:"Open", division:"O5", degree:"P", tier:"High", due:plusDays(21), value:0, checklistId:"yearEnd", evidence:[], origin:"Filing calendar", scope:"VAT/GST return — not ready until the review checklist is Canon"});
+  const TX=(o)=>{ const t=Object.assign(blankTx(),o); s.transactions.push(t); return t; };
+  TX({date:plusDays(-4), kind:"Income", category:"Service income", description:"Payment received — INV-1043 Alder Hotel", amount:9500, customerId:alder.id, receipt:true});
+  TX({date:plusDays(-18), kind:"Income", category:"Service income", description:"Payment received — INV-1035 Juniper Bakery", amount:7900, customerId:juniper.id, receipt:true});
+  TX({date:plusDays(-23), kind:"Expense", category:"Rent", description:"Studio rent — Meridian Workspace", amount:2400, vendorId:meridian.id, receipt:true});
+  TX({date:plusDays(-23), kind:"Expense", category:"Software", description:"Adobe Creative Cloud", amount:62.99, vendorId:adobe.id, receipt:true});
+  TX({date:plusDays(-12), kind:"Expense", category:"Software", description:"Figma — 3 seats", amount:180, vendorId:figma.id, receipt:true});
+  TX({date:plusDays(-8), kind:"Expense", category:"Supplies", description:"Print stock — Paper Source", amount:320, vendorId:paper.id, receipt:false});
+  TX({date:plusDays(-6), kind:"Expense", category:"Contractors", description:"Freelance illustrator — Fern packaging", amount:950, receipt:true});
+  TX({date:plusDays(-2), kind:"Expense", category:"Marketing", description:"Portfolio printing", amount:145, receipt:true});
+  TX({date:plusDays(-1), kind:"Expense", category:"Payroll", description:"Payroll — November (gross + burden)", amount:5200, receipt:true});
+  s.tasks.push(Object.assign(blankTask(),{title:"Chase INV-1038 — Fern & Field (overdue 6 days)", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Reconcile November bank statement", due:plusDays(2), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Send INV-1044 draft to Bramble for approval", due:plusDays(3), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"File VAT/GST return — gather sales records", due:plusDays(14), priority:"Medium"}));
+  s.unknowns.push({id:uid("unk"), text:"Is the Paper Source $320 expense VAT-recoverable? No receipt on file.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Fern & Field — will they pay INV-1038 in full, or ask for a payment plan?", linked:"", status:"Open", createdAt:nowISO()});
+  s.taxEvents.push(Object.assign(blankEvent(),{title:"Payroll — November pay run", date:plusDays(7), kind:"Payroll", notes:"Pay run and employer burden."}));
+  s.taxEvents.push(Object.assign(blankEvent(),{title:"VAT/GST filing — Q4 return due", date:plusDays(21), kind:"VAT/GST filing", notes:"Do not mark ready until the review checklist is Canon."}));
+  s.taxEvents.push(Object.assign(blankEvent(),{title:"Income tax provision — Q4 estimate", date:plusDays(45), kind:"Tax deadline", notes:"Set aside provision from November profit."}));
+  s.audit.push({t:nowISO(), msg:"Ledger initialized with sample business — Northlight Design Studio: 8 invoices, 6 bills, 5 vendors, 4 customers. Replace it with your own business whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.customerId && !c.vendorId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank item(s) left by untouched “New” clicks."}); }
+  return s; }
+function emptyState(){ return { version:1, cards:[], customers:[], vendors:[], transactions:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Ledger erased — everything removed. Blank first-run state."}], checkpoints:[], taxEvents:[],
+  warrants:{monthEnd:{},yearEnd:{},vendorOnboard:{},invoiceFollow:{},customerOnboard:{}},
+  settings:{ owner:"", business:"", theme:"silver", welcomed:false, cashBalance:0, monthlyBurn:0, taxRate:20, receiptThreshold:100 } }; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(normalise(s)); } }catch(e){}
+  return seedState();
+}
+function normalise(s){
+  s.cards=s.cards||[]; s.customers=s.customers||[]; s.vendors=s.vendors||[]; s.transactions=s.transactions||[];
+  s.tasks=s.tasks||[]; s.unknowns=s.unknowns||[]; s.audit=s.audit||[]; s.checkpoints=s.checkpoints||[]; s.taxEvents=s.taxEvents||[];
+  s.warrants=s.warrants||{monthEnd:{},yearEnd:{},vendorOnboard:{},invoiceFollow:{},customerOnboard:{}};
+  s.settings=Object.assign({owner:"",business:"",theme:"silver",welcomed:false,cashBalance:0,monthlyBurn:0,taxRate:20,receiptThreshold:100}, s.settings||{});
+  s.cards=s.cards.map(c=>Object.assign(blankCard(),c));
+  return s;
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:2}); }
+function money0(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function customerById(id){ return S.customers.find(c=>c.id===id); }
+function vendorById(id){ return S.vendors.find(v=>v.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function warrantProgress(id){ const cl=CHECKLISTS[id]; if(!cl) return null; const st=S.warrants[id]||{};
+  const done=cl.items.filter(i=>st[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Paid" && c.stage!=="Closed"); }
+function toast(msg){ const t=document.getElementById("toast"); if(!t) return; t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  const a=document.getElementById("thSilver"), b=document.getElementById("thBlack");
+  if(a) a.classList.toggle("on", t==="silver"); if(b) b.classList.toggle("on", t==="black"); save(); }
+/* ---------- finance helpers ---------- */
+function invoicesOpen(){ return S.cards.filter(c=>c.pipeline==="invoices" && c.degree!=="R" && c.stage!=="Paid"); }
+function arTotal(){ return invoicesOpen().reduce((a,c)=>a+(Number(c.value)||0),0); }
+function apTotal(){ return S.cards.filter(c=>c.pipeline==="bills" && c.degree!=="R" && c.stage!=="Paid").reduce((a,c)=>a+(Number(c.value)||0),0); }
+function txIncome(){ return S.transactions.filter(t=>t.kind==="Income").reduce((a,t)=>a+(Number(t.amount)||0),0); }
+function txExpense(){ return S.transactions.filter(t=>t.kind==="Expense").reduce((a,t)=>a+(Number(t.amount)||0),0); }
+function monthProfit(){ const m=todayStr().slice(0,7);
+  const inc=S.transactions.filter(t=>t.kind==="Income" && String(t.date).slice(0,7)===m).reduce((a,t)=>a+(Number(t.amount)||0),0);
+  const exp=S.transactions.filter(t=>t.kind==="Expense" && String(t.date).slice(0,7)===m).reduce((a,t)=>a+(Number(t.amount)||0),0);
+  return inc-exp; }
+function runwayMonths(){ const burn=Number(S.settings.monthlyBurn)||0; if(burn<=0) return null; return (Number(S.settings.cashBalance)||0)/burn; }
+function arAging(){ const buckets={"Current":0,"1–30 days overdue":0,"31–60 days overdue":0,"60+ days overdue":0};
+  invoicesOpen().forEach(c=>{ if(!c.due) { buckets["Current"]+=Number(c.value)||0; return; }
+    const days=Math.floor((new Date(todayStr()+"T12:00:00")-new Date(c.due+"T12:00:00"))/86400000);
+    if(days<=0) buckets["Current"]+=Number(c.value)||0; else if(days<=30) buckets["1–30 days overdue"]+=Number(c.value)||0;
+    else if(days<=60) buckets["31–60 days overdue"]+=Number(c.value)||0; else buckets["60+ days overdue"]+=Number(c.value)||0; });
+  return buckets; }
+/* ---------- guards ---------- */
+function duplicateBills(){ const paid=S.cards.filter(c=>c.pipeline==="bills" && c.stage==="Paid" && c.degree!=="R");
+  return S.cards.filter(c=>c.pipeline==="bills" && c.stage!=="Paid" && c.degree!=="R" && paid.some(p=>p.vendorId && p.vendorId===c.vendorId && Number(p.value)===Number(c.value) && p.due===c.due)); }
+function missingReceipts(){ const th=Number(S.settings.receiptThreshold)||100;
+  return S.transactions.filter(t=>t.kind==="Expense" && Number(t.amount)>th && !t.receipt); }
+function billPaymentBlocked(c){ return c && c.pipeline==="bills" && c.stage==="Paid" && c.degree!=="C"; }
+</script>
+<script>
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "invoices";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const cu=customerById(c.customerId), ve=vendorById(c.vendorId);
+  return [c.title,c.type,c.scope,c.origin,c.notes,c.division, cu?cu.name:"", ve?ve.name:""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueCards(), rw=runwayMonths(), aging=arAging(), mp=monthProfit();
+  const dup=duplicateBills(), miss=missingReceipts();
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.owner? S.settings.owner.split(" ")[0] : "owner")}.</h2>
+    <p class="sub" style="margin-bottom:0">${esc(S.settings.business||"Your business")} · ${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span><button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button></div><div style="height:18px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${money0(S.settings.cashBalance)}</div><div class="k">Cash position</div><div class="d hint">bank balance on record</div></div>
+      <div class="tile"><div class="v">${rw===null?"—":rw.toFixed(1)+" mo"}</div><div class="k">Runway</div><div class="d ${rw!==null && rw<3?"bad":"hint"}">${rw===null?"set monthly burn in Settings":"at current burn of "+money0(S.settings.monthlyBurn)+"/mo"}</div></div>
+      <div class="tile"><div class="v">${money0(arTotal())}</div><div class="k">Accounts receivable</div><div class="d ${over.length?"bad":"hint"}">${invoicesOpen().length} open invoices · ${over.length} overdue</div></div>
+      <div class="tile"><div class="v">${money0(apTotal())}</div><div class="k">Accounts payable</div><div class="d hint">${S.cards.filter(c=>c.pipeline==="bills"&&c.stage!=="Paid"&&c.degree!=="R").length} open bills</div></div>
+      <div class="tile"><div class="v" style="color:${mp<0?"var(--bad)":"inherit"}">${mp<0?"−":""}${money0(Math.abs(mp))}</div><div class="k">This month's profit</div><div class="d hint">income minus expenses, this month</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+    </div>
+    <div class="grid2" style="align-items:start"><div>
+      <div class="panel"><h3>AR aging</h3><p class="psub">Open invoices by how overdue they are.</p>
+        ${Object.entries(aging).map(([k,v])=>`<div class="checkitem"><span style="flex:1">${esc(k)}</span><strong>${money0(v)}</strong></div>`).join("")}</div>
+      <div class="panel"><h3>Guards</h3><p class="psub">Two guards watch every payment and expense.</p>
+        <p>${dup.length?`<span class="bad">Duplicate-Payment Guard: ${dup.length} bill(s) match an already-paid bill (same vendor, amount, date).</span>`:`<span class="ok">Duplicate-Payment Guard: clear.</span>`}<br>
+        ${miss.length?`<span class="warn">Missing-Receipt Guard: ${miss.length} expense(s) over ${money0(S.settings.receiptThreshold)} with no receipt.</span>`:`<span class="ok">Missing-Receipt Guard: clear.</span>`}</p>
+        <button class="btn small" onclick="switchView('checklists')">Open Checklists &amp; Guard</button></div>
+    </div><div>
+      <div class="panel"><h3>Today's gates</h3>
+        ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(DIVISIONS[c.division])} · evidence: ${c.evidence.length}</span></span><button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+      <div class="panel"><h3>Next 72 hours</h3>
+        ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+        ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+        ${S.taxEvents.filter(e=>e.date>=todayStr() && e.date<=plusDays(3)).map(e=>`<div class="checkitem"><span style="flex:1">${esc(e.title)}<br><span class="hint">${esc(e.kind)} · ${fmtD(e.date)}</span></span><button class="btn small" onclick="switchView('calendar')">Calendar</button></div>`).join("")}
+        ${!over.length && !dueSoon.length? `<p class="empty">Clear runway for three days.</p>`:""}</div>
+    </div></div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+function cardHTML(c){
+  const p=checkProgress(c); const cu=customerById(c.customerId), ve=vendorById(c.vendorId);
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.division.split(" ")[0])}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">${c.value?`<span class="amt">${money(c.value)}</span>`:""}
+      ${cu?`<span>◉ ${esc(cu.name)}</span>`:""}${ve?`<span>◉ ${esc(ve.name)}</span>`:""}</div>
+    <div class="meta" style="margin-top:3px">${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}</div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  const p=PIPELINES[currentPipeline];
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag items along their pipeline. A bill cannot reach Paid until it is Canon — approved at a gate with evidence. Only Canon governs money.</p></div>
+    <span class="sp"></span>
+    <div class="seg">${Object.entries(PIPELINES).map(([k,v])=>`<button class="${k===currentPipeline?"on":""}" onclick="setPipeline('${k}')">${v.label}</button>`).join("")}</div>
+    <button class="btn primary" onclick="addCard('${currentPipeline}','${esc(p.stages[0])}')">+ New ${p.label.slice(0,-1).toLowerCase()==="invoice"?"invoice":p.label==="Bills"?"bill":"close item"}</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===currentPipeline && c.stage===st && matchesSearch(c));
+      const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?money0(val):""}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${currentPipeline}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return; const st=col.getAttribute("data-stage");
+      if(c.stage!==st){
+        if(c.pipeline==="bills" && st==="Paid" && c.degree!=="C"){ dlgAlert("Bill payment is gated", "This bill cannot be paid until it is <strong>Canon</strong> — approved at a gate with its invoice or receipt attached as evidence. Open the file and send it to the Gate Queue."); return; }
+        if(c.pipeline==="close" && st==="Closed" && c.degree!=="C"){ dlgAlert("Close is gated", "Month-end close becomes <strong>Closed</strong> only when it is Canon — every reconciliation item passed and a gate approved it."); return; }
+        c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.type = pipeline==="invoices"?"Invoice":pipeline==="bills"?"Bill":"Close item";
+  c.division = pipeline==="invoices"?"O2":pipeline==="bills"?"O3":"O4";
+  S.cards.unshift(c); audit("Created "+c.type.toLowerCase()+" in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+/* ---------- transactions ---------- */
+function renderTransactions(){
+  const rows=S.transactions.slice().sort((a,b)=>(a.date<b.date?1:-1));
+  const inc=txIncome(), exp=txExpense();
+  document.getElementById("view-transactions").innerHTML = `
+    <h2>Transactions</h2><p class="sub">Every movement of money, in one ledger. Income ${money0(inc)} · Expenses ${money0(exp)} · Net ${money0(inc-exp)}. Expenses over ${money0(S.settings.receiptThreshold)} need a receipt — the Missing-Receipt Guard flags the rest.</p>
+    <div class="panel"><div class="evrow">
+      <input id="txDate" type="date" value="${todayStr()}" style="flex:0 0 160px">
+      <select id="txKind" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>Income</option><option selected>Expense</option></select>
+      <select id="txCat" style="flex:0 0 150px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">${TX_CATEGORIES.map(x=>`<option>${x}</option>`).join("")}</select>
+      <input id="txDesc" placeholder="Description — e.g. Payment received, INV-1041">
+      <input id="txAmt" type="number" min="0" step="0.01" placeholder="Amount" style="flex:0 0 130px">
+      <label class="hint" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="txReceipt" style="width:17px;height:17px;accent-color:var(--ink)"> Receipt attached</label>
+      <button class="btn primary" onclick="addTx()">Add</button></div></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Date</th><th>Description</th><th>Category</th><th>Kind</th><th>Amount</th><th>Receipt</th><th></th></tr>
+    ${rows.map(t=>{ const flagged=t.kind==="Expense" && Number(t.amount)>Number(S.settings.receiptThreshold) && !t.receipt;
+      return `<tr><td>${fmtD(t.date)}</td><td><strong>${esc(t.description)||"(no description)"}</strong>${flagged?` <span class="pill held">no receipt</span>`:""}<br><span class="hint">${t.customerId&&customerById(t.customerId)?esc(customerById(t.customerId).name):""}${t.vendorId&&vendorById(t.vendorId)?esc(vendorById(t.vendorId).name):""}</span></td>
+      <td>${esc(t.category)}</td><td>${esc(t.kind)}</td><td style="color:${t.kind==="Income"?"var(--ok)":"inherit"}">${t.kind==="Income"?"+":"−"}${money(t.amount)}</td>
+      <td>${t.receipt?"Yes":flagged?'<span class="bad">Missing</span>':"No"}</td>
+      <td>${flagged?`<button class="btn small" onclick="attachReceipt('${t.id}')">Attach receipt</button> `:""}<button class="btn small ghost" onclick="deleteTx('${t.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No transactions yet.</td></tr>`}
+    </table></div>`;
+}
+function addTx(){ const desc=document.getElementById("txDesc").value.trim(); const amt=parseFloat(document.getElementById("txAmt").value);
+  if(!desc || !(amt>0)){ dlgAlert("Transaction needs a description and an amount", "Add both, then try again."); return; }
+  S.transactions.unshift(Object.assign(blankTx(),{date:document.getElementById("txDate").value||todayStr(), kind:document.getElementById("txKind").value, category:document.getElementById("txCat").value, description:desc, amount:amt, receipt:document.getElementById("txReceipt").checked}));
+  audit("Transaction added: "+desc+" ("+money(amt)+")"); save(); renderAll(); }
+function attachReceipt(id){ const t=S.transactions.find(x=>x.id===id); if(!t) return; t.receipt=true; audit("Receipt attached: "+t.description); save(); renderAll(); toast("Receipt attached"); }
+function deleteTx(id){ const t=S.transactions.find(x=>x.id===id); if(!t) return;
+  dlgConfirm("Delete this transaction?", `“${esc(t.description)}” (${money(t.amount)}) will be removed from the ledger.`, "Delete", ()=>{ S.transactions=S.transactions.filter(x=>x.id!==id); audit("Transaction deleted: "+t.description); save(); renderAll(); }, true); }
+/* ---------- invoices / bills / customers ---------- */
+function renderInvoices(){
+  const rows=S.cards.filter(c=>c.pipeline==="invoices" && matchesSearch(c)).slice().sort((a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1);
+  document.getElementById("view-invoices").innerHTML = `
+    <div class="rowhead"><div><h2>Invoices</h2><p class="sub" style="margin-bottom:0">Money owed to you. Open ${money0(arTotal())} across ${invoicesOpen().length} invoices.</p></div><span class="sp"></span>
+    <button class="btn primary" onclick="addCard('invoices','Draft')">+ New invoice</button></div><div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Invoice</th><th>Customer</th><th>Degree</th><th>Stage</th><th>Amount</th><th>Due</th><th>Evidence</th></tr>
+    ${rows.map(c=>{ const cu=customerById(c.customerId); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong></td><td>${cu?esc(cu.name):"—"}</td><td>${degreePill(c)}</td><td>${esc(c.stage)}</td>
+      <td>${money(c.value)}</td><td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td><td>${c.evidence.length}</td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No invoices.</td></tr>`}</table></div>`;
+}
+function renderBills(){
+  const rows=S.cards.filter(c=>c.pipeline==="bills" && matchesSearch(c)).slice().sort((a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1);
+  const dupIds=new Set(duplicateBills().map(c=>c.id));
+  document.getElementById("view-bills").innerHTML = `
+    <div class="rowhead"><div><h2>Bills &amp; Vendors</h2><p class="sub" style="margin-bottom:0">Money you owe. Open ${money0(apTotal())}. No bill reaches Paid until it is Canon — approved at a gate with evidence.</p></div><span class="sp"></span>
+    <button class="btn" onclick="editVendor('')">+ New vendor</button><button class="btn primary" onclick="addCard('bills','Received')">+ New bill</button></div><div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Bill</th><th>Vendor</th><th>Degree</th><th>Stage</th><th>Amount</th><th>Due</th><th>Guard</th></tr>
+    ${rows.map(c=>{ const ve=vendorById(c.vendorId); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong></td><td>${ve?esc(ve.name):"—"}</td><td>${degreePill(c)}</td><td>${esc(c.stage)}</td>
+      <td>${money(c.value)}</td><td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${dupIds.has(c.id)?'<span class="bad">Possible duplicate</span>':"—"}</td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No bills.</td></tr>`}</table></div>
+    <h3 style="margin:18px 0 8px">Vendors</h3><div class="grid3">
+    ${S.vendors.map(v=>{ const spend=S.transactions.filter(t=>t.vendorId===v.id).reduce((a,t)=>a+(Number(t.amount)||0),0) + S.cards.filter(c=>c.vendorId===v.id&&c.stage==="Paid").reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="panel" style="margin:0"><h3>${esc(v.name)}</h3><p class="hint">${esc(v.category)} · ${esc(v.terms)}${v.taxId? " · "+esc(v.taxId):""}</p>
+      <p>${esc(v.email)||"—"}${v.phone? " · "+esc(v.phone):""}</p><p class="hint">Recorded spend ${money0(spend)} · ${S.cards.filter(c=>c.vendorId===v.id).length} bill(s)</p>
+      <button class="btn small" onclick="editVendor('${v.id}')">Edit</button> <button class="btn small ghost" onclick="deleteVendor('${v.id}')">Delete</button></div>`; }).join("") || `<p class="empty">No vendors yet.</p>`}</div>`;
+}
+function renderCustomers(){
+  const rows=S.customers.filter(x=>!searchTerm || [x.name,x.email,x.notes].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-customers").innerHTML = `
+    <div class="rowhead"><div><h2>Customers</h2><p class="sub" style="margin-bottom:0">Who owes you, on what terms, and when you last touched them.</p></div><span class="sp"></span>
+    <button class="btn primary" onclick="editCustomer('')">+ New customer</button></div><div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Customer</th><th>Contact</th><th>Terms</th><th>Open AR</th><th>Last touch</th><th></th></tr>
+    ${rows.map(x=>{ const ar=S.cards.filter(c=>c.customerId===x.id && c.pipeline==="invoices" && c.stage!=="Paid" && c.degree!=="R").reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<tr><td><strong>${esc(x.name)}</strong><br><span class="hint">${esc(x.notes)}</span></td><td>${esc(x.email)}<br><span class="hint">${esc(x.phone)}</span></td>
+      <td>${esc(x.terms)}</td><td>${ar?money0(ar):"—"}</td><td>${x.lastTouch?fmtD(x.lastTouch):"—"}</td>
+      <td><button class="btn small" onclick="touchCustomer('${x.id}')">Touched today</button> <button class="btn small" onclick="editCustomer('${x.id}')">Edit</button> <button class="btn small ghost" onclick="deleteCustomer('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="6" class="empty">No customers yet.</td></tr>`}</table></div>`;
+}
+function editCustomer(id){ const x=id? customerById(id) : blankCustomer(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New customer":"Edit customer"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="cuName" value="${esc(x.name)}"></div>
+    <div class="field"><label>Email</label><input id="cuEmail" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="cuPhone" value="${esc(x.phone)}"></div>
+    <div class="field"><label>Payment terms</label><input id="cuTerms" value="${esc(x.terms)}"></div>
+    <div class="field"><label>Last touch</label><input id="cuTouch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="cuNotes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="saveCustomer('${isNew?"":x.id}',${isNew})">Save customer</button></div>`); }
+function saveCustomer(id, isNew){ const x=isNew? blankCustomer() : customerById(id); if(!x) return;
+  const g=i=>document.getElementById(i).value; x.name=g("cuName").trim(); x.email=g("cuEmail").trim(); x.phone=g("cuPhone").trim(); x.terms=g("cuTerms").trim(); x.lastTouch=g("cuTouch"); x.notes=g("cuNotes").trim();
+  if(!x.name){ dlgAlert("A customer needs a name", "Give the customer a name before saving."); return; }
+  if(isNew) S.customers.push(x); audit((isNew?"Customer added: ":"Customer updated: ")+x.name); save(); closeModal(); renderAll(); }
+function touchCustomer(id){ const x=customerById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function deleteCustomer(id){ const x=customerById(id); if(!x) return;
+  dlgConfirm("Delete this customer?", `“${esc(x.name)}” will be removed. Linked invoices keep their history but lose the link.`, "Delete", ()=>{ S.customers=S.customers.filter(y=>y.id!==id); S.cards.forEach(c=>{ if(c.customerId===id) c.customerId=""; }); audit("Customer deleted: "+x.name); save(); renderAll(); }, true); }
+function editVendor(id){ const x=id? vendorById(id) : blankVendor(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New vendor":"Edit vendor"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="veName" value="${esc(x.name)}"></div>
+    <div class="field"><label>Category</label><input id="veCat" value="${esc(x.category)}" placeholder="Software, Rent, Supplies…"></div>
+    <div class="field"><label>Payment terms</label><input id="veTerms" value="${esc(x.terms)}"></div>
+    <div class="field"><label>Email</label><input id="veEmail" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="vePhone" value="${esc(x.phone)}"></div>
+    <div class="field"><label>Tax / VAT number</label><input id="veTax" value="${esc(x.taxId)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="veNotes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="saveVendor('${isNew?"":x.id}',${isNew})">Save vendor</button></div>`); }
+function saveVendor(id, isNew){ const x=isNew? blankVendor() : vendorById(id); if(!x) return;
+  const g=i=>document.getElementById(i).value; x.name=g("veName").trim(); x.category=g("veCat").trim(); x.terms=g("veTerms").trim(); x.email=g("veEmail").trim(); x.phone=g("vePhone").trim(); x.taxId=g("veTax").trim(); x.notes=g("veNotes").trim();
+  if(!x.name){ dlgAlert("A vendor needs a name", "Give the vendor a name before saving."); return; }
+  if(isNew) S.vendors.push(x); audit((isNew?"Vendor added: ":"Vendor updated: ")+x.name); save(); closeModal(); renderAll(); }
+function deleteVendor(id){ const x=vendorById(id); if(!x) return;
+  dlgConfirm("Delete this vendor?", `“${esc(x.name)}” will be removed. Linked bills keep their history but lose the link.`, "Delete", ()=>{ S.vendors=S.vendors.filter(y=>y.id!==id); S.cards.forEach(c=>{ if(c.vendorId===id) c.vendorId=""; }); audit("Vendor deleted: "+x.name); save(); renderAll(); }, true); }
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7; const cells=[];
+  for(let i=0;i<totalCells;i++){ const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; } else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; } else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("")
+      + S.taxEvents.filter(e=>e.date===ds).map(e=>`<div class="ev tax" title="${esc(e.title)} — ${esc(e.notes)}">⚑ ${esc(e.title)} · ${esc(e.kind)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`); }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Invoice and bill due dates, tasks, and tax deadlines — payroll, VAT/GST filings — on one clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button>
+    <button class="btn primary" onclick="addTaxEvent()">+ Tax / payroll date</button></div><div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>
+    <div class="panel" style="margin-top:15px"><h3>Upcoming tax &amp; payroll dates</h3>
+    ${S.taxEvents.slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>`<div class="checkitem"><span style="flex:1"><strong>${esc(e.title)}</strong><br><span class="hint">${esc(e.kind)} · ${fmtD(e.date)}${e.notes? " · "+esc(e.notes):""}</span></span><button class="btn small ghost" onclick="deleteTaxEvent('${e.id}')">✕</button></div>`).join("") || `<p class="empty">No tax or payroll dates recorded.</p>`}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+function addTaxEvent(){ openModal(`<h3>Add a tax / payroll date</h3><div class="kv">
+  <div class="field full"><label>Title</label><input id="teTitle" placeholder="e.g. VAT/GST filing — Q1 return due"></div>
+  <div class="field"><label>Date</label><input id="teDate" type="date" value="${todayStr()}"></div>
+  <div class="field"><label>Kind</label><select id="teKind"><option>Tax deadline</option><option>VAT/GST filing</option><option>Payroll</option><option>Year-end</option></select></div>
+  <div class="field full"><label>Notes</label><input id="teNotes"></div></div>
+  <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button>
+  <button class="btn primary" onclick="saveTaxEvent()">Add date</button></div>`); }
+function saveTaxEvent(){ const t=document.getElementById("teTitle").value.trim(); if(!t){ dlgAlert("A date needs a title", "Name the deadline first."); return; }
+  S.taxEvents.push(Object.assign(blankEvent(),{title:t, date:document.getElementById("teDate").value||todayStr(), kind:document.getElementById("teKind").value, notes:document.getElementById("teNotes").value.trim()}));
+  audit("Tax/payroll date added: "+t); save(); closeModal(); renderAll(); }
+function deleteTaxEvent(id){ S.taxEvents=S.taxEvents.filter(e=>e.id!==id); audit("Tax/payroll date removed"); save(); renderAll(); }
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the invoices and bills it serves.</p></div><span class="sp"></span></div><div style="height:14px"></div>
+    <div class="panel"><div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Chase INV-1038 by phone">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to item… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}</div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+</script>
+<script>
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional items wait here for a recorded human decision. Approval promotes a claim to
+    <strong>Canon</strong> — only with scope stated, evidence attached, and your name on the decision. A bill is paid only when it is Canon.
+    A month-end close is Canon only when every reconciliation item passes. A tax filing is marked ready only when its review checklist is Canon.</p>
+    ${g.length? g.map(c=>{ const p=checkProgress(c); return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(DIVISIONS[c.division])}</span>
+      <span class="hint">${esc(c.type)} · ${PIPELINES[c.pipeline].label} → ${esc(c.stage)}${c.value? " · "+money(c.value):""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      ${p? `<strong>Checklist:</strong> ${p.done}/${p.total} complete${p.done<p.total? ' — <span class="bad">must be complete for Canon</span>':" — complete"}<br>`:""}
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.owner)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open file</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional items will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.owner || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached"); if(!name) problems.push("no gate name recorded");
+    const p=checkProgress(c); if(p && p.done<p.total) problems.push("checklist incomplete ("+p.done+"/"+p.total+") — every reconciliation / review item must pass for Canon");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the file and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Closed" || c.stage==="Paid"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+/* ---------- drawer: item editor ---------- */
+let drawerCardId=null;
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c);
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New item"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body"><div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Division (owner)</label><select id="f_division">${Object.entries(DIVISIONS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Amount ($)</label><input id="f_value" type="number" min="0" step="0.01" value="${c.value||""}"></div>
+        <div class="field"><label>Customer</label><select id="f_customer"><option value="">— none —</option>${S.customers.map(x=>`<option value="${x.id}" ${c.customerId===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Vendor</label><select id="f_vendor"><option value="">— none —</option>${S.vendors.map(x=>`<option value="${x.id}" ${c.vendorId===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+        <div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Brand identity for Bramble, as proposed"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+        <div class="field full"><label>Warrant checklist</label><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      </div>
+      ${cl? `<h4>Checklist — ${esc(cl.label)} · ${p.done}/${p.total}</h4><div class="bar" style="margin-bottom:8px"><i style="width:${p.pct}%"></i></div>
+        ${cl.items.map(it=>`<div class="checkitem ${c.checks[it]?"done":""}"><input type="checkbox" ${c.checks[it]?"checked":""} onchange="toggleCheck('${esc(it.replace(/'/g,"\\'"))}')">
+        <span class="ct" style="flex:1">${esc(it)}</span></div>`).join("")}`:""}
+      <h4>Evidence / warrant</h4>
+      ${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" readonly><button class="btn small ghost" onclick="delEvidence(${i})">✕</button></div>`).join("")}
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — e.g. Signed invoice, bank receipt, lease"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <p class="hint">A bill is paid only with its invoice or receipt attached. A close is Canon only when its checklist is complete.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the file can be decided again.</span></div>`:""}
+      <div class="field" style="margin-top:12px"><label>Notes</label><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4>Lineage — append-only</h4><div class="hist">${c.history.map(h=>`<div class="row"><span class="hint">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span style="flex:1"></span><span class="hint">${c.gateDecision? "Gate: "+esc(c.gateDecision)+(c.gateName? " by "+esc(c.gateName):"") : "No gate decision yet"}</span></footer>`;
+  document.getElementById("drawer").classList.add("open"); document.getElementById("scrim").classList.add("open");
+  const fc=document.getElementById("f_checklist");
+  if(fc) fc.addEventListener("change", ()=>{ const cc=collectDrawer(); if(cc){ touch(cc,"Checklist changed"); save(); openDrawer(cc.id); renderAll(); } });
+  const fp=document.getElementById("f_pipeline");
+  if(fp) fp.addEventListener("change", ()=>{ const cc=collectDrawer(true); if(cc){ openDrawer(cc.id); renderAll(); } });
+}
+function toggleCheck(item){ const c=collectDrawer(); if(!c) return; c.checks[item]=!c.checks[item];
+  touch(c,"Checklist: "+(c.checks[item]?"done — ":"reopened — ")+item); save(); openDrawer(c.id); renderAll(); }
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft && isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); audit("Discarded untouched draft"); save(); renderAll(); } }
+  drawerCardId=null; document.getElementById("drawer").classList.remove("open"); document.getElementById("scrim").classList.remove("open");
+}
+function collectDrawer(skipStageCheck){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  if(!g("f_title")) return c;
+  c.title=g("f_title").value.trim(); c.type=g("f_type").value; c.division=g("f_division").value;
+  const newPipe=g("f_pipeline").value; const newStage=g("f_stage").value;
+  if(newPipe!==c.pipeline){ c.pipeline=newPipe; c.stage=PIPELINES[newPipe].stages[0]; }
+  else if(newStage!==c.stage){
+    if(!skipStageCheck && c.pipeline==="bills" && newStage==="Paid" && c.degree!=="C"){
+      dlgAlert("Bill payment is gated", "This bill cannot be paid until it is <strong>Canon</strong> — approved at a gate with its invoice or receipt attached as evidence.");
+      if(g("f_stage")) g("f_stage").value=c.stage; return c;
+    }
+    if(!skipStageCheck && c.pipeline==="close" && newStage==="Closed" && c.degree!=="C"){
+      dlgAlert("Close is gated", "Month-end close becomes <strong>Closed</strong> only when it is Canon — every reconciliation item passed and a gate approved it.");
+      if(g("f_stage")) g("f_stage").value=c.stage; return c;
+    }
+    c.stage=newStage;
+  }
+  const nd=g("f_degree").value;
+  if(nd!==c.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, and a recorded human decision. This item stays at <strong>"+DEGREES[c.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { const f=c.degree; c.degree=nd; touch(c,`Degree ${f} → ${nd}`); audit(`Degree: “${c.title}” ${f} → ${nd}`); }
+  }
+  c.tier=g("f_tier").value; c.due=g("f_due").value; c.value=parseFloat(g("f_value").value)||0;
+  c.customerId=g("f_customer").value; c.vendorId=g("f_vendor").value;
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value.trim();
+  const ncl=g("f_checklist").value; if(ncl!==c.checklistId){ c.checklistId=ncl; c.checks={}; }
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false; touch(c,"Returned to Gate Queue"); audit(`Returned to Gate Queue: “${c.title}”`); save(); openDrawer(c.id); renderAll(); toast("Returned to Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; touch(c,"Evidence added — returned to Gate Queue"); audit(`Evidence added, re-queued: “${c.title}”`); toast("Evidence added — back in the Gate Queue"); }
+  else touch(c,"Evidence added"); save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted.", "", "Retract", (why)=>{
+    if(!why || !why.trim()){ dlgAlert("A reason is required", "Retraction is recorded with its reason. Give one, then retract."); return; }
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted"); }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this item?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit("Deleted: "+c.title); save(); closeDrawer(); renderAll(); }, true); }
+/* ---------- reports ---------- */
+function renderReports(){
+  const aging=arAging(); const inc=txIncome(), exp=txExpense();
+  const vendorSpend={}; S.vendors.forEach(v=>{ vendorSpend[v.name]=S.transactions.filter(t=>t.vendorId===v.id).reduce((a,t)=>a+(Number(t.amount)||0),0) + S.cards.filter(c=>c.vendorId===v.id&&c.stage==="Paid").reduce((a,c)=>a+(Number(c.value)||0),0); });
+  const byCat={}; S.transactions.forEach(t=>{ if(t.kind==="Expense") byCat[t.category]=(byCat[t.category]||0)+Number(t.amount); });
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The business counted the method's way — from transactions and gated items, never from a guess.</p></div>
+    <span class="sp"></span><button class="btn" onclick="printReport()">Print weekly report</button></div><div style="height:16px"></div>
+    <div class="grid2"><div class="panel"><h3>Profit &amp; loss — sketch</h3><p class="psub">From the transaction ledger. A sketch until the close is Canon.</p>
+      <div class="checkitem"><span style="flex:1">Income</span><strong>${money0(inc)}</strong></div>
+      <div class="checkitem"><span style="flex:1">Expenses</span><strong>− ${money0(exp)}</strong></div>
+      <div class="checkitem"><span style="flex:1"><strong>Profit</strong></span><strong style="color:${inc-exp<0?"var(--bad)":"inherit"}">${money0(inc-exp)}</strong></div>
+      <h4>Expenses by category</h4>${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="checkitem"><span style="flex:1">${esc(k)}</span><strong>${money0(v)}</strong></div>`).join("") || `<p class="empty">No expenses recorded.</p>`}</div>
+    <div class="panel"><h3>Cash flow</h3><p class="psub">Cash in, cash out, and what is left.</p>
+      <div class="checkitem"><span style="flex:1">Cash position</span><strong>${money0(S.settings.cashBalance)}</strong></div>
+      <div class="checkitem"><span style="flex:1">Monthly burn</span><strong>${money0(S.settings.monthlyBurn)}</strong></div>
+      <div class="checkitem"><span style="flex:1">Runway</span><strong>${runwayMonths()===null?"—":runwayMonths().toFixed(1)+" months"}</strong></div>
+      <div class="checkitem"><span style="flex:1">Cash in (transactions)</span><strong>${money0(inc)}</strong></div>
+      <div class="checkitem"><span style="flex:1">Cash out (transactions)</span><strong>− ${money0(exp)}</strong></div>
+      <div class="checkitem"><span style="flex:1">Still to collect (AR)</span><strong>${money0(arTotal())}</strong></div>
+      <div class="checkitem"><span style="flex:1">Still to pay (AP)</span><strong>− ${money0(apTotal())}</strong></div></div></div>
+    <div class="grid2"><div class="panel"><h3>AR aging</h3>
+      ${Object.entries(aging).map(([k,v])=>`<div class="checkitem"><span style="flex:1">${esc(k)}</span><strong>${money0(v)}</strong></div>`).join("")}</div>
+    <div class="panel"><h3>Vendor spend</h3>
+      ${Object.entries(vendorSpend).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="checkitem"><span style="flex:1">${esc(k)}</span><strong>${money0(v)}</strong></div>`).join("") || `<p class="empty">No vendors.</p>`}</div></div>
+    <div class="panel"><h3>Item health</h3>
+      ${S.cards.filter(c=>c.degree!=="R").map(c=>{ const p=checkProgress(c);
+        return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${p? `checklist ${p.done}/${p.total}`:"no checklist"} · evidence ${c.evidence.length} · ${c.gateReady?'<span class="ok">gate-ready</span>': c.held?'<span class="warn">at gate</span>':""}</span></span>${degreePill(c)}</div>`; }).join("") || `<p class="empty">No items.</p>`}</div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const dup=duplicateBills(), miss=missingReceipts();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2><p class="sub">Five warrant checklists, completable here and inside any item. Progress is shown per list. The two guards run on every view — they never sleep.</p>
+    <div class="grid2">${Object.entries(CHECKLISTS).map(([id,cl])=>{ const p=warrantProgress(id); const st=S.warrants[id]||{};
+      return `<div class="panel"><h3>${esc(cl.label)}</h3><p class="psub">${p.done}/${p.total} complete · ${p.pct}%</p>
+      <div class="bar" style="margin-bottom:10px"><i style="width:${p.pct}%"></i></div>
+      ${cl.items.map(it=>`<div class="checkitem ${st[it]?"done":""}"><input type="checkbox" ${st[it]?"checked":""} onchange="toggleWarrant('${id}','${esc(it.replace(/'/g,"\\'"))}')">
+      <span class="ct" style="flex:1">${esc(it)}</span></div>`).join("")}</div>`; }).join("")}</div>
+    <div class="panel"><h3>Duplicate-Payment Guard</h3><p class="psub">Flags a bill matching an already-paid bill — same vendor, same amount, same date. Paying it twice is the failure this guard exists for.</p>
+      ${dup.length? dup.map(c=>{ const ve=vendorById(c.vendorId); return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${ve?esc(ve.name):""} · ${money(c.value)} · due ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open bill</button> <button class="btn small danger" onclick="retractDuplicate('${c.id}')">Retract as duplicate</button></div>`; }).join("") : `<p class="empty">Clear — no bill matches an already-paid bill.</p>`}</div>
+    <div class="panel"><h3>Missing-Receipt Guard</h3><p class="psub">Flags expenses over ${money0(S.settings.receiptThreshold)} with no receipt attached. Set the threshold in Settings &amp; Data.</p>
+      ${miss.length? miss.map(t=>`<div class="checkitem"><span style="flex:1"><strong>${esc(t.description)}</strong><br><span class="hint">${money(t.amount)} · ${fmtD(t.date)} · ${esc(t.category)}</span></span><button class="btn small primary" onclick="attachReceipt('${t.id}')">Attach receipt</button></div>`).join("") : `<p class="empty">Clear — every expense over the threshold has a receipt.</p>`}</div>`;
+}
+function toggleWarrant(id, item){ S.warrants[id]=S.warrants[id]||{}; S.warrants[id][item]=!S.warrants[id][item];
+  audit(`Checklist ${CHECKLISTS[id].label}: ${S.warrants[id][item]?"done — ":"reopened — "}${item}`); save(); renderAll(); }
+function retractDuplicate(id){ const c=cardById(id); if(!c) return;
+  dlgConfirm("Retract this bill as a duplicate?", `“${esc(c.title)}” will be marked Retracted, with the reason on record.`, "Retract", ()=>{
+    c.degree="R"; touch(c,"Retracted as duplicate of an already-paid bill"); audit(`RETRACTED as duplicate: “${c.title}”`); save(); renderAll(); }, true); }
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2><p class="sub">Planning estimates with real arithmetic. The ledger and the signed documents govern; these sketches do not.</p>
+    <div class="grid2">
+    <div class="panel"><h3>Cash-flow runway</h3><div class="kv">
+      <div class="field"><label>Cash on hand ($)</label><input id="rwCash" type="number" value="${S.settings.cashBalance}"></div>
+      <div class="field"><label>Monthly burn ($)</label><input id="rwBurn" type="number" value="${S.settings.monthlyBurn}"></div></div>
+      <button class="btn primary" style="margin-top:10px" onclick="calcRunway()">Calculate</button><div id="rwOut"></div></div>
+    <div class="panel"><h3>Gross / net margin</h3><div class="kv">
+      <div class="field"><label>Revenue ($)</label><input id="mgRev" type="number" value="12000"></div>
+      <div class="field"><label>Direct costs / COGS ($)</label><input id="mgCogs" type="number" value="4200"></div>
+      <div class="field"><label>Other expenses ($)</label><input id="mgExp" type="number" value="5400"></div></div>
+      <button class="btn primary" style="margin-top:10px" onclick="calcMargin()">Calculate</button><div id="mgOut"></div></div>
+    <div class="panel"><h3>Break-even</h3><div class="kv">
+      <div class="field"><label>Fixed costs / month ($)</label><input id="beFixed" type="number" value="6000"></div>
+      <div class="field"><label>Price per unit ($)</label><input id="bePrice" type="number" value="250"></div>
+      <div class="field"><label>Variable cost per unit ($)</label><input id="beVar" type="number" value="90"></div></div>
+      <button class="btn primary" style="margin-top:10px" onclick="calcBE()">Calculate</button><div id="beOut"></div></div>
+    <div class="panel"><h3>Sales-tax / VAT estimate</h3><div class="kv">
+      <div class="field"><label>Amount before tax ($)</label><input id="txAmt2" type="number" value="1000"></div>
+      <div class="field"><label>Tax rate (%)</label><input id="txRate" type="number" value="${S.settings.taxRate}"></div></div>
+      <button class="btn primary" style="margin-top:10px" onclick="calcTax()">Calculate</button><div id="txOut"></div></div>
+    <div class="panel"><h3>Payroll cost</h3><div class="kv">
+      <div class="field"><label>Gross pay ($)</label><input id="prGross" type="number" value="4000"></div>
+      <div class="field"><label>Employer burden (%)</label><input id="prBurden" type="number" value="18"></div></div>
+      <button class="btn primary" style="margin-top:10px" onclick="calcPayroll()">Calculate</button><div id="prOut"></div></div>
+    <div class="panel"><h3>Late-payment fee</h3><div class="kv">
+      <div class="field"><label>Overdue amount ($)</label><input id="lfAmt" type="number" value="3400"></div>
+      <div class="field"><label>Fee rate (% per month)</label><input id="lfRate" type="number" value="1.5"></div>
+      <div class="field"><label>Months overdue</label><input id="lfMonths" type="number" value="1"></div></div>
+      <button class="btn primary" style="margin-top:10px" onclick="calcLate()">Calculate</button><div id="lfOut"></div></div>
+    </div>`;
+}
+function calcRunway(){ const cash=num("rwCash"), burn=num("rwBurn");
+  const out=document.getElementById("rwOut");
+  if(burn<=0){ out.innerHTML=`<div class="calc-out"><div class="big">—</div><p class="hint">Monthly burn must be above zero.</p></div>`; return; }
+  const mo=cash/burn; out.innerHTML=`<div class="calc-out"><div class="big">${mo.toFixed(1)} months</div>
+  <p>Cash ${money0(cash)} ÷ burn ${money0(burn)}/month. ${mo<3?'<span class="bad">Under 3 months — act now: collect AR, cut burn, or both.</span>':mo<6?'<span class="warn">Under 6 months — plan the next quarter carefully.</span>':'<span class="ok">Comfortable runway.</span>'}</p></div>`; }
+function calcMargin(){ const rev=num("mgRev"), cogs=num("mgCogs"), exp=num("mgExp");
+  const gross=rev-cogs, net=gross-exp;
+  document.getElementById("mgOut").innerHTML=`<div class="calc-out"><div class="big">${money0(net)} net · ${rev? (100*net/rev).toFixed(1):"0"}% net margin</div>
+  <p>Gross profit ${money0(gross)} (${rev? (100*gross/rev).toFixed(1):"0"}% gross margin) minus expenses ${money0(exp)}.</p></div>`; }
+function calcBE(){ const fixed=num("beFixed"), price=num("bePrice"), vc=num("beVar");
+  const out=document.getElementById("beOut"); const margin=price-vc;
+  if(margin<=0){ out.innerHTML=`<div class="calc-out"><div class="big">No break-even</div><p>Price must exceed variable cost per unit.</p></div>`; return; }
+  const units=Math.ceil(fixed/margin);
+  out.innerHTML=`<div class="calc-out"><div class="big">${units} units / month</div><p>Contribution ${money(margin)} per unit. Break-even revenue ${money0(units*price)} per month.</p></div>`; }
+function calcTax(){ const amt=num("txAmt2"), rate=num("txRate"); const tax=amt*rate/100;
+  document.getElementById("txOut").innerHTML=`<div class="calc-out"><div class="big">${money(tax)} tax · ${money(amt+tax)} total</div><p>${money0(amt)} at ${rate}%.</p></div>`; }
+function calcPayroll(){ const gross=num("prGross"), burden=num("prBurden"); const cost=gross*(1+burden/100);
+  document.getElementById("prOut").innerHTML=`<div class="calc-out"><div class="big">${money(cost)} total cost</div><p>Gross ${money0(gross)} + employer burden ${money0(gross*burden/100)} (${burden}%). Budget the total, not the gross.</p></div>`; }
+function calcLate(){ const amt=num("lfAmt"), rate=num("lfRate"), months=num("lfMonths"); const fee=amt*rate/100*months;
+  document.getElementById("lfOut").innerHTML=`<div class="calc-out"><div class="big">${money(fee)} fee · ${money(amt+fee)} now due</div><p>${money0(amt)} at ${rate}% per month for ${months} month(s). State the fee on the invoice before charging it.</p></div>`; }
+</script>
+<script>
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2><p class="sub">The append-only record of everything that happened, and the open questions that are not allowed to lurk.</p>
+    <div class="grid2"><div class="panel"><h3>Audit</h3>
+      <div class="evrow"><input id="auditFilter" placeholder="Filter the audit…" oninput="renderAuditList()"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn small" onclick="copyAudit()">Copy audit</button>
+      <button class="btn small" onclick="addAuditNote()">Add a note</button></div>
+      <div class="log" id="auditList"></div></div>
+    <div class="panel"><h3>Unknown Register</h3><p class="psub">An unknown on the register is diligence; discovered at filing time, it is a crisis.</p>
+      <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Is this expense VAT-recoverable?"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+      ${S.unknowns.map(u=>`<div class="checkitem ${u.status==="Resolved"?"done":""}"><span class="ct" style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}<button class="btn small ghost" onclick="deleteUnknown('${u.id}')">✕</button></div>`).join("") || `<p class="empty">No unknowns. That usually means one is hiding.</p>`}</div></div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML = rows.slice(0,200).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">Nothing in the audit matches.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown added: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function deleteUnknown(id){ S.unknowns=S.unknowns.filter(x=>x.id!==id); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole ledger", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    if(!name || !name.trim()) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, customers:S.customers, vendors:S.vendors, transactions:S.transactions, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit, taxEvents:S.taxEvents, warrants:S.warrants}));
+    S.checkpoints.unshift({id:uid("cp"), name:name.trim(), t:nowISO(), stats:statsOf(S), data});
+    audit("Checkpoint saved: "+name.trim()); save(); renderAll(); toast("Checkpoint saved");
+  });
+}
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <div class="rowhead"><div><h2>Checkpoints</h2><p class="sub" style="margin-bottom:0">Named, lossless snapshots of everything — “as filed”, “before the price change”.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div><div style="height:16px"></div>
+    ${S.checkpoints.map(cp=>`<div class="panel"><h3>${esc(cp.name)}</h3><p class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} items · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates open</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small danger" onclick="deleteCheckpoint('${cp.id}')">Delete</button></div>
+      <div id="cmp_${cp.id}"></div></div>`).join("") || `<div class="panel"><p class="empty">No checkpoints yet.</p></div>`}`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("cmp_"+id).innerHTML=`<p style="margin-top:10px">Since this checkpoint: <strong>${added}</strong> item(s) added, <strong>${removed}</strong> removed, <strong>${promoted}</strong> promoted to Canon. Items then ${then.cards}, now ${nowS.cards}; Canon then ${then.canon}, now ${nowS.canon}.</p>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current ledger. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards||[]; S.customers=d.customers||[]; S.vendors=d.vendors||[]; S.transactions=d.transactions||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns||[]; S.audit=d.audit||[]; S.taxEvents=d.taxEvents||[]; S.warrants=d.warrants||S.warrants;
+    S.cards=S.cards.map(c=>Object.assign(blankCard(),c));
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Checkpoint restored");
+  }, true); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); audit("Checkpoint deleted: "+cp.name); save(); renderAll(); }); }
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile &amp; business</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setOwner" value="${esc(S.settings.owner)}"></div>
+        <div class="field"><label>Business name</label><input id="setBusiness" value="${esc(S.settings.business)}"></div>
+        <div class="field"><label>Cash on hand ($)</label><input id="setCash" type="number" step="0.01" value="${S.settings.cashBalance}"></div>
+        <div class="field"><label>Monthly burn ($)</label><input id="setBurn" type="number" step="0.01" value="${S.settings.monthlyBurn}"></div>
+        <div class="field"><label>Sales-tax / VAT rate (%)</label><input id="setTax" type="number" step="0.1" value="${S.settings.taxRate}"></div>
+        <div class="field"><label>Receipt threshold ($)</label><input id="setThresh" type="number" step="1" value="${S.settings.receiptThreshold}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire ledger as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties invoices, bills, customers, vendors, transactions, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the ledger to a blank first-run state, with no sample reseed.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.owner=document.getElementById("setOwner").value.trim();
+  S.settings.business=document.getElementById("setBusiness").value.trim();
+  S.settings.cashBalance=parseFloat(document.getElementById("setCash").value)||0;
+  S.settings.monthlyBurn=parseFloat(document.getElementById("setBurn").value)||0;
+  S.settings.taxRate=parseFloat(document.getElementById("setTax").value)||0;
+  S.settings.receiptThreshold=parseFloat(document.getElementById("setThresh").value)||100;
+  save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-ledger-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported ledger backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current ledger.", "Import", ()=>{
+      S=normalise(s); setTheme(S.settings.theme||"silver"); audit("Imported ledger backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Ledger backup", "That file is not a Keystone Ledger v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All invoices, bills, customers, vendors, transactions, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.customers=[]; S.vendors=[]; S.transactions=[]; S.tasks=[]; S.unknowns=[]; S.taxEvents=[];
+  S.warrants={monthEnd:{},yearEnd:{},vendorOnboard:{},invoiceFollow:{},customerOnboard:{}};
+  S.audit=[{t:nowISO(), msg:"Ledger cleared — fresh start."}]; save(); renderAll(); toast("Fresh ledger");
+}, true); }
+function resetAll(){ dlgConfirm("Erase everything?", "Every invoice, bill, customer, vendor, transaction, task, unknown, checkpoint and your profile will be permanently removed. The ledger returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2><p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every invoice, bill and close item is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs money / payments / filings?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The gates that never weaken</h4><p>No bill is paid until it is Canon — approved at a gate with its invoice or receipt attached. Month-end close is Canon only when every reconciliation item passes. No tax filing is marked ready until its review checklist is Canon.</p>
+    <h4>The day loop</h4><p>Ingest as Hypothesis → Route → Verify (evidence + checklist) → Gate (your recorded decision) → Execute &amp; record → Correct if needed. <strong>Advance</strong> runs Verify across the whole business at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Guards</h4><p>The Duplicate-Payment Guard flags a bill matching an already-paid bill (same vendor, amount, date). The Missing-Receipt Guard flags expenses over your threshold with no receipt. Both are in Checklists &amp; Guard, and on the Dashboard.</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add invoices, bills and transactions, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, invoices, bills, customers and vendors.</p></div>`;
+}
+/* ---------- in-app dialogs ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Ledger OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free bookkeeping dashboard for small business owners acting as their own accountants. Every invoice, bill and close — organized as claims with evidence and a trust degree, so no payment or filing ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Boards that prove themselves</strong><br><span class="hint">Pipelines for invoices, bills and month-end close — with gates only Canon may pass.</span></div>
+      <div><strong>Guards that catch the expensive mistakes</strong><br><span class="hint">Duplicate payments and missing receipts, flagged before money moves.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with sample business</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole ledger is one keystroke away.</p>`);
+}
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample business loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample business loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank ledger — add your first invoice from the Board"); }
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  return [
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Transactions", run:()=>switchView("transactions")}, {label:"Go to Invoices", run:()=>switchView("invoices")},
+    {label:"Go to Bills & Vendors", run:()=>switchView("bills")}, {label:"Go to Customers", run:()=>switchView("customers")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")}, {label:"Go to Tasks", run:()=>switchView("tasks")},
+    {label:"Go to Gate Queue", run:()=>switchView("gates")}, {label:"Go to Reports", run:()=>switchView("reports")},
+    {label:"Go to Checklists & Guard", run:()=>switchView("checklists")}, {label:"Go to Calculators", run:()=>switchView("calculators")},
+    {label:"Go to Audit & Unknowns", run:()=>switchView("audit")}, {label:"Go to Checkpoints", run:()=>switchView("versions")},
+    {label:"Go to Settings & Data", run:()=>switchView("settings")}, {label:"Go to How it works", run:()=>switchView("help")},
+    {label:"▶ Advance — run verification", run:()=>advanceFiles()},
+    {label:"+ New invoice", run:()=>addCard("invoices","Draft")},
+    {label:"+ New bill", run:()=>addCard("bills","Received")},
+    {label:"+ New transaction", run:()=>switchView("transactions")},
+    {label:"+ New customer", run:()=>{ switchView("customers"); editCustomer(""); }},
+    {label:"+ New vendor", run:()=>{ switchView("bills"); editVendor(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:"Item · "+PIPELINES[c.pipeline].label, run:()=>openDrawer(c.id)}));
+  const people=S.customers.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Customer", run:()=>{ switchView("customers"); editCustomer(x.id); }}));
+  const vends=S.vendors.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Vendor", run:()=>{ switchView("bills"); editVendor(x.id); }}));
+  palItems=[...acts, ...cards, ...people, ...vends].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, transactions:renderTransactions, invoices:renderInvoices, bills:renderBills,
+    customers:renderCustomers, calendar:renderCalendar, tasks:renderTasks, gates:renderGates, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","invoices","bills","customers","transactions"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

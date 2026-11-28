@@ -39,6 +39,10 @@ import NotFound from './pages/NotFound';
 import MemoryWing from './pages/MemoryWing';
 import Simulation from './pages/Simulation';
 import FunSimulations from './pages/FunSimulations';
+import Gifts from './pages/Gifts';
+import GiftsLibrary from './pages/GiftsLibrary';
+import GiftViewer from './pages/GiftViewer';
+import ManuscriptTuner from './pages/ManuscriptTuner';
 import FinalPlate from './pages/FinalPlate';
 import Careers from './pages/Careers';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -58,6 +62,8 @@ const PAGE_TITLES = {
   memory: { en: 'The Memory Wing', fa: 'بال حافظه' },
   simulation: { en: 'The Simulation Bench', fa: 'میز شبیه‌سازی' },
   simulations: { en: 'FunTastic Simulations', fa: 'شبیه‌سازی‌های FunTastic' },
+  gifts: { en: 'A Little Gift' },
+  'manuscript-tuner': { en: 'The Manuscript Tuner' },
   epu: { en: 'EPU — The Final Plate', fa: 'EPU — برگ پایانی' },
   architecture: { en: 'Architecture', fa: 'معماری' },
   'knowledge-base': { en: 'Knowledge Base', fa: 'پایگاه دانش' },
@@ -239,6 +245,11 @@ function AppShell() {
           <Route path="/fa/simulation" element={<PageTransition><Simulation /></PageTransition>} />
           <Route path="/en/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
           <Route path="/fa/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
+          {/* A Little Gift — English only (no /fa/ versions) */}
+          <Route path="/en/gifts" element={<PageTransition><Gifts /></PageTransition>} />
+          <Route path="/en/gifts/library" element={<PageTransition><GiftsLibrary /></PageTransition>} />
+          <Route path="/en/gifts/library/:slug" element={<PageTransition><GiftViewer /></PageTransition>} />
+          <Route path="/en/gifts/manuscript-tuner" element={<PageTransition><ManuscriptTuner /></PageTransition>} />
           <Route path="/en/epu" element={<PageTransition><FinalPlate /></PageTransition>} />
           <Route path="/fa/epu" element={<PageTransition><FinalPlate /></PageTransition>} />
           <Route path="/en/careers" element={<PageTransition><Careers /></PageTransition>} />

@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Canvas — The Agent's Work Canvas</title>
+<!--
+  KEYSTONE CANVAS · v2
+  The free work-management dashboard for real estate agents.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the ORACLE / Keystone discipline — every matter is a claim packet with
+  scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or closings. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Canvas-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+
+/* ============ chrome ============ */
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+
+/* ============ layout ============ */
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+
+/* ============ tiles / panels ============ */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+
+/* ============ board ============ */
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+
+/* ============ calendar ============ */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+
+/* ============ drawer / modal / palette ============ */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">K</div>
+    <div><div class="name">Keystone Canvas</div><div class="tag">The agent's work canvas — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search matters, people, properties…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="matters"><span class="ic">☰</span><span class="lbl">Matters</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Business</div>
+    <button data-view="contacts"><span class="ic">◉</span><span class="lbl">People</span></button>
+    <button data-view="properties"><span class="ic">⌂</span><span class="lbl">Properties</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-matters"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-properties"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Canvas</strong> is free software for working agents — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A jurisdiction-agnostic blueprint: licensing, disclosure, trust-account and fair-housing rules differ by
+  jurisdiction and must be applied as your broker and regulator require. Nothing here is legal, tax or brokerage advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search matters, people, properties…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneCanvas.v2";
+const PIPELINES = {
+  leads:       { label:"Leads",        stages:["New","Contacted","Consultation","Active","Nurture","Retired"] },
+  buyers:      { label:"Buyers",       stages:["Consultation","Search","Showings","Offer","Under Contract","Closed"] },
+  sellers:     { label:"Sellers",      stages:["CMA & Pricing","Launch Prep","On Market","Showings & Feedback","Offers","Closed"] },
+  transactions:{ label:"Transactions", stages:["Open","Contingencies","Clear to Close","Settlement","Retention"] }
+};
+const DIVISIONS = { O1:"O1 · Governance", O2:"O2 · Demand", O3:"O3 · Conversion", O4:"O4 · Buyer", O5:"O5 · Seller", O6:"O6 · Transaction & Retention" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Lead","Buyer file","Seller file","Listing","Transaction","Disclosure","Price claim","Document","Task","Other"];
+const CONTACT_KINDS = ["Lead","Buyer","Seller","Past client","Referral partner","Lender","Inspector","Attorney","Other"];
+
+const CHECKLISTS = {
+  fileAudit30:{label:"30-Point File Integrity Audit · O1.3", items:["Agency disclosure signed and dated","Representation agreement fully executed","Identity of all parties verified","Licence numbers of all agents recorded","Property address and legal description match across documents","Offer/contract complete — no blank fields","All initials present on every page","Dates internally consistent (offer, acceptance, closing)","Deposit amount, holder and deadline recorded","Financing terms documented","Inspection contingency terms and deadline recorded","Appraisal contingency terms recorded","Title commitment ordered and reviewed","HOA/condo documents requested where applicable","Seller disclosures received and acknowledged","Lead-based paint disclosure where applicable","Agency relationships disclosed to all parties","Commission agreement in writing","Trust/escrow deposit receipted correctly","Amendments all signed by all parties","Counter-offers fully executed","Pre-approval or proof of funds on file","Closing disclosure figures match contract","Walkthrough scheduled within 24h of closing","Keys, remotes and warranty documents listed","File notes complete and contemporaneous","No missing signatures on any addendum","Fair-housing review of file communications done","Broker review completed","Post-close audit scheduled"]},
+  listingLaunch:{label:"Listing Launch · O2.3", items:["Listing agreement signed","Seller disclosures completed","CMA range documented with comparables","Photos ordered / received","Floor plan or measurements verified","MLS copy written and proofread","Fair-Housing Guard scan passed on all marketing text","Signage ordered","Lockbox installed","Syndication portals checked","Launch date set and seller informed","Showing instructions recorded"]},
+  speedToLead:{label:"Speed-to-Lead · under 5 minutes · O3.1", items:["Lead received — timer started","First contact attempted within 5 minutes","Contact made, or voicemail + text + email sent","Source and time logged","LPMAMA qualification started","Disposition set: Booked / Nurture / Partner referral / Retired with reason"]},
+  lpmama:{label:"LPMAMA Qualification · O3.1", items:["Location — where do they want to be (or move from)?","Price — range and comfort level established","Motivation — why move, and why now?","Agent — are they working with another agent?","Mortgage — pre-approval status and lender","Appointment — consultation booked"]},
+  buyerConsult:{label:"Buyer Consultation & Onboarding · O4.1", items:["Representation agreement explained and signed","Agency disclosures delivered","Criteria captured: areas, beds, baths, must-haves","Budget and timeline confirmed","Lender introduced / pre-approval requested","MLS alerts set up","Communication cadence agreed"]},
+  showingDay:{label:"Showing Day · O4.2", items:["Route planned and sellers notified","Diligence pulled: tax, zoning, HOA, permits","Showing pack printed / sent","Feedback requested from buyer after each home","Feedback sent to listing agents","Shortlist updated; CMA started on finalists"]},
+  offerBuild:{label:"Offer & Negotiation · O4.3", items:["CMA on the property documented","Net cash-to-close estimated for buyer","Agreement drafted with contingencies","Escalation / backup strategy discussed","Plain-language summary given to buyer","Signature packet verified complete","Submitted and receipt confirmed"]},
+  readiness:{label:"Seller Readiness — Room by Room · O5.2", items:["Exterior and curb appeal reviewed","Entry and living areas reviewed","Kitchen reviewed","Bathrooms reviewed","Bedrooms reviewed","Repairs list agreed with seller","Cleaning / staging plan agreed","Photo-day readiness confirmed"]},
+  weeklySeller:{label:"Weekly Seller Report · O5.3", items:["Showing count and feedback summarized","Online views / saves reported","Comparable new competition noted","Price position reviewed against DOM","14-day review held if no offers","Next week's actions agreed with seller"]},
+  contingency:{label:"Contingency Tracker · O6.2", items:["Inspection period tracked — deadline on calendar","Inspection report received","Repair request / credit negotiated","Appraisal ordered","Appraisal received at or above price (or gap plan agreed)","Financing commitment received","Title issues cleared","Written removal of each contingency obtained and filed"]},
+  clearToClose:{label:"Clear-to-Close & Settlement · O6.3", items:["Clear-to-close received from lender","Closing Disclosure audited against contract","Final figures explained to client","Walkthrough completed within 24h of closing","Funds / wire instructions verified by phone (fraud check)","Recording confirmed","Keys, remotes and warranty documents handed over","Commission disbursement authorized","File closed and archived"]},
+  retention:{label:"Retention Cadence · O6.4", items:["Day +3 — review request sent","Day +14 — referral request sent","Client added to long-term nurture","Annual equity check-in scheduled","Move anniversary noted in calendar"]}
+};
+
+const FH_PHRASES = [
+  ["perfect for families","family status — describe the property, not who should live there"],
+  ["great for young professionals","age / family status — describe amenities instead"],
+  ["no children","family status — exclusionary"],["adults only","family status — exclusionary"],
+  ["safe neighborhood","use objective facts instead of safety characterizations"],
+  ["safe area","use objective facts instead of safety characterizations"],
+  ["exclusive neighborhood","can signal exclusion — describe the property's features"],
+  ["traditional neighborhood","can signal preference — describe features instead"],
+  ["church nearby","religion — describe distances to landmarks neutrally and evenly"],
+  ["walking distance to church","religion — describe distances neutrally"],
+  ["good schools","name the assigned schools factually; avoid quality characterizations that steer"],
+  ["bachelor pad","sex / family status — describe size and layout"],
+  ["master bedroom","consider “primary bedroom”"],["handicap accessible","use the specific feature: “step-free entry”, “wide doorways”"],
+  ["able-bodied","disability — describe the property, not the person"],
+  ["integrated community","race / national origin — describe the property only"],
+  ["english-speaking","national origin — describe the property only"],
+  ["quiet, mature community","age — describe noise-relevant features (insulation, setbacks)"],
+  ["empty nesters","family status / age — describe size and layout"],
+  ["ideal for retirees","age — describe accessibility features instead"],
+  ["up-and-coming neighborhood","can signal demographic steering — describe investment facts objectively"]
+];
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankCard(){ return { id:uid("card"), title:"", type:"Lead", pipeline:"leads", stage:"New", division:"O3",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, contactId:"", propertyId:"", checklistId:"", checks:{}, notes:"", gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Lead", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankProperty(){ return { id:uid("pr"), address:"", kind:"House", price:0, beds:0, baths:0, sqft:0, status:"Prospect", notes:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const s = { version:2, cards:[], contacts:[], properties:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"", brokerage:"", theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankContact(),o); s.contacts.push(c); return c; };
+  const P = (o)=>{ const p=Object.assign(blankProperty(),o); s.properties.push(p); return p; };
+  const anna = C({name:"Anna & Marc Patel", kind:"Buyer", email:"patels@example.com", phone:"555-0142", tags:"referral, upsizing", lastTouch:plusDays(-2), notes:"Referred by past client. Two kids, need a second office."});
+  const diego = C({name:"Diego Fuentes", kind:"Lead", email:"diego@example.com", phone:"555-0119", tags:"portal lead", lastTouch:todayStr(), notes:"Asked about 3-bed condos near transit."});
+  const mrs = C({name:"Mrs. Eleanor Whitaker", kind:"Seller", email:"ewhitaker@example.com", phone:"555-0177", tags:"downsizing", lastTouch:plusDays(-4), notes:"Owned 24 Meadowbrook for 31 years. Timing flexible, certainty matters."});
+  const lender = C({name:"Harbourline Mortgage — J. Osei", kind:"Lender", email:"josei@example.com", phone:"555-0108", tags:"preferred lender"});
+  const harbour = P({address:"8 Harbour View Crescent", kind:"House", price:685000, beds:4, baths:3, sqft:2180, status:"Under contract", notes:"Closes in 12 days."});
+  const meadow = P({address:"24 Meadowbrook Lane", kind:"House", price:749000, beds:4, baths:2.5, sqft:2340, status:"Coming soon", notes:"CMA range 725–765k from 4 comparables."});
+  const condo = P({address:"1204 – 88 Transit Way", kind:"Condo", price:459000, beds:3, baths:2, sqft:1210, status:"Watching", notes:"Matches Diego's brief."});
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  mk({title:"New portal lead — 3-bed condo inquiry", type:"Lead", pipeline:"leads", stage:"New", division:"O3", degree:"H", tier:"Medium",
+      due:todayStr(), checklistId:"speedToLead", checks:{"Lead received — timer started":true}, origin:"Web portal", contactId:diego.id,
+      scope:"First contact and qualification", notes:"Sample. Work the Speed-to-Lead checklist, then set a disposition."});
+  mk({title:"The Patels — upsizing consultation", type:"Lead", pipeline:"leads", stage:"Consultation", division:"O3", degree:"P", tier:"Medium",
+      checklistId:"lpmama", contactId:anna.id, due:plusDays(2), value:820000,
+      checks:{"Location — where do they want to be (or move from)?":true,"Price — range and comfort level established":true},
+      evidence:["Referral email from past client (filed)"], origin:"Past-client referral", scope:"Qualification consultation"});
+  mk({title:"Patel buyer file — pre-approval pending", type:"Buyer file", pipeline:"buyers", stage:"Consultation", division:"O4", degree:"P", tier:"High",
+      contactId:anna.id, value:820000, due:plusDays(3), checklistId:"buyerConsult",
+      checks:{"Representation agreement explained and signed":true,"Agency disclosures delivered":true,"Criteria captured: areas, beds, baths, must-haves":true},
+      evidence:["Representation agreement signed"], origin:"Consultation", scope:"Purchase up to agreed budget",
+      notes:"Canon requires the lender pre-approval letter as evidence and a recorded gate decision."});
+  mk({title:"Listing — 24 Meadowbrook Lane", type:"Listing", pipeline:"sellers", stage:"Launch Prep", division:"O5", degree:"P", tier:"High",
+      contactId:mrs.id, propertyId:meadow.id, value:749000, due:plusDays(5), checklistId:"listingLaunch",
+      checks:{"Listing agreement signed":true,"Seller disclosures completed":true,"CMA range documented with comparables":true,"Photos ordered / received":true},
+      evidence:["CMA range worksheet — 4 comparables","Signed listing agreement"], origin:"Seller consultation", scope:"Launch at CMA range midpoint"});
+  mk({title:"Price claim — list at top of CMA range", type:"Price claim", pipeline:"sellers", stage:"CMA & Pricing", division:"O5", degree:"H", tier:"High",
+      contactId:mrs.id, propertyId:meadow.id, origin:"Seller request", scope:"Pricing decision for 24 Meadowbrook Lane",
+      notes:"Hypothesis only. Needs the CMA range as evidence before Provisional, and a gate before Canon."});
+  mk({title:"Transaction — 8 Harbour View", type:"Transaction", pipeline:"transactions", stage:"Contingencies", division:"O6", degree:"C", tier:"High",
+      propertyId:harbour.id, value:685000, due:plusDays(12), checklistId:"contingency",
+      checks:{"Inspection period tracked — deadline on calendar":true,"Inspection report received":true,"Appraisal ordered":true},
+      evidence:["Executed contract","Inspection report"], gateName:"Self (recorded)", gateDecision:"Approved", gateAt:nowISO(),
+      origin:"Ratified contract", scope:"Close on schedule, defect-free"});
+  mk({title:"Harbour View — clear-to-close file audit", type:"Document", pipeline:"transactions", stage:"Open", division:"O1", degree:"P", tier:"High",
+      propertyId:harbour.id, due:plusDays(9), checklistId:"fileAudit30",
+      checks:{"Agency disclosure signed and dated":true,"Representation agreement fully executed":true,"Identity of all parties verified":true,"Offer/contract complete — no blank fields":true,"All initials present on every page":true},
+      evidence:["Transaction file (shared drive)"], origin:"Pre-close audit", scope:"30-point integrity audit before closing"});
+  mk({title:"Open house — Meadowbrook launch weekend", type:"Task", pipeline:"leads", stage:"Active", division:"O2", degree:"P", tier:"Low",
+      propertyId:meadow.id, due:plusDays(6), evidence:["Launch plan"], origin:"Listing launch", scope:"Event and 14-day follow-up"});
+  s.tasks.push(Object.assign(blankTask(),{title:"Send Patel pre-approval checklist to Harbourline", due:todayStr(), priority:"High", cardId:""}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Order lockbox + signage for Meadowbrook", due:plusDays(1), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Weekly seller report — Whitaker", due:plusDays(4), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Renew licence — check expiry date", due:plusDays(21), priority:"Low"}));
+  s.unknowns.push({id:uid("unk"), text:"Appraisal gap coverage unknown for 8 Harbour View — ask the lender.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Meadowbrook — is the oil tank decommissioned? Seller to confirm in writing.", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Canvas initialized with sample data — replace it with your own business whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.contactId && !c.propertyId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank matter(s) left by untouched “New matter” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===2) return dedupeGhosts(s); } }catch(e){}
+  try{ const old=localStorage.getItem("keystoneCanvas.v1");
+    if(old){ const v1=JSON.parse(old);
+      if(v1 && Array.isArray(v1.cards)){
+        const s={ version:2, contacts:[], properties:[], tasks:[], settings:{ agent:(v1.profile&&v1.profile.agent)||"", brokerage:(v1.profile&&v1.profile.brokerage)||"", theme:"silver", welcomed:true },
+          unknowns:v1.unknowns||[], audit:v1.audit||[], checkpoints:(v1.checkpoints||[]).map(cp=>({id:cp.id, name:cp.name, t:cp.t, stats:cp.stats, data:{cards:cp.data.cards||[], contacts:[], properties:[], tasks:[], unknowns:cp.data.unknowns||[], audit:cp.data.audit||[]}})),
+          cards:v1.cards.map(c=> Object.assign(blankCard(), c)) };
+        s.audit.unshift({t:nowISO(), msg:"Migrated your v1 canvas into v2 — matters, unknowns, audit and checkpoints carried over."});
+        try{ localStorage.setItem(LS_KEY, JSON.stringify(dedupeGhosts(s))); }catch(e){}
+        return dedupeGhosts(s);
+      } }
+  }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function propertyById(id){ return S.properties.find(p=>p.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Closed" && c.stage!=="Retired"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+</script>
+
+<script>
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "leads";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const ct=contactById(c.contactId), pr=propertyById(c.propertyId);
+  return [c.title,c.type,c.scope,c.origin,c.notes,c.division, ct?ct.name:"", pr?pr.address:""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+
+/* ---------- dashboard ---------- */
+function funnelSVG(){
+  const rows = Object.entries(PIPELINES).map(([k,p])=>{
+    const cards=S.cards.filter(c=>c.pipeline===k && c.degree!=="R" && c.stage!=="Closed" && c.stage!=="Retired");
+    const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+    return {label:p.label, n:cards.length, val};
+  });
+  const max=Math.max(1,...rows.map(r=>r.n));
+  return rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+    <span style="flex:0 0 108px;font-weight:600">${r.label}</span>
+    <div class="bar" style="flex:1"><i style="width:${Math.round(100*r.n/max)}%"></i></div>
+    <span style="flex:0 0 130px;text-align:right" class="hint">${r.n} matters · ${money(r.val)}</span></div>`).join("");
+}
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueCards();
+  const pipeVal=S.cards.filter(c=>c.degree!=="R" && c.stage!=="Closed" && c.stage!=="Retired").reduce((a,c)=>a+(Number(c.value)||0),0);
+  const closedVal=S.cards.filter(c=>c.stage==="Closed").reduce((a,c)=>a+(Number(c.value)||0),0);
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R")
+    .concat([]).sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "agent")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance Files</button></div>
+    <div style="height:18px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${money(pipeVal)}</div><div class="k">Open pipeline value</div><div class="d hint">${S.cards.filter(c=>c.degree!=="R").length} active matters</div></div>
+      <div class="tile"><div class="v">${S.cards.filter(c=>c.degree==="C").length}</div><div class="k">At Canon</div><div class="d ok">proved &amp; gated</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${over.length + openTasks().filter(t=>t.due && t.due<todayStr()).length}</div><div class="k">Overdue</div><div class="d ${over.length?"bad":"hint"}">matters &amp; tasks</div></div>
+      <div class="tile"><div class="v">${money(closedVal)}</div><div class="k">Closed volume</div><div class="d hint">matters at Closed stage</div></div>
+      <div class="tile"><div class="v">${S.unknowns.filter(u=>u.status==="Open").length}</div><div class="k">Open unknowns</div><div class="d hint">named, not lurking</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Pipeline</h3><p class="psub">Open matters and value by pipeline.</p>${funnelSVG()}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>⚖ Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(DIVISIONS[c.division])} · evidence: ${c.evidence.length} · ${esc(c.type)}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision. </p>`}</div>
+        <div class="panel"><h3>⏰ Next 72 hours</h3>
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const ct=contactById(c.contactId), pr=propertyById(c.propertyId);
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.division.split(" ")[0])}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${c.value?`<span class="amt">${money(c.value)}</span>`:""}
+      ${ct?`<span>◉ ${esc(ct.name)}</span>`:""}${pr?`<span>⌂ ${esc(pr.address)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}
+    </div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  const p=PIPELINES[currentPipeline];
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag matters along their pipeline. Only Canon may govern money, signatures or closings.</p></div>
+    <span class="sp"></span>
+    <div class="seg">${Object.entries(PIPELINES).map(([k,v])=>`<button class="${k===currentPipeline?"on":""}" onclick="setPipeline('${k}')">${v.label}</button>`).join("")}</div>
+    <button class="btn primary" onclick="addCard('${currentPipeline}','${esc(p.stages[0])}')">+ New matter</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===currentPipeline && c.stage===st && matchesSearch(c));
+      const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?money(val):""}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${currentPipeline}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return; const st=col.getAttribute("data-stage");
+      if(c.stage!==st){ c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.division = pipeline==="leads"?"O3":pipeline==="buyers"?"O4":pipeline==="sellers"?"O5":"O6";
+  S.cards.unshift(c); audit("Created matter in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+
+/* ---------- matters table ---------- */
+function renderMatters(){
+  let rows=S.cards.filter(matchesSearch).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-matters").innerHTML = `
+    <div class="rowhead"><div><h2>Matters</h2><p class="sub" style="margin-bottom:0">Every claim packet in the business, in one table. Click a row to open it.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('leads','New')">+ New matter</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Matter")}<th>Pipeline → Stage</th>${th("degree","Degree")}<th>Tier</th>${th("value","Value")}${th("due","Due")}<th>Evidence</th><th>List</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division])}</span></td>
+      <td>${PIPELINES[c.pipeline].label}<br><span class="hint">${esc(c.stage)}</span></td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${c.value?money(c.value):"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p? p.done+"/"+p.total : "—"}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="9" class="empty">No matters match.</td></tr>`}
+    </table></div>`;
+}
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderMatters(); }
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from matters and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the matters it serves. Checklist items live inside each matter.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Call the inspector about Thursday">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to matter… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+</script>
+
+<script>
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional files wait here for a recorded human decision. Approval promotes a claim to
+    <strong>Canon</strong> — only with scope stated, evidence attached, and your name on the decision. Only Canon governs money, signatures, closings.</p>
+    ${g.length? g.map(c=>`<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(DIVISIONS[c.division])}</span>
+      <span class="hint">${esc(c.type)} · ${PIPELINES[c.pipeline].label} → ${esc(c.stage)}${c.value? " · "+money(c.value):""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open file</button>
+      </div></div>`).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional files will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached"); if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the file and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Closed" || c.stage==="Retired"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance Files — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- drawer: matter editor ---------- */
+let drawerCardId=null;
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c);
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New matter"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Division (owner)</label><select id="f_division">${Object.entries(DIVISIONS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Value ($)</label><input id="f_value" type="number" min="0" step="500" value="${c.value||""}"></div>
+        <div class="field"><label>Person</label><select id="f_contact"><option value="">— none —</option>${S.contacts.map(x=>`<option value="${x.id}" ${c.contactId===x.id?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Property</label><select id="f_property"><option value="">— none —</option>${S.properties.map(x=>`<option value="${x.id}" ${c.propertyId===x.id?"selected":""}>${esc(x.address)}</option>`).join("")}</select></div>
+        <div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Pricing decision for 24 Meadowbrook, this launch only"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — document, record, comparable, primary source…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional files wait in the Gate Queue.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the file can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${p?`· ${p.done}/${p.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      <div style="margin-top:8px">${cl? cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach a checklist to track this file's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_pipeline").addEventListener("change", e=>{
+    document.getElementById("f_stage").innerHTML = PIPELINES[e.target.value].stages.map(s=>`<option>${esc(s)}</option>`).join(""); });
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const c=collectDrawer(); if(c){ touch(c,"Checklist changed"); save(); openDrawer(c.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  c.title=g("f_title").value.trim(); c.type=g("f_type").value; c.division=g("f_division").value;
+  c.pipeline=g("f_pipeline").value; c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value; c.value=Math.max(0, Number(g("f_value").value)||0);
+  c.contactId=g("f_contact").value; c.propertyId=g("f_property").value;
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  c.checklistId=g("f_checklist").value;
+  const nd=g("f_degree").value;
+  if(nd!==c.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, and a recorded human decision. This file stays at <strong>"+DEGREES[c.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { const f=c.degree; c.degree=nd; touch(c,`Degree ${f} → ${nd}`); audit(`Degree: “${c.title}” ${f} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this matter?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted matter: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people ---------- */
+function renderContacts(){
+  const rows=S.contacts.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Everyone the business touches — linked to their matters.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th>Matters</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.contactId===x.id).length; return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td class="hint">${esc(x.tags)}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToMatters('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editContact(id){
+  const x=id? contactById(id) : blankContact(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="ct_kind">${CONTACT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="ct_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveContact('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveContact(id, isNew){
+  const x=isNew? blankContact() : contactById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("ct_name").trim(); x.kind=g("ct_kind"); x.lastTouch=g("ct_touch"); x.email=g("ct_email").trim();
+  x.phone=g("ct_phone").trim(); x.tags=g("ct_tags"); x.notes=g("ct_notes");
+  if(isNew) S.contacts.unshift(x);
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToMatters(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("matters"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed. Linked matters keep their history but lose the link.`, "Delete", ()=>{
+    S.contacts=S.contacts.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.contactId===id) c.contactId=""; });
+    audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- properties ---------- */
+function renderProperties(){
+  const rows=S.properties.filter(x=>!searchTerm || [x.address,x.kind,x.status].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-properties").innerHTML = `
+    <div class="rowhead"><div><h2>Properties</h2><p class="sub" style="margin-bottom:0">The inventory your matters move through.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editProperty('')">+ New property</button></div>
+    <div style="height:16px"></div>
+    <div class="grid3">${rows.map(x=>{ const n=S.cards.filter(c=>c.propertyId===x.id).length; return `<div class="panel" style="margin:0">
+      <div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">${esc(x.address)||"(no address)"}</h3><span class="pill soft">${esc(x.status)}</span></div>
+      <p class="hint" style="margin:6px 0">${esc(x.kind)} · ${x.beds||"—"} bd · ${x.baths||"—"} ba · ${x.sqft? Number(x.sqft).toLocaleString()+" sqft":"—"}</p>
+      <div style="font-size:19px;font-weight:750">${x.price? money(x.price):"—"}</div>
+      ${x.notes?`<p style="margin:6px 0" class="hint">${esc(x.notes)}</p>`:""}
+      <div style="display:flex;gap:8px;margin-top:8px"><span class="hint" style="flex:1">${n? `<a href="#" onclick="jumpToMatters('${esc(x.address).replace(/'/g,"\\'")}');return false">${n} linked matter${n===1?"":"s"} →</a>`:"0 linked matters"}</span>
+      <button class="btn small" onclick="editProperty('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteProperty('${x.id}')">✕</button></div></div>`; }).join("") || `<p class="empty">No properties yet.</p>`}
+    </div>`;
+}
+function editProperty(id){
+  const x=id? propertyById(id) : blankProperty(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New property":"Edit property"}</h3><div class="kv">
+    <div class="field full"><label>Address</label><input id="pr_addr" value="${esc(x.address)}"></div>
+    <div class="field"><label>Kind</label><select id="pr_kind">${["House","Condo","Townhouse","Multi-family","Land","Commercial"].map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Status</label><select id="pr_status">${["Prospect","Coming soon","Active","Under contract","Sold","Watching"].map(k=>`<option ${x.status===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Price ($)</label><input id="pr_price" type="number" value="${x.price||""}"></div>
+    <div class="field"><label>Sqft</label><input id="pr_sqft" type="number" value="${x.sqft||""}"></div>
+    <div class="field"><label>Beds</label><input id="pr_beds" type="number" step="0.5" value="${x.beds||""}"></div>
+    <div class="field"><label>Baths</label><input id="pr_baths" type="number" step="0.5" value="${x.baths||""}"></div>
+    <div class="field full"><label>Notes</label><textarea id="pr_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveProperty('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveProperty(id, isNew){
+  const x=isNew? blankProperty() : propertyById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.address=g("pr_addr").trim(); x.kind=g("pr_kind"); x.status=g("pr_status");
+  x.price=Number(g("pr_price"))||0; x.sqft=Number(g("pr_sqft"))||0; x.beds=Number(g("pr_beds"))||0; x.baths=Number(g("pr_baths"))||0; x.notes=g("pr_notes");
+  if(isNew) S.properties.unshift(x);
+  audit(`${isNew?"Added property":"Edited property"}: ${x.address||"(no address)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function deleteProperty(id){ const x=propertyById(id); if(!x) return;
+  dlgConfirm("Delete this property?", `“${esc(x.address)}” will be removed. Linked matters keep their history but lose the link.`, "Delete", ()=>{
+    S.properties=S.properties.filter(p=>p.id!==id); S.cards.forEach(c=>{ if(c.propertyId===id) c.propertyId=""; });
+    audit("Deleted property: "+x.address); save(); renderAll(); toast("Deleted");
+  }, true); }
+</script>
+
+<script>
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const closed=S.cards.filter(c=>c.stage==="Closed");
+  const maxStage=Math.max(...Object.values(PIPELINES).map(p=>p.stages.length));
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The business, counted the way the method counts: realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${closed.length}</div><div class="k">Closed matters</div><div class="d">${money(closed.reduce((a,c)=>a+(Number(c.value)||0),0))} volume</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved claims</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="P").n}</div><div class="k">Provisional</div><div class="d hint">evidence arriving</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="H").n}</div><div class="k">Hypotheses</div><div class="d hint">unverified — labelled</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="R").n}</div><div class="k">Retracted</div><div class="d hint">withdrawn, on record</div></div>
+      <div class="tile"><div class="v">${S.audit.length}</div><div class="k">Audit entries</div><div class="d hint">append-only</div></div>
+    </div>
+    <div class="panel"><h3>Pipeline by stage</h3><div style="overflow-x:auto"><table>
+      <tr><th>Pipeline</th>${Array.from({length:maxStage},(_,i)=>`<th>Stage ${i+1}</th>`).join("")}<th>Value</th></tr>
+      ${Object.entries(PIPELINES).map(([k,p])=>`<tr><td><strong>${p.label}</strong></td>${p.stages.map(st=>{ const n=S.cards.filter(c=>c.pipeline===k && c.stage===st && c.degree!=="R").length; return `<td title="${esc(st)}">${n? `<strong>${n}</strong> <span class="hint">${esc(st)}</span>`:"·"}</td>`; }).join("")}${Array.from({length:maxStage-p.stages.length},()=>"<td>·</td>").join("")}<td>${money(S.cards.filter(c=>c.pipeline===k && c.degree!=="R").reduce((a,c)=>a+(Number(c.value)||0),0))}</td></tr>`).join("")}
+    </table></div>
+    <p class="hint">Pilot targets from the method: speed-to-lead under 5 minutes · on-time close above 92% · file-defect rate under 2% · lead-loss rate zero. Track them here as your counts grow.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>File health</h3>
+        ${S.cards.filter(c=>c.degree!=="R").map(c=>{ const p=checkProgress(c);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${p? `checklist ${p.done}/${p.total}`:"no checklist"} · evidence ${c.evidence.length} · ${c.gateReady?'<span class="ok">gate-ready</span>': c.held?'<span class="warn">at gate</span>':""}</span></span>${degreePill(c)}</div>`; }).join("") || `<p class="empty">No matters.</p>`}
+      </div>
+      <div class="panel"><h3>Degree distribution</h3>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>Contacts &amp; inventory</h4>
+        <p class="hint">${S.contacts.length} people · ${S.properties.length} properties · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints</p>
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The method's standard procedures as warrant checklists — attach any of them to a matter from its editor; Advance Files verifies completion. Run the Fair-Housing Guard on marketing copy before anything launches.</p>
+    <div class="grid2">
+      <div class="panel"><h3>🛡 Fair-Housing Guard</h3><p class="psub">Paste listing or marketing copy. Flagged phrases can steer or exclude — describe the property, not the people. A heuristic aid, not legal advice.</p>
+        <div class="field"><textarea id="fhText" style="min-height:120px" placeholder="Paste marketing text here…"></textarea></div>
+        <div style="margin-top:9px"><button class="btn primary" onclick="runFH()">Scan text</button></div><div id="fhOut"></div></div>
+      <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists</h3>
+        ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+      </div>
+    </div>`;
+}
+function runFH(){
+  const text=(document.getElementById("fhText").value||"").toLowerCase();
+  const hits=FH_PHRASES.filter(([p])=>text.includes(p));
+  document.getElementById("fhOut").innerHTML = hits.length
+    ? `<div class="calc-out" style="background:var(--bad-bg)"><strong class="bad">${hits.length} phrase${hits.length>1?"s":""} flagged</strong><ul style="margin:6px 0 0;padding-left:19px">${hits.map(([p,w])=>`<li><strong>“${esc(p)}”</strong> — ${esc(w)}</li>`).join("")}</ul></div>`
+    : `<div class="calc-out"><strong class="ok">No flagged phrases found.</strong> <span class="hint">Heuristic scan only — it cannot certify compliance.</span></div>`;
+  audit(`Fair-Housing Guard scan — ${hits.length} phrase(s) flagged`);
+}
+
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">Kept deliberately honest: a valuation is a <strong>range with comparables and uncertainty</strong> — never a single false-precision number.</p>
+    <div class="grid2">
+      <div class="panel"><h3>CMA / Valuation Lab · O5.1</h3>
+        ${[1,2,3,4,5].map(i=>`<div class="kv" style="margin-bottom:6px"><div class="field"><label>Comparable ${i} — sale price</label><input type="number" id="cmaP${i}"></div>
+        <div class="field"><label>Adjustment (+/−)</label><input type="number" id="cmaA${i}"></div></div>`).join("")}
+        <button class="btn primary" onclick="calcCMA()">Compute range</button><div id="cmaOut"></div></div>
+      <div>
+        <div class="panel"><h3>Net Proceeds · O5.4</h3><div class="kv">
+          <div class="field"><label>Sale price</label><input type="number" id="npPrice"></div>
+          <div class="field"><label>Mortgage payoff</label><input type="number" id="npPayoff"></div>
+          <div class="field"><label>Total commission %</label><input type="number" id="npComm" step="0.1"></div>
+          <div class="field"><label>Other closing costs</label><input type="number" id="npCosts"></div></div>
+          <button class="btn primary" style="margin-top:10px" onclick="calcNP()">Compute net</button><div id="npOut"></div></div>
+        <div class="panel"><h3>Commission &amp; Agent Net · O6.5</h3><div class="kv">
+          <div class="field"><label>Sale price</label><input type="number" id="cmPrice"></div>
+          <div class="field"><label>Total commission %</label><input type="number" id="cmComm" step="0.1"></div>
+          <div class="field"><label>Your side % of commission</label><input type="number" id="cmSide" placeholder="50"></div>
+          <div class="field"><label>Your split %</label><input type="number" id="cmSplit" placeholder="70"></div></div>
+          <button class="btn primary" style="margin-top:10px" onclick="calcCM()">Compute</button><div id="cmOut"></div></div>
+      </div>
+      <div class="panel"><h3>Mortgage Payment</h3><div class="kv">
+        <div class="field"><label>Loan amount</label><input type="number" id="mgAmt"></div>
+        <div class="field"><label>Rate % / year</label><input type="number" id="mgRate" step="0.01"></div>
+        <div class="field"><label>Term (years)</label><input type="number" id="mgTerm" value="30"></div>
+        <div class="field"><label>Taxes + insurance / mo</label><input type="number" id="mgTI"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcMG()">Compute payment</button><div id="mgOut"></div></div>
+      <div class="panel"><h3>Affordability Sketch</h3><div class="kv">
+        <div class="field"><label>Gross monthly income</label><input type="number" id="afInc"></div>
+        <div class="field"><label>Monthly debts</label><input type="number" id="afDebt"></div>
+        <div class="field"><label>Down payment</label><input type="number" id="afDown"></div>
+        <div class="field"><label>Rate % / 30 yr</label><input type="number" id="afRate" step="0.01"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcAF()">Sketch price range</button><div id="afOut"></div>
+        <p class="hint">Uses the common 28/36 guide (housing ≤28% of gross; total debts ≤36%). A sketch for conversation — a lender's pre-approval is the Canon version.</p></div>
+    </div>`;
+}
+function calcCMA(){
+  const adj=[1,2,3,4,5].map(i=>{ const p=num("cmaP"+i); return p>0? p+num("cmaA"+i):null; }).filter(x=>x!==null).sort((a,b)=>a-b);
+  const out=document.getElementById("cmaOut");
+  if(adj.length<2){ out.innerHTML=`<div class="calc-out"><span class="warn">Enter at least two comparables.</span></div>`; return; }
+  const lo=adj[0], hi=adj[adj.length-1], mid=adj[Math.floor(adj.length/2)];
+  const spread=mid? Math.round(100*(hi-lo)/mid):0;
+  const conf= spread<=6? "High — comparables agree closely" : spread<=12? "Moderate — defensible; explain the spread" : "Low — wide spread; add comparables or widen the stated uncertainty";
+  out.innerHTML=`<div class="calc-out"><div class="big">${money(lo)} – ${money(hi)}</div>
+    <div>Midpoint of adjusted comparables: <strong>${money(mid)}</strong> · spread ${spread}%</div>
+    <div>Confidence: <strong>${conf}</strong></div><div class="hint">Present the range, the comparables and this uncertainty — never a single number.</div></div>`;
+}
+function calcNP(){ const price=num("npPrice"), comm=price*num("npComm")/100, net=price-num("npPayoff")-comm-num("npCosts");
+  document.getElementById("npOut").innerHTML=`<div class="calc-out"><div class="big">${money(net)}</div>
+  <div>Price ${money(price)} − payoff ${money(num("npPayoff"))} − commission ${money(comm)} − other ${money(num("npCosts"))}</div>
+  <div class="hint">Estimate only — the settlement statement governs.</div></div>`; }
+function calcCM(){ const gross=num("cmPrice")*num("cmComm")/100, side=gross*num("cmSide")/100, mine=side*num("cmSplit")/100;
+  document.getElementById("cmOut").innerHTML=`<div class="calc-out"><div class="big">${money(mine)}</div>
+  <div>Total commission ${money(gross)} · your side ${money(side)} · your net ${money(mine)}</div></div>`; }
+function calcMG(){ const P=num("mgAmt"), r=num("mgRate")/100/12, n=num("mgTerm")*12, ti=num("mgTI");
+  const pmt= (r>0 && n>0)? P*r/(1-Math.pow(1+r,-n)) : (n>0? P/n : 0);
+  document.getElementById("mgOut").innerHTML=`<div class="calc-out"><div class="big">${money(pmt+ti)} / mo</div>
+  <div>Principal &amp; interest ${money(pmt)}${ti? ` · taxes &amp; insurance ${money(ti)}`:""}</div></div>`; }
+function calcAF(){ const inc=num("afInc"), debt=num("afDebt");
+  const housing=Math.min(inc*0.28, inc*0.36-debt); const r=num("afRate")/100/12, n=360;
+  const loan= (r>0 && housing>0)? housing*(1-Math.pow(1+r,-n))/r : 0;
+  document.getElementById("afOut").innerHTML= housing>0
+    ? `<div class="calc-out"><div class="big">≈ ${money(loan+num("afDown"))}</div><div>Supports ≈ ${money(housing)}/mo housing → loan ≈ ${money(loan)} + down ${money(num("afDown"))}. Taxes/insurance not included — sketch only.</div></div>`
+    : `<div class="calc-out"><span class="warn">Debts leave no room under the 36% guide at this income.</span></div>`; }
+
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Zoning letter not yet received"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole canvas", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, contacts:S.contacts, properties:S.properties, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole canvas — “the file as submitted to broker”, “before the price change”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} matters · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · matters ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current canvas. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.contacts=d.contacts||[]; S.properties=d.properties||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Brokerage</label><input id="setBroker" value="${esc(S.settings.brokerage)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire canvas as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties matters, people, properties, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the canvas to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.brokerage=document.getElementById("setBroker").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-canvas-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported canvas backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==2 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current canvas.", "Import", ()=>{
+      S=s; S.contacts=S.contacts||[]; S.properties=S.properties||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({agent:"",brokerage:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported canvas backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Canvas backup", "That file is not a Keystone Canvas v2 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All matters, people, properties, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.contacts=[]; S.properties=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Canvas cleared — fresh start."}]; save(); renderAll(); toast("Fresh canvas");
+}, true); }
+function emptyState(){ return { version:2, cards:[], contacts:[], properties:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Canvas erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", brokerage:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every matter, person, property, task, unknown, checkpoint and your profile will be permanently removed. The canvas returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every matter is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs money / signatures / closings?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The day loop</h4><p>Ingest as Hypothesis → Route → Verify (evidence + checklist) → Gate (your recorded decision) → Execute &amp; record → Correct if needed. <strong>Advance</strong> runs Verify across the whole business at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a valuation is a range, not a false-precision number).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add matters, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, matters, people and properties.</p></div>`;
+}
+
+
+/* ---------- in-app dialogs (native alert/confirm/prompt are blocked in many embedded viewers) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Canvas</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free work canvas for real estate agents. Every lead, listing, file and closing —
+    organized as claims with evidence and a trust degree, so nothing consequential ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Boards that prove themselves</strong><br><span class="hint">Pipelines for leads, buyers, sellers and transactions — with gates only Canon may pass.</span></div>
+      <div><strong>Checklists that close files</strong><br><span class="hint">The 30-point file audit, speed-to-lead, launch, contingencies, clear-to-close, retention.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample business</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole canvas is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample business loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample business loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank canvas — add your first matter from the Board"); }
+
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Matters", run:()=>switchView("matters")}, {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("contacts")}, {label:"Go to Properties", run:()=>switchView("properties")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"▶ Advance Files — run verification", run:()=>advanceFiles()},
+    {label:"+ New matter", run:()=>addCard("leads","New")},
+    {label:"+ New person", run:()=>{ switchView("contacts"); editContact(""); }},
+    {label:"+ New property", run:()=>{ switchView("properties"); editProperty(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:"Matter · "+PIPELINES[c.pipeline].label, run:()=>openDrawer(c.id)}));
+  const people=S.contacts.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("contacts"); editContact(x.id); }}));
+  const props=S.properties.filter(x=>!q || x.address.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.address, kind:"Property · "+x.status, run:()=>{ switchView("properties"); editProperty(x.id); }}));
+  palItems=[...acts, ...cards, ...people, ...props].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, matters:renderMatters, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, contacts:renderContacts, properties:renderProperties, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","matters","contacts","properties"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

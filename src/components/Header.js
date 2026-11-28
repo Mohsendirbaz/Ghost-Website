@@ -321,6 +321,16 @@ export default function Header() {
             <span className="header__cv-download-label">Enjoy Some FunTastic Simulations!</span>
           </Link>
 
+          {/* A Little Gift — English only, so the link is always /en/gifts */}
+          <Link
+            to="/en/gifts"
+            className="header__cv-download header__gift-btn"
+            aria-label="A Little Gift for Ghost Visitors"
+          >
+            <span className="header__cv-download-icon">{Icons.artifacts}</span>
+            <span className="header__cv-download-label">A Little Gift</span>
+          </Link>
+
           {/* Search trigger */}
           <button
             className="header__search-btn"

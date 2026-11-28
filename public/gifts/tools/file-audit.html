@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone File Audit — The 30-Point File Integrity Audit for Real Estate Agents</title>
+<!--
+  KEYSTONE FILE AUDIT · v1
+  A standalone 30-point file-integrity audit for real estate agents.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every file is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or closings. The Missing-Document Guard flags required documents
+  that are simply absent, before a file reaches a client or a closing table.
+  Free to use, copy and give away. Companion manual: Keystone-File-Audit-Instructions.pdf
+-->
+<style>
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.storewarn{display:none;background:var(--bad-bg);color:var(--bad);font-weight:600;font-size:13px;padding:8px 18px;text-align:center}
+.storewarn.show{display:block}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 238px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;align-items:start}
+@media(max-width:1150px){.board{grid-template-columns:1fr 1fr}}
+.col{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:11px;min-height:120px}
+.col h3{margin:2px 4px 2px;font-size:14px}
+.col .ct{color:var(--mut);font-size:12.5px;margin:0 4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 13px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer}
+.card:hover{border-color:var(--line2)}
+.card .t{font-weight:650;font-size:14px;line-height:1.3}
+.card .m{color:var(--mut);font-size:12.5px;margin-top:2px}
+.card .row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.deg{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:800;border:1.5px solid var(--ink)}
+.deg.H{background:var(--panel);color:var(--ink)}
+.deg.P{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.deg.C{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.deg.R{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;background:var(--chip);color:var(--ink2)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--info)}
+.bar{height:7px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar i.good{background:var(--ok)} .bar i.mid{background:var(--warn)} .bar i.low{background:var(--bad)}
+label.f{display:block;font-size:12.5px;font-weight:650;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+input.in,select.in,textarea.in{width:100%;border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:8px 11px;outline:none}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--ink)}
+textarea.in{min-height:74px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--ink)}
+.chk .sec{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);max-width:560px;width:calc(100% - 40px);max-height:86vh;overflow-y:auto;padding:24px 26px}
+.modal .box.wide{max-width:760px}
+.modal h3{margin:0 0 6px;font-size:19px}
+.modal .mrow{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.drawer{position:fixed;inset:0;z-index:90;display:none}
+.drawer.open{display:block}
+.drawer .scrim{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.drawer .sheet{position:absolute;top:0;right:0;bottom:0;width:min(620px,94vw);background:var(--panel);box-shadow:var(--shadow-lg);overflow-y:auto;padding:24px 26px 40px}
+.drawer .sheet h3{margin:0;font-size:20px}
+.palette{position:fixed;inset:0;z-index:110;display:none;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.28);padding-top:12vh}
+.palette.open{display:flex}
+.palette .box{background:var(--panel);border-radius:16px;box-shadow:var(--shadow-lg);width:min(620px,92vw);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:15px 18px;font-size:16px;background:var(--panel)}
+.palette .res{max-height:46vh;overflow-y:auto;border-top:1px solid var(--line);padding:6px}
+.palette .res button{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 12px;border-radius:9px;font-size:14.5px}
+.palette .res button.sel{background:var(--active)}
+.palette .res button .k{color:var(--mut);font-size:12px;margin-left:8px}
+.about-ov{position:fixed;inset:0;z-index:115;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mut);text-align:center;padding:4px}
+.cal .day{background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:86px;padding:7px 8px;font-size:13px}
+.cal .day .n{font-weight:700}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .ev{font-size:12px;margin-top:3px;line-height:1.35}
+.cal .day.other{opacity:.38}
+.kbd-hint{font-size:12px;color:var(--mut)}
+.mono{font-variant-numeric:tabular-nums}
+@media print{nav.side,header.top .topacts,.no-print{display:none!important} main{padding:0} body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone File Audit</div><div class="tag">30-point file integrity audit</div></div><span class="free">FREE</span></div>
+  <div class="searchwrap"><span class="ic">⌕</span><input id="globalSearch" placeholder="Search files, people, tasks…" autocomplete="off"><kbd>⌘K</kbd></div>
+  <div class="topacts">
+    <span class="saved" id="savedTag"><span class="dot"></span>Saved</span>
+    <button class="btn" onclick="advanceFiles()" title="Run the verification pass">Advance</button>
+    <button class="btn" onclick="openPalette()" title="Command palette (Cmd-K)">⌘K</button>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="segSilver" onclick="setTheme('silver')">Silver</button>
+      <button id="segBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+  </div>
+</header>
+<div class="storewarn" id="storeWarn">Could not save to this browser — export a backup from Settings &amp; Data before you close this tab.</div>
+<div class="layout">
+  <nav class="side" id="sideNav"></nav>
+  <main id="main"></main>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="drawer" id="drawer"><div class="scrim" onclick="closeDrawer()"></div><div class="sheet" id="drawerBox"></div></div>
+<div class="palette" id="palette"><div class="box"><input id="paletteInput" placeholder="Type a command, a file, a person…" autocomplete="off"><div class="res" id="paletteRes"></div></div></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Keystone File Audit v1 ================= */
+var KEY = "keystoneFileAudit.v1";
+var STAGES = ["Queued", "Auditing", "Passed", "Failed"];
+var DEGREES = ["H", "P", "C", "R"];
+var DEGREE_NAMES = { H: "Hypothesis", P: "Provisional", C: "Canon", R: "Retracted" };
+var TOTAL_POINTS = 30;
+
+/* The 30-point audit, grouped by section. */
+var AUDIT_SECTIONS = [
+  { name: "Identity & Parties", items: [
+    ["id1", "Buyer/seller (or landlord/tenant) full legal names match IDs"],
+    ["id2", "All parties and marital status recorded"],
+    ["id3", "Agent and brokerage correctly named"],
+    ["id4", "Contact details current for every party"] ] },
+  { name: "Signatures & Initials", items: [
+    ["sg1", "All signatures present on every agreement"],
+    ["sg2", "Initials on every page where required"],
+    ["sg3", "No blank signature lines left open"],
+    ["sg4", "Electronic signatures verified with audit trail"] ] },
+  { name: "Dates & Deadlines", items: [
+    ["dt1", "Contract dates consistent across all documents"],
+    ["dt2", "Contingency deadlines calendared with reminders"],
+    ["dt3", "Closing date confirmed with all parties"],
+    ["dt4", "Option / due-diligence period dates correct"] ] },
+  { name: "Disclosures", items: [
+    ["dc1", "Seller property disclosure signed and dated"],
+    ["dc2", "Lead-based paint disclosure (pre-1978) complete"],
+    ["dc3", "Agency disclosure signed"],
+    ["dc4", "Known material defects disclosed in writing"] ] },
+  { name: "Financing", items: [
+    ["fn1", "Pre-approval / proof of funds on file and current"],
+    ["fn2", "Earnest money receipted and deposited on time"],
+    ["fn3", "Lender and loan terms match the contract"] ] },
+  { name: "Contingencies", items: [
+    ["cg1", "Inspection contingency status tracked to resolution"],
+    ["cg2", "Appraisal contingency status tracked"],
+    ["cg3", "Financing contingency status tracked"],
+    ["cg4", "All contingency removals in writing and dated"] ] },
+  { name: "Property Details", items: [
+    ["pd1", "Legal description matches title"],
+    ["pd2", "Square footage, beds/baths match MLS and tax records"],
+    ["pd3", "HOA documents delivered if applicable"] ] },
+  { name: "Compliance & Broker Review", items: [
+    ["cp1", "File reviewed by broker / compliance"],
+    ["cp2", "Commission agreement and splits recorded"],
+    ["cp3", "Trust / escrow handling verified"],
+    ["cp4", "File complete 48 hours before closing"] ] }
+];
+var ALL_POINT_IDS = [];
+AUDIT_SECTIONS.forEach(function (s) { s.items.forEach(function (it) { ALL_POINT_IDS.push(it[0]); }); });
+
+var EVIDENCE_CHECKLIST = [
+  "Purchase / listing agreement", "Seller property disclosure",
+  "Lead-based paint disclosure", "Agency disclosure",
+  "Proof of funds / pre-approval", "Earnest money receipt",
+  "Inspection report", "Appraisal", "Title commitment",
+  "Closing disclosure"
+];
+
+/* Required documents per file type — the Missing-Document Guard's rulebook. */
+var REQUIRED_DOCS = {
+  "Sale": ["Purchase Agreement", "Seller Property Disclosure", "Lead-Based Paint Disclosure",
+    "Proof of Funds / Pre-approval", "Earnest Money Receipt", "Inspection Report",
+    "Appraisal", "Title Commitment"],
+  "Listing": ["Listing Agreement", "Seller Property Disclosure", "Lead-Based Paint Disclosure",
+    "CMA / Pricing Worksheet", "Marketing Photos Consent", "Agency Disclosure"],
+  "Lease": ["Lease Agreement", "Tenant Screening Report", "Move-in Condition Report", "Agency Disclosure"]
+};
+var DOC_ALIASES = {
+  "Purchase Agreement": ["purchase agreement", "purchase / listing agreement", "purchase/listing agreement"],
+  "Seller Property Disclosure": ["seller property disclosure", "seller disclosure", "property disclosure"],
+  "Lead-Based Paint Disclosure": ["lead-based paint disclosure", "lead paint disclosure"],
+  "Proof of Funds / Pre-approval": ["proof of funds", "pre-approval", "preapproval", "proof of funds / pre-approval"],
+  "Earnest Money Receipt": ["earnest money receipt", "earnest money"],
+  "Inspection Report": ["inspection report", "inspection"],
+  "Appraisal": ["appraisal"],
+  "Title Commitment": ["title commitment", "title"],
+  "Listing Agreement": ["listing agreement", "purchase / listing agreement"],
+  "CMA / Pricing Worksheet": ["cma", "pricing worksheet", "cma / pricing worksheet"],
+  "Marketing Photos Consent": ["marketing photos consent", "photos consent"],
+  "Agency Disclosure": ["agency disclosure"],
+  "Lease Agreement": ["lease agreement", "lease"],
+  "Tenant Screening Report": ["tenant screening", "screening report", "tenant screening report"],
+  "Move-in Condition Report": ["move-in condition report", "move-in report", "condition report"],
+  "Closing Disclosure": ["closing disclosure"]
+};
+
+/* ================= State ================= */
+var S = null;
+var currentView = "dashboard";
+var currentFileId = null;
+var armedCb = null;
+var calCursor = null;
+var sortKey = "updated", sortDir = -1;
+var paletteIdx = 0, paletteItems = [];
+
+function uid() { return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function money(n) { if (n == null || n === "") return "—"; return "$" + Number(n).toLocaleString("en-US"); }
+function pct(n, d) { return d ? (100 * n / d) : 0; }
+function fmtDate(d) { if (!d) return "—"; var x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+function todayISO() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function daysFromNow(iso) { if (!iso) return null; return Math.round((new Date(iso + "T12:00:00") - new Date(todayISO() + "T12:00:00")) / 86400000); }
+function checkedCount(f) { var n = 0; ALL_POINT_IDS.forEach(function (id) { if (f.checks && f.checks[id]) n++; }); return n; }
+function auditScore(f) { return pct(checkedCount(f), TOTAL_POINTS); }
+function defectCount(f) { return TOTAL_POINTS - checkedCount(f); }
+
+function blankState() {
+  return { settings: { agent: "", brokerage: "", theme: "silver", welcomed: false },
+    files: [], people: [], tasks: [], unknowns: [], audit: [], checkpoints: [] };
+}
+function newFile(o) {
+  var f = { id: uid(), title: "", property: "", client: "", agent: "", type: "Sale",
+    stage: "Queued", degree: "H", tier: "Medium", value: "", due: "", scope: "", origin: "",
+    evidence: [], checks: {}, notes: "", gateDecision: "", gateReason: "", blocked: false,
+    created: todayISO(), updated: todayISO(), lineage: [] };
+  if (o) { for (var k in o) f[k] = o[k]; }
+  return f;
+}
+function seed() {
+  var st = blankState();
+  st.settings.agent = "Maya Chen";
+  st.settings.brokerage = "Keystone Realty";
+  var mk = function (o, checkedIds) {
+    var f = newFile(o);
+    checkedIds.forEach(function (id) { f.checks[id] = true; });
+    f.lineage.push({ ts: todayISO(), text: "File created (sample business)." });
+    return f;
+  };
+  var all = ALL_POINT_IDS.slice();
+  var first = function (n) { return all.slice(0, n); };
+  st.files.push(mk({ title: "24 Meadowbrook Ln — Sale (Buyer)", property: "24 Meadowbrook Ln",
+    client: "Dana Whitfield", agent: "Maya Chen", type: "Sale", stage: "Auditing",
+    degree: "P", tier: "High", value: 485000, due: "2026-12-18",
+    scope: "Buyer-side purchase file for 24 Meadowbrook Ln; audit every point before clear-to-close.",
+    origin: "Buyer representation agreement, Nov 2026",
+    evidence: ["Purchase Agreement", "Seller Property Disclosure", "Proof of Funds / Pre-approval",
+      "Earnest Money Receipt", "Inspection Report", "Appraisal", "Title Commitment"],
+    notes: "Nearly clean. Three compliance points remain: broker review, splits, escrow verification." },
+    first(27)));
+  st.files.push(mk({ title: "118 Harbor View Dr — Listing", property: "118 Harbor View Dr",
+    client: "Robert & Elaine Marsh", agent: "Maya Chen", type: "Listing", stage: "Passed",
+    degree: "C", tier: "High", value: 720000, due: "2026-12-02",
+    scope: "Seller listing file for 118 Harbor View Dr; admitted to Canon at the gate on 2026-11-20.",
+    origin: "Listing agreement, Oct 2026",
+    evidence: ["Listing Agreement", "Seller Property Disclosure", "Lead-Based Paint Disclosure",
+      "CMA / Pricing Worksheet", "Marketing Photos Consent", "Agency Disclosure"],
+    gateDecision: "Approved", gateReason: "Scope stated, evidence complete, 30/30 points checked.",
+    notes: "Exemplar file. Use it as the template for every new listing." },
+    first(30)));
+  st.files.push(mk({ title: "7 Cedar Court — Sale (Buyer)", property: "7 Cedar Court",
+    client: "Tom Okafor", agent: "Luis Herrera", type: "Sale", stage: "Queued",
+    degree: "H", tier: "Medium", value: 312000, due: "2027-01-15",
+    scope: "Buyer-side purchase file for 7 Cedar Court; audit not yet started.",
+    origin: "Buyer consultation, Nov 2026",
+    evidence: ["Purchase Agreement", "Proof of Funds / Pre-approval"],
+    notes: "Just opened. Confirm whether the house is pre-1978 before ordering the lead-paint disclosure." },
+    first(12)));
+  st.files.push(mk({ title: "452 Pine Ridge Rd — Sale (Buyer)", property: "452 Pine Ridge Rd",
+    client: "Priya Nair", agent: "Luis Herrera", type: "Sale", stage: "Failed",
+    degree: "P", tier: "High", value: 395000, due: "2026-12-09",
+    scope: "Buyer-side purchase file for 452 Pine Ridge Rd; failed audit — required documents missing.",
+    origin: "Buyer representation agreement, Nov 2026",
+    evidence: ["Purchase Agreement", "Proof of Funds / Pre-approval", "Title Commitment"],
+    gateDecision: "Blocked", gateReason: "Missing required documents; appraisal gap coverage unknown.",
+    blocked: true,
+    notes: "FAILED AUDIT. Do not let this file near a closing table until the Guard is clear." },
+    first(9)));
+  st.files.push(mk({ title: "89 Birchwood Ave — Lease", property: "89 Birchwood Ave",
+    client: "Sam Delgado", agent: "Maya Chen", type: "Lease", stage: "Auditing",
+    degree: "P", tier: "Low", value: 2400, due: "2026-12-28",
+    scope: "Lease file for 89 Birchwood Ave; 12-month tenancy from Jan 2027.",
+    origin: "Lease application, Nov 2026",
+    evidence: ["Lease Agreement", "Tenant Screening Report", "Agency Disclosure"],
+    notes: "Move-in condition report still outstanding from the landlord." },
+    first(21)));
+  st.people = [
+    { id: uid(), name: "Maya Chen", kind: "Agent", role: "Lead auditor", phone: "(555) 014-2201", email: "maya@keystonerealty.example", notes: "Runs the file audit for the brokerage.", lastTouch: todayISO() },
+    { id: uid(), name: "Luis Herrera", kind: "Agent", role: "Buyer's agent", phone: "(555) 014-2202", email: "luis@keystonerealty.example", notes: "Owns the Pine Ridge and Cedar Court files.", lastTouch: "2026-11-23" },
+    { id: uid(), name: "Dana Whitfield", kind: "Buyer", role: "Client — 24 Meadowbrook Ln", phone: "(555) 019-8810", email: "dana.w@example.com", notes: "First-time buyer; wants weekly updates.", lastTouch: "2026-11-22" },
+    { id: uid(), name: "Robert & Elaine Marsh", kind: "Seller", role: "Clients — 118 Harbor View Dr", phone: "(555) 019-8811", email: "marsh@example.com", notes: "Downsizing; net-proceeds sensitive.", lastTouch: "2026-11-20" },
+    { id: uid(), name: "Tom Okafor", kind: "Buyer", role: "Client — 7 Cedar Court", phone: "(555) 019-8812", email: "tom.o@example.com", notes: "Relocating for work; tight timeline.", lastTouch: "2026-11-21" },
+    { id: uid(), name: "Priya Nair", kind: "Buyer", role: "Client — 452 Pine Ridge Rd", phone: "(555) 019-8813", email: "priya.n@example.com", notes: "Needs appraisal-gap answer before Friday.", lastTouch: "2026-11-23" },
+    { id: uid(), name: "Sam Delgado", kind: "Tenant", role: "Client — 89 Birchwood Ave", phone: "(555) 019-8814", email: "sam.d@example.com", notes: "Lease starts Jan 2027.", lastTouch: "2026-11-22" }
+  ];
+  st.tasks = [
+    { id: uid(), title: "Re-audit the Pine Ridge file after the missing documents arrive", due: "2026-12-04", priority: "High", done: false, link: "452 Pine Ridge Rd" },
+    { id: uid(), title: "Chase the seller disclosure for 452 Pine Ridge Rd", due: "2026-12-02", priority: "High", done: false, link: "452 Pine Ridge Rd" },
+    { id: uid(), title: "Broker review for 24 Meadowbrook Ln", due: "2026-12-10", priority: "Medium", done: false, link: "24 Meadowbrook Ln" },
+    { id: uid(), title: "Calendar the inspection contingency deadline for 7 Cedar Court", due: "2026-12-05", priority: "Medium", done: false, link: "7 Cedar Court" }
+  ];
+  st.unknowns = [
+    { id: uid(), text: "Appraisal gap coverage on 452 Pine Ridge Rd — will the buyer cover a shortfall?", owner: "Luis Herrera", status: "Open" },
+    { id: uid(), text: "HOA transfer fee amount for 118 Harbor View Dr.", owner: "Maya Chen", status: "Open" },
+    { id: uid(), text: "Whether 7 Cedar Court is pre-1978 (lead-paint disclosure applicability).", owner: "Luis Herrera", status: "Open" }
+  ];
+  st.audit.push({ ts: todayISO(), msg: "Sample business loaded: 5 files, 7 people, 4 tasks, 3 unknowns." });
+  return st;
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+    var t = $("savedTag"); if (t) t.innerHTML = '<span class="dot"></span>Saved';
+    var w = $("storeWarn"); if (w) w.classList.remove("show");
+  } catch (e) {
+    var w2 = $("storeWarn"); if (w2) w2.classList.add("show");
+  }
+}
+function logAudit(msg) {
+  S.audit.push({ ts: new Date().toISOString(), msg: msg });
+  if (S.audit.length > 800) S.audit = S.audit.slice(-800);
+}
+function load() {
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+  if (raw) {
+    try { S = JSON.parse(raw); } catch (e) { S = seed(); }
+  } else {
+    S = seed();
+  }
+  if (!S.settings) S.settings = blankState().settings;
+  if (!Array.isArray(S.files)) S.files = [];
+  if (!Array.isArray(S.people)) S.people = [];
+  if (!Array.isArray(S.tasks)) S.tasks = [];
+  if (!Array.isArray(S.unknowns)) S.unknowns = [];
+  if (!Array.isArray(S.audit)) S.audit = [];
+  if (!Array.isArray(S.checkpoints)) S.checkpoints = [];
+  /* Collapse duplicate completely blank files on load; note the cleanup. */
+  var before = S.files.length;
+  var seenBlank = false;
+  S.files = S.files.filter(function (f) {
+    var blank = !f.title && !f.property && !f.client && !f.scope &&
+      (!f.evidence || f.evidence.length === 0) && checkedCount(f) === 0;
+    if (blank) { if (seenBlank) return false; seenBlank = true; }
+    return true;
+  });
+  if (S.files.length < before) {
+    S.audit.push({ ts: new Date().toISOString(), msg: "Load cleanup: collapsed " + (before - S.files.length) + " duplicate blank file(s)." });
+  }
+  document.documentElement.setAttribute("data-theme", S.settings.theme || "silver");
+}
+function isBlankFile(f) {
+  return !f.title && !f.property && !f.client && !f.scope &&
+    (!f.evidence || f.evidence.length === 0) && checkedCount(f) === 0 && !f.notes;
+}
+function fileById(id) { return S.files.find(function (f) { return f.id === id; }); }
+
+/* ================= Missing-Document Guard ================= */
+function docPresent(f, docName) {
+  var aliases = DOC_ALIASES[docName] || [docName.toLowerCase()];
+  var ev = (f.evidence || []).map(function (e) { return String(e).toLowerCase(); });
+  return aliases.some(function (a) { return ev.some(function (e) { return e.indexOf(a) !== -1; }); });
+}
+function missingDocs(f) {
+  var req = REQUIRED_DOCS[f.type] || REQUIRED_DOCS["Sale"];
+  return req.filter(function (d) { return !docPresent(f, d); });
+}
+function guardFindings() {
+  return S.files.filter(function (f) { return f.stage !== "Passed"; })
+    .map(function (f) { return { file: f, missing: missingDocs(f) }; })
+    .filter(function (r) { return r.missing.length > 0; });
+}
+
+/* ================= Modal dialogs (in-app only) ================= */
+function openModal(html, wide) {
+  $("modalBox").className = "box" + (wide ? " wide" : "");
+  $("modalBox").innerHTML = html;
+  $("modal").classList.add("open");
+}
+function closeModal() {
+  armedCb = null;
+  $("modal").classList.remove("open");
+}
+function dlgRun() {
+  var cb = armedCb;
+  armedCb = null;
+  $("modal").classList.remove("open");
+  if (cb) cb();
+}
+function showAlert(title, body) {
+  openModal("<h3>" + esc(title) + "</h3><p>" + body + "</p>" +
+    '<div class="mrow"><button class="btn primary" onclick="closeModal()">OK</button></div>');
+}
+function showConfirm(title, body, onYes, yesLabel) {
+  armedCb = onYes;
+  openModal("<h3>" + esc(title) + "</h3><p>" + body + "</p>" +
+    '<div class="mrow"><button class="btn" onclick="closeModal()">Cancel</button>' +
+    '<button class="btn primary" onclick="dlgRun()">' + esc(yesLabel || "Confirm") + "</button></div>");
+}
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") {
+    if ($("aboutOv").classList.contains("open")) { closeAbout(); return; }
+    if ($("palette").classList.contains("open")) { closePalette(); return; }
+    if ($("modal").classList.contains("open")) { closeModal(); return; }
+    if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+});
+$("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
+
+/* ================= Navigation ================= */
+var NAV = [
+  { grp: "Work" },
+  { id: "dashboard", label: "Dashboard", ic: "▦" },
+  { id: "board", label: "Board", ic: "▤" },
+  { id: "files", label: "Files", ic: "▦" },
+  { id: "calendar", label: "Calendar", ic: "▧" },
+  { id: "tasks", label: "Tasks", ic: "✓" },
+  { grp: "Control" },
+  { id: "gates", label: "Gate Queue", ic: "⚿" },
+  { id: "people", label: "People", ic: "◉" },
+  { id: "reports", label: "Reports", ic: "▥" },
+  { id: "checklists", label: "Checklists & Guard", ic: "☰" },
+  { id: "calculators", label: "Calculators", ic: "÷" },
+  { id: "audit", label: "Audit & Unknowns", ic: "≡" },
+  { id: "checkpoints", label: "Checkpoints", ic: "◈" },
+  { grp: "System" },
+  { id: "settings", label: "Settings & Data", ic: "⚙" },
+  { id: "help", label: "How it works", ic: "?" }
+];
+function renderNav() {
+  var openTasks = S.tasks.filter(function (t) { return !t.done; }).length;
+  var gateCount = S.files.filter(function (f) { return f.degree === "P" && f.tier === "High" && !f.gateDecision; }).length;
+  var guardCount = guardFindings().length;
+  var badges = { tasks: openTasks, gates: gateCount, checklists: guardCount };
+  $("sideNav").innerHTML = NAV.map(function (n) {
+    if (n.grp) return '<div class="grp">' + esc(n.grp) + "</div>";
+    var b = badges[n.id] ? '<span class="n">' + badges[n.id] + "</span>" : "";
+    return '<button data-view="' + n.id + '" class="' + (currentView === n.id ? "active" : "") + '" onclick="switchView(\'' + n.id + '\')"><span class="ic">' + n.ic + "</span>" + esc(n.label) + b + "</button>";
+  }).join("");
+}
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll(".view").forEach(function (el) { el.classList.remove("active"); });
+  var el = $("view-" + v);
+  if (el) el.classList.add("active");
+  renderNav();
+  renderView(v);
+  window.scrollTo(0, 0);
+}
+function searchFilter() { return ($("globalSearch").value || "").trim().toLowerCase(); }
+function filteredFiles() {
+  var q = searchFilter();
+  if (!q) return S.files;
+  return S.files.filter(function (f) {
+    return [f.title, f.property, f.client, f.agent, f.type, f.stage, f.origin, f.notes].join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+}
+function degChip(d) { return '<span class="deg ' + d + '" title="' + esc(DEGREE_NAMES[d] || d) + '">' + d + "</span>"; }
+function stagePill(stage) {
+  var cls = stage === "Passed" ? "ok" : stage === "Failed" ? "bad" : stage === "Auditing" ? "warn" : "";
+  return '<span class="pill ' + cls + '">' + esc(stage) + "</span>";
+}
+function scoreBar(f) {
+  var s = auditScore(f);
+  var cls = s >= 100 ? "good" : s >= 70 ? "mid" : "low";
+  return '<div class="bar"><i class="' + cls + '" style="width:' + s.toFixed(0) + '%"></i></div>' +
+    '<div style="font-size:12.5px;color:var(--mut);margin-top:3px">' + checkedCount(f) + " / 30 points · " + s.toFixed(1) + "%</div>";
+}
+
+/* ================= Views ================= */
+function renderView(v) {
+  var fn = { dashboard: renderDashboard, board: renderBoard, files: renderFiles,
+    calendar: renderCalendar, tasks: renderTasks, gates: renderGates, people: renderPeople,
+    reports: renderReports, checklists: renderChecklists, calculators: renderCalculators,
+    audit: renderAudit, checkpoints: renderCheckpoints, settings: renderSettings, help: renderHelp }[v];
+  if (fn) fn();
+}
+function renderDashboard() {
+  var total = S.files.length;
+  var canon = S.files.filter(function (f) { return f.degree === "C"; }).length;
+  var failed = S.files.filter(function (f) { return f.stage === "Failed"; }).length;
+  var guard = guardFindings();
+  var overdue = S.files.filter(function (f) { var d = daysFromNow(f.due); return d !== null && d < 0 && f.stage !== "Passed"; }).length;
+  var openUnk = S.unknowns.filter(function (u) { return u.status === "Open"; }).length;
+  var dueSoon = S.files.filter(function (f) { var d = daysFromNow(f.due); return d !== null && d >= 0 && d <= 7 && f.stage !== "Passed"; });
+  var gates = S.files.filter(function (f) { return f.degree === "P" && f.tier === "High" && !f.gateDecision; });
+  var avg = total ? (S.files.reduce(function (a, f) { return a + auditScore(f); }, 0) / total) : 0;
+  $("view-dashboard").innerHTML =
+    "<h2>Dashboard</h2><p class='sub'>Every file proved, point by point, before it governs money or a closing. " +
+    "Start here each morning: clear the gates, clear the Guard, clear the overdue list.</p>" +
+    '<div class="tiles">' +
+    tile(total, "Files in audit", total ? STAGES.map(function (s) { return S.files.filter(function (f) { return f.stage === s; }).length + " " + s.toLowerCase(); }).join(" · ") : "No files yet") +
+    tile(canon, "Files at Canon", "Only Canon governs closings") +
+    tile(guard.length, "Guard flags", guard.length ? "Required documents missing — see Checklists &amp; Guard" : "No missing documents") +
+    tile(failed, "Failed files", failed ? "Held out of closing until repaired" : "Nothing failed") +
+    tile(overdue, "Overdue files", overdue ? "Past due and not passed" : "Nothing overdue") +
+    tile(avg.toFixed(1) + "%", "Average audit score", "Across all files") +
+    tile(openUnk, "Open unknowns", "Questions that need an owner") +
+    "</div>" +
+    '<div class="grid2"><div class="panel"><h3>Files by stage</h3>' +
+    STAGES.map(function (s) {
+      var n = S.files.filter(function (f) { return f.stage === s; }).length;
+      var val = S.files.filter(function (f) { return f.stage === s; }).reduce(function (a, f) { return a + (Number(f.value) || 0); }, 0);
+      return "<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)'><span>" + esc(s) + "</span><span><b>" + n + "</b> · " + money(val) + "</span></div>";
+    }).join("") + "</div>" +
+    '<div class="panel"><h3>Today\u2019s gates</h3>' +
+    (gates.length ? gates.map(function (f) { return "<div style='padding:6px 0;border-bottom:1px solid var(--line)'><b>" + esc(f.title || "(untitled)") + "</b><br><span style='color:var(--mut)'>" + checkedCount(f) + "/30 points · " + (f.evidence || []).length + " evidence items</span> <button class='btn small' onclick=\"switchView('gates')\">Decide</button></div>"; }).join("") : "<p class='empty'>No gates awaiting a decision.</p>") +
+    "</div></div>" +
+    '<div class="panel"><h3>Missing-Document Guard — live findings</h3>' +
+    (guard.length ? guard.map(function (r) { return "<div style='padding:8px 0;border-bottom:1px solid var(--line)'><b>" + esc(r.file.title || "(untitled)") + "</b> — missing: " + r.missing.map(esc).join(", ") + "</div>"; }).join("") : "<p class='empty'>Guard clear: every open file holds its required documents.</p>") + "</div>" +
+    '<div class="panel"><h3>Due in the next 7 days</h3>' +
+    (dueSoon.length ? dueSoon.map(function (f) { var d = daysFromNow(f.due); return "<div style='padding:6px 0;border-bottom:1px solid var(--line)'><b>" + esc(f.title || "(untitled)") + "</b> — due " + fmtDate(f.due) + (d === 0 ? " (today)" : " (in " + d + " day" + (d === 1 ? "" : "s") + ")") + " · " + checkedCount(f) + "/30</div>"; }).join("") : "<p class='empty'>Nothing due in the next 7 days.</p>") + "</div>" +
+    '<div class="panel"><h3>Recent audit</h3>' +
+    (S.audit.slice(-6).reverse().map(function (a) { return "<div style='padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px'><span style='color:var(--mut)'>" + esc(String(a.ts).slice(0, 10)) + "</span> — " + esc(a.msg) + "</div>"; }).join("") || "<p class='empty'>No audit entries yet.</p>") + "</div>";
+}
+function tile(v, k, d) { return '<div class="tile"><div class="v">' + v + '</div><div class="k">' + esc(k) + '</div><div class="d">' + d + "</div></div>"; }
+
+function cardHtml(f) {
+  return '<div class="card" onclick="openDrawer(\'' + f.id + '\')">' +
+    "<div class='t'>" + esc(f.title || "(untitled)") + "</div>" +
+    "<div class='m'>" + esc(f.property || "") + (f.client ? " · " + esc(f.client) : "") + "</div>" +
+    scoreBar(f) +
+    '<div class="row">' + degChip(f.degree) + stagePill(f.stage) +
+    "<span class='pill'>" + esc(f.type) + "</span>" +
+    (f.blocked ? "<span class='pill bad'>Blocked</span>" : "") +
+    "<span style='margin-left:auto;font-weight:650'>" + money(f.value) + "</span></div>" +
+    (f.due ? "<div class='m'>Due " + fmtDate(f.due) + "</div>" : "") +
+    "</div>";
+}
+function renderBoard() {
+  var files = filteredFiles();
+  $("view-board").innerHTML =
+    "<div class='rowhead'><div><h2>Board</h2><p class='sub'>Files move Queued → Auditing → Passed / Failed. A file reaches Passed only by passing all 30 points with evidence attached.</p></div><div class='sp'></div>" +
+    "<button class='btn primary' onclick=\"addFile()\">+ New file</button></div>" +
+    '<div class="board">' + STAGES.map(function (s) {
+      var list = files.filter(function (f) { return f.stage === s; });
+      var val = list.reduce(function (a, f) { return a + (Number(f.value) || 0); }, 0);
+      return '<div class="col"><h3>' + esc(s) + '</h3><div class="ct">' + list.length + " file" + (list.length === 1 ? "" : "s") + " · " + money(val) + "</div>" +
+        (list.map(cardHtml).join("") || "<p class='empty'>No files here.</p>") + "</div>";
+    }).join("") + "</div>";
+}
+function renderFiles() {
+  var files = filteredFiles().slice().sort(function (a, b) {
+    var k = sortKey, av = a[k], bv = b[k];
+    if (k === "score") { av = auditScore(a); bv = auditScore(b); }
+    if (typeof av === "string") { av = av.toLowerCase(); bv = String(bv).toLowerCase(); }
+    return (av < bv ? -1 : av > bv ? 1 : 0) * sortDir;
+  });
+  $("view-files").innerHTML =
+    "<div class='rowhead'><div><h2>Files</h2><p class='sub'>Every claim packet in one sortable table. Click a column header to sort; click a row to open the file.</p></div><div class='sp'></div>" +
+    "<button class='btn primary' onclick=\"addFile()\">+ New file</button></div>" +
+    "<div class='panel'><table><thead><tr>" +
+    "<th onclick=\"sortBy('title')\">File</th><th onclick=\"sortBy('stage')\">Stage</th><th onclick=\"sortBy('degree')\">Degree</th>" +
+    "<th onclick=\"sortBy('score')\">Score</th><th onclick=\"sortBy('value')\">Value</th><th onclick=\"sortBy('due')\">Due</th><th onclick=\"sortBy('client')\">Client</th>" +
+    "</tr></thead><tbody>" +
+    (files.map(function (f) {
+      return "<tr class='clickable' onclick=\"openDrawer('" + f.id + "')\"><td><b>" + esc(f.title || "(untitled)") + "</b><br><span style='color:var(--mut)'>" + esc(f.property || "") + "</span></td>" +
+        "<td>" + stagePill(f.stage) + "</td><td>" + degChip(f.degree) + " " + esc(DEGREE_NAMES[f.degree]) + "</td>" +
+        "<td class='mono'>" + auditScore(f).toFixed(1) + "%</td><td>" + money(f.value) + "</td><td>" + fmtDate(f.due) + "</td><td>" + esc(f.client || "—") + "</td></tr>";
+    }).join("") || "<tr><td colspan='7' class='empty'>No files match.</td></tr>") +
+    "</tbody></table></div>";
+}
+function sortBy(k) { if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; } renderFiles(); }
+function renderCalendar() {
+  if (!calCursor) calCursor = new Date();
+  var y = calCursor.getFullYear(), m = calCursor.getMonth();
+  var first = new Date(y, m, 1), startDow = first.getDay();
+  var daysIn = new Date(y, m + 1, 0).getDate();
+  var prevDays = new Date(y, m, 0).getDate();
+  var cells = [];
+  for (var i = 0; i < startDow; i++) cells.push({ d: prevDays - startDow + 1 + i, other: true, mo: m - 1 });
+  for (var d = 1; d <= daysIn; d++) cells.push({ d: d, other: false, mo: m });
+  while (cells.length % 7) cells.push({ d: cells.length - startDow - daysIn + 1, other: true, mo: m + 1 });
+  var iso = function (yy, mm, dd) { return yy + "-" + String(mm + 1).padStart(2, "0") + "-" + String(dd).padStart(2, "0"); };
+  var itemsOn = function (dateStr) {
+    var out = [];
+    S.files.forEach(function (f) { if (f.due === dateStr) out.push({ t: "File due: " + (f.title || "(untitled)"), id: f.id }); });
+    S.tasks.forEach(function (t) { if (!t.done && t.due === dateStr) out.push({ t: "Task: " + t.title, id: null }); });
+    return out;
+  };
+  $("view-calendar").innerHTML =
+    "<div class='rowhead'><div><h2>Calendar</h2><p class='sub'>Every file deadline and task, drawn from the same single clock.</p></div><div class='sp'></div>" +
+    "<button class='btn' onclick=\"calMove(-1)\">‹ Prev</button><button class='btn' onclick=\"calMove(1)\">Next ›</button></div>" +
+    "<h3 style='margin:0 0 12px'>" + first.toLocaleDateString("en-US", { month: "long", year: "numeric" }) + "</h3>" +
+    '<div class="cal">' + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(function (d) { return '<div class="dow">' + d + "</div>"; }).join("") +
+    cells.map(function (c) {
+      var yy = c.mo < 0 ? y - 1 : c.mo > 11 ? y + 1 : y;
+      var mm = (c.mo + 12) % 12;
+      var ds = iso(yy, mm, c.d);
+      var evs = itemsOn(ds);
+      var isToday = ds === todayISO();
+      return '<div class="day' + (c.other ? " other" : "") + (isToday ? " today" : "") + '"><div class="n">' + c.d + "</div>" +
+        evs.map(function (e) { return e.id ? "<div class='ev'><a href='#' onclick=\"openDrawer('" + e.id + "');return false;\">" + esc(e.t) + "</a></div>" : "<div class='ev'>" + esc(e.t) + "</div>"; }).join("") + "</div>";
+    }).join("") + "</div>";
+}
+function calMove(dir) { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + dir, 1); renderCalendar(); }
+function renderTasks() {
+  var open = S.tasks.filter(function (t) { return !t.done; });
+  var done = S.tasks.filter(function (t) { return t.done; });
+  $("view-tasks").innerHTML =
+    "<h2>Tasks</h2><p class='sub'>Standalone work next to the files it serves. Checklist items live inside files; tasks are everything else.</p>" +
+    '<div class="panel"><h3>Add a task</h3><div class="frow"><div><label class="f">Task</label><input class="in" id="newTaskTitle" placeholder="What needs doing?"></div>' +
+    '<div><label class="f">Due</label><input class="in" id="newTaskDue" type="date"></div></div>' +
+    '<div class="frow"><div><label class="f">Priority</label><select class="in" id="newTaskPri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>' +
+    '<div><label class="f">Linked file</label><input class="in" id="newTaskLink" placeholder="File title (optional)"></div></div>' +
+    '<div style="margin-top:12px"><button class="btn primary" onclick="addTask()">Add task</button></div></div>' +
+    '<div class="panel"><h3>Open (' + open.length + ')</h3>' +
+    (open.map(function (t) { return taskRow(t); }).join("") || "<p class='empty'>No open tasks.</p>") + "</div>" +
+    '<div class="panel"><h3>Done (' + done.length + ')</h3>' +
+    (done.map(function (t) { return taskRow(t); }).join("") || "<p class='empty'>Nothing done yet.</p>") + "</div>";
+}
+function taskRow(t) {
+  return "<div style='display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)'>" +
+    "<input type='checkbox' " + (t.done ? "checked" : "") + " onchange=\"toggleTask('" + t.id + "')\" style='width:16px;height:16px;accent-color:var(--ink)'>" +
+    "<div style='flex:1'><b style='" + (t.done ? "text-decoration:line-through;color:var(--mut)" : "") + "'>" + esc(t.title) + "</b>" +
+    "<div style='color:var(--mut);font-size:12.5px'>Due " + fmtDate(t.due) + " · " + esc(t.priority) + (t.link ? " · " + esc(t.link) : "") + "</div></div>" +
+    "<button class='btn small ghost' onclick=\"deleteTask('" + t.id + "')\">Delete</button></div>";
+}
+function addTask() {
+  var title = ($("newTaskTitle").value || "").trim();
+  if (!title) { showAlert("Task needs a title", "<p>Give the task a title before adding it.</p>"); return; }
+  S.tasks.push({ id: uid(), title: title, due: $("newTaskDue").value || "", priority: $("newTaskPri").value, done: false, link: ($("newTaskLink").value || "").trim() });
+  logAudit("Task added: " + title);
+  save(); renderTasks(); renderNav();
+}
+function toggleTask(id) { var t = S.tasks.find(function (x) { return x.id === id; }); if (t) { t.done = !t.done; logAudit("Task " + (t.done ? "done" : "reopened") + ": " + t.title); save(); renderTasks(); renderNav(); } }
+function deleteTask(id) { var t = S.tasks.find(function (x) { return x.id === id; }); S.tasks = S.tasks.filter(function (x) { return x.id !== id; }); if (t) logAudit("Task deleted: " + t.title); save(); renderTasks(); renderNav(); }
+
+function gateCandidates() {
+  return S.files.filter(function (f) { return f.degree !== "C" && f.degree !== "R" && (f.tier === "High" || f.gateDecision); });
+}
+function renderGates() {
+  var list = gateCandidates();
+  $("view-gates").innerHTML =
+    "<h2>Gate Queue</h2><p class='sub'>Canon is granted here and nowhere else. Approval requires scope stated, at least one evidence item, all 30 audit points checked, and a recorded human name. A refusal names the gap — that is the product working as designed.</p>" +
+    (list.map(function (f) {
+      var gaps = [];
+      if (!f.scope || !f.scope.trim()) gaps.push("scope missing");
+      if (!f.evidence || f.evidence.length === 0) gaps.push("no evidence attached");
+      if (checkedCount(f) < TOTAL_POINTS) gaps.push(checkedCount(f) + "/30 points checked");
+      return '<div class="panel"><h3>' + esc(f.title || "(untitled)") + "</h3>" +
+        "<p class='psub'>" + esc(f.property || "") + " · " + esc(f.client || "") + " · " + money(f.value) + " · Due " + fmtDate(f.due) + "</p>" +
+        "<p><b>Scope:</b> " + (f.scope ? esc(f.scope) : "<span style='color:var(--bad)'>Not stated</span>") + "</p>" +
+        "<p><b>Evidence (" + (f.evidence || []).length + "):</b> " + ((f.evidence || []).map(esc).join(", ") || "<span style='color:var(--bad)'>None attached</span>") + "</p>" +
+        "<p><b>Audit:</b> " + checkedCount(f) + " / 30 points — " + auditScore(f).toFixed(1) + "%" + (gaps.length ? " · <span style='color:var(--warn)'>" + gaps.join(" · ") + "</span>" : "") + "</p>" +
+        (f.gateDecision ? "<p><b>Decision on record:</b> " + esc(f.gateDecision) + (f.gateReason ? " — " + esc(f.gateReason) : "") + "</p>" : "") +
+        (f.blocked ? "<p><span class='pill bad'>Blocked — held at the gate</span></p>" : "") +
+        '<div class="frow"><div><label class="f">Decision-maker name</label><input class="in" id="gateName_' + f.id + '" value="' + esc(S.settings.agent || "") + '" placeholder="Your full name"></div>' +
+        '<div><label class="f">Reason / what is missing</label><input class="in" id="gateReason_' + f.id + '" value="' + esc(f.gateReason || "") + '" placeholder="Optional note"></div></div>' +
+        '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">' +
+        '<button class="btn primary" onclick="gateDecide(\'' + f.id + '\', \'Approved\')">Approve — grant Canon</button>' +
+        '<button class="btn" onclick="gateDecide(\'' + f.id + '\', \'More evidence requested\')">Ask for more</button>' +
+        '<button class="btn danger" onclick="gateDecide(\'' + f.id + '\', \'Blocked\')">Block</button>' +
+        '<button class="btn ghost" onclick="openDrawer(\'' + f.id + '\')">Open file</button></div></div>';
+    }).join("") || "<div class='panel'><p class='empty'>The Gate Queue is empty. High-tier Provisional files appear here automatically.</p></div>");
+}
+function gateDecide(id, decision) {
+  var f = fileById(id); if (!f) return;
+  var nameInput = $("gateName_" + id);
+  var name = (nameInput ? nameInput.value : "").trim() || (S.settings.agent || "").trim();
+  var reasonInput = $("gateReason_" + id);
+  var reason = reasonInput ? reasonInput.value.trim() : "";
+  if (decision === "Approved") {
+    var gaps = [];
+    if (!f.scope || !f.scope.trim()) gaps.push("scope is not stated");
+    if (!f.evidence || f.evidence.length === 0) gaps.push("no evidence is attached");
+    if (checkedCount(f) < TOTAL_POINTS) gaps.push("only " + checkedCount(f) + " of 30 audit points are checked");
+    if (!name) gaps.push("no decision-maker name is recorded");
+    if (gaps.length) {
+      showAlert("Gate refused — Canon not granted",
+        "<p>Approval is refused because: <b>" + gaps.map(esc).join("; ") + "</b>. Fix the gaps and ask again. The refusal is recorded in the audit.</p>");
+      logAudit("Gate refused for “" + (f.title || "(untitled)") + "”: " + gaps.join("; "));
+      save(); renderGates(); return;
+    }
+    f.degree = "C"; f.stage = "Passed"; f.gateDecision = "Approved"; f.gateReason = reason || "Scope stated, evidence attached, 30/30 points checked.";
+    f.blocked = false; f.updated = todayISO();
+    f.lineage.push({ ts: todayISO(), text: "Canon granted at the gate by " + name + "." });
+    logAudit("Canon granted: “" + (f.title || "(untitled)") + "” by " + name);
+    showAlert("Canon granted", "<p>“" + esc(f.title || "(untitled)") + "” is now Canon, decided by " + esc(name) + ". It may govern money, signatures and closing.</p>");
+  } else if (decision === "Blocked") {
+    f.gateDecision = "Blocked"; f.gateReason = reason || "Held at the gate."; f.blocked = true; f.updated = todayISO();
+    f.lineage.push({ ts: todayISO(), text: "Blocked at the gate by " + (name || "unnamed decision-maker") + "." });
+    logAudit("File blocked at the gate: “" + (f.title || "(untitled)") + "”");
+    showAlert("File blocked", "<p>“" + esc(f.title || "(untitled)") + "” is held at the gate. Advance will report it as blocked and will not mark it gate-ready.</p>");
+  } else {
+    f.gateDecision = "More evidence requested"; f.gateReason = reason || "More evidence requested."; f.updated = todayISO();
+    f.lineage.push({ ts: todayISO(), text: "More evidence requested at the gate." });
+    logAudit("Gate asked for more evidence: “" + (f.title || "(untitled)") + "”");
+    showAlert("More evidence requested", "<p>The file stays Provisional. When the requested evidence is added, it returns to the Gate Queue automatically.</p>");
+  }
+  save(); renderGates(); renderNav();
+}
+function renderPeople() {
+  $("view-people").innerHTML =
+    "<div class='rowhead'><div><h2>People</h2><p class='sub'>Agents and clients. Last-touch is your nurture conscience — nobody goes quiet for two weeks.</p></div><div class='sp'></div>" +
+    "<button class='btn primary' onclick=\"addPerson()\">+ Add person</button></div>" +
+    "<div class='panel'><table><thead><tr><th>Name</th><th>Kind</th><th>Role</th><th>Contact</th><th>Files</th><th>Last touch</th><th></th></tr></thead><tbody>" +
+    (S.people.map(function (p) {
+      var n = S.files.filter(function (f) { return f.client === p.name || f.agent === p.name; }).length;
+      return "<tr><td><b>" + esc(p.name) + "</b></td><td>" + esc(p.kind) + "</td><td>" + esc(p.role || "—") + "</td>" +
+        "<td>" + esc(p.phone || "") + "<br><span style='color:var(--mut)'>" + esc(p.email || "") + "</span></td>" +
+        "<td><a href='#' onclick=\"jumpToPersonFiles('" + esc(p.name) + "');return false;\">" + n + "</a></td>" +
+        "<td>" + fmtDate(p.lastTouch) + "</td>" +
+        "<td><button class='btn small' onclick=\"touchPerson('" + p.id + "')\">Touched today</button> <button class='btn small ghost' onclick=\"deletePerson('" + p.id + "')\">Delete</button></td></tr>";
+    }).join("") || "<tr><td colspan='7' class='empty'>No people yet.</td></tr>") +
+    "</tbody></table></div>";
+}
+function jumpToPersonFiles(name) { $("globalSearch").value = name; switchView("files"); }
+function touchPerson(id) { var p = S.people.find(function (x) { return x.id === id; }); if (p) { p.lastTouch = todayISO(); logAudit("Touched " + p.name + " today."); save(); renderPeople(); } }
+function deletePerson(id) {
+  var p = S.people.find(function (x) { return x.id === id; });
+  showConfirm("Delete this person?", "<p>“" + esc(p ? p.name : "") + "” will be removed from People. Files that name them are not changed.</p>", function () {
+    S.people = S.people.filter(function (x) { return x.id !== id; });
+    logAudit("Person deleted: " + (p ? p.name : id)); save(); renderPeople();
+  }, "Delete");
+}
+function addPerson() {
+  openModal("<h3>Add a person</h3>" +
+    '<label class="f">Name</label><input class="in" id="npName" placeholder="Full name">' +
+    '<div class="frow"><div><label class="f">Kind</label><select class="in" id="npKind"><option>Buyer</option><option>Seller</option><option>Agent</option><option>Tenant</option><option>Referral partner</option><option>Lender</option><option>Inspector</option><option>Attorney</option></select></div>' +
+    '<div><label class="f">Phone</label><input class="in" id="npPhone" placeholder="(555) 000-0000"></div></div>' +
+    '<label class="f">Email</label><input class="in" id="npEmail" placeholder="name@example.com">' +
+    '<label class="f">Role / notes</label><input class="in" id="npRole" placeholder="Client — 24 Meadowbrook Ln">' +
+    '<div class="mrow"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="savePerson()">Add person</button></div>');
+}
+function savePerson() {
+  var name = ($("npName").value || "").trim();
+  if (!name) { showAlert("Name required", "<p>Give the person a name first.</p>"); return; }
+  S.people.push({ id: uid(), name: name, kind: $("npKind").value, role: ($("npRole").value || "").trim(), phone: ($("npPhone").value || "").trim(), email: ($("npEmail").value || "").trim(), notes: "", lastTouch: todayISO() });
+  logAudit("Person added: " + name); save(); closeModal(); renderPeople();
+}
+function renderReports() {
+  var total = S.files.length;
+  var closed = S.files.filter(function (f) { return f.stage === "Passed"; }).reduce(function (a, f) { return a + (Number(f.value) || 0); }, 0);
+  var pipeline = S.files.reduce(function (a, f) { return a + (Number(f.value) || 0); }, 0);
+  var degCounts = DEGREES.map(function (d) { return S.files.filter(function (f) { return f.degree === d; }).length; });
+  var allDefects = S.files.reduce(function (a, f) { return a + defectCount(f); }, 0);
+  var allPoints = total * TOTAL_POINTS;
+  var dr = allPoints ? (100 * allDefects / allPoints) : 0;
+  $("view-reports").innerHTML =
+    "<div class='rowhead'><div><h2>Reports</h2><p class='sub'>The business counted the method's way — proved files, not claimed ones.</p></div><div class='sp'></div>" +
+    "<button class='btn' onclick=\"window.print()\">Print weekly report</button></div>" +
+    '<div class="tiles">' +
+    tile(money(closed), "Passed file value", "Files at Passed") +
+    tile(money(pipeline), "Total pipeline value", "All files") +
+    tile(dr.toFixed(1) + "%", "Overall defect rate", "Target: under 2%") +
+    tile(S.files.filter(function (f) { return f.degree === "C"; }).length + " / " + total, "Files at Canon", "Degree distribution below") +
+    "</div>" +
+    '<div class="grid2"><div class="panel"><h3>Degree distribution</h3>' +
+    DEGREES.map(function (d, i) { return "<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)'><span>" + degChip(d) + " " + esc(DEGREE_NAMES[d]) + "</span><b>" + degCounts[i] + "</b></div>"; }).join("") + "</div>" +
+    '<div class="panel"><h3>Pipeline by stage</h3>' +
+    STAGES.map(function (s) {
+      var list = S.files.filter(function (f) { return f.stage === s; });
+      return "<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)'><span>" + esc(s) + "</span><span><b>" + list.length + "</b> · " + money(list.reduce(function (a, f) { return a + (Number(f.value) || 0); }, 0)) + "</span></div>";
+    }).join("") + "</div></div>" +
+    '<div class="panel"><h3>Per-file health</h3><table><thead><tr><th>File</th><th>Stage</th><th>Degree</th><th>Score</th><th>Evidence</th><th>Guard</th></tr></thead><tbody>' +
+    (S.files.map(function (f) {
+      var miss = missingDocs(f);
+      return "<tr class='clickable' onclick=\"openDrawer('" + f.id + "')\"><td><b>" + esc(f.title || "(untitled)") + "</b></td><td>" + esc(f.stage) + "</td><td>" + esc(DEGREE_NAMES[f.degree]) + "</td><td class='mono'>" + auditScore(f).toFixed(1) + "%</td><td>" + (f.evidence || []).length + "</td><td>" + (miss.length ? "<span style='color:var(--bad)'>Missing: " + miss.map(esc).join(", ") + "</span>" : "<span style='color:var(--ok)'>Clear</span>") + "</td></tr>";
+    }).join("") || "<tr><td colspan='6' class='empty'>No files yet.</td></tr>") + "</tbody></table></div>" +
+    '<div class="panel"><h3>Pilot targets</h3><p class="psub">The standards the audit is judged against.</p>' +
+    "<p>File defects under 2% — currently <b>" + dr.toFixed(1) + "%</b>. " +
+    "Files complete 48 hours before closing — " + S.files.filter(function (f) { return f.checks && f.checks.cp4; }).length + " of " + total + " meet it. " +
+    "Lead loss zero: every file ends with a disposition — Queued, Auditing, Passed or Failed, never “unknown”.</p></div>";
+}
+function renderChecklists() {
+  var guard = guardFindings();
+  $("view-checklists").innerHTML =
+    "<h2>Checklists &amp; Guard</h2><p class='sub'>The 30-point audit, the evidence checklist, and the Missing-Document Guard — the three things that stand between a file and a closing table.</p>" +
+    '<div class="panel"><h3>Missing-Document Guard</h3><p class="psub">Required documents by file type, matched against each file\u2019s evidence. A file with a required document absent is flagged here, on the Dashboard, and in Reports.</p>' +
+    (guard.length ? guard.map(function (r) {
+      return "<div style='padding:10px 0;border-bottom:1px solid var(--line)'><b>" + esc(r.file.title || "(untitled)") + "</b> <span class='pill bad'>" + r.missing.length + " missing</span><br>" +
+        "<span style='color:var(--bad)'>Missing: " + r.missing.map(esc).join(", ") + "</span><br>" +
+        "<button class='btn small' style='margin-top:6px' onclick=\"openDrawer('" + r.file.id + "')\">Open file to repair</button></div>";
+    }).join("") : "<p class='empty'>Guard clear: every open file holds its required documents.</p>") + "</div>" +
+    '<div class="panel"><h3>The 30-point file integrity audit</h3><p class="psub">Attach this checklist to a file in its editor and tick items only as they are truly done. Advance verifies it.</p>' +
+    AUDIT_SECTIONS.map(function (s) {
+      return "<h4>" + esc(s.name) + " (" + s.items.length + ")</h4>" +
+        s.items.map(function (it) { return "<div class='chk'><span style='color:var(--mut)'>▢</span><span>" + esc(it[1]) + "</span></div>"; }).join("");
+    }).join("") + "</div>" +
+    '<div class="panel"><h3>Evidence checklist</h3><p class="psub">The warrant for a file: attach these as evidence items in the file editor. Canon requires at least one; a clean file carries them all.</p>' +
+    EVIDENCE_CHECKLIST.map(function (e, i) { return "<div class='chk'><span style='color:var(--mut)'>" + (i + 1) + ".</span><span>" + esc(e) + "</span></div>"; }).join("") + "</div>";
+}
+function renderCalculators() {
+  $("view-calculators").innerHTML =
+    "<h2>Calculators</h2><p class='sub'>The audit's real numbers, computed live. Reference cases are printed under each calculator — check them any time.</p>" +
+    '<div class="grid2">' +
+    '<div class="panel"><h3>Audit Score</h3><p class="psub">Points checked ÷ total points × 100.</p>' +
+    '<div class="frow"><div><label class="f">Points checked</label><input class="in" id="asChecked" type="number" value="27" min="0" max="30"></div>' +
+    '<div><label class="f">Total points</label><input class="in" id="asTotal" type="number" value="30" min="1"></div></div>' +
+    '<div style="margin-top:12px"><button class="btn primary" onclick="calcScore()">Calculate</button></div>' +
+    '<div id="asOut" style="margin-top:12px;font-size:18px;font-weight:700"></div>' +
+    '<p class="psub">Reference: 27 of 30 checked → 90.0%.</p></div>' +
+    '<div class="panel"><h3>Defect Rate</h3><p class="psub">Defects found ÷ (files audited × 30) × 100.</p>' +
+    '<div class="frow"><div><label class="f">Defects found</label><input class="in" id="drDefects" type="number" value="6" min="0"></div>' +
+    '<div><label class="f">Files audited</label><input class="in" id="drFiles" type="number" value="4" min="1"></div></div>' +
+    '<div style="margin-top:12px"><button class="btn primary" onclick="calcDefect()">Calculate</button></div>' +
+    '<div id="drOut" style="margin-top:12px;font-size:18px;font-weight:700"></div>' +
+    '<p class="psub">Reference: 6 defects across 4 files (120 points) → 5.0%.</p></div>' +
+    '<div class="panel"><h3>Time Estimate</h3><p class="psub">(Files × minutes per file) + (defects × rework minutes per defect).</p>' +
+    '<div class="frow"><div><label class="f">Files to audit</label><input class="in" id="teFiles" type="number" value="5" min="0"></div>' +
+    '<div><label class="f">Minutes per file</label><input class="in" id="teMins" type="number" value="45" min="0"></div></div>' +
+    '<div class="frow"><div><label class="f">Defects expected</label><input class="in" id="teDefects" type="number" value="3" min="0"></div>' +
+    '<div><label class="f">Rework minutes per defect</label><input class="in" id="teRework" type="number" value="15" min="0"></div></div>' +
+    '<div style="margin-top:12px"><button class="btn primary" onclick="calcTime()">Calculate</button></div>' +
+    '<div id="teOut" style="margin-top:12px;font-size:18px;font-weight:700"></div>' +
+    '<p class="psub">Reference: 5 files × 45 min + 3 defects × 15 min → 270 minutes (4 h 30 min).</p></div>' +
+    '<div class="panel"><h3>Reading the numbers</h3><p class="psub">A score under 100% is a file that is not finished. A defect rate over 2% is a process problem, not a file problem — fix the step that keeps producing the defect. A time estimate is a planning figure: the audit itself is the Canon version.</p></div>' +
+    "</div>";
+  calcScore(); calcDefect(); calcTime();
+}
+function calcScore() {
+  var c = Number($("asChecked").value || 0), t = Number($("asTotal").value || 30);
+  var out = $("asOut"); if (!out) return;
+  if (!t) { out.textContent = "Total points must be above zero."; return; }
+  out.textContent = c + " of " + t + " points = " + (100 * c / t).toFixed(1) + "%";
+}
+function calcDefect() {
+  var d = Number($("drDefects").value || 0), f = Number($("drFiles").value || 0);
+  var out = $("drOut"); if (!out) return;
+  if (!f) { out.textContent = "Files audited must be above zero."; return; }
+  var rate = 100 * d / (f * TOTAL_POINTS);
+  out.textContent = d + " defects across " + f + " file" + (f === 1 ? "" : "s") + " (" + (f * TOTAL_POINTS) + " points) = " + rate.toFixed(1) + "% defect rate";
+}
+function calcTime() {
+  var files = Number($("teFiles").value || 0), mins = Number($("teMins").value || 0);
+  var defs = Number($("teDefects").value || 0), rw = Number($("teRework").value || 0);
+  var out = $("teOut"); if (!out) return;
+  var total = files * mins + defs * rw;
+  var h = Math.floor(total / 60), m = total % 60;
+  out.textContent = total + " minutes (" + h + " h " + String(m).padStart(2, "0") + " min)";
+}
+function renderAudit() {
+  $("view-audit").innerHTML =
+    "<div class='rowhead'><div><h2>Audit &amp; Unknowns</h2><p class='sub'>The append-only record of everything that happened, and the open questions that still need an owner.</p></div><div class='sp'></div>" +
+    "<button class='btn' onclick=\"addUnknown()\">+ Add unknown</button></div>" +
+    '<div class="panel"><h3>Unknown Register (' + S.unknowns.filter(function (u) { return u.status === "Open"; }).length + ' open)</h3>' +
+    (S.unknowns.map(function (u) {
+      return "<div style='display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)'><div style='flex:1'><b>" + esc(u.text) + "</b><div style='color:var(--mut);font-size:12.5px'>Owner: " + esc(u.owner || "—") + " · " + esc(u.status) + "</div></div>" +
+        (u.status === "Open" ? "<button class='btn small' onclick=\"resolveUnknown('" + u.id + "')\">Resolve</button>" : "") +
+        "<button class='btn small ghost' onclick=\"deleteUnknown('" + u.id + "')\">Delete</button></div>";
+    }).join("") || "<p class='empty'>No unknowns on the register.</p>") + "</div>" +
+    '<div class="panel"><h3>Audit log</h3><p class="psub">Append-only and timestamped. Add your own note below — it cannot be edited afterwards.</p>' +
+    '<div style="display:flex;gap:8px;margin-bottom:10px"><input class="in" id="auditNote" placeholder="Add an audit note…" style="flex:1"><button class="btn" onclick="addAuditNote()">Add note</button></div>' +
+    (S.audit.slice().reverse().map(function (a) { return "<div style='padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px'><span style='color:var(--mut)'>" + esc(String(a.ts).slice(0, 19).replace("T", " ")) + "</span> — " + esc(a.msg) + "</div>"; }).join("") || "<p class='empty'>No audit entries yet.</p>") + "</div>";
+}
+function addAuditNote() {
+  var v = ($("auditNote").value || "").trim(); if (!v) return;
+  logAudit("Note: " + v); save(); renderAudit();
+}
+function addUnknown() {
+  openModal("<h3>Add an unknown</h3><p class='psub'>An open question, written down while it is still cheap to answer.</p>" +
+    '<label class="f">Question</label><input class="in" id="nuText" placeholder="What is not yet known?">' +
+    '<label class="f">Owner</label><input class="in" id="nuOwner" placeholder="Who will find out?">' +
+    '<div class="mrow"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveUnknown()">Add unknown</button></div>');
+}
+function saveUnknown() {
+  var t = ($("nuText").value || "").trim(); if (!t) { showAlert("Question required", "<p>Write the question first.</p>"); return; }
+  S.unknowns.push({ id: uid(), text: t, owner: ($("nuOwner").value || "").trim(), status: "Open" });
+  logAudit("Unknown added: " + t); save(); closeModal(); renderAudit();
+}
+function resolveUnknown(id) { var u = S.unknowns.find(function (x) { return x.id === id; }); if (u) { u.status = "Resolved"; logAudit("Unknown resolved: " + u.text); save(); renderAudit(); } }
+function deleteUnknown(id) { S.unknowns = S.unknowns.filter(function (x) { return x.id !== id; }); save(); renderAudit(); }
+function renderCheckpoints() {
+  $("view-checkpoints").innerHTML =
+    "<div class='rowhead'><div><h2>Checkpoints</h2><p class='sub'>Named, lossless snapshots of everything — “as submitted to broker”, “before the price change”. Compare shows what changed since; Restore asks first.</p></div><div class='sp'></div>" +
+    "<button class='btn primary' onclick=\"saveCheckpoint()\">+ Save checkpoint</button></div>" +
+    '<div class="panel">' +
+    (S.checkpoints.map(function (c) {
+      return "<div style='display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)'><div style='flex:1'><b>" + esc(c.name) + "</b><div style='color:var(--mut);font-size:12.5px'>" + esc(String(c.ts).slice(0, 19).replace("T", " ")) + " · " + c.data.files.length + " files · " + c.data.people.length + " people</div></div>" +
+        "<button class='btn small' onclick=\"compareCheckpoint('" + c.id + "')\">Compare</button>" +
+        "<button class='btn small' onclick=\"restoreCheckpoint('" + c.id + "')\">Restore</button>" +
+        "<button class='btn small ghost' onclick=\"deleteCheckpoint('" + c.id + "')\">Delete</button></div>";
+    }).join("") || "<p class='empty'>No checkpoints yet.</p>") + "</div>";
+}
+function saveCheckpoint() {
+  var name = "Checkpoint — " + new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  S.checkpoints.push({ id: uid(), name: name, ts: new Date().toISOString(), data: JSON.parse(JSON.stringify({ files: S.files, people: S.people, tasks: S.tasks, unknowns: S.unknowns, settings: S.settings })) });
+  logAudit("Checkpoint saved: " + name); save(); renderCheckpoints();
+}
+function compareCheckpoint(id) {
+  var c = S.checkpoints.find(function (x) { return x.id === id; }); if (!c) return;
+  var now = { files: S.files.length, people: S.people.length, tasks: S.tasks.length, unknowns: S.unknowns.length };
+  var then = { files: c.data.files.length, people: c.data.people.length, tasks: c.data.tasks.length, unknowns: c.data.unknowns.length };
+  showAlert("Checkpoint comparison — " + c.name,
+    "<p>Then → now: files " + then.files + " → " + now.files + "; people " + then.people + " → " + now.people +
+    "; tasks " + then.tasks + " → " + now.tasks + "; unknowns " + then.unknowns + " → " + now.unknowns + ".</p>");
+}
+function restoreCheckpoint(id) {
+  var c = S.checkpoints.find(function (x) { return x.id === id; }); if (!c) return;
+  showConfirm("Restore this checkpoint?", "<p>Current work will be replaced by “" + esc(c.name) + "”. Save a checkpoint of the present state first if you want to keep it.</p>", function () {
+    var d = JSON.parse(JSON.stringify(c.data));
+    S.files = d.files; S.people = d.people; S.tasks = d.tasks; S.unknowns = d.unknowns;
+    logAudit("Checkpoint restored: " + c.name); save(); renderAll();
+  }, "Restore");
+}
+function deleteCheckpoint(id) { S.checkpoints = S.checkpoints.filter(function (x) { return x.id !== id; }); save(); renderCheckpoints(); }
+function renderSettings() {
+  $("view-settings").innerHTML =
+    "<h2>Settings &amp; Data</h2><p class='sub'>Your profile is the name recorded when you decide gates. Your data lives in this browser; Export is your backup.</p>" +
+    '<div class="panel"><h3>Profile</h3>' +
+    '<div class="frow"><div><label class="f">Your name</label><input class="in" id="setAgent" value="' + esc(S.settings.agent || "") + '"></div>' +
+    '<div><label class="f">Brokerage</label><input class="in" id="setBrokerage" value="' + esc(S.settings.brokerage || "") + '"></div></div>' +
+    '<div style="margin-top:12px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>' +
+    '<div class="panel"><h3>Backup — Export / Import</h3><p class="psub">One JSON file is your whole business. Export every Friday; keep the file with your business records.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export backup (JSON)</button>' +
+    '<label class="btn" style="display:inline-block">Import backup<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)"></label></div></div>' +
+    '<div class="panel"><h3>Start over</h3><p class="psub">“Clear samples &amp; start fresh” empties the business but keeps you signed in as the same agent. “Erase everything” is a true factory reset: every collection cleared, profile blanked, welcome shown again, nothing reseeded.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>' +
+    '<button class="btn danger" onclick="resetAll()">Erase everything</button></div></div>' +
+    '<div class="panel"><h3>About this file</h3><p class="psub">Keystone File Audit v1. Single file, no network calls, no account. Storage key: <span class="mono">keystoneFileAudit.v1</span>. ' + S.files.length + ' files · ' + S.people.length + ' people · ' + S.tasks.length + ' tasks · ' + S.audit.length + ' audit entries.</p></div>';
+}
+function saveProfile() {
+  S.settings.agent = ($("setAgent").value || "").trim();
+  S.settings.brokerage = ($("setBrokerage").value || "").trim();
+  logAudit("Profile updated."); save(); renderSettings();
+  showAlert("Profile saved", "<p>Your name will be recorded at every gate you decide.</p>");
+}
+function exportData() {
+  var blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "keystone-file-audit-backup.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  logAudit("Backup exported."); save();
+}
+function importData(ev) {
+  var file = ev.target.files && ev.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var data = JSON.parse(reader.result);
+      if (!data || !Array.isArray(data.files)) throw new Error("bad file");
+      S = data; S.settings.welcomed = true;
+      logAudit("Backup imported (" + S.files.length + " files).");
+      save(); renderAll();
+      showAlert("Import complete", "<p>Imported " + S.files.length + " files, " + S.people.length + " people, " + S.tasks.length + " tasks.</p>");
+    } catch (e) { showAlert("Import failed", "<p>That file is not a Keystone File Audit backup.</p>"); }
+  };
+  reader.readAsText(file);
+}
+function startFresh() {
+  showConfirm("Clear samples & start fresh?", "<p>All files, people, tasks and unknowns will be removed. Checkpoints and the audit log are kept. Your profile stays.</p>", function () {
+    var agent = S.settings.agent, brokerage = S.settings.brokerage, theme = S.settings.theme;
+    var audit = S.audit, checkpoints = S.checkpoints;
+    S = blankState();
+    S.settings.agent = agent; S.settings.brokerage = brokerage; S.settings.theme = theme; S.settings.welcomed = true;
+    S.audit = audit; S.checkpoints = checkpoints;
+    logAudit("Started fresh: samples cleared."); save(); renderAll();
+  }, "Clear samples");
+}
+function resetAll() {
+  showConfirm("Erase everything?", "<p>This is a true factory reset: every file, person, task, unknown and checkpoint is deleted, your profile is blanked, and the welcome screen returns. Nothing is reseeded. Export a backup first if you want to keep anything.</p>", function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* storage already unavailable */ }
+    S = blankState();
+    S.settings.welcomed = false;
+    save();
+    document.documentElement.setAttribute("data-theme", "silver");
+    renderAll();
+    showWelcome();
+  }, "Erase everything");
+}
+function renderHelp() {
+  $("view-help").innerHTML =
+    "<h2>How it works</h2><p class='sub'>The whole method on one page.</p>" +
+    '<div class="panel"><h3>The method in plain language</h3><p>Real estate files fail in predictable ways: a missing signature, an expired disclosure, a contingency nobody tracked — discovered at the closing table. The Keystone discipline attacks all three with one rule: nothing counts as settled until its evidence has been seen and a human has said so, on the record.</p>' +
+    "<p>Every file is a claim packet: the claim (title), its scope, its origin, its evidence (the warrant), its 30-point checklist, its value, its people, and its degree — <b>H</b> Hypothesis, <b>P</b> Provisional, <b>C</b> Canon, <b>R</b> Retracted. Only Canon may govern money, signatures or closings, and Canon is granted only at the Gate Queue, with scope stated, evidence attached, all 30 points checked, and a human name recorded.</p></div>" +
+    '<div class="panel"><h3>The Missing-Document Guard</h3><p>Each file type has required documents. The Guard matches them against the file\u2019s evidence and flags whatever is absent — before the file reaches a client or a closing table. Repair a flagged file in its editor: add the missing document as evidence, tick the checklist, and the flag clears.</p></div>' +
+    '<div class="panel"><h3>Daily routine (10 minutes)</h3><p>Dashboard: decide every gate, or consciously defer it. Clear the Guard flags. Clear the overdue list — do it, or move the date with a reason. Run Advance once; clear one blocked file completely rather than five partially.</p></div>' +
+    '<div class="panel"><h3>Weekly routine (30 minutes)</h3><p>30-point audit on every file inside 14 days of closing. Unknown Register: every unknown gets an owner and a next step. Reports: which stage is starving? Who has not been touched in 14 days? Save a checkpoint, then export a backup.</p></div>' +
+    '<div class="panel"><h3>Keyboard &amp; search</h3><p>Press <b>Cmd-K / Ctrl-K</b> anywhere for the command palette: every workspace, action, file and person is one search away. Arrow keys move, Enter opens. The search box at the top filters the Board and Files table as you type. Escape closes dialogs and the palette.</p></div>' +
+    '<div class="panel"><h3>Limits, honestly</h3><p>One agent, one browser at a time. No sync between devices (Export/Import is the bridge), no MLS, lender or CRM connections. What it does — completely, and for free — is prove every file before it governs a closing.</p></div>';
+}
+
+/* ================= File editor (drawer) ================= */
+function addFile() { addCard("files", "Queued"); }
+function addCard(kind, stage) {
+  var f = newFile({ stage: stage || "Queued" });
+  f._draft = true;
+  S.files.unshift(f);
+  save();
+  openDrawer(f.id);
+  return f;
+}
+function openDrawer(id) {
+  var f = fileById(id); if (!f) return;
+  currentFileId = id;
+  var miss = missingDocs(f);
+  $("drawerBox").innerHTML =
+    "<div style='display:flex;justify-content:space-between;align-items:flex-start'><h3>" + (f.title ? esc(f.title) : "New file") + "</h3>" +
+    "<button class='btn ghost' onclick='closeDrawer()'>Close ✕</button></div>" +
+    "<p class='psub' style='color:var(--mut);font-size:13.5px'>A claim packet: claim, scope, origin, evidence, checklist, degree. Canon is granted only at the gate — never here.</p>" +
+    '<label class="f">Title</label><input class="in" id="f_title" value="' + esc(f.title) + '" placeholder="e.g. 24 Meadowbrook Ln — Sale (Buyer)">' +
+    '<div class="frow"><div><label class="f">Property</label><input class="in" id="f_property" value="' + esc(f.property) + '"></div>' +
+    '<div><label class="f">Client</label><input class="in" id="f_client" value="' + esc(f.client) + '"></div></div>' +
+    '<div class="frow"><div><label class="f">Agent</label><input class="in" id="f_agent" value="' + esc(f.agent || S.settings.agent || "") + '"></div>' +
+    '<div><label class="f">File type</label><select class="in" id="f_type">' +
+    ["Sale", "Listing", "Lease"].map(function (t) { return "<option" + (f.type === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div></div>" +
+    '<div class="frow"><div><label class="f">Stage</label><select class="in" id="f_stage">' +
+    STAGES.map(function (s) { return "<option" + (f.stage === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
+    '<div><label class="f">Degree</label><select class="in" id="f_degree">' +
+    DEGREES.map(function (d) { return "<option value='" + d + "'" + (f.degree === d ? " selected" : "") + ">" + d + " — " + DEGREE_NAMES[d] + "</option>"; }).join("") + "</select></div></div>" +
+    '<div class="frow"><div><label class="f">Consequence tier</label><select class="in" id="f_tier">' +
+    ["Low", "Medium", "High"].map(function (t) { return "<option" + (f.tier === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div>" +
+    '<div><label class="f">Value</label><input class="in" id="f_value" type="number" value="' + esc(f.value) + '"></div></div>' +
+    '<div class="frow"><div><label class="f">Due date</label><input class="in" id="f_due" type="date" value="' + esc(f.due || "") + '"></div>' +
+    '<div><label class="f">Origin</label><input class="in" id="f_origin" value="' + esc(f.origin) + '" placeholder="Where did this claim come from?"></div></div>' +
+    '<label class="f">Scope</label><textarea class="in" id="f_scope" placeholder="Domain, time, intended use. Required for Canon.">' + esc(f.scope) + "</textarea>" +
+    '<label class="f">Notes</label><textarea class="in" id="f_notes">' + esc(f.notes) + "</textarea>" +
+    '<h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence (warrant)</h4>' +
+    '<div id="evList">' + (f.evidence || []).map(function (e, i) {
+      return "<div style='display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)'><span style='flex:1'>" + esc(e) + "</span><button class='btn small ghost' onclick=\"removeEvidence(" + i + ")\">Remove</button></div>";
+    }).join("") + "</div>" +
+    '<div style="display:flex;gap:8px;margin-top:8px"><input class="in" id="evNew" placeholder="Add evidence — e.g. Seller Property Disclosure" style="flex:1"><button class="btn" onclick="addEvidence()">Add</button></div>' +
+    (miss.length ? "<p style='color:var(--bad);font-size:13px;margin-top:10px'><b>Guard:</b> missing required documents — " + miss.map(esc).join(", ") + "</p>" : "<p style='color:var(--ok);font-size:13px;margin-top:10px'>Guard clear: all required documents present.</p>") +
+    '<h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">30-point audit — ' + checkedCount(f) + ' / 30 checked (' + auditScore(f).toFixed(1) + '%)</h4>' +
+    '<div id="chkList">' + AUDIT_SECTIONS.map(function (s) {
+      return "<div style='font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 2px'>" + esc(s.name) + "</div>" +
+        s.items.map(function (it) {
+          return "<label class='chk'><input type='checkbox' data-point='" + it[0] + "'" + (f.checks && f.checks[it[0]] ? " checked" : "") + " onchange='collectDrawer()'><span>" + esc(it[1]) + "</span></label>";
+        }).join("");
+    }).join("") + "</div>" +
+    (f.gateDecision ? "<p style='margin-top:14px'><b>Decision on record:</b> " + esc(f.gateDecision) + (f.gateReason ? " — " + esc(f.gateReason) : "") + "</p>" : "") +
+    '<div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">' +
+    '<button class="btn primary" onclick="saveDrawer()">Save file</button>' +
+    (f.gateDecision && f.degree === "P" ? '<button class="btn" onclick="returnToGate()">Return to Gate Queue</button>' : "") +
+    (f.degree !== "R" ? '<button class="btn" onclick="retractFile()">Retract</button>' : "") +
+    '<button class="btn danger" onclick="deleteFile()">Delete file</button></div>' +
+    (f.lineage && f.lineage.length ? "<h4 style='margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)'>Lineage</h4>" +
+      f.lineage.map(function (l) { return "<div style='font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)'><span style='color:var(--mut)'>" + esc(String(l.ts).slice(0, 10)) + "</span> — " + esc(l.text) + "</div>"; }).join("") : "");
+  $("drawer").classList.add("open");
+}
+function collectDrawer() {
+  var f = fileById(currentFileId); if (!f) return;
+  var prevDegree = f.degree;
+  var val = function (id) { var el = $(id); return el ? el.value : ""; };
+  f.title = val("f_title").trim();
+  f.property = val("f_property").trim();
+  f.client = val("f_client").trim();
+  f.agent = val("f_agent").trim();
+  f.type = val("f_type") || f.type;
+  f.stage = val("f_stage") || f.stage;
+  f.tier = val("f_tier") || f.tier;
+  f.value = val("f_value") === "" ? "" : Number(val("f_value"));
+  f.due = val("f_due");
+  f.origin = val("f_origin").trim();
+  f.scope = val("f_scope").trim();
+  f.notes = val("f_notes").trim();
+  var requested = val("f_degree");
+  if (requested === "C" && prevDegree !== "C") {
+    var sel = $("f_degree"); if (sel) sel.value = prevDegree;
+    f.degree = prevDegree;
+    showAlert("Canon is granted at the gate only",
+      "<p>The editor cannot grant Canon. Finish the scope, evidence and 30-point checklist here, then decide the file in the Gate Queue with your name recorded.</p>");
+  } else if (requested) {
+    f.degree = requested;
+  }
+  document.querySelectorAll("#chkList input[data-point]").forEach(function (cb) {
+    f.checks[cb.getAttribute("data-point")] = cb.checked;
+  });
+  if (!isBlankFile(f)) delete f._draft;
+  f.updated = todayISO();
+}
+function saveDrawer() {
+  collectDrawer();
+  var f = fileById(currentFileId); if (!f) { closeDrawer(); return; }
+  if (!$("modal").classList.contains("open")) {
+    logAudit("File saved: “" + (f.title || "(untitled)") + "” (" + checkedCount(f) + "/30, " + auditScore(f).toFixed(1) + "%).");
+    save();
+    closeDrawer();
+    renderAll();
+  } else {
+    save();
+    renderAll();
+  }
+}
+function closeDrawer() {
+  var f = fileById(currentFileId);
+  if (f && f._draft && isBlankFile(f)) {
+    S.files = S.files.filter(function (x) { return x.id !== f.id; });
+    save();
+  }
+  currentFileId = null;
+  $("drawer").classList.remove("open");
+  renderAll();
+}
+function addEvidence() {
+  var f = fileById(currentFileId); if (!f) return;
+  var v = ($("evNew").value || "").trim(); if (!v) return;
+  collectDrawer(); /* keep unsaved edits — re-rendering the drawer must not discard them */
+  f = fileById(currentFileId); if (!f) return;
+  var wasAsked = f.gateDecision === "More evidence requested";
+  f.evidence.push(v);
+  if (wasAsked) {
+    f.gateDecision = ""; f.gateReason = "";
+    f.lineage.push({ ts: todayISO(), text: "Evidence added after Ask for more — returned to the Gate Queue." });
+    logAudit("Evidence added; file re-queued: “" + (f.title || "(untitled)") + "”.");
+  }
+  if (!isBlankFile(f)) delete f._draft;
+  f.updated = todayISO();
+  save();
+  openDrawer(f.id);
+}
+function removeEvidence(i) {
+  var f = fileById(currentFileId); if (!f) return;
+  collectDrawer(); /* keep unsaved edits before the re-render */
+  f = fileById(currentFileId); if (!f) return;
+  var removed = f.evidence.splice(i, 1);
+  logAudit("Evidence removed from “" + (f.title || "(untitled)") + "”: " + removed[0]);
+  save(); openDrawer(f.id);
+}
+function returnToGate() {
+  var f = fileById(currentFileId); if (!f) return;
+  collectDrawer();
+  f.gateDecision = ""; f.gateReason = "";
+  f.lineage.push({ ts: todayISO(), text: "Returned to the Gate Queue by the agent." });
+  logAudit("File returned to the Gate Queue: “" + (f.title || "(untitled)") + "”.");
+  save(); closeDrawer(); switchView("gates");
+}
+function retractFile() {
+  var f = fileById(currentFileId); if (!f) return;
+  showConfirm("Retract this file?", "<p>“" + esc(f.title || "(untitled)") + "” will be marked Retracted with the reason in its lineage. The file and its evidence are kept — nothing is silently erased.</p>", function () {
+    collectDrawer();
+    f.degree = "R";
+    f.lineage.push({ ts: todayISO(), text: "Retracted." });
+    logAudit("File retracted: “" + (f.title || "(untitled)") + "”.");
+    save(); closeDrawer(); renderAll();
+  }, "Retract");
+}
+function deleteFile() {
+  var f = fileById(currentFileId); if (!f) return;
+  showConfirm("Delete this file?", "<p>“" + esc(f.title || "(untitled)") + "” will be deleted. The audit log will note the deletion. Retract instead if the file ever mattered.</p>", function () {
+    var title = f.title || "(untitled)";
+    S.files = S.files.filter(function (x) { return x.id !== f.id; });
+    logAudit("File deleted: “" + title + "”.");
+    save(); closeDrawer(); renderAll();
+  }, "Delete");
+}
+function moveFile(id, stage) {
+  var f = fileById(id); if (!f) return;
+  f.stage = stage; f.updated = todayISO();
+  f.lineage.push({ ts: todayISO(), text: "Moved to " + stage + "." });
+  logAudit("File moved to " + stage + ": “" + (f.title || "(untitled)") + "”.");
+  save(); renderAll();
+}
+
+/* ================= Advance (verification pass) ================= */
+function advanceFiles() {
+  var ready = [], blocked = [], held = [], refused = [];
+  S.files.forEach(function (f) {
+    if (f.degree === "C" && (!f.evidence || f.evidence.length === 0)) { refused.push(f); return; }
+    if (f.degree === "C") return;
+    if (f.stage === "Passed") return;
+    if (f.blocked || f.gateDecision === "Blocked") { held.push(f); return; }
+    var missing = [];
+    if (!f.scope || !f.scope.trim()) missing.push("scope");
+    if (!f.evidence || f.evidence.length === 0) missing.push("evidence");
+    var unchecked = TOTAL_POINTS - checkedCount(f);
+    if (unchecked > 0) missing.push(unchecked + " unchecked audit point" + (unchecked === 1 ? "" : "s"));
+    var missDocs = missingDocs(f);
+    if (missDocs.length) missing.push("missing documents: " + missDocs.join(", "));
+    if (missing.length) blocked.push({ f: f, missing: missing });
+    else ready.push(f);
+  });
+  logAudit("Advance run: " + ready.length + " gate-ready, " + blocked.length + " blocked, " + held.length + " held, " + refused.length + " refused.");
+  save();
+  openModal("<h3>Run Report — Advance</h3>" +
+    "<p>Gate-ready <b>" + ready.length + "</b> · Blocked <b>" + blocked.length + "</b> · Held at gate <b>" + held.length + "</b> · Refused <b>" + refused.length + "</b></p>" +
+    "<h4>Gate-ready</h4>" + (ready.map(function (f) { return "<p>• " + esc(f.title || "(untitled)") + " — 30/30, evidence attached.</p>"; }).join("") || "<p class='empty'>None.</p>") +
+    "<h4>Blocked</h4>" + (blocked.map(function (b) { return "<p>• <b>" + esc(b.f.title || "(untitled)") + "</b> — " + b.missing.map(esc).join("; ") + "</p>"; }).join("") || "<p class='empty'>None.</p>") +
+    "<h4>Held at gate</h4>" + (held.map(function (f) { return "<p>• " + esc(f.title || "(untitled)") + " — blocked at the gate.</p>"; }).join("") || "<p class='empty'>None.</p>") +
+    "<h4>Refused</h4>" + (refused.map(function (f) { return "<p>• " + esc(f.title || "(untitled)") + " — Canon with no evidence.</p>"; }).join("") || "<p class='empty'>None.</p>") +
+    '<div class="mrow"><button class="btn primary" onclick="closeModal()">Done</button></div>', true);
+}
+
+/* ================= Command palette ================= */
+function paletteCommands() {
+  var cmds = [];
+  NAV.filter(function (n) { return n.id; }).forEach(function (n) { cmds.push({ label: "Go to " + n.label, kind: "Workspace", run: function () { switchView(n.id); } }); });
+  cmds.push(
+    { label: "Advance — run verification pass", kind: "Action", run: advanceFiles },
+    { label: "New file", kind: "Action", run: function () { addFile(); } },
+    { label: "Save checkpoint", kind: "Action", run: function () { saveCheckpoint(); switchView("checkpoints"); } },
+    { label: "Export backup (JSON)", kind: "Action", run: exportData },
+    { label: "Toggle theme", kind: "Action", run: function () { setTheme(S.settings.theme === "black" ? "silver" : "black"); } }
+  );
+  S.files.forEach(function (f) { cmds.push({ label: "File: " + (f.title || "(untitled)"), kind: "File", run: function () { openDrawer(f.id); } }); });
+  S.people.forEach(function (p) { cmds.push({ label: "Person: " + p.name, kind: "Person", run: function () { switchView("people"); } }); });
+  return cmds;
+}
+function openPalette() {
+  $("palette").classList.add("open");
+  var inp = $("paletteInput"); inp.value = "";
+  renderPalette("");
+  setTimeout(function () { inp.focus(); }, 0);
+}
+function closePalette() { $("palette").classList.remove("open"); }
+function renderPalette(q) {
+  q = (q || "").toLowerCase();
+  paletteItems = paletteCommands().filter(function (c) { return !q || c.label.toLowerCase().indexOf(q) !== -1; });
+  if (paletteIdx >= paletteItems.length) paletteIdx = 0;
+  if (paletteIdx < 0) paletteIdx = Math.max(0, paletteItems.length - 1);
+  $("paletteRes").innerHTML = paletteItems.map(function (c, i) {
+    return '<button data-idx="' + i + '" class="' + (i === paletteIdx ? "sel" : "") + '" onclick="paletteRun(' + i + ')">' + esc(c.label) + '<span class="k">' + esc(c.kind) + "</span></button>";
+  }).join("") || "<p class='empty' style='padding:10px'>No matches.</p>";
+}
+function paletteRun(i) { var c = paletteItems[i]; closePalette(); if (c) c.run(); }
+$("paletteInput").addEventListener("input", function (e) { paletteIdx = 0; renderPalette(e.target.value); });
+$("paletteInput").addEventListener("keydown", function (e) {
+  if (e.key === "ArrowDown") { e.preventDefault(); paletteIdx = Math.min(paletteItems.length - 1, paletteIdx + 1); renderPalette(e.target.value); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); paletteIdx = Math.max(0, paletteIdx - 1); renderPalette(e.target.value); }
+  else if (e.key === "Enter") { e.preventDefault(); paletteRun(paletteIdx); }
+  else if (e.key === "Escape") { closePalette(); }
+});
+$("palette").addEventListener("click", function (e) { if (e.target === $("palette")) closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+$("globalSearch").addEventListener("input", function () { if (currentView === "board") renderBoard(); if (currentView === "files") renderFiles(); });
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ================= Theme, welcome, init ================= */
+function setTheme(t) {
+  S.settings.theme = t;
+  document.documentElement.setAttribute("data-theme", t);
+  var s = $("segSilver"), b = $("segBlack");
+  if (s) s.classList.toggle("on", t === "silver");
+  if (b) b.classList.toggle("on", t === "black");
+  save();
+}
+function showWelcome() {
+  openModal("<h3>Welcome to Keystone File Audit</h3>" +
+    "<p>The free 30-point file-integrity audit for real estate agents. One file, no account, no server. Every file is a claim packet — proved point by point before it governs money or a closing — and the Missing-Document Guard catches the required document that is simply absent.</p>" +
+    "<p>Start with the sample business to explore five realistic files, including one that fails the Guard on purpose. Or start empty and build your own practice.</p>" +
+    '<div class="mrow" style="justify-content:flex-start">' +
+    '<button class="btn primary" onclick="startSample()">Start with the sample business</button>' +
+    '<button class="btn" onclick="startEmpty()">Start empty</button></div>');
+}
+function startSample() {
+  S = seed();
+  S.settings.welcomed = true;
+  save(); closeModal(); renderAll();
+}
+function startEmpty() {
+  var theme = S.settings.theme;
+  S = blankState();
+  S.settings.theme = theme; S.settings.welcomed = true;
+  save(); closeModal(); renderAll();
+}
+function renderAll() {
+  renderNav();
+  var views = ["dashboard", "board", "files", "calendar", "tasks", "gates", "people", "reports", "checklists", "calculators", "audit", "checkpoints", "settings", "help"];
+  views.forEach(function (v) {
+    var el = $("view-" + v);
+    if (el) el.classList.toggle("active", v === currentView);
+  });
+  renderView(currentView);
+  setTheme(S.settings.theme || "silver");
+}
+function buildShell() {
+  var views = ["dashboard", "board", "files", "calendar", "tasks", "gates", "people", "reports", "checklists", "calculators", "audit", "checkpoints", "settings", "help"];
+  $("main").innerHTML = views.map(function (v) { return '<section class="view" id="view-' + v + '"></section>'; }).join("");
+}
+load();
+buildShell();
+renderAll();
+if (!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

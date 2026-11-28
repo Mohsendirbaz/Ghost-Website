@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Seller Report — Weekly Seller Reports for Real Estate Agents</title>
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+button{cursor:pointer}
+header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:10px;min-width:0}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:0 0 auto}
+.wordmark .nm{font-weight:750;font-size:15.5px;line-height:1.15;white-space:nowrap}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1;white-space:nowrap}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px;white-space:nowrap}
+.searchwrap{position:relative;flex:1;max-width:420px;margin-left:8px}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px;color:var(--ink)}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:4px 11px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+#saveWarn{display:none;color:var(--bad);font-weight:650;font-size:12.5px}
+.layout{display:flex;align-items:flex-start}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none}
+.view.active{display:block}
+.view h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.02em}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)}
+.pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)}
+.pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)}
+.pill.tM{background:var(--warn-bg);color:var(--warn)}
+.pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)}
+.pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+.col h3{font-size:13px;margin:0;padding:13px 14px 6px;display:flex;justify-content:space-between}
+.col h3 .cnt{color:var(--mut);font-weight:600}
+.col .cards{padding:0 9px 12px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--line2)}
+.card .t{font-weight:650;line-height:1.3;margin:4px 0 2px}
+.card .m{font-size:12.5px;color:var(--mut)}
+.card .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:9vh 16px 16px}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);width:640px;max-width:100%;max-height:82vh;overflow-y:auto;padding:26px 28px}
+.modal .box.wide{width:780px}
+.modal h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+.modal .x{float:right;border:none;background:none;font-size:20px;color:var(--mut);line-height:1;padding:4px 8px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:650;color:var(--mut);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:var(--panel);outline:none}
+.field textarea{min-height:64px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.checkline{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.checkline input{margin-top:3px}
+.checkline.done span{color:var(--mut);text-decoration:line-through}
+.evtag{display:inline-block;background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12.5px;margin:0 6px 6px 0}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;z-index:90;padding:0}
+.drawer.open{display:block}
+.drawer .sheet{position:absolute;top:0;right:0;bottom:0;width:660px;max-width:96vw;background:var(--panel);overflow-y:auto;padding:24px 26px 40px;box-shadow:var(--shadow-lg)}
+.drawer h2{margin:0 0 2px;font-size:20px}
+.palette{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;z-index:120;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.palette.open{display:flex}
+.palette .box{background:var(--panel);border-radius:16px;box-shadow:var(--shadow-lg);width:560px;max-width:100%;overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:15px 18px;font-size:16px;background:var(--panel)}
+.palette .list{max-height:320px;overflow-y:auto;border-top:1px solid var(--line);padding:6px}
+.palette .item{padding:9px 12px;border-radius:9px;cursor:pointer;font-size:14px}
+.palette .item.sel{background:var(--active);font-weight:650}
+.palette .item .k{float:right;color:var(--mut);font-size:12px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:all .25s;z-index:200}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.about-ov{position:fixed;inset:0;z-index:130;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.kbd{border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;background:var(--panel)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calcell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:86px;padding:7px 8px;font-size:12.5px}
+.calcell .d{font-weight:700;font-size:12px;color:var(--mut)}
+.calcell.today{outline:2px solid var(--ink);outline-offset:-2px}
+.calcell .ev{margin-top:3px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 6px;cursor:pointer}
+@media (max-width:900px){nav.side{display:none}.searchwrap{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="nm">Keystone Seller Report</div><div class="tag">Weekly seller reports, proved before they are sent</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">Search</span><input id="globalSearch" placeholder="Search reports, listings, sellers…" autocomplete="off"><kbd>⌘K</kbd></div>
+  <span style="flex:1"></span>
+  <span id="saveWarn">Could not save — export a backup now.</span>
+  <span class="saved"><span class="dot"></span><span id="savedTxt">Saved</span></span>
+  <button class="btn" id="advanceBtn" type="button">Advance</button>
+  <div class="seg" role="group" aria-label="Theme"><button id="thSilver" type="button">Silver</button><button id="thBlack" type="button">Black</button></div>
+  <button class="btn" id="aboutBtn" type="button" onclick="openAbout()">About us</button>
+  <button class="btn" id="paletteBtn" type="button">⌘K</button>
+</header>
+<div class="layout">
+<nav class="side" id="sideNav"></nav>
+<main id="main"></main>
+</div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="drawer" id="drawer"><div class="sheet" id="drawerBox"></div></div>
+<div class="palette" id="palette"><div class="box"><input id="paletteInput" placeholder="Type a command or search…" autocomplete="off"><div class="list" id="paletteList"></div></div></div>
+<div id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const LS_KEY = "keystoneSellerReport.v1";
+const STAGES = ["Draft","Reviewed","Sent","Acknowledged"];
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const GUARD_MAX_DAYS = 7;
+const VIEWS = [
+  ["dashboard","Dashboard","Work"],["board","Board","Work"],["reports","Reports","Work"],["listings","Listings","Work"],
+  ["calendar","Calendar","Plan"],["tasks","Tasks","Plan"],
+  ["gates","Gate Queue","Prove"],["people","People","Prove"],["analytics","Analytics","Prove"],
+  ["checklists","Checklists & Guard","Prove"],["calculators","Calculators","Prove"],
+  ["audit","Audit & Unknowns","Record"],["checkpoints","Checkpoints","Record"],
+  ["settings","Settings & Data","Record"],["help","How it works","Record"]
+];
+const CHECKLISTS = {
+  contents: { name:"Weekly Report Contents", items:[
+    "Showings count verified against the showing log",
+    "Every showing has a feedback note or a named follow-up",
+    "Market activity for the week pulled (new, pending, sold)",
+    "Price position stated against current comparables",
+    "Next week's showing plan included",
+    "Seller's questions from last week answered" ] },
+  communication: { name:"Seller Communication", items:[
+    "Report sent on the promised weekday",
+    "Plain language — no jargon, no unexplained numbers",
+    "Bad news stated plainly, with the next step",
+    "Seller reply or acknowledgement chased within 48 hours",
+    "Price conversation documented, never implied" ] },
+  presend: { name:"Pre-Send Review", items:[
+    "All four contents present: showings, feedback, market, price",
+    "Market data dated within 7 days of the week-end",
+    "Figures re-added from source, not copied from last week",
+    "Seller names and address spelled correctly",
+    "No other client's figures mixed into this report" ] }
+};
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const daysBetween = (a,b) => Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000);
+const esc = s => String(s==null?"":s).replace(/[&<>\"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const money = n => (Number(n)||0).toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0});
+const fmtD = iso => { if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); };
+const fmtDT = iso => { if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); };
+
+function blankReport(listingId){ return { id:uid("rp"), listingId:listingId||"", title:"", weekStart:"", weekEnd:"",
+  stage:"Draft", degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], showingsWeek:0, showingsTotal:0,
+  offersTotal:0, feedback:[], marketActivity:"", marketDataDate:"", pricePosition:"", listPrice:0, marketMedian:0,
+  includes:{showings:false,feedback:false,market:false,price:false}, checklistId:"contents", checks:{},
+  due:"", notes:"", gateDecision:"", gateName:"", held:false, gateReady:false, history:[], createdAt:nowISO(), updatedAt:nowISO(), _draft:false }; }
+function blankListing(){ return { id:uid("li"), address:"", price:0, beds:0, baths:0, sqft:0, listedDate:"", status:"Active", sellerIds:[], notes:"", createdAt:nowISO() }; }
+function blankPerson(){ return { id:uid("pe"), name:"", kind:"Seller", email:"", phone:"", listingId:"", lastTouch:"", notes:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", reportId:"", createdAt:nowISO() }; }
+function blankState(){ return { reports:[], listings:[], people:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+  settings:{agent:"", welcomed:false, theme:"silver"} }; }
+
+function seedState(){
+  const s = blankState();
+  s.settings.agent = "Jordan Hale";
+  const l1 = Object.assign(blankListing(),{address:"12 Oak Ridge Lane",price:525000,beds:4,baths:3,sqft:2480,listedDate:"2026-10-13",status:"Active",notes:"Updated kitchen, large garden; strong first month."});
+  const l2 = Object.assign(blankListing(),{address:"48 Maple Grove Drive",price:389000,beds:3,baths:2,sqft:1720,listedDate:"2026-10-27",status:"Active",notes:"Starter home near the elementary school; roof age unverified."});
+  const l3 = Object.assign(blankListing(),{address:"7 Cedar Hollow Court",price:640000,beds:5,baths:4,sqft:3150,listedDate:"2026-09-29",status:"Active",notes:"Cul-de-sac, pool, home office wing."});
+  s.listings = [l1,l2,l3];
+  const p1 = Object.assign(blankPerson(),{name:"Daniel Sharma",email:"daniel.sharma@example.com",phone:"(555) 014-2201",listingId:l1.id,lastTouch:"2026-11-21",notes:"Prefers email; wants the weekly report every Monday."});
+  const p2 = Object.assign(blankPerson(),{name:"Priya Sharma",email:"priya.sharma@example.com",phone:"(555) 014-2202",listingId:l1.id,lastTouch:"2026-11-21",notes:"Asks about price position every week — answer it first."});
+  const p3 = Object.assign(blankPerson(),{name:"Tom Becker",email:"tom.becker@example.com",phone:"(555) 014-3304",listingId:l2.id,lastTouch:"2026-11-18",notes:"Worried about the roof question; wants plain language."});
+  const p4 = Object.assign(blankPerson(),{name:"Elaine Becker",email:"elaine.becker@example.com",phone:"(555) 014-3305",listingId:l2.id,lastTouch:"2026-11-18",notes:"Reads the report on her phone; keep it short."});
+  const p5 = Object.assign(blankPerson(),{name:"Marcus Webb",email:"marcus.webb@example.com",phone:"(555) 014-4417",listingId:l3.id,lastTouch:"2026-11-16",notes:"Acknowledged last week's report within the hour."});
+  s.people = [p1,p2,p3,p4,p5];
+  l1.sellerIds=[p1.id,p2.id]; l2.sellerIds=[p3.id,p4.id]; l3.sellerIds=[p5.id];
+  const mk = o => { const r = blankReport(o.listingId); Object.assign(r,o); r.history=[{t:nowISO(),msg:"Created as sample report"}]; return r; };
+  const r1 = mk({listingId:l1.id, title:"Oak Ridge — Week 7 report (Nov 17–23)", weekStart:"2026-11-17", weekEnd:"2026-11-23",
+    stage:"Draft", degree:"H", tier:"Medium", scope:"Weekly report for 12 Oak Ridge Lane, week of Nov 17–23: showings, feedback, market activity and price position.",
+    origin:"Showing log, buyer-agent feedback calls, MLS activity pull Nov 20.",
+    evidence:["Showing log Nov 17–23 (6 showings)","Buyer-agent feedback calls (3 notes)"],
+    showingsWeek:6, showingsTotal:24, offersTotal:3,
+    feedback:["Buyers loved the kitchen; garden felt small for the price.","Second showing requested by the Nov 19 couple.","Price feedback: two buyers called it 'at the top of the range'."],
+    marketActivity:"3 new listings within a mile, 2 pending, 1 sold at $512,000.",
+    marketDataDate:"2026-11-20", pricePosition:"Listed $525,000 against a $500,000 area median — 5.0% above market; supported by the kitchen renovation and the $512,000 comparable.",
+    listPrice:525000, marketMedian:500000, includes:{showings:true,feedback:true,market:true,price:true},
+    checklistId:"contents", due:"2026-11-24", notes:"Draft for Monday send."});
+  const r2 = mk({listingId:l1.id, title:"Oak Ridge — Week 6 report (Nov 10–16)", weekStart:"2026-11-10", weekEnd:"2026-11-16",
+    stage:"Reviewed", degree:"P", tier:"Medium", scope:"Weekly report for 12 Oak Ridge Lane, week of Nov 10–16.",
+    origin:"Showing log, feedback calls, MLS pull Nov 14.",
+    evidence:["Showing log Nov 10–16 (5 showings)"],
+    showingsWeek:5, showingsTotal:18, offersTotal:2,
+    feedback:["Open house drew 14 groups; strongest interest from relocating families.","One buyer asked about the garden fence."],
+    marketActivity:"2 new listings, 1 pending, no solds this week.",
+    marketDataDate:"2026-11-14", pricePosition:"Holding at $525,000; median $500,000. No change recommended this week.",
+    listPrice:525000, marketMedian:500000, includes:{showings:true,feedback:true,market:true,price:true},
+    checklistId:"contents", due:"2026-11-17", notes:"Reviewed; ready to send once the sellers' fence question is answered."});
+  const r3 = mk({listingId:l2.id, title:"Maple Grove — Week 4 report (Nov 17–23)", weekStart:"2026-11-17", weekEnd:"2026-11-23",
+    stage:"Sent", degree:"P", tier:"High", scope:"Weekly report for 48 Maple Grove Drive, week of Nov 17–23: showings, feedback, market activity and price position.",
+    origin:"Showing log, feedback calls, MLS activity pull Nov 12.",
+    evidence:["Showing log Nov 17–23 (4 showings)","MLS activity pull Nov 12"],
+    showingsWeek:4, showingsTotal:11, offersTotal:1,
+    feedback:["Buyers liked the light; roof age came up twice.","One offer at $375,000, declined — below the sellers' floor."],
+    marketActivity:"4 new starter-home listings, 3 pending, 2 sold ($371,000 and $384,500).",
+    marketDataDate:"2026-11-12", pricePosition:"Listed $389,000 against a $380,000 area median — 2.4% above market; the declined offer shows the ceiling buyers will pay without roof paperwork.",
+    listPrice:389000, marketMedian:380000, includes:{showings:true,feedback:true,market:true,price:true},
+    checklistId:"presend", due:"2026-11-24", notes:"Sent to the Beckers; awaiting acknowledgement."});
+  const r4 = mk({listingId:l3.id, title:"Cedar Hollow — Week 8 report (Nov 10–16)", weekStart:"2026-11-10", weekEnd:"2026-11-16",
+    stage:"Acknowledged", degree:"C", tier:"High", scope:"Weekly report for 7 Cedar Hollow Court, week of Nov 10–16.",
+    origin:"Showing log, feedback calls, MLS pull Nov 15.",
+    evidence:["Showing log Nov 10–16 (7 showings)","MLS activity pull Nov 15","Appraisal comparable set"],
+    showingsWeek:7, showingsTotal:31, offersTotal:2,
+    feedback:["Pool was the deciding feature for two families.","One buyer wanted a second look at the office wing."],
+    marketActivity:"1 new listing, 2 pending, 1 sold at $628,000.",
+    marketDataDate:"2026-11-15", pricePosition:"Listed $640,000 against a $625,000 area median — 2.4% above market; the $628,000 sale supports the position.",
+    listPrice:640000, marketMedian:625000, includes:{showings:true,feedback:true,market:true,price:true},
+    checklistId:"contents", gateDecision:"Approved", gateName:"Jordan Hale",
+    due:"2026-11-17", notes:"Seller acknowledged Nov 16; no price change."});
+  r4.history.unshift({t:nowISO(),msg:"Admitted to Canon at the gate by Jordan Hale"});
+  const r5 = mk({listingId:l2.id, title:"Maple Grove — Week 3 report (Nov 10–16)", weekStart:"2026-11-10", weekEnd:"2026-11-16",
+    stage:"Draft", degree:"H", tier:"Medium", scope:"Weekly report for 48 Maple Grove Drive, week of Nov 10–16.",
+    origin:"Showing log and feedback calls.",
+    evidence:["Showing log Nov 10–16 (3 showings)"],
+    showingsWeek:3, showingsTotal:7, offersTotal:0,
+    feedback:["First-time buyers liked the layout; asked about the roof."],
+    marketActivity:"2 new listings, 1 pending, 1 sold at $371,000.",
+    marketDataDate:"2026-11-15", pricePosition:"",
+    listPrice:389000, marketMedian:380000, includes:{showings:true,feedback:true,market:true,price:false},
+    checklistId:"contents", due:"2026-11-17", notes:"Price position not yet written — do not send."});
+  s.reports = [r1,r2,r3,r4,r5];
+  s.tasks = [
+    Object.assign(blankTask(),{title:"Call the Beckers with this week's showing feedback",due:"2026-11-24",priority:"High",reportId:r3.id}),
+    Object.assign(blankTask(),{title:"Pull fresh comparables for Maple Grove before the next report",due:"2026-11-25",priority:"High",reportId:r3.id}),
+    Object.assign(blankTask(),{title:"Send the Oak Ridge week 7 report to Daniel and Priya Sharma",due:"2026-11-24",priority:"Medium",reportId:r1.id}),
+    Object.assign(blankTask(),{title:"Chase Cedar Hollow acknowledgement for next week",due:"2026-11-26",priority:"Low",reportId:r4.id})
+  ];
+  s.unknowns = [
+    {id:uid("un"), q:"Will the Oak Ridge buyers' financing clear before the offer deadline?", owner:"Jordan Hale", reportId:r1.id, createdAt:nowISO()},
+    {id:uid("un"), q:"Maple Grove roof age is unverified — no paperwork on file.", owner:"Jordan Hale", reportId:r3.id, createdAt:nowISO()},
+    {id:uid("un"), q:"Cedar Hollow appraisal-gap coverage is unknown if the appraisal comes in low.", owner:"Jordan Hale", reportId:r4.id, createdAt:nowISO()}
+  ];
+  s.checkpoints = [{id:uid("cp"), name:"Week of Nov 16 baseline", t:nowISO(), snap:null, note:"Baseline before the Nov 17–23 reports were written."}];
+  s.audit = [{t:nowISO(), msg:"Sample business loaded: 3 listings, 5 reports, 5 sellers, 4 tasks, 3 unknowns."}];
+  return s;
+}
+function isGhostReport(r){ return r && !String(r.title||"").trim() && (!r.evidence||r.evidence.length===0) && !String(r.notes||"").trim() && !String(r.scope||"").trim(); }
+function dedupeGhosts(s){
+  const ghosts = s.reports.filter(isGhostReport);
+  if(ghosts.length>1){
+    const keep = ghosts[0].id;
+    s.reports = s.reports.filter(r=>!isGhostReport(r) || r.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Collapsed "+(ghosts.length-1)+" duplicate blank report(s) on load."});
+  }
+  return s;
+}
+function load(){
+  let raw = null;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){ raw = null; }
+  if(!raw){ const s = seedState(); return s; }
+  try{ const s = JSON.parse(raw); s.settings = Object.assign({agent:"",welcomed:false,theme:"silver"}, s.settings||{});
+    ["reports","listings","people","tasks","unknowns","audit","checkpoints"].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
+    return dedupeGhosts(s);
+  }catch(e){ return seedState(); }
+}
+let S = load();
+let _saveWarned = false;
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S));
+    const d=document.getElementById("savedTxt"); if(d) d.textContent="Saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    const w=document.getElementById("saveWarn"); if(w) w.style.display="none";
+  }catch(e){ const w=document.getElementById("saveWarn"); if(w) w.style.display="inline"; }
+}
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function reportById(id){ return S.reports.find(r=>r.id===id); }
+function listingById(id){ return S.listings.find(l=>l.id===id); }
+function personById(id){ return S.people.find(p=>p.id===id); }
+function touch(r,msg){ r.updatedAt=nowISO(); r.history.unshift({t:nowISO(), msg}); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t); save(); syncThemeBtns(); }
+function syncThemeBtns(){ const s=document.getElementById("thSilver"), b=document.getElementById("thBlack");
+  if(s) s.classList.toggle("on", S.settings.theme==="silver"); if(b) b.classList.toggle("on", S.settings.theme==="black"); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(r){ const cl=CHECKLISTS[r.checklistId]; if(!cl) return null;
+  const done = cl.items.filter(it=>r.checks[it]).length; return {done, total:cl.items.length}; }
+function missingContents(r){ const m=[]; if(!r.includes.showings) m.push("showings"); if(!r.includes.feedback) m.push("feedback"); if(!r.includes.market) m.push("market activity"); if(!r.includes.price) m.push("price position"); return m; }
+function marketAgeDays(r){ if(!r.marketDataDate || !r.weekEnd) return null; return daysBetween(r.marketDataDate, r.weekEnd); }
+function isStale(r){ const a=marketAgeDays(r); return a!==null && a>GUARD_MAX_DAYS; }
+function staleReports(){ return S.reports.filter(isStale); }
+function pendingGates(){ return S.reports.filter(r=>r.degree==="P" && r.tier==="High" && !r.gateDecision && !r.held); }
+function overdueReports(){ return S.reports.filter(r=>r.due && r.due<todayStr() && r.degree!=="R" && r.stage!=="Acknowledged"); }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function conversionRate(showings, offers){ showings=Number(showings)||0; offers=Number(offers)||0; if(!showings) return 0; return offers/showings*100; }
+function pricePositionPct(list, median){ list=Number(list)||0; median=Number(median)||0; if(!median) return 0; return (list-median)/median*100; }
+
+let currentView = "dashboard";
+let boardFilter = "";
+let reportsSort = {key:"due", dir:1};
+let calCursor = null;
+
+function degreePill(d){ return '<span class="pill '+d+'">'+d+' · '+esc(DEGREES[d]||d)+'</span>'; }
+function tierPill(t){ return '<span class="pill t'+(t||"M")[0]+'">'+esc(t||"")+'</span>'; }
+function stagePill(st){ return '<span class="pill soft">'+esc(st)+'</span>'; }
+function listingLabel(id){ const l=listingById(id); return l? l.address : "No listing"; }
+function sellerNames(listingId){ return S.people.filter(p=>p.listingId===listingId).map(p=>p.name).join(", "); }
+
+function buildShell(){
+  const nav = document.getElementById("sideNav");
+  let h = "";
+  let grp = "";
+  VIEWS.forEach(v=>{
+    if(v[2]!==grp){ grp=v[2]; h += '<div class="grp">'+esc(grp)+'</div>'; }
+    h += '<button type="button" data-view="'+v[0]+'" id="nav-'+v[0]+'">'+esc(v[1])+'<span class="n grey" id="badge-'+v[0]+'" style="display:none"></span></button>';
+  });
+  nav.innerHTML = h;
+  nav.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>switchView(b.getAttribute("data-view"))));
+  const main = document.getElementById("main");
+  main.innerHTML = VIEWS.map(v=>'<section class="view" id="view-'+v[0]+'"></section>').join("");
+  document.getElementById("globalSearch").addEventListener("input", e=>{ boardFilter = e.target.value; if(currentView==="board") renderBoard(); if(currentView==="reports") renderReportsTable(); });
+  document.getElementById("thSilver").addEventListener("click",()=>setTheme("silver"));
+  document.getElementById("thBlack").addEventListener("click",()=>setTheme("black"));
+  document.getElementById("advanceBtn").addEventListener("click",()=>advanceReports());
+  document.getElementById("paletteBtn").addEventListener("click",()=>openPalette());
+  document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+  document.getElementById("drawer").addEventListener("click", e=>{ if(e.target.id==="drawer") closeDrawer(); });
+  document.addEventListener("keydown", e=>{
+    if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); return; }
+    if(e.key==="Escape"){
+      if(document.getElementById("aboutOv").classList.contains("open")){ closeAbout(); return; }
+      if(document.getElementById("palette").classList.contains("open")){ closePalette(); return; }
+      if(document.getElementById("drawer").classList.contains("open")){ closeDrawer(); return; }
+      if(document.getElementById("modal").classList.contains("open")){ closeModal(); return; }
+    }
+  });
+}
+function updateBadges(){
+  const set=(id,n,red)=>{ const b=document.getElementById("badge-"+id); if(!b) return;
+    if(n>0){ b.style.display=""; b.textContent=n; b.classList.toggle("grey",!red); } else b.style.display="none"; };
+  set("gates", pendingGates().length, true);
+  set("tasks", openTasks().length, false);
+  set("checklists", staleReports().length, true);
+  set("board", overdueReports().length, true);
+}
+function switchView(v){
+  currentView = v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  const el = document.getElementById("view-"+v); if(el) el.classList.add("active");
+  document.querySelectorAll("#sideNav button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  ({dashboard:renderDashboard, board:renderBoard, reports:renderReportsTable, listings:renderListings,
+    calendar:renderCalendar, tasks:renderTasks, gates:renderGates, people:renderPeople, analytics:renderAnalytics,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, checkpoints:renderCheckpoints,
+    settings:renderSettings, help:renderHelp}[v]||(()=>{}))();
+  updateBadges();
+}
+function renderAll(){ VIEWS.forEach(v=>{ const el=document.getElementById("view-"+v[0]); if(el && el.classList.contains("active")) switchView(v[0]); }); updateBadges(); save(); }
+
+function renderDashboard(){
+  const el = document.getElementById("view-dashboard");
+  const stale = staleReports();
+  const gates = pendingGates();
+  const over = overdueReports();
+  const ack = S.reports.filter(r=>r.stage==="Acknowledged").length;
+  const canon = S.reports.filter(r=>r.degree==="C").length;
+  const totalShow = S.reports.reduce((a,r)=>a+(Number(r.showingsTotal)||0),0);
+  const totalOff = S.reports.reduce((a,r)=>a+(Number(r.offersTotal)||0),0);
+  const conv = totalShow? (totalOff/totalShow*100).toFixed(1) : "0.0";
+  const soon = S.reports.filter(r=>r.due && r.due>=todayStr() && daysBetween(todayStr(), r.due)<=3 && r.stage!=="Acknowledged");
+  const byStage = STAGES.map(st=>({st, n:S.reports.filter(r=>r.stage===st).length}));
+  const maxN = Math.max(1, ...byStage.map(x=>x.n));
+  el.innerHTML = '<h1>Dashboard</h1><p class="sub">Your weekly seller reports at a glance. Nothing here is settled until its evidence has been seen and a human has said so.</p>'
+  + '<div class="tiles">'
+  + '<div class="tile"><div class="v">'+S.reports.length+'</div><div class="k">Reports in flight</div></div>'
+  + '<div class="tile"><div class="v">'+gates.length+'</div><div class="k">Awaiting a gate decision</div></div>'
+  + '<div class="tile"><div class="v" style="color:'+(stale.length?'var(--bad)':'inherit')+'">'+stale.length+'</div><div class="k">Stale-data flags</div></div>'
+  + '<div class="tile"><div class="v">'+over.length+'</div><div class="k">Overdue reports</div></div>'
+  + '<div class="tile"><div class="v">'+canon+'</div><div class="k">Canon reports</div></div>'
+  + '<div class="tile"><div class="v">'+conv+'%</div><div class="k">Showing-to-offer, all listings</div></div>'
+  + '</div>'
+  + '<div class="panel"><h3>Pipeline — reports by stage</h3><p class="psub">Draft → Reviewed → Sent → Acknowledged</p>'
+  + byStage.map(x=>'<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:120px">'+esc(x.st)+'</span><div class="bar" style="flex:1"><i style="width:'+Math.round(x.n/maxN*100)+'%"></i></div><b>'+x.n+'</b></div>').join("")
+  + '</div>'
+  + '<div class="panel"><h3>Needs you now</h3>'
+  + (gates.length? '<p><b>'+gates.length+' report(s) await a gate decision.</b> <button class="btn small" type="button" onclick="switchView(\'gates\')">Open the Gate Queue</button></p>': '<p class="hint">No reports are waiting at the gate.</p>')
+  + (stale.length? '<p class="bad">Stale-Data Guard: '+stale.map(r=>esc(r.title)).join("; ")+' — market data older than 7 days at the week-end.</p>': '<p class="ok">Stale-Data Guard: no report is running on stale market data.</p>')
+  + (over.length? '<p class="warn">'+over.map(r=>esc(r.title)+' ('+dueLabel(r.due)+')').join('; ')+'</p>': '<p class="hint">Nothing overdue.</p>')
+  + '</div>'
+  + '<div class="panel"><h3>Due in the next 72 hours</h3>'
+  + (soon.length? '<table><tr><th>Report</th><th>Listing</th><th>Due</th><th>Stage</th></tr>'+soon.map(r=>'<tr class="clickable" onclick="openDrawer(\''+r.id+'\')"><td>'+esc(r.title||"(untitled)")+'</td><td>'+esc(listingLabel(r.listingId))+'</td><td>'+dueLabel(r.due)+'</td><td>'+esc(r.stage)+'</td></tr>').join("")+'</table>' : '<p class="empty">Nothing due in the next 72 hours.</p>')
+  + '</div>'
+  + '<div class="panel"><h3>Recent audit</h3>'
+  + (S.audit.slice(0,6).map(a=>'<div style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="hint">'+fmtDT(a.t)+'</span> — '+esc(a.msg)+'</div>').join("") || '<p class="empty">No audit entries yet.</p>')
+  + '</div>';
+}
+function reportCard(r){
+  const cp = checkProgress(r);
+  const stale = isStale(r);
+  return '<div class="card" onclick="openDrawer(\''+r.id+'\')">'
+  + '<div style="display:flex;gap:6px;flex-wrap:wrap">'+degreePill(r.degree)+tierPill(r.tier)+(r.held?'<span class="pill held">Held</span>':"")+(stale?'<span class="pill tH">Stale data</span>':"")+'</div>'
+  + '<div class="t">'+esc(r.title||"(untitled)")+'</div>'
+  + '<div class="m">'+esc(listingLabel(r.listingId))+' · Week ending '+fmtD(r.weekEnd)+'</div>'
+  + '<div class="row"><span class="hint">'+(Number(r.showingsWeek)||0)+' showings this week · '+(Number(r.showingsTotal)||0)+' total · '+(Number(r.offersTotal)||0)+' offers</span></div>'
+  + '<div class="row"><span class="hint">'+(r.evidence||[]).length+' evidence · '+(cp? cp.done+"/"+cp.total+" checklist" : "no checklist")+' · '+dueLabel(r.due)+'</span></div>'
+  + '</div>';
+}
+function renderBoard(){
+  const el = document.getElementById("view-board");
+  const q = (boardFilter||"").toLowerCase();
+  const list = S.reports.filter(r=>!q || (r.title||"").toLowerCase().includes(q) || listingLabel(r.listingId).toLowerCase().includes(q) || (sellerNames(r.listingId)).toLowerCase().includes(q));
+  el.innerHTML = '<h1>Board</h1><p class="sub">Weekly reports moving Draft → Reviewed → Sent → Acknowledged. Click a card to open the report. Search in the header filters this board.</p>'
+  + '<p><button class="btn primary" type="button" onclick="addReport()">+ New report</button> <span class="hint">A new report is a draft until you put something in it — close it untouched and it vanishes.</span></p>'
+  + '<div class="board">' + STAGES.map(st=>{
+      const cards = list.filter(r=>r.stage===st);
+      return '<div class="col"><h3>'+esc(st)+' <span class="cnt">'+cards.length+'</span></h3><div class="cards">'
+        + (cards.map(reportCard).join("") || '<div class="empty">No reports here.</div>') + '</div></div>';
+    }).join("") + '</div>';
+}
+function sortedReports(){
+  const arr = S.reports.slice();
+  const k = reportsSort.key, d = reportsSort.dir;
+  const val = r => k==="title" ? (r.title||"") : k==="listing" ? listingLabel(r.listingId) : k==="stage" ? STAGES.indexOf(r.stage) : k==="degree" ? r.degree : (r[k]||"");
+  arr.sort((a,b)=>{ const va=val(a), vb=val(b); return (va<vb?-1:va>vb?1:0)*d; });
+  return arr;
+}
+function renderReportsTable(){
+  const el = document.getElementById("view-reports");
+  const q = (boardFilter||"").toLowerCase();
+  const rows = sortedReports().filter(r=>!q || (r.title||"").toLowerCase().includes(q) || listingLabel(r.listingId).toLowerCase().includes(q));
+  const th = (label,key)=>'<th onclick="sortReports(\''+key+'\')">'+label+(reportsSort.key===key?(reportsSort.dir===1?" ▲":" ▼"):"")+'</th>';
+  el.innerHTML = '<h1>Reports</h1><p class="sub">Every weekly report in one sortable table — the view a broker asks for. Click a row to open the report.</p>'
+  + '<p><button class="btn primary" type="button" onclick="addReport()">+ New report</button></p>'
+  + '<div class="panel"><table><tr>'+th("Report","title")+th("Listing","listing")+th("Stage","stage")+th("Degree","degree")+th("Showings","showingsTotal")+th("Offers","offersTotal")+th("Market data","marketDataDate")+th("Due","due")+'</tr>'
+  + (rows.map(r=>'<tr class="clickable" onclick="openDrawer(\''+r.id+'\')"><td>'+esc(r.title||"(untitled)")+'</td><td>'+esc(listingLabel(r.listingId))+'</td><td>'+stagePill(r.stage)+'</td><td>'+degreePill(r.degree)+'</td><td>'+(Number(r.showingsTotal)||0)+'</td><td>'+(Number(r.offersTotal)||0)+'</td><td>'+(r.marketDataDate? fmtD(r.marketDataDate)+(isStale(r)?' <span class="bad">stale</span>':"") : "—")+'</td><td>'+dueLabel(r.due)+'</td></tr>').join("") || '<tr><td colspan="8" class="empty">No reports yet. Start with the sample business or add one.</td></tr>')
+  + '</table></div>';
+}
+function sortReports(key){ if(reportsSort.key===key) reportsSort.dir*=-1; else { reportsSort.key=key; reportsSort.dir=1; } renderReportsTable(); }
+
+function renderListings(){
+  const el = document.getElementById("view-listings");
+  el.innerHTML = '<h1>Listings</h1><p class="sub">The homes these reports are about. Click a report count to jump to that listing\'s reports.</p>'
+  + '<p><button class="btn primary" type="button" onclick="addListing()">+ New listing</button></p>'
+  + '<div class="panel"><table><tr><th>Address</th><th>Price</th><th>Beds / Baths</th><th>Size</th><th>Listed</th><th>Days on market</th><th>Sellers</th><th>Reports</th><th>Showings</th><th>Offers</th></tr>'
+  + (S.listings.map(l=>{
+      const reps = S.reports.filter(r=>r.listingId===l.id);
+      const sh = reps.reduce((a,r)=>a+(Number(r.showingsTotal)||0),0);
+      const of = reps.reduce((a,r)=>a+(Number(r.offersTotal)||0),0);
+      const dom = l.listedDate? daysBetween(l.listedDate, todayStr()) : null;
+      return '<tr><td><b>'+esc(l.address)+'</b><br><span class="hint">'+esc(l.status)+' · '+esc(l.notes||"")+'</span></td><td>'+money(l.price)+'</td><td>'+l.beds+' / '+l.baths+'</td><td>'+(l.sqft? l.sqft.toLocaleString()+" sq ft":"—")+'</td><td>'+fmtD(l.listedDate)+'</td><td>'+(dom===null?"—":dom+" days")+'</td><td>'+esc(sellerNames(l.id)||"—")+'</td><td><a href="#" onclick="jumpToListingReports(\''+l.id+'\');return false">'+reps.length+'</a></td><td>'+sh+'</td><td>'+of+'</td></tr>';
+    }).join("") || '<tr><td colspan="10" class="empty">No listings yet.</td></tr>') + '</table></div>';
+}
+function jumpToListingReports(listingId){ boardFilter = listingLabel(listingId); const gs=document.getElementById("globalSearch"); if(gs) gs.value=boardFilter; switchView("reports"); }
+function addListing(){
+  const l = blankListing(); l.address = "New listing — edit the address"; S.listings.push(l); save(); renderListings(); toast("Listing added — edit it from the table below by opening its reports, or rename it here.");
+  openListingEditor(l.id);
+}
+function openListingEditor(id){
+  const l = listingById(id); if(!l) return;
+  openModal('<button class="x" type="button" onclick="closeModal()">×</button><h2>Edit listing</h2><p class="psub">'+esc(l.address)+'</p>'
+  + '<div class="field"><label>Address</label><input id="le_addr" value="'+esc(l.address)+'"></div>'
+  + '<div class="grid3"><div class="field"><label>Price ($)</label><input id="le_price" type="number" value="'+l.price+'"></div>'
+  + '<div class="field"><label>Beds</label><input id="le_beds" type="number" value="'+l.beds+'"></div>'
+  + '<div class="field"><label>Baths</label><input id="le_baths" type="number" value="'+l.baths+'"></div></div>'
+  + '<div class="grid2"><div class="field"><label>Size (sq ft)</label><input id="le_sqft" type="number" value="'+l.sqft+'"></div>'
+  + '<div class="field"><label>Listed date</label><input id="le_listed" type="date" value="'+esc(l.listedDate)+'"></div></div>'
+  + '<div class="field"><label>Status</label><select id="le_status">'+["Active","Coming soon","Under contract","Sold","Withdrawn"].map(s=>'<option'+(l.status===s?" selected":"")+'>'+s+'</option>').join("")+'</select></div>'
+  + '<div class="field"><label>Notes</label><textarea id="le_notes">'+esc(l.notes||"")+'</textarea></div>'
+  + '<p><button class="btn primary" type="button" onclick="saveListingEditor(\''+l.id+'\')">Save listing</button> <button class="btn" type="button" onclick="closeModal()">Cancel</button></p>');
+}
+function saveListingEditor(id){
+  const l = listingById(id); if(!l) return;
+  l.address = document.getElementById("le_addr").value; l.price = Number(document.getElementById("le_price").value)||0;
+  l.beds = Number(document.getElementById("le_beds").value)||0; l.baths = Number(document.getElementById("le_baths").value)||0;
+  l.sqft = Number(document.getElementById("le_sqft").value)||0; l.listedDate = document.getElementById("le_listed").value;
+  l.status = document.getElementById("le_status").value; l.notes = document.getElementById("le_notes").value;
+  audit("Listing updated: "+l.address); save(); closeModal(); renderListings(); toast("Listing saved.");
+}
+function renderCalendar(){
+  const el = document.getElementById("view-calendar");
+  if(!calCursor){ const d=new Date(); calCursor = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  const [y,m] = calCursor.split("-").map(Number);
+  const first = new Date(y, m-1, 1);
+  const startDow = first.getDay();
+  const daysIn = new Date(y, m, 0).getDate();
+  const items = [];
+  S.reports.forEach(r=>{ if(r.due) items.push({date:r.due, label:"Report: "+(r.title||"(untitled)"), id:r.id, kind:"report"}); });
+  S.tasks.forEach(t=>{ if(t.due && !t.done) items.push({date:t.due, label:"Task: "+t.title, id:t.id, kind:"task"}); });
+  const monthName = first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const prev = ()=>{ const d=new Date(y,m-2,1); calCursor=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); renderCalendar(); };
+  const next = ()=>{ const d=new Date(y,m,1); calCursor=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); renderCalendar(); };
+  window.__calPrev = prev; window.__calNext = next;
+  let cells = "";
+  for(let i=0;i<startDow;i++) cells += '<div class="calcell" style="visibility:hidden"></div>';
+  for(let d=1; d<=daysIn; d++){
+    const ds = y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const dayItems = items.filter(it=>it.date===ds);
+    cells += '<div class="calcell'+(ds===todayStr()?" today":"")+'"><div class="d">'+d+'</div>'
+      + dayItems.map(it=>'<div class="ev" onclick="'+(it.kind==="report"? "openDrawer('"+it.id+"')" : "switchView('tasks')")+'">'+esc(it.label)+'</div>').join("") + '</div>';
+  }
+  el.innerHTML = '<h1>Calendar</h1><p class="sub">Report due dates and open tasks on one clock. Click an item to open it.</p>'
+  + '<p><button class="btn" type="button" onclick="__calPrev()">← Previous</button> <b>'+esc(monthName)+'</b> <button class="btn" type="button" onclick="__calNext()">Next →</button></p>'
+  + '<div class="calgrid"><div class="calcell" style="min-height:0;font-weight:700;color:var(--mut)">Sun</div><div class="calcell" style="min-height:0;font-weight:700;color:var(--mut)">Mon</div><div class="calcell" style="min-height:0;font-weight:700;color:var(--mut)">Tue</div><div class="calcell" style="min-height:0;font-weight:700;color:var(--mut)">Wed</div><div class="calcell" style="min-height:0;font-weight:700;color:var(--mut)">Thu</div><div class="calcell" style="min-height:0;font-weight:700;color:var(--mut)">Fri</div><div class="calcell" style="min-height:0;font-weight:700;color:var(--mut)">Sat</div>'
+  + cells + '</div>';
+}
+function renderTasks(){
+  const el = document.getElementById("view-tasks");
+  el.innerHTML = '<h1>Tasks</h1><p class="sub">Standalone work next to the reports it serves. Checklist items live inside reports; tasks are everything else.</p>'
+  + '<div class="panel"><h3>Add a task</h3><div class="grid2"><div class="field"><label>Task</label><input id="tkTitle" placeholder="e.g. Call the sellers with showing feedback"></div>'
+  + '<div class="field"><label>Due</label><input id="tkDue" type="date" value="'+todayStr()+'"></div></div>'
+  + '<div class="grid2"><div class="field"><label>Priority</label><select id="tkPri"><option>Low</option><option selected>Medium</option><option>High</option></select></div>'
+  + '<div class="field"><label>Linked report</label><select id="tkReport"><option value="">— none —</option>'+S.reports.map(r=>'<option value="'+r.id+'">'+esc(r.title||"(untitled)")+'</option>').join("")+'</select></div></div>'
+  + '<p><button class="btn primary" type="button" onclick="addTask()">Add task</button></p></div>'
+  + '<div class="panel"><table><tr><th></th><th>Task</th><th>Due</th><th>Priority</th><th>Linked report</th><th></th></tr>'
+  + (S.tasks.map(t=>'<tr><td><input type="checkbox" '+(t.done?"checked":"")+' onchange="toggleTask(\''+t.id+'\')"></td><td style="'+(t.done?"text-decoration:line-through;color:var(--mut)":"")+'">'+esc(t.title)+'</td><td>'+dueLabel(t.due)+'</td><td>'+esc(t.priority)+'</td><td>'+(t.reportId? esc((reportById(t.reportId)||{}).title||"") : "—")+'</td><td><button class="btn small" type="button" onclick="deleteTask(\''+t.id+'\')">Delete</button></td></tr>').join("") || '<tr><td colspan="6" class="empty">No tasks yet.</td></tr>')
+  + '</table></div>';
+}
+function addTask(){
+  const title = document.getElementById("tkTitle").value.trim(); if(!title){ toast("Give the task a title first."); return; }
+  const t = blankTask(); t.title=title; t.due=document.getElementById("tkDue").value; t.priority=document.getElementById("tkPri").value; t.reportId=document.getElementById("tkReport").value;
+  S.tasks.push(t); audit("Task added: "+title); save(); renderTasks(); toast("Task added.");
+}
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit("Task "+(t.done?"completed":"reopened")+": "+t.title); save(); renderTasks(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); dlgConfirm("Delete task?", "<p>Delete “"+esc(t? t.title : "")+"”? This cannot be undone.</p>", "Delete", ()=>{ S.tasks=S.tasks.filter(x=>x.id!==id); audit("Task deleted: "+(t?t.title:"")); save(); renderTasks(); }, true); }
+function renderGates(){
+  const el = document.getElementById("view-gates");
+  const gates = pendingGates();
+  const held = S.reports.filter(r=>r.held);
+  const decided = S.reports.filter(r=>r.gateDecision && r.degree==="P" && !r.held);
+  el.innerHTML = '<h1>Gate Queue</h1><p class="sub">Canon is granted only here, by a named human, when the scope is stated, at least one evidence item is attached, and all four report contents — showings, feedback, market activity, price position — are included. The editor cannot grant Canon.</p>'
+  + (gates.length? gates.map(r=>{
+      const miss = missingContents(r);
+      return '<div class="panel"><h3>'+esc(r.title||"(untitled)")+'</h3><p class="psub">'+esc(listingLabel(r.listingId))+' · Week ending '+fmtD(r.weekEnd)+' · '+degreePill(r.degree)+' '+tierPill(r.tier)+'</p>'
+      + '<p><b>Scope:</b> '+(esc(r.scope)||'<span class="bad">Missing — Canon refused until stated.</span>')+'</p>'
+      + '<p><b>Evidence ('+(r.evidence||[]).length+'):</b> '+((r.evidence||[]).map(e=>'<span class="evtag">'+esc(e)+'</span>').join("") || '<span class="bad">None — Canon refused until attached.</span>')+'</p>'
+      + '<p><b>Contents:</b> showings '+(r.includes.showings?"✓":"✗")+' · feedback '+(r.includes.feedback?"✓":"✗")+' · market activity '+(r.includes.market?"✓":"✗")+' · price position '+(r.includes.price?"✓":"✗")
+      + (miss.length? ' — <span class="bad">missing: '+esc(miss.join(", "))+'</span>' : ' — <span class="ok">all four present</span>')+'</p>'
+      + '<p><b>Origin:</b> '+esc(r.origin||"—")+'</p>'
+      + '<div class="field"><label>Deciding human (your name is recorded in the audit)</label><input id="gateName_'+r.id+'" value="'+esc(S.settings.agent||"")+'" placeholder="e.g. Jordan Hale"></div>'
+      + '<p><button class="btn primary" type="button" onclick="gateDecide(\''+r.id+'\',\'Approved\')">Approve → Canon</button> '
+      + '<button class="btn" type="button" onclick="gateDecide(\''+r.id+'\',\'More evidence requested\')">Ask for more</button> '
+      + '<button class="btn danger" type="button" onclick="gateDecide(\''+r.id+'\',\'Blocked\')">Block</button> '
+      + '<button class="btn" type="button" onclick="openDrawer(\''+r.id+'\')">Open report</button></p></div>';
+    }).join("") : '<div class="panel"><p class="empty">No reports are waiting at the gate. A Provisional report at High consequence enters the queue automatically.</p></div>')
+  + (held.length? '<div class="panel"><h3>Held at the gate</h3>'+held.map(r=>'<p><b>'+esc(r.title||"(untitled)")+'</b> — blocked by '+esc(r.gateName||"the gate")+'. It stays held until a human unblocks it; Advance will never mark it gate-ready.</p>').join("")+'</div>' : "")
+  + (decided.length? '<div class="panel"><h3>Decided, still Provisional</h3>'+decided.map(r=>'<p><b>'+esc(r.title||"(untitled)")+'</b> — '+esc(r.gateDecision)+' <button class="btn small" type="button" onclick="returnToGate(\''+r.id+'\')">Return to Gate Queue</button></p>').join("")+'</div>' : "");
+}
+function gateDecide(id, decision){
+  const r = reportById(id); if(!r) return;
+  const nameInput = document.getElementById("gateName_"+id);
+  const name = (nameInput? nameInput.value : S.settings.agent||"").trim();
+  if(decision==="Approved"){
+    if(!String(r.scope||"").trim()){ toast("Canon refused: scope is not stated."); audit("Gate refused Canon for "+(r.title||"(untitled)")+": scope missing."); return; }
+    if(!r.evidence || r.evidence.length===0){ toast("Canon refused: no evidence attached."); audit("Gate refused Canon for "+(r.title||"(untitled)")+": no evidence."); return; }
+    const miss = missingContents(r);
+    if(miss.length){ toast("Canon refused: missing "+miss.join(", ")+"."); audit("Gate refused Canon for "+(r.title||"(untitled)")+": missing "+miss.join(", ")+"."); return; }
+    if(!name){ toast("Canon refused: no decision-maker name recorded."); audit("Gate refused Canon for "+(r.title||"(untitled)")+": no human name."); return; }
+    r.degree="C"; r.gateName=name; r.gateDecision="Approved"; r.held=false; r.gateReady=false;
+    touch(r,"Admitted to Canon at the gate by "+name); audit("Canon granted at the gate: "+(r.title||"(untitled)")+" by "+name);
+    save(); renderGates(); toast("Canon granted — "+name+" decided.");
+    return;
+  }
+  if(decision==="More evidence requested"){
+    if(!name){ toast("Record your name first — every gate decision is signed."); return; }
+    r.gateDecision="More evidence requested"; r.gateName=name; touch(r,"Gate asked for more evidence ("+name+")");
+    audit("Gate asked for more evidence: "+(r.title||"(untitled)")+" ("+name+")"); save(); renderGates(); return;
+  }
+  if(decision==="Blocked"){
+    if(!name){ toast("Record your name first — every gate decision is signed."); return; }
+    r.gateDecision="Blocked"; r.gateName=name; r.held=true; r.gateReady=false; touch(r,"Blocked at the gate by "+name);
+    audit("Report blocked at the gate: "+(r.title||"(untitled)")+" ("+name+")"); save(); renderGates(); return;
+  }
+}
+function returnToGate(id){
+  const r = reportById(id); if(!r) return;
+  r.gateDecision=""; r.held=false; touch(r,"Returned to the Gate Queue");
+  audit("Report returned to the Gate Queue: "+(r.title||"(untitled)")); save(); renderGates(); toast("Returned to the Gate Queue.");
+}
+function renderPeople(){
+  const el = document.getElementById("view-people");
+  el.innerHTML = '<h1>People — sellers</h1><p class="sub">The sellers each report is written for. Last-touch is your nurture conscience: a seller uncontacted for two weeks is a seller drifting away.</p>'
+  + '<p><button class="btn primary" type="button" onclick="addPerson()">+ New seller</button></p>'
+  + '<div class="panel"><table><tr><th>Name</th><th>Listing</th><th>Contact</th><th>Last touch</th><th>Reports</th><th>Notes</th><th></th></tr>'
+  + (S.people.map(p=>{
+      const reps = S.reports.filter(r=>r.listingId===p.listingId).length;
+      return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(listingLabel(p.listingId))+'</td><td>'+esc(p.email||"—")+'<br><span class="hint">'+esc(p.phone||"")+'</span></td><td>'+(p.lastTouch? fmtD(p.lastTouch):"—")+'</td><td>'+reps+'</td><td class="hint">'+esc(p.notes||"")+'</td><td><button class="btn small" type="button" onclick="touchToday(\''+p.id+'\')">Touched today</button> <button class="btn small" type="button" onclick="openPersonEditor(\''+p.id+'\')">Edit</button></td></tr>';
+    }).join("") || '<tr><td colspan="7" class="empty">No sellers yet.</td></tr>') + '</table></div>';
+}
+function addPerson(){ const p=blankPerson(); p.name="New seller"; S.people.push(p); save(); renderPeople(); openPersonEditor(p.id); }
+function touchToday(id){ const p=personById(id); if(!p) return; p.lastTouch=todayStr(); audit("Touched today: "+p.name); save(); renderPeople(); toast("Last touch stamped for "+p.name+"."); }
+function openPersonEditor(id){
+  const p=personById(id); if(!p) return;
+  openModal('<button class="x" type="button" onclick="closeModal()">×</button><h2>Edit seller</h2>'
+  + '<div class="field"><label>Name</label><input id="pe_name" value="'+esc(p.name)+'"></div>'
+  + '<div class="grid2"><div class="field"><label>Email</label><input id="pe_email" value="'+esc(p.email||"")+'"></div>'
+  + '<div class="field"><label>Phone</label><input id="pe_phone" value="'+esc(p.phone||"")+'"></div></div>'
+  + '<div class="field"><label>Listing</label><select id="pe_listing"><option value="">— none —</option>'+S.listings.map(l=>'<option value="'+l.id+'"'+(p.listingId===l.id?" selected":"")+'>'+esc(l.address)+'</option>').join("")+'</select></div>'
+  + '<div class="field"><label>Last touch</label><input id="pe_touch" type="date" value="'+esc(p.lastTouch||"")+'"></div>'
+  + '<div class="field"><label>Notes</label><textarea id="pe_notes">'+esc(p.notes||"")+'</textarea></div>'
+  + '<p><button class="btn primary" type="button" onclick="savePersonEditor(\''+p.id+'\')">Save seller</button> <button class="btn" type="button" onclick="closeModal()">Cancel</button></p>');
+}
+function savePersonEditor(id){
+  const p=personById(id); if(!p) return;
+  p.name=document.getElementById("pe_name").value; p.email=document.getElementById("pe_email").value; p.phone=document.getElementById("pe_phone").value;
+  p.listingId=document.getElementById("pe_listing").value; p.lastTouch=document.getElementById("pe_touch").value; p.notes=document.getElementById("pe_notes").value;
+  audit("Seller updated: "+p.name); save(); closeModal(); renderPeople(); toast("Seller saved.");
+}
+function renderAnalytics(){
+  const el = document.getElementById("view-analytics");
+  const totalShow = S.reports.reduce((a,r)=>a+(Number(r.showingsTotal)||0),0);
+  const totalOff = S.reports.reduce((a,r)=>a+(Number(r.offersTotal)||0),0);
+  const conv = totalShow? (totalOff/totalShow*100).toFixed(1) : "0.0";
+  const ackRate = S.reports.length? Math.round(S.reports.filter(r=>r.stage==="Acknowledged").length/S.reports.length*100) : 0;
+  const doms = S.listings.filter(l=>l.listedDate).map(l=>daysBetween(l.listedDate, todayStr()));
+  const avgDom = doms.length? Math.round(doms.reduce((a,b)=>a+b,0)/doms.length) : 0;
+  el.innerHTML = '<h1>Analytics</h1><p class="sub">The business counted the method\'s way: what was sent, what was acknowledged, and whether the numbers behind the reports hold up.</p>'
+  + '<div class="tiles">'
+  + '<div class="tile"><div class="v">'+S.reports.length+'</div><div class="k">Reports written</div></div>'
+  + '<div class="tile"><div class="v">'+ackRate+'%</div><div class="k">Acknowledged by sellers</div></div>'
+  + '<div class="tile"><div class="v">'+totalShow+'</div><div class="k">Total showings reported</div></div>'
+  + '<div class="tile"><div class="v">'+conv+'%</div><div class="k">Showing-to-offer conversion</div></div>'
+  + '<div class="tile"><div class="v">'+avgDom+'</div><div class="k">Avg days on market (days)</div></div>'
+  + '<div class="tile"><div class="v">'+staleReports().length+'</div><div class="k">Reports on stale market data</div></div>'
+  + '</div>'
+  + '<div class="panel"><h3>Degree distribution</h3>'
+  + ["H","P","C","R"].map(d=>{ const n=S.reports.filter(r=>r.degree===d).length; const pct=S.reports.length? Math.round(n/S.reports.length*100):0;
+      return '<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:140px">'+d+' · '+esc(DEGREES[d])+'</span><div class="bar" style="flex:1"><i style="width:'+pct+'%"></i></div><b>'+n+'</b></div>'; }).join("") + '</div>'
+  + '<div class="panel"><h3>Per-listing health</h3><table><tr><th>Listing</th><th>Reports</th><th>Showings</th><th>Offers</th><th>Conversion</th><th>Canon</th><th>Stale flag</th></tr>'
+  + S.listings.map(l=>{ const reps=S.reports.filter(r=>r.listingId===l.id); const sh=reps.reduce((a,r)=>a+(Number(r.showingsTotal)||0),0); const of=reps.reduce((a,r)=>a+(Number(r.offersTotal)||0),0);
+      return '<tr><td>'+esc(l.address)+'</td><td>'+reps.length+'</td><td>'+sh+'</td><td>'+of+'</td><td>'+(sh? (of/sh*100).toFixed(1)+"%":"—")+'</td><td>'+reps.filter(r=>r.degree==="C").length+'</td><td>'+(reps.some(isStale)?'<span class="bad">Yes — market data stale</span>':'<span class="ok">No</span>')+'</td></tr>'; }).join("")
+  + '</table></div>'
+  + '<div class="panel"><h3>Weekly print</h3><p class="psub">A clean paper copy for your broker or your own Friday review.</p><p><button class="btn" type="button" onclick="window.print()">Print weekly summary</button></p></div>';
+}
+
+function renderChecklists(){
+  const el = document.getElementById("view-checklists");
+  const stale = staleReports();
+  el.innerHTML = '<h1>Checklists &amp; Guard</h1><p class="sub">Warrant checklists drawn from the weekly-report procedure — and the Stale-Data Guard, which flags any report whose market numbers were older than 7 days when the report week ended.</p>'
+  + '<div class="panel"><h3>Stale-Data Guard</h3><p class="psub">Rule: market data date more than 7 days before the report\'s week-end date is stale. A stale report must not be sent until fresh market data is pulled.</p>'
+  + (stale.length? stale.map(r=>{ const age=marketAgeDays(r); return '<p class="bad"><b>'+esc(r.title||"(untitled)")+'</b> — market data '+fmtD(r.marketDataDate)+', week ended '+fmtD(r.weekEnd)+': <b>'+age+' days old</b> (limit 7). <button class="btn small" type="button" onclick="openDrawer(\''+r.id+'\')">Open report</button></p>'; }).join("")
+    : '<p class="ok">No report is running on stale market data.</p>')
+  + '<h4>Test a date</h4><div class="grid3"><div class="field"><label>Market data date</label><input id="gdMarket" type="date" value="2026-11-12"></div><div class="field"><label>Report week-end date</label><input id="gdWeekEnd" type="date" value="2026-11-23"></div><div class="field"><label>&nbsp;</label><button class="btn" type="button" onclick="guardCheck()">Check freshness</button></div></div>'
+  + '<p id="gdOut" class="hint">Reference: market data Nov 12 against a Nov 23 week-end is 11 days old — stale.</p></div>'
+  + '<div class="panel"><h3>Warrant checklists</h3><p class="psub">Attach a checklist to a report in its editor; tick items only as they are truly done. Advance verifies them.</p>'
+  + Object.keys(CHECKLISTS).map(k=>{ const cl=CHECKLISTS[k]; const used=S.reports.filter(r=>r.checklistId===k).length;
+      return '<h4>'+esc(cl.name)+' <span class="hint">— attached to '+used+' report(s)</span></h4>' + cl.items.map(it=>'<div class="checkline"><span>•</span><span>'+esc(it)+'</span></div>').join(""); }).join("") + '</div>';
+}
+function guardCheck(){
+  const m = document.getElementById("gdMarket").value, w = document.getElementById("gdWeekEnd").value;
+  const out = document.getElementById("gdOut");
+  if(!m || !w){ out.textContent = "Enter both dates."; return; }
+  const age = daysBetween(m, w);
+  out.textContent = age>GUARD_MAX_DAYS
+    ? "Stale: market data is "+age+" days old at the week-end (limit "+GUARD_MAX_DAYS+" days). Pull fresh data before sending."
+    : "Fresh: market data is "+age+" day(s) old at the week-end (limit "+GUARD_MAX_DAYS+" days).";
+  out.className = age>GUARD_MAX_DAYS? "bad" : "ok";
+}
+function renderCalculators(){
+  const el = document.getElementById("view-calculators");
+  el.innerHTML = '<h1>Calculators</h1><p class="sub">The three numbers every weekly report leans on. Each shows its hand-verified reference case beside the live inputs.</p>'
+  + '<div class="panel"><h3>Showing-to-offer conversion</h3><p class="psub">Offers ÷ showings × 100. Reference: 24 showings, 3 offers → 12.5%.</p>'
+  + '<div class="grid2"><div class="field"><label>Total showings</label><input id="cvShowings" type="number" value="24"></div><div class="field"><label>Total offers</label><input id="cvOffers" type="number" value="3"></div></div>'
+  + '<p><button class="btn primary" type="button" onclick="calcConv()">Calculate</button></p><p id="cvOut" class="hint">Enter figures and calculate.</p></div>'
+  + '<div class="panel"><h3>Price position vs market</h3><p class="psub">(List price − market median) ÷ market median × 100. Reference: list $525,000 vs median $500,000 → +5.0% above market ($25,000 above).</p>'
+  + '<div class="grid2"><div class="field"><label>List price ($)</label><input id="ppList" type="number" value="525000"></div><div class="field"><label>Market median ($)</label><input id="ppMedian" type="number" value="500000"></div></div>'
+  + '<p><button class="btn primary" type="button" onclick="calcPrice()">Calculate</button></p><p id="ppOut" class="hint">Enter figures and calculate.</p></div>'
+  + '<div class="panel"><h3>Days on market</h3><p class="psub">Days from the list date to the as-of date. Reference: listed Oct 13, 2026, as of Nov 24, 2026 → 42 days.</p>'
+  + '<div class="grid2"><div class="field"><label>Listed date</label><input id="domListed" type="date" value="2026-10-13"></div><div class="field"><label>As-of date</label><input id="domAsOf" type="date" value="2026-11-24"></div></div>'
+  + '<p><button class="btn primary" type="button" onclick="calcDom()">Calculate</button></p><p id="domOut" class="hint">Enter dates and calculate.</p></div>';
+}
+function calcConv(){
+  const sh = Number(document.getElementById("cvShowings").value)||0;
+  const of = Number(document.getElementById("cvOffers").value)||0;
+  const pct = conversionRate(sh, of);
+  document.getElementById("cvOut").textContent = of+" offers from "+sh+" showings = "+pct.toFixed(1)+"% conversion. ("+of+" ÷ "+sh+" × 100 = "+pct.toFixed(1)+"%)";
+}
+function calcPrice(){
+  const list = Number(document.getElementById("ppList").value)||0;
+  const med = Number(document.getElementById("ppMedian").value)||0;
+  const pct = pricePositionPct(list, med);
+  const diff = list - med;
+  const dir = diff>=0? "above" : "below";
+  document.getElementById("ppOut").textContent = money(list)+" vs a "+money(med)+" median = "+(pct>=0?"+":"")+pct.toFixed(1)+"% "+dir+" market ("+money(Math.abs(diff))+" "+dir+").";
+}
+function calcDom(){
+  const a = document.getElementById("domListed").value, b = document.getElementById("domAsOf").value;
+  if(!a || !b){ document.getElementById("domOut").textContent = "Enter both dates."; return; }
+  const d = daysBetween(a, b);
+  document.getElementById("domOut").textContent = fmtD(a)+" to "+fmtD(b)+" = "+d+" days on market.";
+}
+function renderAudit(){
+  const el = document.getElementById("view-audit");
+  el.innerHTML = '<h1>Audit &amp; Unknowns</h1><p class="sub">The audit is append-only and timestamped. Unknowns are open questions kept as first-class work — diligence on the register, crisis at the closing table.</p>'
+  + '<div class="panel"><h3>Unknown Register</h3>'
+  + '<div class="grid2"><div class="field"><label>Open question</label><input id="unQ" placeholder="e.g. Appraisal-gap coverage unknown"></div><div class="field"><label>Owner</label><input id="unOwner" value="'+esc(S.settings.agent||"")+'"></div></div>'
+  + '<p><button class="btn primary" type="button" onclick="addUnknown()">Add unknown</button></p>'
+  + (S.unknowns.map(u=>'<div class="checkline"><span>•</span><span><b>'+esc(u.q)+'</b> — owner: '+esc(u.owner||"—")+(u.reportId? ' · report: '+esc((reportById(u.reportId)||{}).title||"") : "")+' <button class="btn small" type="button" onclick="resolveUnknown(\''+u.id+'\')">Resolve</button></span></div>').join("") || '<p class="empty">No open unknowns. Good — or nobody has looked.</p>')
+  + '</div>'
+  + '<div class="panel"><h3>Audit trail</h3><p><button class="btn small" type="button" onclick="addAuditNote()">+ Add an audit note</button> <button class="btn small" type="button" onclick="copyAudit()">Copy audit</button></p>'
+  + (S.audit.map(a=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="hint">'+fmtDT(a.t)+'</span> — '+esc(a.msg)+'</div>').join("") || '<p class="empty">No audit entries yet.</p>')
+  + '</div>';
+}
+function addUnknown(){
+  const q = document.getElementById("unQ").value.trim(); if(!q){ toast("Write the open question first."); return; }
+  S.unknowns.push({id:uid("un"), q, owner:document.getElementById("unOwner").value.trim(), reportId:"", createdAt:nowISO()});
+  audit("Unknown added: "+q); save(); renderAudit(); toast("Unknown registered.");
+}
+function resolveUnknown(id){
+  const u = S.unknowns.find(x=>x.id===id); if(!u) return;
+  dlgConfirm("Resolve unknown?", "<p>Mark “"+esc(u.q)+"” as resolved? The audit keeps the record.</p>", "Resolve", ()=>{
+    S.unknowns = S.unknowns.filter(x=>x.id!==id); audit("Unknown resolved: "+u.q); save(); renderAudit();
+  });
+}
+function addAuditNote(){
+  openModal('<button class="x" type="button" onclick="closeModal()">×</button><h2>Add an audit note</h2><p class="psub">Audit notes are append-only: written once, never edited.</p>'
+  + '<div class="field"><label>Note</label><textarea id="auditNote"></textarea></div>'
+  + '<p><button class="btn primary" type="button" onclick="saveAuditNote()">Add to audit</button> <button class="btn" type="button" onclick="closeModal()">Cancel</button></p>');
+  const t=document.getElementById("auditNote"); if(t) t.focus();
+}
+function saveAuditNote(){
+  const v = document.getElementById("auditNote").value.trim(); if(!v){ toast("Write the note first."); return; }
+  audit("Note: "+v); save(); closeModal(); renderAudit();
+}
+function copyAudit(){
+  const txt = S.audit.map(a=>a.t+" — "+a.msg).join("\n");
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>toast("Audit copied."), ()=>toast("Copy failed — select the text manually.")); }
+  else toast("Clipboard unavailable in this browser.");
+}
+function renderCheckpoints(){
+  const el = document.getElementById("view-checkpoints");
+  el.innerHTML = '<h1>Checkpoints</h1><p class="sub">Named, lossless snapshots of everything — “as sent to the seller”, “before the price change”. Restore asks first.</p>'
+  + '<div class="panel"><div class="field"><label>Checkpoint name</label><input id="cpName" placeholder="e.g. Week of Nov 23 — before sending"></div>'
+  + '<p><button class="btn primary" type="button" onclick="saveCheckpoint()">Save checkpoint</button></p></div>'
+  + '<div class="panel"><table><tr><th>Name</th><th>Saved</th><th>Reports</th><th>Note</th><th></th></tr>'
+  + (S.checkpoints.map(c=>'<tr><td><b>'+esc(c.name)+'</b></td><td>'+fmtDT(c.t)+'</td><td>'+(c.snap? JSON.parse(c.snap).reports.length : "—")+'</td><td class="hint">'+esc(c.note||"")+'</td><td><button class="btn small" type="button" onclick="compareCheckpoint(\''+c.id+'\')">Compare</button> <button class="btn small" type="button" onclick="restoreCheckpoint(\''+c.id+'\')">Restore</button></td></tr>').join("") || '<tr><td colspan="5" class="empty">No checkpoints yet.</td></tr>')
+  + '</table></div><div id="cpOut"></div>';
+}
+function snapshotState(){ const c = JSON.parse(JSON.stringify(S)); delete c.checkpoints; return JSON.stringify(c); }
+function saveCheckpoint(){
+  const name = document.getElementById("cpName").value.trim() || ("Checkpoint "+fmtDT(nowISO()));
+  S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), snap:snapshotState(), note:S.reports.length+" reports, "+S.listings.length+" listings at save time."});
+  audit("Checkpoint saved: "+name); save(); renderCheckpoints(); toast("Checkpoint saved.");
+}
+function compareCheckpoint(id){
+  const c = S.checkpoints.find(x=>x.id===id); if(!c || !c.snap){ toast("This checkpoint has no snapshot to compare."); return; }
+  const s = JSON.parse(c.snap);
+  const out = document.getElementById("cpOut");
+  out.innerHTML = '<div class="panel"><h3>Compare — '+esc(c.name)+'</h3><p>Since this checkpoint: reports '+s.reports.length+' → '+S.reports.length+', listings '+s.listings.length+' → '+S.listings.length+', tasks '+s.tasks.length+' → '+S.tasks.length+', unknowns '+s.unknowns.length+' → '+S.unknowns.length+', Canon reports '+s.reports.filter(r=>r.degree==="C").length+' → '+S.reports.filter(r=>r.degree==="C").length+'.</p></div>';
+}
+function restoreCheckpoint(id){
+  const c = S.checkpoints.find(x=>x.id===id); if(!c || !c.snap) return;
+  dlgConfirm("Restore checkpoint?", "<p>Restore “"+esc(c.name)+"”? Current work since the checkpoint will be replaced. A checkpoint of the current state is saved first.</p>", "Restore", ()=>{
+    const keep = snapshotState();
+    const s = JSON.parse(c.snap);
+    const cps = S.checkpoints;
+    S = s; S.checkpoints = cps;
+    S.checkpoints.unshift({id:uid("cp"), name:"Auto — before restoring "+c.name, t:nowISO(), snap:keep, note:"Automatic safety copy."});
+    audit("Checkpoint restored: "+c.name); save(); renderAll(); switchView("checkpoints"); toast("Checkpoint restored.");
+  }, true);
+}
+function renderSettings(){
+  const el = document.getElementById("view-settings");
+  el.innerHTML = '<h1>Settings &amp; Data</h1><p class="sub">Your profile is the name recorded when you decide gates. Export is your whole business in one file — back it up every Friday.</p>'
+  + '<div class="panel"><h3>Profile</h3><div class="field"><label>Your name (recorded at gates)</label><input id="setAgent" value="'+esc(S.settings.agent||"")+'"></div>'
+  + '<p><button class="btn primary" type="button" onclick="saveProfile()">Save profile</button></p></div>'
+  + '<div class="panel"><h3>Theme</h3><p><button class="btn" type="button" onclick="setTheme(\'silver\')">Silver</button> <button class="btn" type="button" onclick="setTheme(\'black\')">Black</button></p></div>'
+  + '<div class="panel"><h3>Backup</h3><p class="psub">One JSON file holds your whole business: reports, listings, sellers, tasks, unknowns, audit and checkpoints.</p>'
+  + '<p><button class="btn" type="button" onclick="exportData()">Export backup (JSON)</button> <label class="btn" for="importFile" style="display:inline-block">Import backup</label><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></p></div>'
+  + '<div class="panel"><h3>Start over</h3><p class="psub">“Clear samples &amp; start fresh” empties the sample business but keeps you welcomed. “Erase everything” is the factory reset: it clears every collection, blanks the profile, resets welcomed to false, shows the welcome screen again, and reseeds nothing.</p>'
+  + '<p><button class="btn" type="button" onclick="startFresh()">Clear samples &amp; start fresh</button> <button class="btn danger" type="button" onclick="resetAll()">Erase everything</button></p></div>';
+}
+function saveProfile(){ S.settings.agent = document.getElementById("setAgent").value.trim(); audit("Profile updated: "+(S.settings.agent||"(blank)")); save(); toast("Profile saved."); }
+function exportData(){
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "keystone-seller-report-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  audit("Backup exported."); save(); toast("Backup exported.");
+}
+function importData(ev){
+  const f = ev.target.files && ev.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{ try{ const s = JSON.parse(rd.result);
+      if(!s || !Array.isArray(s.reports)) throw new Error("bad file");
+      S = dedupeGhosts(Object.assign(blankState(), s)); S.settings.welcomed = true;
+      audit("Backup imported: "+S.reports.length+" reports."); save(); renderAll(); switchView("dashboard"); toast("Backup imported.");
+    }catch(e){ toast("That file is not a Seller Report backup."); } };
+  rd.readAsText(f);
+}
+function startFresh(){
+  dlgConfirm("Start fresh?", "<p>Clear the sample business and start with empty lists? Your profile stays. Export a backup first if you want to keep the samples.</p>", "Start fresh", ()=>{
+    const agent = S.settings.agent, theme = S.settings.theme;
+    S = blankState(); S.settings.agent = agent; S.settings.theme = theme; S.settings.welcomed = true;
+    audit("Started fresh: samples cleared."); save(); renderAll(); switchView("dashboard"); toast("Fresh start — empty lists.");
+  }, true);
+}
+function resetAll(){
+  dlgConfirm("Erase everything?", "<p>This is the factory reset: every report, listing, seller, task, unknown, audit entry and checkpoint will be erased, the profile blanked, and the welcome screen shown again. Nothing is reseeded. Export a backup first if you want to keep anything.</p>", "Erase everything", ()=>{
+    S = blankState(); save(); renderAll(); openWelcome();
+  }, true);
+}
+function renderHelp(){
+  const el = document.getElementById("view-help");
+  el.innerHTML = '<h1>How it works</h1><p class="sub">Keystone Seller Report turns the weekly seller report from a chore into a proved claim.</p>'
+  + '<div class="panel"><h3>The method in plain language</h3><p>Every weekly report is a claim packet: the claim (this is what happened with your home this week), its scope, its origin, its evidence, and its degree. Hypothesis is a draft. Provisional is reviewed but not yet settled. Canon is admitted at a gate — scope stated, evidence attached, all four contents present, a named human decided — and only Canon may be sent to a seller as the settled account of the week. Retracted is withdrawn, with the reason on the record.</p>'
+  + '<h4>Your weekly routine</h4><p>1. Monday: pull showings, feedback and market activity; draft the report. 2. Check the Stale-Data Guard — market data older than 7 days at the week-end must be refreshed. 3. Attach the contents checklist and tick it honestly. 4. High-consequence reports go to the Gate Queue; approve them there, by name. 5. Send, then chase the seller\'s acknowledgement within 48 hours. 6. Friday: Export a backup and save a checkpoint.</p>'
+  + '<h4>Keyboard</h4><p><span class="kbd">⌘K</span> or <span class="kbd">Ctrl K</span> opens the command palette. Arrow keys move, Enter runs, Escape closes. <span class="kbd">Esc</span> also closes dialogs and the editor.</p>'
+  + '<h4>What this tool does not do</h4><p>It does not send email, connect to the MLS, or sync between devices. Export/Import is the bridge between copies. It is a jurisdiction-agnostic tool: disclosure and record-keeping rules differ by jurisdiction and your broker\'s policy governs. Calculator figures are planning figures; settlement documents govern.</p></div>';
+}
+
+let _dlgOk = null, _dlgCancel = null;
+function openModal(html){
+  const m = document.getElementById("modal"), b = document.getElementById("modalBox");
+  b.innerHTML = html; m.classList.add("open");
+}
+function closeModal(){
+  _dlgOk = null; _dlgCancel = null;
+  const m = document.getElementById("modal"); m.classList.remove("open");
+  document.getElementById("modalBox").innerHTML = "";
+}
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+function dlgConfirm(title, bodyHtml, okLabel, cb, danger){
+  _dlgCancel = ()=>{};
+  _dlgOk = cb || null;
+  openModal('<h2>'+esc(title)+'</h2>'+bodyHtml
+    + '<p style="margin-top:16px"><button class="btn '+(danger?"danger":"primary")+'" type="button" onclick="dlgRun()">'+esc(okLabel||"OK")+'</button> '
+    + '<button class="btn" type="button" onclick="closeModal()">Cancel</button></p>');
+}
+function dlgRun(){
+  const cb = _dlgOk; _dlgOk = null; _dlgCancel = null;
+  closeModal();
+  if(typeof cb === "function") cb();
+}
+function openWelcome(){
+  openModal('<h2>Welcome to Keystone Seller Report</h2>'
+  + '<p>One file. No account, no subscription, no server. The weekly report your sellers actually read — showings, feedback, market activity and price position — proved before it is sent.</p>'
+  + '<p>Every report is a claim packet. Only Canon, admitted at a human gate with its warrant verified, may be sent as the settled account of the week.</p>'
+  + '<p><button class="btn primary" type="button" onclick="loadSamples()">Start with the sample business</button> '
+  + '<button class="btn" type="button" onclick="startEmpty()">Start empty</button></p>'
+  + '<p class="hint">The sample business has 3 listings, 5 weekly reports (one on stale market data, so the Guard fires), 5 sellers, 4 tasks and 3 unknowns. “Start empty” gives you blank lists instead.</p>');
+}
+function loadSamples(){ S = seedState(); S.settings.welcomed = true; save(); closeModal(); renderAll(); switchView("dashboard"); toast("Sample business loaded."); }
+function startEmpty(){ S = blankState(); S.settings.welcomed = true; save(); closeModal(); renderAll(); switchView("dashboard"); toast("Empty workspace — ready for your first report."); }
+
+let drawerReportId = null;
+function addReport(listingId){
+  const r = blankReport(listingId || (S.listings[0] ? S.listings[0].id : ""));
+  r._draft = true; r.weekStart = todayStr(); r.weekEnd = todayStr(); r.due = todayStr();
+  S.reports.push(r); save();
+  openDrawer(r.id);
+}
+function openDrawer(id){
+  const r = reportById(id); if(!r) return;
+  drawerReportId = id;
+  const cp = checkProgress(r);
+  const cl = CHECKLISTS[r.checklistId] || CHECKLISTS.contents;
+  const miss = missingContents(r);
+  const stale = isStale(r);
+  const box = document.getElementById("drawerBox");
+  box.innerHTML = '<button class="x" type="button" onclick="closeDrawer()" style="float:right;border:none;background:none;font-size:20px;color:var(--mut)">×</button>'
+  + '<h2>'+(r.title? esc(r.title) : "New report")+'</h2>'
+  + '<p class="hint">'+degreePill(r.degree)+' '+tierPill(r.tier)+' '+stagePill(r.stage)+(r.held?' <span class="pill held">Held</span>':"")+(stale?' <span class="pill tH">Stale market data — '+marketAgeDays(r)+' days old</span>':"")+'</p>'
+  + '<div class="field"><label>Title — the claim in plain language</label><input id="f_title" value="'+esc(r.title||"")+'" placeholder="e.g. Oak Ridge — Week 8 report (Nov 24–30)"></div>'
+  + '<div class="grid2"><div class="field"><label>Listing</label><select id="f_listing">'+S.listings.map(l=>'<option value="'+l.id+'"'+(r.listingId===l.id?" selected":"")+'>'+esc(l.address)+'</option>').join("")+'</select></div>'
+  + '<div class="field"><label>Stage</label><select id="f_stage">'+STAGES.map(s=>'<option'+(r.stage===s?" selected":"")+'>'+s+'</option>').join("")+'</select></div></div>'
+  + '<div class="grid3"><div class="field"><label>Degree</label><select id="f_degree">'+Object.keys(DEGREES).map(d=>'<option value="'+d+'"'+(r.degree===d?" selected":"")+'>'+d+' · '+DEGREES[d]+'</option>').join("")+'</select><span class="hint">Canon is granted only at the Gate Queue — the editor will refuse it.</span></div>'
+  + '<div class="field"><label>Consequence tier</label><select id="f_tier">'+TIERS.map(t=>'<option'+(r.tier===t?" selected":"")+'>'+t+'</option>').join("")+'</select></div>'
+  + '<div class="field"><label>Due date</label><input id="f_due" type="date" value="'+esc(r.due||"")+'"></div></div>'
+  + '<div class="grid2"><div class="field"><label>Week start</label><input id="f_weekStart" type="date" value="'+esc(r.weekStart||"")+'"></div>'
+  + '<div class="field"><label>Week end</label><input id="f_weekEnd" type="date" value="'+esc(r.weekEnd||"")+'"></div></div>'
+  + '<div class="field"><label>Scope — required for Canon</label><textarea id="f_scope" placeholder="Which listing, which week, what this report covers">'+esc(r.scope||"")+'</textarea></div>'
+  + '<div class="field"><label>Origin — where the claim came from</label><input id="f_origin" value="'+esc(r.origin||"")+'" placeholder="Showing log, feedback calls, MLS pull…"></div>'
+  + '<div class="grid3"><div class="field"><label>Showings this week</label><input id="f_showingsWeek" type="number" value="'+(Number(r.showingsWeek)||0)+'"></div>'
+  + '<div class="field"><label>Total showings</label><input id="f_showingsTotal" type="number" value="'+(Number(r.showingsTotal)||0)+'"></div>'
+  + '<div class="field"><label>Total offers</label><input id="f_offersTotal" type="number" value="'+(Number(r.offersTotal)||0)+'"></div></div>'
+  + '<div class="field"><label>Contents included — all four are required for Canon</label>'
+  + ['showings','feedback','market','price'].map(k=>'<label style="display:inline-block;margin-right:14px;font-weight:500"><input type="checkbox" id="inc_'+k+'"'+(r.includes[k]?" checked":"")+'> '+k+'</label>').join("")
+  + (miss.length? '<div class="bad" style="margin-top:4px">Missing: '+esc(miss.join(", "))+'</div>' : '<div class="ok" style="margin-top:4px">All four contents present.</div>') + '</div>'
+  + '<div class="field"><label>Feedback from showings (one per line)</label><textarea id="f_feedback">'+esc((r.feedback||[]).join("\n"))+'</textarea></div>'
+  + '<div class="field"><label>Market activity this week</label><textarea id="f_marketActivity">'+esc(r.marketActivity||"")+'</textarea></div>'
+  + '<div class="grid3"><div class="field"><label>Market data date</label><input id="f_marketDataDate" type="date" value="'+esc(r.marketDataDate||"")+'"></div>'
+  + '<div class="field"><label>List price ($)</label><input id="f_listPrice" type="number" value="'+(Number(r.listPrice)||0)+'"></div>'
+  + '<div class="field"><label>Market median ($)</label><input id="f_marketMedian" type="number" value="'+(Number(r.marketMedian)||0)+'"></div></div>'
+  + '<div class="field"><label>Price position — the sentence the seller reads</label><textarea id="f_pricePosition">'+esc(r.pricePosition||"")+'</textarea></div>'
+  + '<div class="field"><label>Evidence / warrant — short descriptions of the records that prove the claim</label><div id="evList">'
+  + ((r.evidence||[]).map((e,i)=>'<span class="evtag">'+esc(e)+' <a href="#" onclick="removeEvidence('+i+');return false" title="Remove">×</a></span>').join("") || '<span class="hint">None yet — Canon requires at least one.</span>')
+  + '</div><div style="display:flex;gap:8px;margin-top:8px"><input id="evNew" placeholder="e.g. Showing log Nov 24–30 (5 showings)" style="flex:1;border:1px solid var(--line2);border-radius:10px;padding:8px 11px"><button class="btn" type="button" onclick="addEvidence()">Add evidence</button></div></div>'
+  + '<div class="field"><label>Warrant checklist</label><select id="f_checklist">'+Object.keys(CHECKLISTS).map(k=>'<option value="'+k+'"'+(r.checklistId===k?" selected":"")+'>'+esc(CHECKLISTS[k].name)+'</option>').join("")+'</select></div>'
+  + '<div id="f_checks">' + cl.items.map(it=>'<label class="checkline'+(r.checks[it]?" done":"")+'"><input type="checkbox" data-check="'+esc(it)+'"'+(r.checks[it]?" checked":"")+'><span>'+esc(it)+'</span></label>').join("") + '</div>'
+  + '<div class="field" style="margin-top:12px"><label>Notes</label><textarea id="f_notes">'+esc(r.notes||"")+'</textarea></div>'
+  + '<div id="drawerMsg"></div>'
+  + '<p><button class="btn primary" type="button" onclick="saveDrawer()">Save report</button> '
+  + (r.gateDecision && r.degree==="P" ? '<button class="btn" type="button" onclick="saveDrawer();returnToGate(\''+r.id+'\')">Return to Gate Queue</button> ' : "")
+  + '<button class="btn" type="button" onclick="closeDrawer()">Close</button> '
+  + '<button class="btn danger" type="button" onclick="deleteReport(\''+r.id+'\')">Delete</button></p>'
+  + (r.gateDecision? '<p class="hint">Gate decision on file: <b>'+esc(r.gateDecision)+'</b>'+(r.gateName? ' by '+esc(r.gateName):"")+'.</p>' : "")
+  + '<h4>Lineage</h4>' + ((r.history||[]).slice(0,10).map(h=>'<div style="padding:3px 0;border-bottom:1px solid var(--line)"><span class="hint">'+fmtDT(h.t)+'</span> — '+esc(h.msg)+'</div>').join("") || '<p class="empty">No lineage yet.</p>');
+  document.getElementById("drawer").classList.add("open");
+  const chk = document.getElementById("f_checklist");
+  if(chk) chk.addEventListener("change", ()=>{ const r2=reportById(drawerReportId); if(!r2) return; r2.checklistId=chk.value; openDrawer(r2.id); });
+}
+function closeDrawer(){
+  const id = drawerReportId; drawerReportId = null;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawerBox").innerHTML = "";
+  if(id){
+    const r = reportById(id);
+    if(r && r._draft && isGhostReport(r)){
+      S.reports = S.reports.filter(x=>x.id!==id);
+      audit("Untouched draft report discarded (no ghost left behind).");
+      save(); renderAll();
+    }
+  }
+}
+function saveDrawer(){
+  const r = reportById(drawerReportId); if(!r) return;
+  const newDegree = document.getElementById("f_degree").value;
+  if(newDegree==="C" && r.degree!=="C"){
+    document.getElementById("f_degree").value = r.degree;
+    const m = document.getElementById("drawerMsg");
+    if(m) m.innerHTML = '<p class="bad">Canon refused in the editor. Canon is granted only at the Gate Queue, by a named human, with scope, evidence and all four contents.</p>';
+    audit("Editor refused Canon for "+(r.title||"(untitled)")+".");
+    toast("Canon refused — use the Gate Queue.");
+    return;
+  }
+  r.title = document.getElementById("f_title").value;
+  r.listingId = document.getElementById("f_listing").value;
+  r.stage = document.getElementById("f_stage").value;
+  r.degree = newDegree;
+  r.tier = document.getElementById("f_tier").value;
+  r.due = document.getElementById("f_due").value;
+  r.weekStart = document.getElementById("f_weekStart").value;
+  r.weekEnd = document.getElementById("f_weekEnd").value;
+  r.scope = document.getElementById("f_scope").value;
+  r.origin = document.getElementById("f_origin").value;
+  r.showingsWeek = Number(document.getElementById("f_showingsWeek").value)||0;
+  r.showingsTotal = Number(document.getElementById("f_showingsTotal").value)||0;
+  r.offersTotal = Number(document.getElementById("f_offersTotal").value)||0;
+  r.includes = { showings:document.getElementById("inc_showings").checked, feedback:document.getElementById("inc_feedback").checked,
+    market:document.getElementById("inc_market").checked, price:document.getElementById("inc_price").checked };
+  r.feedback = document.getElementById("f_feedback").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  r.marketActivity = document.getElementById("f_marketActivity").value;
+  r.marketDataDate = document.getElementById("f_marketDataDate").value;
+  r.listPrice = Number(document.getElementById("f_listPrice").value)||0;
+  r.marketMedian = Number(document.getElementById("f_marketMedian").value)||0;
+  r.pricePosition = document.getElementById("f_pricePosition").value;
+  r.checklistId = document.getElementById("f_checklist").value;
+  r.checks = {};
+  document.querySelectorAll("#f_checks input[data-check]").forEach(cb=>{ if(cb.checked) r.checks[cb.getAttribute("data-check")] = true; });
+  r.notes = document.getElementById("f_notes").value;
+  r._draft = false;
+  touch(r,"Edited and saved");
+  audit("Report saved: "+(r.title||"(untitled)"));
+  save();
+  drawerReportId = null;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawerBox").innerHTML = "";
+  renderAll(); toast("Report saved.");
+}
+function addEvidence(){
+  const r = reportById(drawerReportId); if(!r) return;
+  const v = document.getElementById("evNew").value.trim(); if(!v){ toast("Describe the evidence first."); return; }
+  r.evidence.push(v);
+  if(r.gateDecision==="More evidence requested"){ r.gateDecision=""; touch(r,"Evidence added after Ask for more — returned to the Gate Queue"); audit("Report re-queued at the gate after evidence was added: "+(r.title||"(untitled)")); }
+  else touch(r,"Evidence added: "+v);
+  save(); openDrawer(r.id); toast("Evidence added.");
+}
+function removeEvidence(i){
+  const r = reportById(drawerReportId); if(!r) return;
+  const removed = r.evidence.splice(i,1)[0];
+  touch(r,"Evidence removed: "+removed); save(); openDrawer(r.id);
+}
+function deleteReport(id){
+  const r = reportById(id);
+  dlgConfirm("Delete report?", "<p>Delete “"+esc(r? (r.title||"(untitled)") : "")+"”? The audit keeps a note, but the report is gone. For anything that ever mattered, retract it instead (set degree to R).</p>", "Delete", ()=>{
+    S.reports = S.reports.filter(x=>x.id!==id);
+    audit("Report deleted: "+(r? (r.title||"(untitled)") : id));
+    drawerReportId = null;
+    document.getElementById("drawer").classList.remove("open");
+    document.getElementById("drawerBox").innerHTML = "";
+    save(); renderAll();
+  }, true);
+}
+function advanceReports(){
+  const ready = [], blocked = [], held = [], refused = [];
+  S.reports.forEach(r=>{
+    if(r.degree==="R") return;
+    if(r.degree==="C" && (!r.evidence || r.evidence.length===0 || missingContents(r).length)){
+      refused.push(r); return;
+    }
+    if(r.held){ held.push(r); return; }
+    const missing = [];
+    if(!String(r.scope||"").trim()) missing.push("scope");
+    if(!r.evidence || r.evidence.length===0) missing.push("evidence");
+    const mc = missingContents(r); if(mc.length) missing.push("contents: "+mc.join(", "));
+    const cp = checkProgress(r); if(cp && cp.done<cp.total) missing.push("checklist "+cp.done+"/"+cp.total);
+    if(r.stage==="Acknowledged" || r.stage==="Sent") { if(missing.length===0 && r.degree!=="C") ready.push(r); return; }
+    if(missing.length) blocked.push({r, missing});
+    else if(r.degree==="P" && r.tier==="High") ready.push(r);
+    else if(r.degree==="P") ready.push(r);
+  });
+  const line = (label, arr, fmt)=>'<h4>'+label+' ('+arr.length+')</h4>'+(arr.length? arr.map(fmt).join("") : '<p class="hint">None.</p>');
+  openModal('<button class="x" type="button" onclick="closeModal()">×</button><h2>Advance — Run Report</h2>'
+  + '<p class="psub">Verification of every report, run '+fmtDT(nowISO())+'.</p>'
+  + line("Gate-ready", ready, r=>'<p class="ok">✓ '+esc(r.title||"(untitled)")+' — complete, evidenced, checklist done.</p>')
+  + line("Blocked", blocked, x=>'<p class="warn">• '+esc(x.r.title||"(untitled)")+' — missing: '+esc(x.missing.join("; "))+'</p>')
+  + line("Held at gate", held, r=>'<p class="warn">• '+esc(r.title||"(untitled)")+' — held at the gate by '+esc(r.gateName||"the gate")+'. It stays held; Advance never marks it gate-ready.</p>')
+  + line("Refused", refused, r=>'<p class="bad">• '+esc(r.title||"(untitled)")+' — Canon with missing evidence or contents. A Canon claim with no warrant is refused.</p>')
+  + '<p><button class="btn primary" type="button" onclick="closeModal()">Done</button></p>');
+  audit("Advance run: "+ready.length+" gate-ready, "+blocked.length+" blocked, "+held.length+" held at gate, "+refused.length+" refused.");
+  save();
+}
+let palItems = [], palIdx = 0;
+function paletteCommands(){
+  const cmds = [];
+  VIEWS.forEach(v=>cmds.push({label:"Go to "+v[1], kind:"Workspace", run:()=>switchView(v[0])}));
+  cmds.push({label:"Run Advance verification", kind:"Action", run:()=>advanceReports()});
+  cmds.push({label:"New report", kind:"Action", run:()=>addReport()});
+  cmds.push({label:"New listing", kind:"Action", run:()=>addListing()});
+  cmds.push({label:"New seller", kind:"Action", run:()=>addPerson()});
+  cmds.push({label:"Open Gate Queue", kind:"Action", run:()=>switchView("gates")});
+  cmds.push({label:"Export backup (JSON)", kind:"Action", run:()=>exportData()});
+  S.reports.forEach(r=>cmds.push({label:"Report: "+(r.title||"(untitled)"), kind:"Report", run:()=>openDrawer(r.id)}));
+  S.people.forEach(p=>cmds.push({label:"Seller: "+p.name, kind:"Person", run:()=>{ switchView("people"); } }));
+  S.listings.forEach(l=>cmds.push({label:"Listing: "+l.address, kind:"Listing", run:()=>switchView("listings")}));
+  return cmds;
+}
+function openPalette(){
+  document.getElementById("palette").classList.add("open");
+  const inp = document.getElementById("paletteInput"); inp.value=""; renderPalette("");
+  setTimeout(()=>inp.focus(), 0);
+}
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q){
+  const all = paletteCommands();
+  const query = (q||"").toLowerCase();
+  palItems = all.filter(c=>!query || c.label.toLowerCase().includes(query));
+  if(palIdx>=palItems.length) palIdx = Math.max(0, palItems.length-1);
+  if(palIdx<0) palIdx = 0;
+  const list = document.getElementById("paletteList");
+  list.innerHTML = palItems.map((c,i)=>'<div class="item'+(i===palIdx?" sel":"")+'" data-i="'+i+'" onclick="runPalette('+i+')">'+esc(c.label)+'<span class="k">'+esc(c.kind)+'</span></div>').join("") || '<div class="item">No matches.</div>';
+}
+function runPalette(i){
+  const c = palItems[i]; if(!c) return;
+  closePalette(); c.run();
+}
+document.getElementById("paletteInput").addEventListener("input", e=>{ palIdx=0; renderPalette(e.target.value); });
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); if(palItems.length) palIdx = Math.min(palItems.length-1, palIdx+1); renderPalette(e.target.value); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); palIdx = Math.max(0, palIdx-1); renderPalette(e.target.value); }
+  else if(e.key==="Enter"){ e.preventDefault(); runPalette(palIdx); }
+});
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+
+document.documentElement.setAttribute("data-theme", S.settings.theme||"silver");
+buildShell();
+syncThemeBtns();
+switchView("dashboard");
+if(!S.settings.welcomed) openWelcome();
+save();
+</script>
+</body>
+</html>

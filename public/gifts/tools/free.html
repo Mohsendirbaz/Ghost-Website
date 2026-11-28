@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Free OS — Personal Finance &amp; Debt Payoff</title>
+<!--
+  KEYSTONE FREE OS · v1
+  The free work canvas for personal finance and debt payoff.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every debt and goal is a claim packet with
+  scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional ·
+  Canon · Retracted). Only Canon, admitted at a recorded human gate, may govern
+  money, signatures or binding commitments. A debt is Canon-paid only when the
+  lender has confirmed the payoff — the Paid stage is itself the evidence of
+  the lender's acknowledgement. All money is computed in integer cents.
+  Free to use, copy and give away.
+  Manual: Keystone-Free-OS-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:var(--hover)}
+tbody tr{cursor:pointer}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.chip.deg-H{background:var(--info-bg);color:var(--info)}
+.chip.deg-P{background:var(--warn-bg);color:var(--warn)}
+.chip.deg-C{background:var(--ok-bg);color:var(--ok)}
+.chip.deg-R{background:var(--bad-bg);color:var(--bad)}
+.chip.tier-High{background:var(--bad-bg);color:var(--bad)}
+.chip.tier-Medium{background:var(--warn-bg);color:var(--warn)}
+.chip.tier-Low{background:var(--chip);color:var(--ink2)}
+.banner{border-radius:var(--radius);padding:13px 16px;margin-bottom:15px;font-size:14px;border:1px solid}
+.banner.bad{background:var(--bad-bg);border-color:rgba(215,0,21,.25);color:var(--ink)}
+.banner.warn{background:var(--warn-bg);border-color:rgba(178,94,9,.25);color:var(--ink)}
+.banner b{font-weight:750}
+.board{display:flex;gap:13px;overflow-x:auto;padding-bottom:10px}
+.col{flex:0 0 268px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:11px}
+.col h3{margin:2px 4px 3px;font-size:14px}
+.col .tot{font-size:12px;color:var(--mut);margin:0 4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 12px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--line2)}
+.card .t{font-weight:650;font-size:14px;line-height:1.3}
+.card .m{font-size:12.5px;color:var(--mut);margin-top:4px}
+.card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:90px 16px 16px}
+.modal.open{display:flex}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);max-width:560px;width:100%;padding:22px 24px}
+.modalbox h3{margin:0 0 8px;font-size:19px}
+.modalbox p{color:var(--ink2);margin:0 0 10px}
+.modalbox .acts{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,96vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:90;transform:translateX(102%);transition:transform .2s ease;overflow-y:auto;padding:22px 24px 40px}
+.drawer.open{transform:none}
+.drawer label{display:block;font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+.drawer input[type=text],.drawer input[type=date],.drawer input[type=number],.drawer select,.drawer textarea{width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;outline:none}
+.drawer textarea{min-height:74px;resize:vertical}
+.drawer .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkline{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.checkline input{margin-top:3px}
+.checkline.done{color:var(--mut);text-decoration:line-through}
+.palette{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;z-index:110;padding:110px 16px 16px;justify-content:center;align-items:flex-start}
+.palette.open{display:flex}
+.palbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);width:min(620px,94vw);overflow:hidden}
+.palbox input{width:100%;border:none;background:var(--panel);padding:15px 18px;font-size:16px;outline:none;border-bottom:1px solid var(--line)}
+.palres{max-height:340px;overflow-y:auto;padding:6px}
+.palres button{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 12px;border-radius:9px;font-size:14px}
+.palres button.sel{background:var(--active);font-weight:650}
+.about-ov{position:fixed;inset:0;z-index:120;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.palres button .cat{float:right;color:var(--mut);font-size:12px}
+.kbd{font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel);color:var(--mut)}
+.muted{color:var(--mut)}
+.small{font-size:12.5px}
+.mt{margin-top:14px}
+.warnbox{background:var(--warn-bg);border:1px solid rgba(178,94,9,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.badbox{background:var(--bad-bg);border:1px solid rgba(215,0,21,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.okbox{background:var(--ok-bg);border:1px solid rgba(36,138,61,.25);border-radius:var(--radius-s);padding:11px 14px;margin-bottom:14px}
+.calcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
+.calc input{width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;margin:3px 0 8px}
+.calc label{font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.calc .out{font-size:16px;font-weight:700;margin-top:6px}
+.calc .ref{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.5}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.calcell{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:86px;padding:7px 8px;font-size:12.5px}
+.calcell .dnum{font-weight:700}
+.calcell.today{border-color:var(--ink)}
+.calcell .ev{margin-top:3px;font-size:12px;line-height:1.25}
+footer.foot{color:var(--mut);font-size:12.5px;padding:30px 4px 10px}
+a{color:var(--info)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Free OS</div><div class="tag">Personal finance &amp; debt payoff</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">Search</span><input id="globalSearch" type="text" placeholder="Search debts, goals, subscriptions…" autocomplete="off"><kbd>Cmd-K</kbd></div>
+  <div class="topacts">
+    <span class="saved" id="saveState"><span class="dot"></span>Saved</span>
+    <div class="seg" role="group" aria-label="Theme"><button id="themeSilver" onclick="setTheme('silver')">Silver</button><button id="themeBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn small" onclick="runAdvance()">Advance</button>
+    <button class="btn primary small" onclick="addCard()">+ New debt</button>
+  </div>
+</header>
+<div id="saveWarn" style="display:none;background:var(--bad-bg);color:var(--ink);padding:8px 18px;font-size:13px;text-align:center">Could not save to this browser — export a backup from Settings &amp; Data.</div>
+<div class="layout">
+<nav class="side" id="sideNav"></nav>
+<main id="main">
+  <section class="view" id="view-dashboard"></section>
+  <section class="view" id="view-board"></section>
+  <section class="view" id="view-debts"></section>
+  <section class="view" id="view-goals"></section>
+  <section class="view" id="view-subscriptions"></section>
+  <section class="view" id="view-calendar"></section>
+  <section class="view" id="view-tasks"></section>
+  <section class="view" id="view-gates"></section>
+  <section class="view" id="view-people"></section>
+  <section class="view" id="view-reports"></section>
+  <section class="view" id="view-checklists"></section>
+  <section class="view" id="view-calculators"></section>
+  <section class="view" id="view-audit"></section>
+  <section class="view" id="view-versions"></section>
+  <section class="view" id="view-settings"></section>
+  <section class="view" id="view-help"></section>
+</main>
+</div>
+<div class="drawer" id="drawer"></div>
+<div class="modal" id="modal"><div class="modalbox" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="palbox"><input id="paletteInput" type="text" placeholder="Type a command or search…" autocomplete="off"><div class="palres" id="paletteRes"></div></div></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= Keystone Free OS — state, seed, helpers ================= */
+const KEY = "keystoneFree.v1";
+const DEGREE_LABEL = { H: "Hypothesis", P: "Provisional", C: "Canon", R: "Retracted" };
+const DEBT_STAGES = ["Listed", "Paying", "Paid"];
+const GOAL_STAGES = ["Set", "Saving", "Reached"];
+const SUB_THRESHOLD_CENTS = 10000; /* $100.00/month — the stated Subscription-Drain threshold */
+const SUB_UNUSED_DAYS = 90; /* a subscription unused for 90+ days is draining */
+const CHECKLISTS = {
+  monthlybudget: ["All income received and recorded", "Every fixed bill listed", "Variable spending listed", "Spending compared with the plan", "Savings moved on payday", "Bank balance checked", "Any missed payment noted", "Next month's spending limits set"],
+  debtreview: ["Every debt listed with its balance", "APR checked on each debt", "Minimum payments confirmed made", "Payment due dates checked", "Any overdue payment noted", "Snowball vs avalanche compared", "Payoff confirmations filed", "Debt-free date updated"],
+  subscriptionaudit: ["Every subscription listed", "Last-used date checked", "Anything unused 90+ days cancelled", "Total compared with the $100/month threshold", "Price rises checked", "Duplicate services checked", "Cancellations confirmed in writing"],
+  goalreview: ["Each goal's saved total checked", "Saved compared with target", "This month's saving moved", "Target date checked", "Any goal reached noted", "Proof filed for reached goals"]
+};
+const CHECKLIST_LABEL = { monthlybudget: "Monthly budget", debtreview: "Debt review", subscriptionaudit: "Subscription audit", goalreview: "Goal review" };
+/* Per-kind gate evidence rulebook (Confirmation-Stage Gate):
+   Canon needs the required stage plus evidence matching the aliases, plus scope
+   stated and a recorded human name. For a debt the Paid stage is itself the
+   evidence of the lender's acknowledgement — only the lender can confirm a payoff. */
+const GATE_RULES = {
+  debt: { requiredStage: "Paid", evidenceAliases: ["confirmation", "payoff", "letter", "statement"], checklist: "debtreview", label: "debt", confirmingParty: "the lender" },
+  goal: { requiredStage: "Reached", evidenceAliases: ["statement", "proof", "receipt", "confirmation"], checklist: "goalreview", label: "goal", confirmingParty: "the bank" }
+};
+let state = null;
+let currentView = "dashboard";
+let drawerId = null;
+let armed = null;
+let palList = [], palSel = 0;
+
+function uid() { return "id" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function dISO(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function fmtDate(s) { if (!s) return "—"; const d = new Date(s + "T12:00:00"); return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function normTitle(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+function daysBetween(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000); }
+/* ---- integer-cent money: parse from the decimal string, never via floats ---- */
+function parseMoneyStr(s) {
+  s = String(s == null ? "" : s).trim().replace(/[$,\s]/g, "");
+  if (!s) return 0;
+  let neg = false;
+  if (s.charAt(0) === "-") { neg = true; s = s.slice(1); }
+  const parts = s.split(".");
+  const dollars = parseInt(parts[0] || "0", 10) || 0;
+  const cents = parseInt((parts[1] || "0").padEnd(2, "0").slice(0, 2), 10) || 0;
+  const total = dollars * 100 + cents;
+  return neg ? -total : total;
+}
+function parsePctStr(s) {
+  s = String(s == null ? "" : s).trim().replace(/[%$,\s]/g, "");
+  if (!s) return 0;
+  const parts = s.split(".");
+  const whole = parseInt(parts[0] || "0", 10) || 0;
+  const frac = parseInt((parts[1] || "0").padEnd(2, "0").slice(0, 2), 10) || 0;
+  return whole * 100 + frac;
+}
+function fmtC(c) {
+  const neg = c < 0, a = Math.abs(Math.round(c));
+  return (neg ? "-$" : "$") + Math.floor(a / 100).toLocaleString("en-US") + "." + String(a % 100).padStart(2, "0");
+}
+function fmtPct(bp) { return (Math.floor(bp / 100)).toString() + "." + String(bp % 100).padStart(2, "0") + "%"; }
+function dollarsStr(c) { const neg = c < 0, a = Math.abs(Math.round(c)); return (neg ? "-" : "") + Math.floor(a / 100) + "." + String(a % 100).padStart(2, "0"); }
+function aprStr(bp) { return Math.floor(bp / 100) + "." + String(bp % 100).padStart(2, "0"); }
+/* Monthly interest in integer cents, rounded from the integers:
+   round(balanceCents * aprBp / 120000). */
+function monthInterestCents(balanceCents, aprBp) {
+  if (balanceCents <= 0 || aprBp <= 0) return 0;
+  return Math.floor((balanceCents * aprBp + 60000) / 120000);
+}
+function listProgress(item, key) { const list = CHECKLISTS[key] || []; const arr = (item.checks && item.checks[key]) || []; let done = 0; list.forEach((_, i) => { if (arr[i]) done++; }); return { done: done, total: list.length }; }
+function isBlankItem(it) { return !String(it.title || "").trim() && !String(it.scope || "").trim() && !String(it.notes || "").trim() && !(it.evidence || []).length; }
+function blankChecks(it) { const c = it.checks || {}; return Object.keys(c).every(k => (c[k] || []).every(v => !v)); }
+function evMatches(ev, aliases) { const n = String(ev || "").toLowerCase(); return aliases.some(a => n.includes(a)); }
+function gateMissing(item) {
+  const m = [];
+  const rule = GATE_RULES[item.kind];
+  if (!rule) return m;
+  if (item.stage !== rule.requiredStage) m.push("must be in stage " + rule.requiredStage + " — payoff confirmed by " + rule.confirmingParty + " (now " + item.stage + ")");
+  if (!String(item.scope || "").trim()) m.push("scope not stated");
+  if (!(item.evidence || []).length) m.push("no evidence attached");
+  else if (!(item.evidence || []).some(e => evMatches(e, rule.evidenceAliases))) m.push("no " + (item.kind === "debt" ? "payoff confirmation from the lender" : "statement / proof") + " evidence attached");
+  return m;
+}
+/* Overdue-Payment Guard (Deadline-Window Guard): a debt in Listed or Paying whose payment due date has passed. */
+function overduePayments() {
+  const t = todayISO();
+  return state.items.filter(i => i.kind === "debt" && (i.stage === "Listed" || i.stage === "Paying") && i.paymentDue && i.paymentDue < t);
+}
+/* Subscription-Drain Guard: an active subscription unused for 90+ days, or subscriptions totalling over $100/month. */
+function subTotalCents() { return state.subscriptions.filter(s => s.active).reduce((a, s) => a + (s.monthlyCents || 0), 0); }
+function drainingSubs() { return state.subscriptions.filter(s => s.active && s.lastUsed && daysBetween(s.lastUsed, todayISO()) >= SUB_UNUSED_DAYS); }
+function subGuardOverThreshold() { return subTotalCents() > SUB_THRESHOLD_CENTS; }
+function guardCount() { return overduePayments().length + drainingSubs().length + (subGuardOverThreshold() ? 1 : 0); }
+function personName(id) { const p = state.people.find(x => x.id === id); return p ? p.name : "—"; }
+function openDebtCents() { return state.items.filter(i => i.kind === "debt" && i.stage !== "Paid").reduce((a, i) => a + (i.balanceCents || 0), 0); }
+function savingsRateBp() {
+  const b = state.budget || { incomeCents: 0, expensesCents: 0 };
+  if (!b.incomeCents) return 0;
+  return Math.round((b.incomeCents - b.expensesCents) * 10000 / b.incomeCents);
+}
+
+function seedState() {
+  const p = (name, kind, org, email, notes) => ({ id: uid(), name: name, kind: kind, org: org, email: email, notes: notes, lastTouch: "" });
+  const people = [
+    p("Dana Whitfield", "Financial Adviser", "Whitfield Financial Planning", "dana@whitfieldfp.example", "Adviser. Reviews the plan every quarter; call before taking on any new debt."),
+    p("Sam Okafor", "Lender", "Main Bank", "sam.okafor@mainbank.example", "Lender contact at Main Bank for the credit card and any payoff confirmation.")
+  ];
+  const lenderId = people[1].id, adviserId = people[0].id;
+  const chk = (key, done) => { const o = {}; o[key] = CHECKLISTS[key].map((_, i) => i < done); return o; };
+  const debt = (title, stage, o) => Object.assign({ id: uid(), kind: "debt", title: title, stage: stage, degree: "P", tier: "Medium", due: dISO(7), paymentDue: dISO(7), balanceCents: 0, aprBp: 0, minPaymentCents: 0, targetCents: 0, savedCents: 0, scope: "", origin: "Monthly statement", evidence: [], checks: {}, checklist: "debtreview", personId: lenderId, notes: "", gateDecision: "", gateNote: "" }, o);
+  const goal = (title, stage, o) => Object.assign({ id: uid(), kind: "goal", title: title, stage: stage, degree: "P", tier: "Medium", due: dISO(90), paymentDue: "", balanceCents: 0, aprBp: 0, minPaymentCents: 0, targetCents: 0, savedCents: 0, scope: "", origin: "Monthly budget", evidence: [], checks: {}, checklist: "goalreview", personId: adviserId, notes: "", gateDecision: "", gateNote: "" }, o);
+  const items = [
+    debt("Credit card — Main Bank", "Paying", { tier: "High", due: dISO(5), paymentDue: dISO(-3), balanceCents: 240000, aprBp: 1999, minPaymentCents: 6000, scope: "Pay off the Main Bank credit card in full: $2,400.00 at 19.99% APR, $60.00 minimum a month, extra from the monthly budget until the balance is zero and the lender confirms the payoff.", evidence: ["Bank statement — Main Bank"], checks: chk("debtreview", 5), notes: "Payment is 3 days overdue. Pay at least the minimum today, then confirm the next due date." }),
+    debt("Store card — Home Goods", "Listed", { degree: "H", due: dISO(12), paymentDue: dISO(12), balanceCents: 85000, aprBp: 2699, minPaymentCents: 2500, scope: "List the Home Goods store card and decide a payoff plan: $850.00 at 26.99% APR, $25.00 minimum a month.", evidence: [], checks: chk("debtreview", 1) }),
+    debt("Car loan — Auto Finance", "Paying", { due: dISO(8), paymentDue: dISO(8), balanceCents: 850000, aprBp: 650, minPaymentCents: 22000, scope: "Pay the Auto Finance car loan on schedule: $8,500.00 at 6.50% APR, $220.00 a month, until the lender confirms the final payment.", evidence: ["Loan statement — Auto Finance"], checks: chk("debtreview", 6) }),
+    debt("Student loan — Federal Servicer", "Paid", { degree: "C", tier: "High", due: dISO(-30), paymentDue: "", balanceCents: 0, aprBp: 450, minPaymentCents: 0, scope: "Student loan with the Federal Servicer, paid in full and confirmed by the servicer in writing.", evidence: ["Payoff confirmation — Federal Servicer"], checks: chk("debtreview", 8), gateDecision: "Approved", gateNote: "Approved by Mohsen" }),
+    goal("Emergency fund — $5,000", "Saving", { due: dISO(180), targetCents: 500000, savedCents: 215000, scope: "Build a $5,000.00 emergency fund in a separate savings account: $2,150.00 saved so far, $200.00 a month from the budget, never touched except for a real emergency.", evidence: ["Bank statement — emergency fund"], checks: chk("goalreview", 3) }),
+    goal("Holiday fund — $1,200", "Set", { degree: "H", due: dISO(120), targetCents: 120000, savedCents: 0, scope: "Save $1,200.00 for the summer holiday: set the target and the monthly amount before booking anything.", evidence: [], checks: {} }),
+    goal("New car deposit — $3,000", "Reached", { tier: "High", due: dISO(-5), targetCents: 300000, savedCents: 300000, scope: "Save a $3,000.00 deposit for the next car: target reached in full, balance confirmed on the bank statement.", evidence: ["Bank statement — car deposit"], checks: chk("goalreview", 6) })
+  ];
+  const subs = (name, cents, lastUsedDays, notes) => ({ id: uid(), name: name, monthlyCents: cents, lastUsed: dISO(lastUsedDays), active: true, notes: notes });
+  return {
+    items: items,
+    people: people,
+    subscriptions: [
+      subs("Video Streaming", 1599, -2, "Household plan; watched most evenings."),
+      subs("Music Streaming", 1099, -1, "Daily listening on the commute."),
+      subs("Cloud Storage", 999, -5, "Phone photo backup."),
+      subs("Gym Membership", 2999, -120, "Not used in four months — cancel or go this week."),
+      subs("News Subscription", 1299, -3, "Morning read."),
+      subs("Recipe App", 799, -6, "Weekly meal planning."),
+      subs("Audiobooks", 599, -10, "One book a month."),
+      subs("Fitness App", 1499, -20, "Overlaps with the gym membership.")
+    ],
+    budget: { incomeCents: 500000, expensesCents: 400000 },
+    tasks: [
+      { id: uid(), title: "Pay Main Bank credit card — payment 3 days overdue", due: dISO(0), done: false, priority: "High", linkId: "" },
+      { id: uid(), title: "Cancel the gym membership — unused for 120 days", due: dISO(1), done: false, priority: "High", linkId: "" },
+      { id: uid(), title: "Confirm this month's car loan payment went out", due: dISO(3), done: false, priority: "Medium", linkId: "" },
+      { id: uid(), title: "Move $200.00 to the emergency fund on payday", due: dISO(6), done: false, priority: "Medium", linkId: "" }
+    ],
+    unknowns: [
+      { id: uid(), text: "Is the Main Bank APR still 19.99%, or did it rise after the last statement?", owner: "Mohsen", status: "Open" },
+      { id: uid(), text: "Does the credit union send a payoff confirmation letter by email?", owner: "Mohsen", status: "Open" }
+    ],
+    audit: [{ t: new Date().toISOString(), txt: "Sample household seeded: 4 debts, 3 goals, 8 subscriptions, 1 adviser, 1 lender" }],
+    checkpoints: [],
+    settings: { agent: "Mohsen", theme: "silver", welcomed: false }
+  };
+}
+function S() { return state; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); document.getElementById("saveWarn").style.display = "none"; const el = document.getElementById("saveState"); if (el) el.innerHTML = '<span class="dot"></span>Saved'; }
+  catch (e) { document.getElementById("saveWarn").style.display = "block"; }
+}
+function audit(txt) { state.audit.push({ t: new Date().toISOString(), txt: txt }); if (state.audit.length > 800) state.audit = state.audit.slice(-800); }
+function load() {
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (raw) {
+    try { state = JSON.parse(raw); } catch (e) { state = seedState(); }
+  } else { state = seedState(); }
+  if (!state.subscriptions) state.subscriptions = [];
+  if (!state.budget) state.budget = { incomeCents: 0, expensesCents: 0 };
+  /* Collapse duplicate completely blank items on load; note the cleanup. */
+  const seen = new Set(); let removed = 0;
+  state.items = state.items.filter(it => {
+    if (!isBlankItem(it) || !blankChecks(it)) return true;
+    const k = normTitle(it.title) + "|" + it.kind + "|" + it.stage;
+    if (seen.has(k)) { removed++; return false; }
+    seen.add(k); return true;
+  });
+  if (removed) { audit("Collapsed " + removed + " duplicate blank item(s) on load"); }
+  document.documentElement.setAttribute("data-theme", state.settings.theme || "silver");
+  save();
+}
+function setTheme(t) { state.settings.theme = t; save(); document.documentElement.setAttribute("data-theme", t); syncThemeSeg(); renderNav(); }
+function syncThemeSeg() { const s = document.getElementById("themeSilver"), b = document.getElementById("themeBlack"); if (s) s.classList.toggle("on", state.settings.theme === "silver"); if (b) b.classList.toggle("on", state.settings.theme === "black"); }
+function showModal(html) { const m = document.getElementById("modal"); document.getElementById("modalBox").innerHTML = html; m.classList.add("open"); }
+function closeModal() { armed = null; document.getElementById("modal").classList.remove("open"); document.getElementById("modalBox").innerHTML = ""; }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function confirmDialog(title, body, confirmLabel, onYes) {
+  armed = onYes;
+  showModal("<h3>" + esc(title) + "</h3><p>" + body + "</p><div class='acts'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' id='confirmYes'> " + esc(confirmLabel) + "</button></div>");
+  document.getElementById("confirmYes").addEventListener("click", function () { const f = armed; closeModal(); if (f) f(); });
+}
+function infoDialog(title, body) { showModal("<h3>" + esc(title) + "</h3><p>" + body + "</p><div class='acts'><button class='btn primary' onclick='closeModal()'>OK</button></div>"); }
+function renderNav() {
+  const gates = gateQueue().length, guards = guardCount(), openTasks = state.tasks.filter(t => !t.done).length;
+  const rows = [
+    ["WORK", [["dashboard", "Dashboard", ""], ["board", "Board", ""], ["debts", "Debts", ""], ["goals", "Goals", ""], ["subscriptions", "Subscriptions", guards ? String(guards) : ""], ["calendar", "Calendar", ""], ["tasks", "Tasks", openTasks ? String(openTasks) : ""]]],
+    ["DECIDE", [["gates", "Gate Queue", gates ? String(gates) : ""], ["reports", "Reports", ""], ["checklists", "Checklists & Guard", guards ? String(guards) : ""], ["calculators", "Calculators", ""]]],
+    ["RECORD", [["people", "People", ""], ["audit", "Audit & Unknowns", ""], ["versions", "Checkpoints", ""], ["settings", "Settings & Data", ""], ["help", "How it works", ""]]]
+  ];
+  document.getElementById("sideNav").innerHTML = rows.map(g =>
+    "<div class='grp'>" + g[0] + "</div>" + g[1].map(v =>
+      "<button class='" + (currentView === v[0] ? "active" : "") + "' onclick='switchView(\"" + v[0] + "\")'><span class='ic'>·</span>" + v[1] + (v[2] ? "<span class='n'>" + v[2] + "</span>" : "") + "</button>").join("")
+  ).join("");
+}
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+  const el = document.getElementById("view-" + v);
+  if (el) el.classList.add("active");
+  ({ dashboard: renderDashboard, board: renderBoard, debts: renderDebts, goals: renderGoals, subscriptions: renderSubscriptions, calendar: renderCalendar, tasks: renderTasks, gates: renderGates, people: renderPeople, reports: renderReports, checklists: renderChecklists, calculators: renderCalculators, audit: renderAudit, versions: renderVersions, settings: renderSettings, help: renderHelp })[v]();
+  renderNav();
+}
+function gateQueue() { return state.items.filter(i => i.degree === "P" && (i.tier === "High" || i.gateDecision)); }
+function degChip(d) { return "<span class='chip deg-" + d + "'>" + d + " · " + DEGREE_LABEL[d] + "</span>"; }
+function dueTxt(it) {
+  if (!it.due) return "—";
+  const t = todayISO();
+  const closed = it.stage === "Paid" || it.stage === "Reached";
+  if (it.due < t && !closed) return "<span style='color:var(--bad);font-weight:650'>Overdue · " + fmtDate(it.due) + "</span>";
+  return fmtDate(it.due);
+}
+function advanceReport() {
+  const ready = [], blocked = [], held = [], refused = [];
+  state.items.forEach(it => {
+    const closed = it.stage === "Paid" || it.stage === "Reached";
+    if (it.degree === "C" && !(it.evidence || []).length) { refused.push([it, "Canon with no evidence"]); return; }
+    if (it.degree === "C" || closed) return;
+    if (it.gateDecision === "Blocked") { held.push([it, "Blocked at gate"]); return; }
+    const miss = gateMissing(it);
+    if (!miss.length) ready.push(it); else blocked.push([it, miss.join("; ")]);
+  });
+  return { ready: ready, blocked: blocked, held: held, refused: refused };
+}
+function runAdvance() {
+  const r = advanceReport();
+  audit("Advance run: " + r.ready.length + " gate-ready, " + r.blocked.length + " blocked, " + r.held.length + " held, " + r.refused.length + " refused");
+  save();
+  let h = "<h3>Advance — Run Report</h3>";
+  h += "<p><b>" + r.ready.length + "</b> gate-ready · <b>" + r.blocked.length + "</b> blocked · <b>" + r.held.length + "</b> held at gate · <b>" + r.refused.length + "</b> refused.</p>";
+  h += "<h4>Gate-ready</h4>" + (r.ready.map(i => "<p>· " + esc(i.title) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<h4>Blocked</h4>" + (r.blocked.map(b => "<p>· <b>" + esc(b[0].title) + "</b> — " + esc(b[1]) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<h4>Held at gate</h4>" + (r.held.map(b => "<p>· <b>" + esc(b[0].title) + "</b> — " + esc(b[1]) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<h4>Refused</h4>" + (r.refused.map(b => "<p>· <b>" + esc(b[0].title) + "</b> — " + esc(b[1]) + "</p>").join("") || "<p class='muted'>None.</p>");
+  h += "<div class='acts'><button class='btn primary' onclick='closeModal()'>Done</button></div>";
+  showModal(h);
+  renderNav();
+}
+
+/* ================= renders: dashboard, board, debts, goals, subscriptions ================= */
+function guardBanner() {
+  let h = "";
+  overduePayments().forEach(it => {
+    const days = daysBetween(it.paymentDue, todayISO());
+    h += "<div class='banner bad'><b>Overdue-Payment Guard:</b> “" + esc(it.title) + "” — payment of " + fmtC(it.minPaymentCents || 0) + " was due " + fmtDate(it.paymentDue) + ", " + days + " day" + (days === 1 ? "" : "s") + " ago. Pay at least the minimum today and confirm the next due date.</div>";
+  });
+  drainingSubs().forEach(s => {
+    const days = daysBetween(s.lastUsed, todayISO());
+    h += "<div class='banner bad'><b>Subscription-Drain Guard:</b> “" + esc(s.name) + "” costs " + fmtC(s.monthlyCents) + "/month and has not been used in " + days + " days (90+ days is draining). Cancel it or use it this week.</div>";
+  });
+  if (subGuardOverThreshold()) {
+    h += "<div class='banner warn'><b>Subscription-Drain Guard:</b> subscriptions total " + fmtC(subTotalCents()) + "/month, over the stated " + fmtC(SUB_THRESHOLD_CENTS) + "/month threshold. Run the subscription audit and cancel what you do not use.</div>";
+  }
+  return h;
+}
+function renderDashboard() {
+  const debts = state.items.filter(i => i.kind === "debt"), goals = state.items.filter(i => i.kind === "goal");
+  const canon = state.items.filter(i => i.degree === "C").length;
+  const openUnk = state.unknowns.filter(u => u.status === "Open").length;
+  const savedTotal = goals.reduce((a, g) => a + (g.savedCents || 0), 0);
+  const targetTotal = goals.reduce((a, g) => a + (g.targetCents || 0), 0);
+  const dueSoon = state.items.filter(i => i.due && daysBetween(todayISO(), i.due) >= 0 && daysBetween(todayISO(), i.due) <= 7 && i.stage !== "Paid" && i.stage !== "Reached");
+  const rateBp = savingsRateBp();
+  let h = "<div class='rowhead'><div><h2>Dashboard</h2><p class='sub'>Your money this morning: what you owe, what you are saving, and the two things that must not slip.</p></div><div class='sp'></div><button class='btn' onclick='runAdvance()'>Advance</button></div>";
+  h += guardBanner();
+  h += "<div class='tiles'>"
+    + "<div class='tile'><div class='v'>" + fmtC(openDebtCents()) + "</div><div class='k'>Debt still owed</div><div class='d'>across " + debts.filter(d => d.stage !== "Paid").length + " open debts</div></div>"
+    + "<div class='tile'><div class='v'>" + overduePayments().length + "</div><div class='k'>Payments overdue</div><div class='d'>" + drainingSubs().length + " subscription(s) draining</div></div>"
+    + "<div class='tile'><div class='v'>" + fmtC(subTotalCents()) + "</div><div class='k'>Subscriptions / month</div><div class='d'>" + fmtC(subTotalCents() * 12) + " a year · threshold " + fmtC(SUB_THRESHOLD_CENTS) + "</div></div>"
+    + "<div class='tile'><div class='v'>" + fmtC(savedTotal) + "</div><div class='k'>Saved toward goals</div><div class='d'>of " + fmtC(targetTotal) + " targeted</div></div>"
+    + "<div class='tile'><div class='v'>" + Math.floor(rateBp / 100) + "." + String(rateBp % 100).padStart(2, "0") + "%</div><div class='k'>Savings rate</div><div class='d'>" + fmtC((state.budget.incomeCents || 0) - (state.budget.expensesCents || 0)) + " saved a month</div></div>"
+    + "<div class='tile'><div class='v'>" + canon + "</div><div class='k'>At Canon</div><div class='d'>of " + state.items.length + " debts and goals</div></div>"
+    + "<div class='tile'><div class='v'>" + gateQueue().length + "</div><div class='k'>Awaiting a gate</div><div class='d'>High + Provisional items</div></div>"
+    + "<div class='tile'><div class='v'>" + openUnk + "</div><div class='k'>Open unknowns</div><div class='d'>questions without an answer</div></div></div>";
+  h += "<div class='grid2'><div class='panel'><h3>Due in the next 7 days</h3>" + (dueSoon.map(i => "<p>· <b>" + esc(i.title) + "</b> — " + fmtDate(i.due) + " (" + esc(i.stage) + ")</p>").join("") || "<p class='muted'>Nothing due in the next 7 days.</p>") + "</div>";
+  h += "<div class='panel'><h3>Goals</h3>" + goals.map(g => {
+    const pct = g.targetCents ? Math.round(g.savedCents * 100 / g.targetCents) : 0;
+    return "<p><b>" + esc(g.title) + "</b> — " + fmtC(g.savedCents) + " of " + fmtC(g.targetCents) + " (" + pct + "%)</p><div class='bar'><i style='width:" + Math.min(100, pct) + "%'></i></div>";
+  }).join("") + "</div></div>";
+  h += "<div class='panel'><h3>Latest audit</h3>" + state.audit.slice(-6).reverse().map(a => "<div class='small' style='padding:3px 0'><span class='muted'>" + esc(a.t.slice(0, 16).replace("T", " ")) + "</span> — " + esc(a.txt) + "</div>").join("") + "</div>";
+  document.getElementById("view-dashboard").innerHTML = h;
+}
+function cardHtml(it) {
+  const p = listProgress(it, it.checklist);
+  let m = (it.kind === "debt" ? "Debt · " + esc(it.stage) : "Goal · " + esc(it.stage));
+  if (it.kind === "debt") m += " · " + fmtC(it.balanceCents || 0) + " at " + fmtPct(it.aprBp || 0);
+  else m += " · " + fmtC(it.savedCents || 0) + " of " + fmtC(it.targetCents || 0);
+  if (it.kind === "debt" && it.paymentDue && (it.stage === "Listed" || it.stage === "Paying") && it.paymentDue < todayISO()) m += " · <span style='color:var(--bad);font-weight:650'>payment overdue</span>";
+  return "<div class='card' onclick='openDrawer(\"" + it.id + "\")'><div class='t'>" + esc(it.title || "(untitled)") + "</div><div class='m'>" + m + "</div><div class='row'>" + degChip(it.degree) + "<span class='chip tier-" + it.tier + "'>" + it.tier + "</span><span class='chip'>" + p.done + "/" + p.total + " " + CHECKLIST_LABEL[it.checklist] + "</span></div></div>";
+}
+function renderBoard() {
+  let h = "<div class='rowhead'><div><h2>Board</h2><p class='sub'>Two pipelines: debts from listed to paid, goals from set to reached. Click a card to open it.</p></div><div class='sp'></div><button class='btn primary small' onclick='addCard()'>+ New debt</button> <button class='btn small' onclick='addGoal()'>+ New goal</button></div>";
+  h += "<h3 style='margin:6px 0 10px'>Debts</h3><div class='board'>";
+  DEBT_STAGES.forEach(st => {
+    const col = state.items.filter(i => i.kind === "debt" && i.stage === st);
+    h += "<div class='col'><h3>" + st + "</h3><div class='tot'>" + col.length + " debt(s) · " + fmtC(col.reduce((a, g) => a + (g.balanceCents || 0), 0)) + "</div>" + col.map(cardHtml).join("") + "<button class='btn small ghost' onclick='addCard(\"" + st + "\")'>+ Add</button></div>";
+  });
+  h += "</div><h3 style='margin:18px 0 10px'>Goals</h3><div class='board'>";
+  GOAL_STAGES.forEach(st => {
+    const col = state.items.filter(i => i.kind === "goal" && i.stage === st);
+    h += "<div class='col'><h3>" + st + "</h3><div class='tot'>" + col.length + " goal(s) · " + fmtC(col.reduce((a, g) => a + (g.savedCents || 0), 0)) + " saved</div>" + col.map(cardHtml).join("") + "<button class='btn small ghost' onclick='addGoal(\"" + st + "\")'>+ Add</button></div>";
+  });
+  h += "</div>";
+  document.getElementById("view-board").innerHTML = h;
+}
+function visibleItems(kind) {
+  const q = (document.getElementById("globalSearch").value || "").trim().toLowerCase();
+  let list = state.items.filter(i => i.kind === kind);
+  if (q) list = list.filter(i => (i.title + " " + i.stage + " " + (i.scope || "")).toLowerCase().includes(q));
+  return list;
+}
+function renderDebts() {
+  const list = visibleItems("debt");
+  let h = "<div class='rowhead'><div><h2>Debts</h2><p class='sub'>Every debt as a claim packet: balance, APR, minimum payment, payment due date, scope, evidence, degree. A debt is Canon-paid only when the lender has confirmed the payoff, decided at the gate.</p></div><div class='sp'></div><button class='btn primary small' onclick='addCard()'>+ New debt</button></div>";
+  h += guardBanner();
+  h += "<div class='panel'><h3>Debts — " + fmtC(openDebtCents()) + " still owed</h3><table><thead><tr><th>Debt</th><th>Stage</th><th>Degree</th><th>Balance</th><th>APR</th><th>Min. payment</th><th>Payment due</th><th>Lender</th></tr></thead><tbody>"
+    + list.map(i => {
+      const od = i.paymentDue && (i.stage === "Listed" || i.stage === "Paying") && i.paymentDue < todayISO();
+      return "<tr onclick='openDrawer(\"" + i.id + "\")'><td><b>" + esc(i.title || "(untitled)") + "</b></td><td>" + esc(i.stage) + "</td><td>" + degChip(i.degree) + "</td><td>" + fmtC(i.balanceCents || 0) + "</td><td>" + fmtPct(i.aprBp || 0) + "</td><td>" + fmtC(i.minPaymentCents || 0) + "</td><td>" + (od ? "<span style='color:var(--bad);font-weight:650'>Overdue · " + fmtDate(i.paymentDue) + "</span>" : fmtDate(i.paymentDue)) + "</td><td>" + esc(personName(i.personId)) + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
+  document.getElementById("view-debts").innerHTML = h;
+}
+function renderGoals() {
+  const list = visibleItems("goal");
+  let h = "<div class='rowhead'><div><h2>Goals</h2><p class='sub'>Each goal groups its own progress: saved against target, counted from the numbers, never stored separately. A goal is Canon only when Reached with proof, decided at the gate.</p></div><div class='sp'></div><button class='btn small' onclick='addGoal()'>+ New goal</button></div>";
+  h += "<div class='panel'><table><thead><tr><th>Goal</th><th>Stage</th><th>Degree</th><th>Saved</th><th>Target</th><th>Progress</th><th>Target date</th></tr></thead><tbody>"
+    + list.map(i => {
+      const pct = i.targetCents ? Math.round((i.savedCents || 0) * 100 / i.targetCents) : 0;
+      return "<tr onclick='openDrawer(\"" + i.id + "\")'><td><b>" + esc(i.title || "(untitled)") + "</b></td><td>" + esc(i.stage) + "</td><td>" + degChip(i.degree) + "</td><td>" + fmtC(i.savedCents || 0) + "</td><td>" + fmtC(i.targetCents || 0) + "</td><td><div class='bar' style='min-width:90px'><i style='width:" + Math.min(100, pct) + "%'></i></div>" + pct + "%</td><td>" + dueTxt(i) + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
+  document.getElementById("view-goals").innerHTML = h;
+}
+function renderSubscriptions() {
+  const q = (document.getElementById("globalSearch").value || "").trim().toLowerCase();
+  let list = state.subscriptions.filter(s => !q || s.name.toLowerCase().includes(q));
+  const total = subTotalCents();
+  let h = "<div class='rowhead'><div><h2>Subscriptions</h2><p class='sub'>Every recurring charge in one place, with its last-used date. The Drain Guard fires on anything unused for 90+ days, or when the total passes the " + fmtC(SUB_THRESHOLD_CENTS) + "/month threshold.</p></div><div class='sp'></div><button class='btn small' onclick='addSubscription()'>+ New subscription</button></div>";
+  h += guardBanner();
+  h += "<div class='tiles'><div class='tile'><div class='v'>" + fmtC(total) + "</div><div class='k'>Total / month</div><div class='d'>" + fmtC(total * 12) + " a year</div></div>"
+    + "<div class='tile'><div class='v'>" + state.subscriptions.filter(s => s.active).length + "</div><div class='k'>Active subscriptions</div><div class='d'>" + state.subscriptions.filter(s => !s.active).length + " cancelled</div></div>"
+    + "<div class='tile'><div class='v'>" + drainingSubs().length + "</div><div class='k'>Draining</div><div class='d'>unused 90+ days</div></div>"
+    + "<div class='tile'><div class='v'>" + (subGuardOverThreshold() ? "Over" : "Under") + "</div><div class='k'>Threshold " + fmtC(SUB_THRESHOLD_CENTS) + "/mo</div><div class='d'>" + fmtC(total) + " now</div></div></div>";
+  h += "<div class='panel'><table><thead><tr><th>Subscription</th><th>Monthly cost</th><th>Yearly cost</th><th>Last used</th><th>Status</th><th></th></tr></thead><tbody>"
+    + list.map(s => {
+      const days = s.lastUsed ? daysBetween(s.lastUsed, todayISO()) : null;
+      const draining = s.active && days !== null && days >= SUB_UNUSED_DAYS;
+      return "<tr><td><b>" + esc(s.name) + "</b><br><span class='muted small'>" + esc(s.notes || "") + "</span></td><td>" + fmtC(s.monthlyCents) + "</td><td>" + fmtC(s.monthlyCents * 12) + "</td><td>" + (s.lastUsed ? fmtDate(s.lastUsed) + " (" + days + " days ago)" : "—") + "</td><td>" + (!s.active ? "Cancelled" : draining ? "<span style='color:var(--bad);font-weight:650'>Draining</span>" : "Active") + "</td><td><button class='btn small' onclick='markSubUsed(\"" + s.id + "\")'>Used today</button> " + (s.active ? "<button class='btn small danger' onclick='cancelSub(\"" + s.id + "\")'>Cancel</button>" : "") + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
+  document.getElementById("view-subscriptions").innerHTML = h;
+}
+function addSubscription() {
+  state.subscriptions.push({ id: uid(), name: "New subscription", monthlyCents: 999, lastUsed: todayISO(), active: true, notes: "" });
+  audit("Subscription added"); save(); renderSubscriptions(); renderNav();
+}
+function markSubUsed(id) {
+  const s = state.subscriptions.find(x => x.id === id); if (!s) return;
+  s.lastUsed = todayISO(); audit("Subscription used today: " + s.name); save(); renderSubscriptions(); renderNav();
+}
+function cancelSub(id) {
+  const s = state.subscriptions.find(x => x.id === id); if (!s) return;
+  confirmDialog("Cancel subscription", "Cancel “" + esc(s.name) + "” (" + fmtC(s.monthlyCents) + "/month)? The audit notes the cancellation; confirm it in writing with the provider.", "Cancel subscription", () => {
+    s.active = false; audit("Subscription cancelled: " + s.name + " (" + fmtC(s.monthlyCents) + "/month)"); save(); renderSubscriptions(); renderNav();
+  });
+}
+function renderCalendar() {
+  const now = new Date(); const y = now.getFullYear(), mo = now.getMonth();
+  const first = new Date(y, mo, 1); const startDow = first.getDay(); const daysIn = new Date(y, mo + 1, 0).getDate();
+  const evs = {};
+  state.items.forEach(i => {
+    if (i.due) (evs[i.due] = evs[i.due] || []).push(i.title + " — review");
+    if (i.paymentDue && i.kind === "debt" && i.stage !== "Paid") (evs[i.paymentDue] = evs[i.paymentDue] || []).push("Payment due: " + i.title + " (" + fmtC(i.minPaymentCents || 0) + ")");
+  });
+  state.tasks.forEach(t => { if (t.due && !t.done) (evs[t.due] = evs[t.due] || []).push("Task: " + t.title); });
+  let h = "<div class='rowhead'><div><h2>Calendar</h2><p class='sub'>" + now.toLocaleDateString(undefined, { month: "long", year: "numeric" }) + " — every payment due date, review date and open task, from the same single clock.</p></div></div><div class='calgrid'>";
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(d => { h += "<div class='small muted' style='font-weight:700'>" + d + "</div>"; });
+  for (let i = 0; i < startDow; i++) h += "<div class='calcell'></div>";
+  for (let d = 1; d <= daysIn; d++) {
+    const iso = y + "-" + String(mo + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    const list = evs[iso] || [];
+    h += "<div class='calcell" + (iso === todayISO() ? " today" : "") + "'><div class='dnum'>" + d + "</div>" + list.map(e => "<div class='ev'>" + esc(e) + "</div>").join("") + "</div>";
+  }
+  h += "</div>";
+  document.getElementById("view-calendar").innerHTML = h;
+}
+function renderTasks() {
+  let h = "<div class='rowhead'><div><h2>Tasks</h2><p class='sub'>Standalone work next to the debts and goals it serves. Checklist items live inside records; tasks are everything else.</p></div><div class='sp'></div><button class='btn small' onclick='addTask()'>+ New task</button></div><div class='panel'>";
+  h += state.tasks.map(t => "<div class='checkline" + (t.done ? " done" : "") + "'><input type='checkbox' " + (t.done ? "checked" : "") + " onchange='toggleTask(\"" + t.id + "\",this.checked)'><div style='flex:1'><b>" + esc(t.title) + "</b> <span class='muted small'>· " + t.priority + " · due " + fmtDate(t.due) + "</span></div><button class='btn small ghost' onclick='deleteTask(\"" + t.id + "\")'>Delete</button></div>").join("") || "<p class='muted'>No tasks.</p>";
+  h += "</div>";
+  document.getElementById("view-tasks").innerHTML = h;
+}
+function addTask() { state.tasks.push({ id: uid(), title: "New task", due: dISO(3), done: false, priority: "Medium", linkId: "" }); audit("Task added"); save(); renderTasks(); renderNav(); }
+function toggleTask(id, checked) { const t = state.tasks.find(x => x.id === id); if (t) { t.done = checked; audit("Task " + (checked ? "done" : "reopened") + ": " + t.title); save(); renderTasks(); renderNav(); } }
+function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); audit("Task deleted"); save(); renderTasks(); renderNav(); }
+
+/* ================= gates, people, reports, checklists, calculators ================= */
+function renderGates() {
+  const q = gateQueue();
+  let h = "<div class='rowhead'><div><h2>Gate Queue</h2><p class='sub'>Canon is granted here and nowhere else. Approval needs: the required stage (Paid for a debt — payoff confirmed by the lender; Reached for a goal), scope stated, matching evidence attached, and your name on the decision.</p></div></div>";
+  if (!q.length) { h += "<div class='panel'><p class='muted'>Nothing awaits a gate. High + Provisional items appear here automatically.</p></div>"; }
+  q.forEach(it => {
+    const rule = GATE_RULES[it.kind];
+    const miss = gateMissing(it);
+    h += "<div class='panel'><h3>" + esc(it.title || "(untitled)") + " " + degChip(it.degree) + "</h3>"
+      + "<p class='psub'>" + (it.kind === "debt" ? "Debt" : "Goal") + " · stage " + esc(it.stage) + " · Canon requires stage <b>" + rule.requiredStage + "</b> plus " + (it.kind === "debt" ? "payoff confirmation from the lender" : "statement / proof") + " evidence.</p>"
+      + "<p><b>Scope:</b> " + esc(it.scope || "— not stated —") + "</p>"
+      + "<p><b>Evidence:</b> " + ((it.evidence || []).map(esc).join(", ") || "— none —") + "</p>"
+      + (miss.length ? "<div class='warnbox'><b>Not yet gate-ready:</b> " + esc(miss.join("; ")) + "</div>" : "<div class='okbox'><b>Gate-ready.</b> All preconditions met except your name.</div>")
+      + (it.gateDecision ? "<p class='small'><b>Last decision:</b> " + esc(it.gateDecision) + (it.gateNote ? " — " + esc(it.gateNote) : "") + "</p>" : "")
+      + "<div class='frow' style='display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px'><div><label class='small muted'>Decided by (your name)</label><input type='text' id='gateName_" + it.id + "' value='" + esc(state.settings.agent || "") + "' style='width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'></div></div>"
+      + "<div class='acts' style='display:flex;gap:9px;margin-top:12px;flex-wrap:wrap'><button class='btn primary' onclick='gateDecide(\"" + it.id + "\",\"Approved\")'>Approve → Canon</button><button class='btn' onclick='gateDecide(\"" + it.id + "\",\"More evidence requested\")'>Ask for more</button><button class='btn danger' onclick='gateDecide(\"" + it.id + "\",\"Blocked\")'>Block</button><button class='btn ghost' onclick='openDrawer(\"" + it.id + "\")'>Open file</button></div></div>";
+  });
+  document.getElementById("view-gates").innerHTML = h;
+}
+function gateDecide(id, decision) {
+  const it = state.items.find(x => x.id === id); if (!it) return;
+  const nameInput = document.getElementById("gateName_" + id);
+  const name = (nameInput ? nameInput.value : state.settings.agent || "").trim();
+  if (decision === "Approved") {
+    const miss = gateMissing(it);
+    if (!name) miss.push("no decision-maker name");
+    if (miss.length) {
+      infoDialog("Gate refuses approval", "Approval is refused: " + miss.join("; ") + ". Fix the gaps and try again — the refusal is the product working as designed.");
+      audit("Gate refused: " + (it.title || "(untitled)") + " — " + miss.join("; "));
+      save(); return;
+    }
+    it.degree = "C"; it.gateDecision = "Approved"; it.gateNote = "Approved by " + name;
+    audit("Gate approved → Canon: " + it.title + " by " + name);
+    infoDialog("Canon granted", "“" + esc(it.title) + "” is now Canon, decided by " + esc(name) + ". Only Canon may govern money or binding commitments.");
+  } else if (decision === "More evidence requested") {
+    it.gateDecision = "More evidence requested"; it.gateNote = "Asked by " + (name || state.settings.agent || "you");
+    audit("Gate asked for more: " + it.title); save(); renderGates(); renderNav(); return;
+  } else if (decision === "Blocked") {
+    it.gateDecision = "Blocked"; it.gateNote = "Blocked by " + (name || state.settings.agent || "you");
+    audit("Gate blocked: " + it.title); save(); renderGates(); renderNav(); return;
+  }
+  save(); renderGates(); renderNav();
+}
+function renderPeople() {
+  let h = "<div class='rowhead'><div><h2>People</h2><p class='sub'>Your adviser and lender, with contact details and the debts and goals they touch. “Touched today” stamps the last-touch date.</p></div><div class='sp'></div><button class='btn small' onclick='addPerson()'>+ New person</button></div><div class='panel'><table><thead><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Linked items</th><th>Last touch</th><th></th></tr></thead><tbody>";
+  h += state.people.map(p => {
+    const n = state.items.filter(i => i.personId === p.id).length;
+    return "<tr><td><b>" + esc(p.name) + "</b><br><span class='muted small'>" + esc(p.notes || "") + "</span></td><td>" + esc(p.kind) + "</td><td>" + esc(p.org || "") + "<br><span class='muted small'>" + esc(p.email || "") + "</span></td><td>" + n + "</td><td>" + (p.lastTouch ? fmtDate(p.lastTouch) : "—") + "</td><td><button class='btn small' onclick='touchPerson(\"" + p.id + "\")'>Touched today</button> <button class='btn small ghost' onclick='deletePerson(\"" + p.id + "\")'>Delete</button></td></tr>";
+  }).join("") + "</tbody></table></div>";
+  document.getElementById("view-people").innerHTML = h;
+}
+function addPerson() { state.people.push({ id: uid(), name: "New person", kind: "Adviser", org: "", email: "", notes: "", lastTouch: "" }); audit("Person added"); save(); renderPeople(); }
+function touchPerson(id) { const p = state.people.find(x => x.id === id); if (p) { p.lastTouch = todayISO(); audit("Touched: " + p.name); save(); renderPeople(); } }
+function deletePerson(id) {
+  const p = state.people.find(x => x.id === id);
+  confirmDialog("Delete person", "Delete " + esc(p ? p.name : "this person") + "? Linked debts and goals keep their history but lose the link.", "Delete", () => {
+    state.people = state.people.filter(x => x.id !== id);
+    state.items.forEach(i => { if (i.personId === id) i.personId = ""; });
+    audit("Person deleted: " + (p ? p.name : id)); save(); renderPeople();
+  });
+}
+function renderReports() {
+  const debts = state.items.filter(i => i.kind === "debt"), goals = state.items.filter(i => i.kind === "goal");
+  const byStage = {};
+  state.items.forEach(i => { byStage[i.kind + " · " + i.stage] = (byStage[i.kind + " · " + i.stage] || 0) + 1; });
+  const rateBp = savingsRateBp();
+  let h = "<div class='rowhead'><div><h2>Reports</h2><p class='sub'>Your money counted the method's way: debt, goals, subscriptions, and the savings rate.</p></div><div class='sp'></div><button class='btn' onclick='window.print()'>Print monthly report</button></div>";
+  h += guardBanner();
+  h += "<div class='tiles'>"
+    + "<div class='tile'><div class='v'>" + fmtC(openDebtCents()) + "</div><div class='k'>Debt still owed</div><div class='d'>across " + debts.filter(d => d.stage !== "Paid").length + " open debts</div></div>"
+    + "<div class='tile'><div class='v'>" + goals.filter(g => g.stage === "Reached").length + "/" + goals.length + "</div><div class='k'>Goals reached</div><div class='d'>" + fmtC(goals.reduce((a, g) => a + (g.savedCents || 0), 0)) + " saved in total</div></div>"
+    + "<div class='tile'><div class='v'>" + fmtC(subTotalCents()) + "</div><div class='k'>Subscriptions / month</div><div class='d'>" + drainingSubs().length + " draining · threshold " + fmtC(SUB_THRESHOLD_CENTS) + "</div></div>"
+    + "<div class='tile'><div class='v'>" + Math.floor(rateBp / 100) + "." + String(rateBp % 100).padStart(2, "0") + "%</div><div class='k'>Savings rate</div><div class='d'>" + fmtC((state.budget.incomeCents || 0) - (state.budget.expensesCents || 0)) + " a month</div></div>"
+    + "<div class='tile'><div class='v'>" + state.items.filter(i => i.degree === "C").length + "</div><div class='k'>At Canon</div><div class='d'>of " + state.items.length + " debts and goals</div></div></div>";
+  h += "<div class='panel'><h3>Pipeline by stage</h3>" + Object.keys(byStage).map(k => "<p>· " + esc(k) + ": <b>" + byStage[k] + "</b></p>").join("") + "</div>";
+  h += "<div class='panel'><h3>Per-debt health</h3><table><thead><tr><th>Debt</th><th>Stage</th><th>Degree</th><th>Balance</th><th>APR</th><th>Checklist</th><th>Evidence</th><th>Gate state</th></tr></thead><tbody>"
+    + state.items.map(i => { const p = listProgress(i, i.checklist); return "<tr onclick='openDrawer(\"" + i.id + "\")'><td><b>" + esc(i.title || "(untitled)") + "</b></td><td>" + esc(i.stage) + "</td><td>" + degChip(i.degree) + "</td><td>" + (i.kind === "debt" ? fmtC(i.balanceCents || 0) : fmtC(i.savedCents || 0) + " / " + fmtC(i.targetCents || 0)) + "</td><td>" + (i.kind === "debt" ? fmtPct(i.aprBp || 0) : "—") + "</td><td>" + p.done + "/" + p.total + "</td><td>" + (i.evidence || []).length + "</td><td>" + esc(i.gateDecision || "—") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  h += "<div class='panel'><h3>Subscription analysis</h3>" + state.subscriptions.map(s => "<p>· <b>" + esc(s.name) + "</b> — " + fmtC(s.monthlyCents) + "/month (" + fmtC(s.monthlyCents * 12) + "/year) · last used " + (s.lastUsed ? fmtDate(s.lastUsed) : "—") + " · " + (!s.active ? "cancelled" : (s.lastUsed && daysBetween(s.lastUsed, todayISO()) >= SUB_UNUSED_DAYS ? "draining — cancel or use" : "active")) + "</p>").join("") + "<p><b>Total: " + fmtC(subTotalCents()) + "/month, " + fmtC(subTotalCents() * 12) + "/year</b> — threshold " + fmtC(SUB_THRESHOLD_CENTS) + "/month.</p></div>";
+  document.getElementById("view-reports").innerHTML = h;
+}
+function renderChecklists() {
+  let h = "<div class='rowhead'><div><h2>Checklists &amp; Guard</h2><p class='sub'>Warrant checklists drawn from real debt-payoff practice — plus the two Guards that flag the characteristic risks before they reach your bank balance.</p></div></div>";
+  h += guardBanner();
+  h += "<div class='panel'><h3>Overdue-Payment Guard</h3><p class='psub'>A debt in Listed or Paying whose payment due date has passed is flagged, with days overdue.</p>"
+    + (overduePayments().map(it => "<p>· <b>" + esc(it.title) + "</b> — " + fmtC(it.minPaymentCents || 0) + " was due " + fmtDate(it.paymentDue) + ", " + daysBetween(it.paymentDue, todayISO()) + " days overdue</p>").join("") || "<p class='muted'>No payments overdue.</p>") + "</div>";
+  h += "<div class='panel'><h3>Subscription-Drain Guard</h3><p class='psub'>A subscription unused for 90+ days is draining; subscriptions totalling over " + fmtC(SUB_THRESHOLD_CENTS) + "/month are draining as a set. Total now: " + fmtC(subTotalCents()) + "/month.</p>"
+    + (drainingSubs().map(s => "<p>· <b>" + esc(s.name) + "</b> (" + fmtC(s.monthlyCents) + "/month) — last used " + fmtDate(s.lastUsed) + ", " + daysBetween(s.lastUsed, todayISO()) + " days ago <button class='btn small' onclick='markSubUsed(\"" + s.id + "\")'>Used today</button> <button class='btn small' onclick='cancelSub(\"" + s.id + "\")'>Cancel</button></p>").join("") || "<p class='muted'>No subscription unused for 90+ days.</p>")
+    + (subGuardOverThreshold() ? "<p>· <b>Total " + fmtC(subTotalCents()) + "/month is over the " + fmtC(SUB_THRESHOLD_CENTS) + "/month threshold.</b></p>" : "<p class='muted'>Total is under the threshold.</p>") + "</div>";
+  Object.keys(CHECKLISTS).forEach(k => {
+    h += "<div class='panel'><h3>" + CHECKLIST_LABEL[k] + " checklist</h3><p class='psub'>Attach it to a debt or goal in the editor; tick items only as they are truly done.</p>"
+      + CHECKLISTS[k].map((c, i) => "<div class='checkline'><span class='muted small'>" + (i + 1) + ".</span><div>" + esc(c) + "</div></div>").join("") + "</div>";
+  });
+  document.getElementById("view-checklists").innerHTML = h;
+}
+/* ---- calculators: all money in integer cents ---- */
+function num(id) { return parseMoneyStr(document.getElementById(id).value); }
+function numPct(id) { return parsePctStr(document.getElementById(id).value); }
+function numRaw(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+function debtFreeSim(balanceCents, aprBp, paymentCents) {
+  let bal = balanceCents, months = 0, totalInterest = 0;
+  while (bal > 0 && months < 600) {
+    const i = monthInterestCents(bal, aprBp);
+    bal += i; totalInterest += i;
+    const pay = Math.min(paymentCents, bal);
+    bal -= pay; months++;
+  }
+  return { months: months, totalInterestCents: totalInterest, paidOff: bal <= 0 };
+}
+function calcDebtFree() {
+  const bal = num("dfBalance"), apr = numPct("dfApr"), pay = num("dfPay");
+  const out = document.getElementById("dfOut");
+  if (bal <= 0 || pay <= 0) { out.textContent = "Enter a balance above $0 and a monthly payment above $0."; return; }
+  if (apr > 0 && monthInterestCents(bal, apr) >= pay) { out.textContent = "The payment does not cover the monthly interest (" + fmtC(monthInterestCents(bal, apr)) + ") — the debt would never be paid off. Raise the payment."; return; }
+  const r = debtFreeSim(bal, apr, pay);
+  const d = new Date(); d.setMonth(d.getMonth() + r.months);
+  out.textContent = "Debt-free in " + r.months + " months (" + d.toLocaleDateString(undefined, { month: "long", year: "numeric" }) + ") · Total interest: " + fmtC(r.totalInterestCents) + " · Total paid: " + fmtC(bal + r.totalInterestCents);
+}
+function payoffSim(debts, budgetCents, mode) {
+  const ds = debts.map(d => ({ bal: d.bal, apr: d.apr, min: d.min }));
+  let months = 0, totalInterest = 0;
+  while (ds.some(d => d.bal > 0) && months < 600) {
+    ds.forEach(d => { if (d.bal > 0) { const i = monthInterestCents(d.bal, d.apr); d.bal += i; totalInterest += i; } });
+    let remaining = budgetCents;
+    ds.forEach(d => { if (d.bal > 0 && remaining > 0) { const pay = Math.min(d.min, d.bal, remaining); d.bal -= pay; remaining -= pay; } });
+    while (remaining > 0 && ds.some(d => d.bal > 0)) {
+      const live = ds.filter(d => d.bal > 0);
+      const tgt = mode === "snowball" ? live.reduce((a, b) => b.bal < a.bal ? b : a) : live.reduce((a, b) => b.apr > a.apr ? b : a);
+      const pay = Math.min(remaining, tgt.bal);
+      tgt.bal -= pay; remaining -= pay;
+    }
+    months++;
+  }
+  return { months: months, totalInterestCents: totalInterest };
+}
+function calcSnowAval() {
+  const a = { bal: num("saABal"), apr: numPct("saAApr"), min: num("saAMin") };
+  const b = { bal: num("saBBal"), apr: numPct("saBApr"), min: num("saBMin") };
+  const budget = num("saBudget");
+  const out = document.getElementById("saOut");
+  if (a.bal <= 0 || b.bal <= 0 || budget <= 0) { out.textContent = "Enter balances above $0 and a total monthly payment above $0."; return; }
+  if (budget < a.min + b.min) { out.textContent = "The total monthly payment must cover both minimums (" + fmtC(a.min + b.min) + ")."; return; }
+  const snow = payoffSim([a, b], budget, "snowball");
+  const aval = payoffSim([a, b], budget, "avalanche");
+  const saving = snow.totalInterestCents - aval.totalInterestCents;
+  out.textContent = "Snowball (smallest first): " + snow.months + " months, " + fmtC(snow.totalInterestCents) + " interest · Avalanche (highest APR first): " + aval.months + " months, " + fmtC(aval.totalInterestCents) + " interest · Avalanche saves " + fmtC(saving) + (saving < 0 ? " (snowball is cheaper here)" : "");
+}
+function calcSavings() {
+  const income = num("svIncome"), expenses = num("svExpenses");
+  const out = document.getElementById("svOut");
+  if (income <= 0) { out.textContent = "Enter a monthly income above $0."; return; }
+  const saved = income - expenses;
+  const rateBp = Math.round(saved * 10000 / income);
+  out.textContent = "Saved: " + fmtC(saved) + "/month · Savings rate: " + Math.floor(rateBp / 100) + "." + String(Math.abs(rateBp % 100)).padStart(2, "0") + "% · Saved a year: " + fmtC(saved * 12);
+}
+function calcSubs() {
+  const total = num("sb1") + num("sb2") + num("sb3");
+  document.getElementById("sbOut").textContent = "Total: " + fmtC(total) + "/month · " + fmtC(total * 12) + "/year";
+  document.getElementById("sbLive").textContent = "Your subscriptions now: " + fmtC(subTotalCents()) + "/month (" + fmtC(subTotalCents() * 12) + "/year) across " + state.subscriptions.filter(s => s.active).length + " active subscriptions.";
+}
+function renderCalculators() {
+  const c = (id, label, val, fn) => "<label>" + label + "</label><input type='text' inputmode='decimal' id='" + id + "' value='" + val + "' oninput='" + fn + "()'>";
+  let h = "<div class='rowhead'><div><h2>Calculators</h2><p class='sub'>Your money's real numbers, live — all computed in integer cents, so the pennies always add up. Planning estimates; your lender's statement governs.</p></div></div><div class='calcgrid'>";
+  h += "<div class='panel calc'><h3>Debt-free date</h3><p class='psub'>Balance, APR and a fixed monthly payment — month-by-month amortisation, interest rounded from integer cents.</p>"
+    + c("dfBalance", "Balance ($)", "1000.00", "calcDebtFree") + c("dfApr", "APR (%)", "12.00", "calcDebtFree") + c("dfPay", "Monthly payment ($)", "100.00", "calcDebtFree")
+    + "<div class='out' id='dfOut'>—</div><div class='ref'>Reference case (hand-verified): $1,000.00 at 12% APR, $100/month → debt-free in 11 months, $58.98 total interest.</div></div>";
+  h += "<div class='panel calc'><h3>Snowball vs avalanche</h3><p class='psub'>Minimums on both debts; the extra goes to the smallest balance (snowball) or the highest APR (avalanche).</p>"
+    + c("saABal", "Debt A — balance ($)", "300.00", "calcSnowAval") + c("saAApr", "Debt A — APR (%)", "6.00", "calcSnowAval") + c("saAMin", "Debt A — minimum payment ($)", "25.00", "calcSnowAval")
+    + c("saBBal", "Debt B — balance ($)", "2000.00", "calcSnowAval") + c("saBApr", "Debt B — APR (%)", "24.00", "calcSnowAval") + c("saBMin", "Debt B — minimum payment ($)", "50.00", "calcSnowAval")
+    + c("saBudget", "Total monthly payment ($)", "150.00", "calcSnowAval")
+    + "<div class='out' id='saOut'>—</div><div class='ref'>Reference case (hand-verified): A $300.00 at 6%, min $25; B $2,000.00 at 24%, min $50; $150/month → snowball 19 months, $461.76 interest; avalanche 19 months, $434.16 interest; avalanche saves $27.60.</div></div>";
+  h += "<div class='panel calc'><h3>Savings rate</h3><p class='psub'>Monthly income minus monthly expenses, as a rate of income.</p>"
+    + c("svIncome", "Monthly income ($)", "5000.00", "calcSavings") + c("svExpenses", "Monthly expenses ($)", "4000.00", "calcSavings")
+    + "<div class='out' id='svOut'>—</div><div class='ref'>Reference case (hand-verified): income $5,000.00, expenses $4,000.00 → $1,000.00 saved/month, 20.00%, $12,000.00/year.</div></div>";
+  h += "<div class='panel calc'><h3>Subscription total</h3><p class='psub'>Three subscriptions summed in cents, monthly and yearly.</p>"
+    + c("sb1", "Subscription 1 ($/month)", "12.99", "calcSubs") + c("sb2", "Subscription 2 ($/month)", "15.99", "calcSubs") + c("sb3", "Subscription 3 ($/month)", "9.99", "calcSubs")
+    + "<div class='out' id='sbOut'>—</div><div class='ref'>Reference case (hand-verified): $12.99 + $15.99 + $9.99 = $38.97/month, $467.64/year.</div><div class='ref' id='sbLive'>—</div></div>";
+  h += "</div>";
+  document.getElementById("view-calculators").innerHTML = h;
+  calcDebtFree(); calcSnowAval(); calcSavings(); calcSubs();
+}
+
+/* ================= audit, checkpoints, settings, help ================= */
+function renderAudit() {
+  let h = "<div class='rowhead'><div><h2>Audit &amp; Unknowns</h2><p class='sub'>Append-only and timestamped. Unknowns are open questions as first-class work items.</p></div><div class='sp'></div><button class='btn small' onclick='addUnknown()'>+ New unknown</button></div>";
+  h += "<div class='panel'><h3>Unknown Register</h3>" + state.unknowns.map(u => "<div class='checkline'><input type='checkbox' " + (u.status === "Closed" ? "checked" : "") + " onchange='toggleUnknown(\"" + u.id + "\",this.checked)'><div style='flex:1'><b>" + esc(u.text) + "</b> <span class='muted small'>· owner " + esc(u.owner) + " · " + u.status + "</span></div></div>").join("") + "</div>";
+  h += "<div class='panel'><h3>Audit</h3><input type='text' id='auditFilter' placeholder='Filter audit…' oninput='renderAuditList()' style='width:100%;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;margin-bottom:8px'><div id='auditList'></div><p class='small'><button class='btn small' onclick='addAuditNote()'>Add note</button> <button class='btn small' onclick='copyAudit()'>Copy audit</button></p></div>";
+  document.getElementById("view-audit").innerHTML = h;
+  renderAuditList();
+}
+function renderAuditList() {
+  const el = document.getElementById("auditList"); if (!el) return;
+  const q = (document.getElementById("auditFilter") ? document.getElementById("auditFilter").value : "").toLowerCase();
+  const list = state.audit.slice().reverse().filter(a => !q || a.txt.toLowerCase().includes(q));
+  el.innerHTML = list.map(a => "<div class='small' style='padding:4px 0;border-bottom:1px solid var(--line)'><span class='muted'>" + esc(a.t.slice(0, 16).replace("T", " ")) + "</span> — " + esc(a.txt) + "</div>").join("") || "<p class='muted'>No audit entries match.</p>";
+}
+function addUnknown() { state.unknowns.push({ id: uid(), text: "New open question", owner: state.settings.agent || "You", status: "Open" }); audit("Unknown added"); save(); renderAudit(); }
+function toggleUnknown(id, closed) { const u = state.unknowns.find(x => x.id === id); if (u) { u.status = closed ? "Closed" : "Open"; audit("Unknown " + (closed ? "closed" : "reopened") + ": " + u.text); save(); renderAudit(); } }
+function addAuditNote() { audit("Manual note (added from Audit view)"); save(); renderAudit(); }
+function copyAudit() { const txt = state.audit.map(a => a.t + " — " + a.txt).join("\n"); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt); }
+function renderVersions() {
+  let h = "<div class='rowhead'><div><h2>Checkpoints</h2><p class='sub'>Named, lossless snapshots of everything. Restore asks first.</p></div><div class='sp'></div><button class='btn small' onclick='saveCheckpoint()'>Save checkpoint</button></div><div class='panel'>";
+  h += state.checkpoints.map(c => "<div class='checkline'><div style='flex:1'><b>" + esc(c.name) + "</b> <span class='muted small'>· " + esc(c.t.slice(0, 16).replace("T", " ")) + " · " + c.items + " items</span></div><button class='btn small' onclick='restoreCheckpoint(\"" + c.id + "\")'>Restore</button> <button class='btn small ghost' onclick='deleteCheckpoint(\"" + c.id + "\")'>Delete</button></div>").join("") || "<p class='muted'>No checkpoints yet.</p>";
+  h += "</div>";
+  document.getElementById("view-versions").innerHTML = h;
+}
+function saveCheckpoint() {
+  const name = "Checkpoint " + new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  state.checkpoints.push({ id: uid(), name: name, t: new Date().toISOString(), items: state.items.length, data: JSON.stringify(state) });
+  audit("Checkpoint saved: " + name); save(); renderVersions();
+}
+function restoreCheckpoint(id) {
+  const c = state.checkpoints.find(x => x.id === id); if (!c) return;
+  confirmDialog("Restore checkpoint", "Restore “" + esc(c.name) + "”? Current work will be replaced by the snapshot.", "Restore", () => {
+    const keep = state.checkpoints; state = JSON.parse(c.data); state.checkpoints = keep;
+    audit("Restored checkpoint: " + c.name); save(); renderVersions(); renderNav();
+  });
+}
+function deleteCheckpoint(id) { state.checkpoints = state.checkpoints.filter(x => x.id !== id); audit("Checkpoint deleted"); save(); renderVersions(); }
+function renderSettings() {
+  let h = "<div class='rowhead'><div><h2>Settings &amp; Data</h2><p class='sub'>Profile, monthly budget, theme, backup, and the honest reset.</p></div></div><div class='panel'><h3>Profile</h3><p class='psub'>Your name is recorded when you decide gates.</p><label class='small muted'>Your name</label><input type='text' id='setAgent' value='" + esc(state.settings.agent || "") + "' style='width:100%;max-width:320px;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><p class='small'><button class='btn small' onclick='saveProfile()'>Save profile</button></p></div>";
+  h += "<div class='panel'><h3>Monthly budget</h3><p class='psub'>Drives the savings rate on the Dashboard and in Reports. Amounts in dollars.</p><label class='small muted'>Monthly income ($)</label><input type='text' id='setIncome' value='" + dollarsStr(state.budget.incomeCents || 0) + "' style='width:100%;max-width:320px;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><label class='small muted'>Monthly expenses ($)</label><input type='text' id='setExpenses' value='" + dollarsStr(state.budget.expensesCents || 0) + "' style='width:100%;max-width:320px;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><p class='small'><button class='btn small' onclick='saveBudget()'>Save budget</button></p></div>";
+  h += "<div class='panel'><h3>Backup</h3><p class='psub'>One JSON file is your whole household. Export every Friday; only Export protects you from a cleared browser or a dead laptop.</p><p><button class='btn small' onclick='exportData()'>Export backup</button> <button class='btn small' onclick='document.getElementById(\"importFile\").click()'>Import backup</button><input type='file' id='importFile' accept='.json' style='display:none' onchange='importData(event)'></p></div>";
+  h += "<div class='panel'><h3>Start fresh</h3><p class='psub'>Clear the samples and start with an empty household. Export a backup first if you want to keep them.</p><p><button class='btn small' onclick='startEmpty()'>Clear samples &amp; start fresh</button></p></div>";
+  h += "<div class='panel'><h3>Erase everything</h3><p class='psub'>True factory reset: clears every collection, blanks the profile, shows the welcome screen again, and reseeds nothing.</p><p><button class='btn danger' onclick='resetAll()'>Erase everything</button></p></div>";
+  document.getElementById("view-settings").innerHTML = h;
+}
+function saveProfile() { state.settings.agent = document.getElementById("setAgent").value.trim(); audit("Profile saved"); save(); renderSettings(); }
+function saveBudget() {
+  state.budget.incomeCents = parseMoneyStr(document.getElementById("setIncome").value);
+  state.budget.expensesCents = parseMoneyStr(document.getElementById("setExpenses").value);
+  audit("Budget saved: income " + fmtC(state.budget.incomeCents) + ", expenses " + fmtC(state.budget.expensesCents)); save(); renderSettings();
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "keystone-free-backup.json"; a.click();
+  audit("Exported backup"); save();
+}
+function importData(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { state = JSON.parse(r.result); audit("Imported backup"); save(); switchView("dashboard"); } catch (e) { infoDialog("Import failed", "That file could not be read as a Keystone Free backup."); } };
+  r.readAsText(f);
+}
+function resetAll() {
+  confirmDialog("Erase everything", "Erase everything? All debts, goals, subscriptions, people, tasks, unknowns, checkpoints and audit entries will be deleted, the profile blanked, and the welcome screen shown again. Nothing is reseeded. This cannot be undone — export a backup first if you want one.", "Erase everything", () => {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state = { items: [], people: [], subscriptions: [], budget: { incomeCents: 0, expensesCents: 0 }, tasks: [], unknowns: [], audit: [], checkpoints: [], settings: { agent: "", theme: state.settings.theme, welcomed: false } };
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    closeDrawer(); showWelcome(); renderNav();
+  });
+}
+function startEmpty() {
+  state = { items: [], people: [], subscriptions: [], budget: { incomeCents: 0, expensesCents: 0 }, tasks: [], unknowns: [], audit: [{ t: new Date().toISOString(), txt: "Started empty" }], checkpoints: [], settings: { agent: state.settings.agent, theme: state.settings.theme, welcomed: true } };
+  save(); closeModal(); switchView("dashboard"); renderNav();
+}
+function loadSamples() {
+  state = seedState(); state.settings.welcomed = true; save(); closeModal(); switchView("dashboard"); renderNav();
+}
+function renderHelp() {
+  document.getElementById("view-help").innerHTML = "<div class='rowhead'><div><h2>How it works</h2><p class='sub'>The Keystone method for your money, in one page.</p></div></div>"
+    + "<div class='panel'><h3>Claim packets and degrees</h3><p>Every debt and goal is a claim packet: the claim (title), its scope, its origin, its evidence (the warrant), its checklist, its money, its lender or adviser, and its degree.</p>"
+    + "<p><b>H — Hypothesis.</b> An idea, a worry, an unverified claim. <b>P — Provisional.</b> Evidence is arriving. Fine for debts being paid and goals being saved toward. <b>C — Canon.</b> Admitted at a gate: required stage, matching evidence, a named human decided. Only Canon may govern money or binding commitments. <b>R — Retracted.</b> Withdrawn, with the reason written into the record.</p></div>"
+    + "<div class='panel'><h3>Gates</h3><p>A debt becomes Canon-paid only in stage <b>Paid</b> — the stage only the lender can move it to, because only the lender can confirm the payoff — with payoff confirmation evidence attached. A goal becomes Canon only in stage <b>Reached</b> with statement or proof evidence. Both need scope stated and your name. The editor will not grant Canon — only the Gate Queue can.</p></div>"
+    + "<div class='panel'><h3>Guards</h3><p><b>Overdue-Payment Guard:</b> a debt in Listed or Paying whose payment due date has passed. Pay at least the minimum and confirm the next due date to clear it. <b>Subscription-Drain Guard:</b> a subscription unused for 90+ days, or subscriptions totalling over $100/month. Cancel it or use it to clear the flag — never by dismissing the warning.</p></div>"
+    + "<div class='panel'><h3>Money, honestly</h3><p>Every amount is stored and computed in integer cents, so the pennies always add up. Interest is rounded from integers each month. Calculator figures are planning estimates; your lender's statement governs.</p></div>"
+    + "<div class='panel'><h3>Daily routine</h3><p>Dashboard: decide every gate. Pay anything overdue the day you see it. Run Advance once. Checkpoints every Friday, then Export a backup.</p></div>"
+    + "<div class='panel'><h3>Keys</h3><p>Cmd-K / Ctrl-K opens the command palette. Escape closes dialogs. Arrow keys move through palette results; Enter runs the selection.</p></div>"
+    + "<div class='panel'><h3>Limits, honestly</h3><p>One household, one browser at a time. No sync between devices (Export/Import is the bridge), no sending, no bank connections. Nothing here is financial advice — when in doubt, talk to your adviser.</p></div>";
+}
+
+/* ================= drawer (editor), palette, welcome, init ================= */
+function newItem(kind, stage) {
+  return { id: uid(), kind: kind, title: "", stage: stage || (kind === "debt" ? "Listed" : "Set"), degree: "P", tier: "Medium", due: dISO(7), paymentDue: kind === "debt" ? dISO(7) : "", balanceCents: 0, aprBp: 0, minPaymentCents: 0, targetCents: 0, savedCents: 0, scope: "", origin: kind === "debt" ? "Monthly statement" : "Monthly budget", evidence: [], checks: {}, checklist: kind === "debt" ? "debtreview" : "goalreview", personId: "", notes: "", gateDecision: "", gateNote: "" };
+}
+function addCard(stage) { const it = newItem("debt", stage); state.items.push(it); save(); openDrawer(it.id); }
+function addGoal(stage) { const it = newItem("goal", stage); state.items.push(it); save(); openDrawer(it.id); }
+function openDrawer(id) { drawerId = id; renderDrawer(state.items.find(x => x.id === id)); document.getElementById("drawer").classList.add("open"); }
+function renderDrawer(it) {
+  if (!it) return;
+  const rule = GATE_RULES[it.kind];
+  const stages = it.kind === "debt" ? DEBT_STAGES : GOAL_STAGES;
+  const checklistKeys = it.kind === "debt" ? ["debtreview", "monthlybudget", "subscriptionaudit"] : ["goalreview", "monthlybudget"];
+  const p = listProgress(it, it.checklist);
+  let h = "<div class='rowhead'><div><h3 style='margin:0'>" + (it.kind === "debt" ? "Debt" : "Goal") + " editor</h3></div><div class='sp'></div><button class='btn ghost small' onclick='closeDrawer()'>Close</button></div>";
+  h += "<label>Title</label><input type='text' id='f_title' value='" + esc(it.title) + "'>";
+  h += "<div class='frow'><div><label>Stage</label><select id='f_stage'>" + stages.map(s => "<option " + (it.stage === s ? "selected" : "") + ">" + s + "</option>").join("") + "</select></div>"
+    + "<div><label>Degree</label><select id='f_degree' onchange='degreeChanged(this)'>" + Object.keys(DEGREE_LABEL).map(d => "<option value='" + d + "' " + (it.degree === d ? "selected" : "") + ">" + d + " · " + DEGREE_LABEL[d] + "</option>").join("") + "</select></div></div>";
+  h += "<div class='frow'><div><label>Consequence tier</label><select id='f_tier'>" + ["Low", "Medium", "High"].map(t => "<option " + (it.tier === t ? "selected" : "") + ">" + t + "</option>").join("") + "</select></div>"
+    + "<div><label>Review date</label><input type='date' id='f_due' value='" + (it.due || "") + "'></div></div>";
+  if (it.kind === "debt") {
+    h += "<div class='frow'><div><label>Balance ($)</label><input type='text' inputmode='decimal' id='f_balance' value='" + dollarsStr(it.balanceCents || 0) + "'></div>"
+      + "<div><label>APR (%)</label><input type='text' inputmode='decimal' id='f_apr' value='" + aprStr(it.aprBp || 0) + "'></div></div>";
+    h += "<div class='frow'><div><label>Minimum payment ($)</label><input type='text' inputmode='decimal' id='f_minpay' value='" + dollarsStr(it.minPaymentCents || 0) + "'></div>"
+      + "<div><label>Payment due date</label><input type='date' id='f_paydue' value='" + (it.paymentDue || "") + "'></div></div>";
+  } else {
+    h += "<div class='frow'><div><label>Saved so far ($)</label><input type='text' inputmode='decimal' id='f_saved' value='" + dollarsStr(it.savedCents || 0) + "'></div>"
+      + "<div><label>Target ($)</label><input type='text' inputmode='decimal' id='f_target' value='" + dollarsStr(it.targetCents || 0) + "'></div></div>";
+  }
+  h += "<label>Person (lender / adviser)</label><select id='f_person'><option value=''>— none —</option>" + state.people.map(pp => "<option value='" + pp.id + "' " + (it.personId === pp.id ? "selected" : "") + ">" + esc(pp.name) + " (" + esc(pp.kind) + ")</option>").join("") + "</select>";
+  h += "<label>Scope (required for Canon)</label><textarea id='f_scope'>" + esc(it.scope) + "</textarea>";
+  h += "<label>Origin</label><input type='text' id='f_origin' value='" + esc(it.origin) + "'>";
+  h += "<h4 style='margin:18px 0 6px'>Evidence / warrant</h4><p class='small muted'>Canon needs " + (it.kind === "debt" ? "payoff confirmation from the lender" : "statement / proof") + " evidence. Add evidence by name (keep the documents themselves in your file system).</p>"
+    + (it.evidence || []).map((e, i) => "<div class='checkline'><div style='flex:1'>" + esc(e) + "</div><button class='btn small ghost' onclick='removeEvidence(" + i + ")'>Remove</button></div>").join("")
+    + "<div style='display:flex;gap:8px;margin-top:8px'><input type='text' id='evNew' placeholder='e.g. Payoff confirmation — Main Bank' style='flex:1;border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px'><button class='btn small' onclick='addEvidence()'>Add evidence</button></div>";
+  h += "<h4 style='margin:18px 0 6px'>Warrant checklist — " + CHECKLIST_LABEL[it.checklist] + " (" + p.done + "/" + p.total + ")</h4>"
+    + "<label>Checklist</label><select id='f_checklist' onchange='collectDrawer();renderDrawer(state.items.find(x=>x.id===drawerId))'>" + checklistKeys.map(k => "<option value='" + k + "' " + (it.checklist === k ? "selected" : "") + ">" + CHECKLIST_LABEL[k] + "</option>").join("") + "</select>"
+    + CHECKLISTS[it.checklist].map((c, i) => "<div class='checkline" + ((it.checks[it.checklist] || [])[i] ? " done" : "") + "'><input type='checkbox' data-check='" + i + "' " + ((it.checks[it.checklist] || [])[i] ? "checked" : "") + "><div>" + esc(c) + "</div></div>").join("");
+  h += "<label>Notes</label><textarea id='f_notes'>" + esc(it.notes) + "</textarea>";
+  if (it.gateDecision) h += "<p class='small'><b>Last gate decision:</b> " + esc(it.gateDecision) + (it.gateNote ? " — " + esc(it.gateNote) : "") + "</p>";
+  h += "<div class='acts' style='display:flex;gap:9px;margin-top:18px;flex-wrap:wrap'><button class='btn primary' onclick='saveDrawer()'>Save</button>"
+    + (it.gateDecision && it.degree === "P" ? "<button class='btn' onclick='returnToGate()'>Return to Gate Queue</button>" : "")
+    + "<button class='btn' onclick='retractItem()'>Retract</button><button class='btn danger' onclick='deleteItem()'>Delete</button></div>";
+  h += "<p class='small muted' style='margin-top:14px'>Canon is granted at the gate, never here. " + (it.kind === "debt" ? "A debt needs stage Paid — payoff confirmed by the lender — plus payoff confirmation evidence." : "A goal needs stage Reached plus statement / proof evidence.") + "</p>";
+  document.getElementById("drawer").innerHTML = h;
+}
+function degreeChanged(sel) {
+  if (sel.value === "C") {
+    sel.value = "P";
+    const it = state.items.find(x => x.id === drawerId) || {};
+    const rule = GATE_RULES[it.kind] || {};
+    infoDialog("Canon is granted at the gate", "The editor cannot grant Canon. Send this file to the Gate Queue: it needs stage " + rule.requiredStage + ", scope stated, matching evidence, and your name on the decision.");
+  }
+}
+function collectDrawer() {
+  const it = state.items.find(x => x.id === drawerId); if (!it) return null;
+  const prevDegree = it.degree;
+  it.title = document.getElementById("f_title").value;
+  it.stage = document.getElementById("f_stage").value;
+  const deg = document.getElementById("f_degree").value;
+  if (deg === "C" && prevDegree !== "C") { it.degree = "P"; } else { it.degree = deg; }
+  it.tier = document.getElementById("f_tier").value;
+  it.due = document.getElementById("f_due").value;
+  if (it.kind === "debt") {
+    it.balanceCents = parseMoneyStr(document.getElementById("f_balance").value);
+    it.aprBp = parsePctStr(document.getElementById("f_apr").value);
+    it.minPaymentCents = parseMoneyStr(document.getElementById("f_minpay").value);
+    it.paymentDue = document.getElementById("f_paydue").value;
+  } else {
+    it.savedCents = parseMoneyStr(document.getElementById("f_saved").value);
+    it.targetCents = parseMoneyStr(document.getElementById("f_target").value);
+  }
+  it.personId = document.getElementById("f_person").value;
+  it.scope = document.getElementById("f_scope").value;
+  it.origin = document.getElementById("f_origin").value;
+  it.notes = document.getElementById("f_notes").value;
+  const ck = document.getElementById("f_checklist").value;
+  it.checklist = ck;
+  if (!it.checks[ck]) it.checks[ck] = CHECKLISTS[ck].map(() => false);
+  document.querySelectorAll("#drawer [data-check]").forEach(cb => { it.checks[ck][parseInt(cb.getAttribute("data-check"), 10)] = cb.checked; });
+  return it;
+}
+function saveDrawer() {
+  const it = collectDrawer(); if (!it) return;
+  audit("Saved: " + (it.title || "(untitled)")); save(); closeDrawer(); switchView(currentView);
+}
+function closeDrawer() {
+  if (drawerId) {
+    /* Decide "touched" from the live DOM inputs, not the stored record. */
+    const dr = document.getElementById("drawer");
+    const titleEl = dr.querySelector("#f_title"), scopeEl = dr.querySelector("#f_scope"), notesEl = dr.querySelector("#f_notes");
+    const typed = (titleEl && titleEl.value.trim()) || (scopeEl && scopeEl.value.trim()) || (notesEl && notesEl.value.trim());
+    const it = state.items.find(x => x.id === drawerId);
+    if (it && !typed && isBlankItem(it) && blankChecks(it) && !it.gateDecision) {
+      state.items = state.items.filter(x => x.id !== it.id);
+      save();
+    } else if (it && typed) {
+      collectDrawer(); save();
+    }
+  }
+  drawerId = null;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawer").innerHTML = "";
+  switchView(currentView);
+}
+function addEvidence() {
+  const it = collectDrawer(); if (!it) return;
+  const v = document.getElementById("evNew").value.trim();
+  if (!v) return;
+  it.evidence.push(v);
+  if (it.gateDecision === "More evidence requested") { it.gateDecision = ""; it.gateNote = ""; audit("Evidence added — re-queued to Gate Queue: " + it.title); }
+  else audit("Evidence added: " + it.title);
+  save(); renderDrawer(it);
+}
+function removeEvidence(idx) { const it = collectDrawer(); if (!it) return; it.evidence.splice(idx, 1); audit("Evidence removed: " + it.title); save(); renderDrawer(it); }
+function returnToGate() {
+  const it = collectDrawer(); if (!it) return;
+  it.gateDecision = ""; it.gateNote = ""; it.tier = "High";
+  audit("Returned to Gate Queue: " + it.title); save(); closeDrawer(); switchView("gates");
+}
+function retractItem() {
+  const it = collectDrawer(); if (!it) return;
+  it.degree = "R"; audit("Retracted: " + it.title); save(); closeDrawer();
+}
+function deleteItem() {
+  const it = state.items.find(x => x.id === drawerId); if (!it) return;
+  confirmDialog("Delete record", "Delete “" + esc(it.title || "(untitled)") + "”? The audit still notes it. For anything that ever mattered, retract instead of deleting.", "Delete", () => {
+    state.items = state.items.filter(x => x.id !== drawerId);
+    audit("Deleted: " + it.title); save(); closeDrawer();
+  });
+}
+function paletteCommands() {
+  const cmds = [
+    ["Go to Dashboard", "View", () => switchView("dashboard")],
+    ["Go to Board", "View", () => switchView("board")],
+    ["Go to Debts", "View", () => switchView("debts")],
+    ["Go to Goals", "View", () => switchView("goals")],
+    ["Go to Subscriptions", "View", () => switchView("subscriptions")],
+    ["Go to Calendar", "View", () => switchView("calendar")],
+    ["Go to Tasks", "View", () => switchView("tasks")],
+    ["Go to Gate Queue", "View", () => switchView("gates")],
+    ["Go to People", "View", () => switchView("people")],
+    ["Go to Reports", "View", () => switchView("reports")],
+    ["Go to Checklists & Guard", "View", () => switchView("checklists")],
+    ["Go to Calculators", "View", () => switchView("calculators")],
+    ["Go to Audit & Unknowns", "View", () => switchView("audit")],
+    ["Go to Checkpoints", "View", () => switchView("versions")],
+    ["Go to Settings & Data", "View", () => switchView("settings")],
+    ["Go to How it works", "View", () => switchView("help")],
+    ["Run Advance", "Action", () => runAdvance()],
+    ["New debt", "Action", () => addCard()],
+    ["New goal", "Action", () => addGoal()],
+    ["New subscription", "Action", () => addSubscription()],
+    ["New task", "Action", () => addTask()],
+    ["Save checkpoint", "Action", () => saveCheckpoint()]
+  ];
+  state.items.forEach(i => cmds.push(["Open: " + (i.title || "(untitled)"), i.kind === "debt" ? "Debt" : "Goal", () => openDrawer(i.id)]));
+  state.subscriptions.forEach(s => cmds.push(["Subscription: " + s.name, "Subscriptions", () => switchView("subscriptions")]));
+  state.people.forEach(p => cmds.push(["Person: " + p.name, "People", () => switchView("people")]));
+  return cmds;
+}
+function openPalette() {
+  document.getElementById("palette").classList.add("open");
+  const inp = document.getElementById("paletteInput"); inp.value = ""; renderPalette(""); inp.focus();
+}
+function closePalette() { document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q) {
+  const all = paletteCommands();
+  palList = all.filter(c => !q || c[0].toLowerCase().includes(q.toLowerCase()));
+  if (palSel >= palList.length) palSel = 0;
+  document.getElementById("paletteRes").innerHTML = palList.map((c, i) => "<button class='" + (i === palSel ? "sel" : "") + "' onclick='runPal(" + i + ")'>" + esc(c[0]) + "<span class='cat'>" + esc(c[1]) + "</span></button>").join("") || "<p class='muted' style='padding:10px'>No matches.</p>";
+}
+function runPal(i) { const c = palList[i]; closePalette(); if (c) c[2](); }
+function showWelcome() {
+  showModal("<h3>Welcome to Keystone Free OS</h3><p>Your whole money picture in one file: debts from listed to paid, goals from set to reached, subscriptions under watch, and a gate that keeps an unproved payoff away from your money. Free — no account, no server, nothing to install.</p><p><b>Start with the sample household</b> to explore four debts, three goals and eight subscriptions already in place. <b>Start empty</b> for a clean slate.</p><div class='acts'><button class='btn' onclick='startEmpty()'>Start empty</button><button class='btn primary' onclick='loadSamples()'>Start with the sample household</button></div>");
+}
+document.addEventListener("keydown", function (e) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); return; }
+  if (e.key === "Escape") {
+    if (document.getElementById("aboutOv").classList.contains("open")) { closeAbout(); return; }
+    if (document.getElementById("palette").classList.contains("open")) { closePalette(); return; }
+    if (document.getElementById("modal").classList.contains("open")) { closeModal(); return; }
+  }
+});
+document.addEventListener("DOMContentLoaded", function () {
+  load();
+  document.getElementById("globalSearch").addEventListener("input", () => switchView(currentView));
+  document.getElementById("paletteInput").addEventListener("input", function () { palSel = 0; renderPalette(this.value); });
+  document.getElementById("paletteInput").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (palList.length) palSel = Math.min(palSel + 1, palList.length - 1); renderPalette(this.value); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (palList.length) palSel = Math.max(palSel - 1, 0); renderPalette(this.value); }
+    else if (e.key === "Escape") { closePalette(); }
+    else if (e.key === "Enter") { e.preventDefault(); runPal(palSel); }
+  });
+  document.getElementById("modal").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+  document.getElementById("palette").addEventListener("click", function (e) { if (e.target === this) closePalette(); });
+  document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+  syncThemeSeg();
+  switchView("dashboard");
+  if (!state.settings.welcomed) showWelcome();
+});
+
+</script>
+</body>
+</html>

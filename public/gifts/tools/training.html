@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Training OS — Athlete Training for a Race</title>
+<!--
+  KEYSTONE TRAINING OS · v1
+  The free athlete-training tool for racing. One self-contained file.
+  No account, no server, no subscription, works offline from file://.
+  Method: the Keystone discipline — every session and training block is a
+  claim packet with scope, origin, evidence (warrant) and a degree
+  (Hypothesis · Provisional · Canon · Retracted). Only Canon, admitted at
+  a recorded human gate, may govern race-day decisions. A session is Canon
+  only when metrics are recorded and RPE is logged; a block is Canon only
+  when all its sessions are complete.
+  Free to use, copy and give away. Companion manual: Keystone-Training-OS-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:pointer;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Training OS</div><div class="tag">Athlete training for a race — warrant, not hype</div></div></div>
+  <span class="free">FREE</span>
+  <div class="searchwrap"><span class="ic">&#8983;</span><input id="searchBox" type="search" placeholder="Search sessions, blocks, people…" aria-label="Search"><kbd>&#8984;K</kbd></div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme"><button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button><button id="thBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceTraining()">&#9654; Advance</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="sessions"><span class="ic">☰</span><span class="lbl">Sessions</span></button>
+    <button data-view="blocks"><span class="ic">▤</span><span class="lbl">Blocks</span></button>
+    <button data-view="calendar"><span class="ic">▦</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Training</div>
+    <button data-view="people"><span class="ic">◉</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-sessions"></section>
+    <section class="view" id="view-blocks"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-people"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+<footer class="legal"><strong>Keystone Training OS</strong> is free software for event planners — use it, copy it, give it away. It runs entirely in your browser; nothing you type leaves your computer unless you export it. A planning blueprint, not legal or financial advice: contracts, deposits, insurance and licensing requirements differ by jurisdiction and venue and must be applied as your contracts and local rules require.</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box"><input id="paletteInput" placeholder="Type a command, or search events, vendors, people…" autocomplete="off"><div class="res" id="paletteRes"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Keystone Training OS · v1 ================= */
+const LS_KEY = "keystoneTraining.v1";
+const SESSION_STAGES = ["Planned","Completed","Assessed"];
+const BLOCK_STAGES = ["Base","Build","Peak","Taper"];
+const SESSION_TYPES = ["Run","Ride","Swim","Strength","Cross-training"];
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const PEOPLE_KINDS = ["Coach","Training partner","Physio","Nutritionist","Other"];
+const OVERLOAD_7D = 2800;      /* rolling 7-day load threshold */
+const OVERLOAD_DAY = 350;       /* single-day load that counts toward a hard stretch */
+const OVERLOAD_DAYS = 3;        /* consecutive hard days that trigger the Guard */
+
+const CHECKLISTS = {
+  preSession:{label:"Pre-session", items:["Goal for this session stated","Kit, shoes and fuel ready","Route or plan checked","Watch or tracker charged","Warm-up planned","Injury or soreness noted"]},
+  postSession:{label:"Post-session", items:["Cool-down done","Distance, duration and RPE recorded","How it felt noted in the log","Fuel and hydration taken","Next session confirmed","Soreness or niggles logged"]},
+  raceWeek:{label:"Race week", items:["Taper volume cut as planned","Race kit laid out","Nutrition and hydration plan set","Race-day logistics confirmed (travel, bib, start)","Goal and pacing plan written down","Bib and timing chip ready"]},
+  recovery:{label:"Recovery", items:["Sleep 8+ hours","Easy day or full rest taken","Soreness logged","Load reviewed against the 7-day threshold","Next hard session only when recovered","Physio or coach consulted if pain persists"]}
+};
+
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const addDays = (ds,n) => { const d=new Date(ds+"T12:00:00"); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => addDays(todayStr(), n);
+
+function blankSession(){ return { id:uid("ss"), title:"", type:"Run", blockId:"", date:todayStr(), stage:"Planned",
+  degree:"H", tier:"Medium", distance:0, duration:0, load:0, rpe:0, avgHr:0,
+  scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  checklistId:"", checks:{}, notes:"", history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankBlock(){ return { id:uid("bl"), name:"", stage:"Base", startDate:todayStr(), endDate:plusDays(42),
+  raceId:"", degree:"P", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  notes:"", history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankRace(){ return { id:uid("rc"), name:"", date:plusDays(35), distance:42.2, location:"", goalTime:"", notes:"", createdAt:nowISO() }; }
+function blankPerson(){ return { id:uid("pp"), name:"", kind:"Training partner", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", sessionId:"", createdAt:nowISO() }; }
+
+function emptyState(){ return { version:1, sessions:[], blocks:[], races:[], people:[], tasks:[], gates:[],
+  unknowns:[], audit:[], checkpoints:[], settings:{ athlete:"", coach:"", theme:"silver", welcomed:false } }; }
+
+function seedState(){
+  const s = emptyState();
+  const coach = Object.assign(blankPerson(), { name:"Mara Ellison", kind:"Coach", email:"mara@example.com", phone:"555-0163", tags:"head coach, marathon", lastTouch:plusDays(-1), notes:"Sets the plan and signs off gates. Ten marathons coached." });
+  const jonah = Object.assign(blankPerson(), { name:"Jonah Reyes", kind:"Training partner", email:"jonah@example.com", phone:"555-0121", tags:"long runs", lastTouch:plusDays(-3), notes:"Paces the Sunday long run." });
+  const priya = Object.assign(blankPerson(), { name:"Priya Nair", kind:"Training partner", email:"priya@example.com", phone:"555-0188", tags:"intervals, track", lastTouch:plusDays(-2), notes:"Track Tuesday partner." });
+  s.people.push(coach, jonah, priya);
+  const race = Object.assign(blankRace(), { name:"Harbour City Marathon", date:plusDays(35), distance:42.2, location:"Harbour City", goalTime:"3:45:00", notes:"Target race. Goal pace 5:20/km." });
+  s.races.push(race);
+  const block = Object.assign(blankBlock(), { name:"Spring Marathon Build", stage:"Build", startDate:plusDays(-14), endDate:plusDays(27),
+    raceId:race.id, degree:"P", tier:"High", scope:"Six-week build to the Harbour City Marathon: base, build, peak, taper.",
+    origin:"Coach Mara Ellison's plan", evidence:["Training plan v3 (coach)"],
+    notes:"Peak week is week 5. Taper starts 14 days out." });
+  s.blocks.push(block);
+  const mk = o => { const x = Object.assign(blankSession(), o); x.blockId = block.id; x.history=[{t:nowISO(), msg:"Created (sample data)"}]; s.sessions.push(x); return x; };
+  const S = (off,type,title,dist,dur,rpe,stage,degree,tier,extra) => mk(Object.assign({ date:plusDays(off), type, title, distance:dist, duration:dur, rpe, load:dur*rpe, stage, degree, tier }, extra||{}));
+  S(-13,"Run","Easy run — 8 km aerobic",8,48,5,"Completed","P","Medium",{scope:"Aerobic base",origin:"Plan week 1",checklistId:"postSession",checks:{"Cool-down done":true,"Distance, duration and RPE recorded":true}});
+  S(-12,"Strength","Strength — lower body",0,45,5,"Completed","P","Medium",{scope:"Leg strength",origin:"Plan week 1"});
+  S(-11,"Run","Tempo run — 10 km",10,50,6,"Assessed","P","Medium",{scope:"Tempo at marathon effort",origin:"Plan week 1",evidence:["GPS track — 10 km tempo"]});
+  S(-10,"Swim","Recovery swim — 1.5 km",1.5,40,4,"Completed","P","Low",{scope:"Active recovery",origin:"Plan week 1"});
+  S(-9,"Run","Long run — 18 km",18,108,6,"Assessed","C","High",{scope:"Long run, marathon pace finish",origin:"Plan week 2",evidence:["GPS track — 18 km","Coach note: strong finish"],gateName:"Mara Ellison",gateDecision:"Approved",gateAt:nowISO()});
+  S(-8,"Ride","Easy ride — 40 km",40,90,4,"Completed","P","Medium",{scope:"Cross-training volume",origin:"Plan week 2"});
+  S(-7,"Run","Easy run — 6 km",6,36,5,"Completed","P","Medium",{scope:"Recovery run",origin:"Plan week 2"});
+  S(-6,"Run","Intervals — 8 × 800 m",9,55,7,"Completed","P","Medium",{scope:"VO2 intervals",origin:"Plan week 3",evidence:["Track splits logged"]});
+  S(-5,"Run","Tempo run — 12 km",12,62,7,"Completed","P","Medium",{scope:"Tempo, half-marathon effort",origin:"Plan week 3"});
+  S(-4,"Strength","Strength — full body",0,50,8,"Completed","P","Medium",{scope:"Full-body strength",origin:"Plan week 3"});
+  S(-3,"Run","Long run — 24 km",24,150,6,"Assessed","P","High",{scope:"Longest run of the block",origin:"Plan week 3",evidence:["GPS track — 24 km","Coach note: held pace to the end"],notes:"Felt strong to 20 km, faded slightly in the last 4 km."});
+  S(-2,"Run","Recovery run — 5 km",5,30,5,"Planned","H","Low",{scope:"Recovery run",origin:"Plan week 3",notes:"Missed — calf tightness. Still Planned two days after its date."});
+  S(-1,"Run","Easy run — 7 km",7,42,5,"Completed","P","Medium",{scope:"Aerobic base",origin:"Plan week 3"});
+  S(1,"Strength","Strength — lower body",0,45,5,"Planned","H","Medium",{scope:"Leg strength",origin:"Plan week 4"});
+  S(2,"Run","Intervals — 6 × 1 km",10,55,7,"Planned","H","Medium",{scope:"Threshold intervals",origin:"Plan week 4"});
+  S(4,"Run","Long run — 26 km",26,162,6,"Planned","H","High",{scope:"Peak long run",origin:"Plan week 4",notes:"Peak long run. Fuel every 45 minutes."});
+  S(6,"Ride","Long ride — 60 km",60,135,4,"Planned","H","Medium",{scope:"Cross-training volume",origin:"Plan week 4"});
+  S(8,"Run","Tempo run — 12 km",12,62,6,"Planned","H","Medium",{scope:"Tempo at goal marathon pace",origin:"Plan week 5"});
+  S(9,"Swim","Recovery swim — 2 km",2,50,4,"Planned","H","Low",{scope:"Active recovery",origin:"Plan week 5"});
+  S(11,"Run","Long run — 28 km",28,175,6,"Planned","H","High",{scope:"Longest run before taper",origin:"Plan week 5"});
+  S(13,"Run","Easy run — 8 km",8,48,5,"Planned","H","Medium",{scope:"Aerobic base",origin:"Plan week 5"});
+  S(15,"Run","Race-pace run — 16 km",16,88,6,"Planned","H","High",{scope:"Race-pace rehearsal",origin:"Plan week 6"});
+  S(18,"Run","Long run — 20 km (taper)",20,120,5,"Planned","H","Medium",{scope:"Taper long run",origin:"Plan week 6"});
+  S(25,"Run","Shake-out run — 3 km",3,18,4,"Planned","H","Low",{scope:"Day-before shake-out",origin:"Plan week 6"});
+  const gate = (kind,refId,label,scope) => s.gates.push({ id:uid("gt"), kind, refId, label, scope, status:"pending", askedFor:"", decidedBy:"", decidedAt:"", createdAt:nowISO() });
+  gate("session", s.sessions.find(x=>x.title.indexOf("Long run — 24 km")===0).id, "Long run — 24 km", "Longest run of the block");
+  gate("session", s.sessions.find(x=>x.title.indexOf("Long run — 26 km")===0).id, "Long run — 26 km", "Peak long run");
+  gate("session", s.sessions.find(x=>x.title.indexOf("Long run — 28 km")===0).id, "Long run — 28 km", "Longest run before taper");
+  gate("session", s.sessions.find(x=>x.title.indexOf("Race-pace run")===0).id, "Race-pace run — 16 km", "Race-pace rehearsal");
+  gate("block", block.id, "Spring Marathon Build", "Six-week build to the Harbour City Marathon");
+  s.tasks.push(Object.assign(blankTask(),{title:"Book physio — left calf tightness", due:plusDays(1), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Buy race-day gels", due:plusDays(5), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Confirm marathon travel and hotel", due:plusDays(7), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Replace running shoes — 620 km logged", due:plusDays(10), priority:"Low"}));
+  s.unknowns.push({id:uid("unk"), text:"Left calf tightness — strain or fatigue? Physio to advise.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Marathon goal pace — 5:20/km or 5:30/km? Decide after the 28 km long run.", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Training OS initialized with sample data — a 6-week marathon build, 24 sessions, one race. Replace it with your own training whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostSession(x){ return x && !String(x.title||"").trim() && (!x.evidence||x.evidence.length===0) && !String(x.notes||"").trim()
+  && !x.distance && !x.duration && !x.blockId && x.degree==="H" && !x.gateDecision; }
+function dedupeGhosts(s){ const g=s.sessions.filter(isGhostSession);
+  if(g.length>1){ const keep=g[0].id, removed=g.length-1;
+    s.sessions=s.sessions.filter(x=>!isGhostSession(x) || x.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank session(s) left by untouched “New session” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{maximumFractionDigits:0}); }
+function sessionById(id){ return S.sessions.find(x=>x.id===id); }
+function blockById(id){ return S.blocks.find(b=>b.id===id); }
+function raceById(id){ return S.races.find(r=>r.id===id); }
+function personById(id){ return S.people.find(p=>p.id===id); }
+function touch(x,msg){ x.updatedAt=nowISO(); if(x.history) x.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+function checkProgress(x){ const cl=CHECKLISTS[x.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>x.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function sessionsForBlock(bid){ return S.sessions.filter(x=>x.blockId===bid); }
+function missedSessions(){ return S.sessions.filter(x=>x.date && x.date<todayStr() && x.stage==="Planned"); }
+function loadOn(date){ return S.sessions.filter(x=>x.date===date && (x.stage==="Completed"||x.stage==="Assessed")).reduce((a,x)=>a+(Number(x.load)||0),0); }
+function load7d(ending){ let sum=0; for(let i=0;i<7;i++) sum+=loadOn(addDays(ending,-i)); return sum; }
+
+/* ================= Guards ================= */
+function guards(){
+  const over = { windows:[], stretches:[] };
+  const dates = [...new Set(S.sessions.filter(x=>x.load>0 && x.date<=todayStr()).map(x=>x.date))].sort();
+  dates.forEach(d=>{ const v=load7d(d); if(v>OVERLOAD_7D) over.windows.push({ending:d, load:v}); });
+  const daily = {};
+  S.sessions.filter(x=>x.date<=todayStr()).forEach(x=>{ daily[x.date]=(daily[x.date]||0)+(Number(x.load)||0); });
+  const days = Object.keys(daily).sort();
+  let run=[];
+  const flush=()=>{ if(run.length>=OVERLOAD_DAYS) over.stretches.push({from:run[0], to:run[run.length-1], days:run.length, loads:run.map(d=>daily[d])}); run=[]; };
+  days.forEach(d=>{ if(daily[d]>=OVERLOAD_DAY){ if(run.length && addDays(run[run.length-1],1)!==d) flush(); run.push(d); } else flush(); });
+  flush();
+  return { overtraining: over, missed: missedSessions() };
+}
+function readiness(){
+  const l7 = load7d(todayStr());
+  const missed = missedSessions().length;
+  let score = 100 - missed*10 - Math.max(0, (l7-OVERLOAD_7D)/20);
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  return { score, load7d:l7, missed };
+}
+
+/* ================= calculators ================= */
+function calcLoad(min, rpe){ min=Number(min)||0; rpe=Number(rpe)||0; return min*rpe; }
+function calcPace(totalMin, totalSec, distKm){
+  totalMin=Number(totalMin)||0; totalSec=Number(totalSec)||0; distKm=Number(distKm)||0;
+  if(!distKm) return null;
+  const totalSecAll = totalMin*60+totalSec;
+  return { perKm: totalSecAll/distKm, perMile: totalSecAll/(distKm*0.621371) };
+}
+function formatPace(sec){ if(sec==null || !isFinite(sec)) return "—"; const m=Math.floor(sec/60), s=Math.round(sec-m*60); return m+":"+String(s).padStart(2,"0"); }
+function calcRecovery(load){ load=Number(load)||0; return Math.round(load*0.08); }
+function calcWeeklyVolume(days){ const ds=(days||[]).map(Number).filter(n=>!isNaN(n)); const total=ds.reduce((a,b)=>a+b,0);
+  return { total, avg: ds.length? total/ds.length : 0, days: ds.length }; }
+
+/* ================= gates ================= */
+function pendingGates(){ return S.gates.filter(g=>g.status==="pending"); }
+function gateCheck(g, name){
+  if(!String(name||"").trim()) return { ok:false, reason:"A decision-maker name is required — record who approved this." };
+  if(!String(g.scope||"").trim()) return { ok:false, reason:"Scope is missing — state what this gate covers before approving." };
+  if(g.kind==="session"){
+    const x=sessionById(g.refId); if(!x) return { ok:false, reason:"Session not found." };
+    if(!String(x.scope||"").trim()) return { ok:false, reason:"Scope is missing on the session — state what it covers." };
+    if(x.stage==="Planned") return { ok:false, reason:"Metrics are not yet recorded — the session is still Planned, not completed." };
+    if(!(Number(x.distance)>0 && Number(x.duration)>0)) return { ok:false, reason:"Metrics are missing — distance and duration must be recorded." };
+    if(!(Number(x.rpe)>0)) return { ok:false, reason:"RPE is not logged — record the rate of perceived exertion (1–10)." };
+    if(!x.evidence || x.evidence.length===0) return { ok:false, reason:"No evidence attached — at least one evidence item is required." };
+  } else if(g.kind==="block"){
+    const b=blockById(g.refId); if(!b) return { ok:false, reason:"Block not found." };
+    if(!String(b.scope||"").trim()) return { ok:false, reason:"Scope is missing on the block." };
+    if(!b.evidence || b.evidence.length===0) return { ok:false, reason:"No evidence attached — at least one evidence item is required." };
+    const incomplete = sessionsForBlock(b.id).filter(x=>x.stage==="Planned");
+    if(incomplete.length) return { ok:false, reason:"Block is not complete — "+incomplete.length+" session(s) still Planned: "+incomplete.slice(0,3).map(x=>x.title).join("; ")+(incomplete.length>3?"…":"") };
+  }
+  return { ok:true, reason:"" };
+}
+function approveGate(id, name){
+  const g=S.gates.find(x=>x.id===id); if(!g) return { ok:false, reason:"Gate not found." };
+  const chk=gateCheck(g, name);
+  if(!chk.ok) return chk;
+  g.status="decided"; g.decidedBy=name.trim(); g.decidedAt=nowISO();
+  if(g.kind==="session"){ const x=sessionById(g.refId); if(x){ x.degree="C"; x.gateName=name.trim(); x.gateDecision="Approved"; x.gateAt=nowISO(); touch(x,"Gate approved by "+name.trim()+" — now Canon"); } }
+  else { const b=blockById(g.refId); if(b){ b.degree="C"; b.gateName=name.trim(); b.gateDecision="Approved"; b.gateAt=nowISO(); touch(b,"Gate approved by "+name.trim()+" — now Canon"); } }
+  audit("Gate approved by "+name.trim()+": "+g.label);
+  save(); renderAll();
+  return { ok:true, reason:"" };
+}
+function askMoreGate(id, askedFor){
+  const g=S.gates.find(x=>x.id===id); if(!g) return;
+  g.status="more"; g.askedFor=String(askedFor||"").trim()||"More evidence needed";
+  audit("Gate asked for more: "+g.label+" — "+g.askedFor); save(); renderAll();
+}
+function blockGate(id, reason){
+  const g=S.gates.find(x=>x.id===id); if(!g) return;
+  g.status="blocked"; g.askedFor=String(reason||"").trim()||"Blocked";
+  audit("Gate blocked: "+g.label+" — "+g.askedFor); save(); renderAll();
+}
+function returnToGate(id){
+  const g=S.gates.find(x=>x.id===id); if(!g) return;
+  g.status="pending"; g.askedFor="";
+  if(g.kind==="session"){ const x=sessionById(g.refId); if(x){ x.gateDecision=""; x.gateName=""; } }
+  if(g.kind==="block"){ const b=blockById(g.refId); if(b){ b.gateDecision=""; b.gateName=""; } }
+  audit("Returned to Gate Queue: "+g.label); save(); renderAll();
+}
+function addEvidenceToGate(id, text){
+  const g=S.gates.find(x=>x.id===id); if(!g) return;
+  const t=String(text||"").trim(); if(!t) return;
+  let target=null;
+  if(g.kind==="session") target=sessionById(g.refId); else target=blockById(g.refId);
+  if(!target) return;
+  target.evidence.push(t); touch(target,"Evidence added: "+t);
+  if(g.status==="more"){ g.status="pending"; g.askedFor=""; audit("Evidence added — gate re-queued: "+g.label); }
+  else audit("Evidence added: "+g.label+" — "+t);
+  save(); renderAll();
+}
+
+/* ================= dialogs ================= */
+let armedConfirm=null;
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); document.getElementById("modalBox").innerHTML=""; armedConfirm=null; }
+function confirmDialog(title, body, confirmLabel, onYes){
+  armedConfirm=onYes;
+  openModal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick='fireArmed()'>"+esc(confirmLabel)+"</button></div>");
+}
+function fireArmed(){ const cb=armedConfirm; armedConfirm=null; closeModal(); if(cb) cb(); }
+function infoDialog(title, body){ openModal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn primary' onclick='closeModal()'>Close</button></div>"); }
+
+/* ================= advance ================= */
+function advanceTraining(){
+  const ready=[], blocked=[], held=[], refused=[];
+  S.sessions.forEach(x=>{
+    if(x.degree==="C" && (!x.evidence.length || !(Number(x.distance)>0 && Number(x.duration)>0) || !(Number(x.rpe)>0))){
+      refused.push(x.title+" — Canon with missing evidence, metrics or RPE"); return; }
+    if(x.degree==="R" || x.stage==="Assessed") return;
+    const missing=[];
+    if(!String(x.scope||"").trim()) missing.push("scope");
+    if(!x.evidence.length) missing.push("evidence");
+    if(x.stage==="Planned") missing.push("session not completed");
+    else { if(!(Number(x.distance)>0 && Number(x.duration)>0)) missing.push("metrics"); if(!(Number(x.rpe)>0)) missing.push("RPE"); }
+    if(missing.length) blocked.push(x.title+" — missing: "+missing.join(", ")); else ready.push(x.title);
+  });
+  S.gates.forEach(g=>{ if(g.status==="blocked") held.push(g.label+" — held at gate: "+(g.askedFor||"")); });
+  const html="<h3>Advance — verification report</h3><p>"+new Date().toLocaleString()+" · "+ready.length+" gate-ready · "+blocked.length+" blocked · "+held.length+" held · "+refused.length+" refused</p>"
+    +"<h4>Gate-ready</h4>"+(ready.map(esc).map(t=>"<div class='checkitem'>"+t+"</div>").join("")||"<p class='empty'>None.</p>")
+    +"<h4>Blocked</h4>"+(blocked.map(esc).map(t=>"<div class='checkitem'>"+t+"</div>").join("")||"<p class='empty'>None.</p>")
+    +"<h4>Held at gate</h4>"+(held.map(esc).map(t=>"<div class='checkitem'>"+t+"</div>").join("")||"<p class='empty'>None.</p>")
+    +"<h4>Refused</h4>"+(refused.map(esc).map(t=>"<div class='checkitem'>"+t+"</div>").join("")||"<p class='empty'>None.</p>")
+    +"<div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn primary' onclick='closeModal()'>Close</button></div>";
+  audit("Advance run: "+ready.length+" gate-ready, "+blocked.length+" blocked, "+held.length+" held, "+refused.length+" refused");
+  save(); openModal(html);
+  return { ready, blocked, held, refused };
+}
+
+/* ================= views ================= */
+let currentView="dashboard", boardPipeline="sessions", searchQ="", sortKey="date", sortDir=1;
+let calCursor=new Date(); calCursor.setDate(1);
+let paletteItems=[], paletteSel=0;
+
+function degreePill(d){ return "<span class='pill "+d+"'>"+d+" · "+DEGREES[d]+"</span>"; }
+function stagePill(st){ return "<span class='pill soft'>"+esc(st)+"</span>"; }
+function switchView(v){ currentView=v; renderAll(); }
+function renderAll(){
+  renderNavBadges();
+  const fns={dashboard:vDashboard,board:vBoard,sessions:vSessions,blocks:vBlocks,calendar:vCalendar,tasks:vTasks,gates:vGates,people:vPeople,reports:vReports,checklists:vChecklists,calculators:vCalculators,audit:vAudit,versions:vVersions,settings:vSettings,help:vHelp};
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.dataset.view===currentView));
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  const el=document.getElementById("view-"+currentView);
+  if(el){ el.classList.add("active"); (fns[currentView]||vDashboard)(); }
+  calcLoadUI(); calcPaceUI(); calcRecoveryUI(); calcVolumeUI();
+}
+function renderNavBadges(){
+  const g=pendingGates().length, t=S.tasks.filter(x=>!x.done).length;
+  const gc=document.getElementById("gateCount"), tc=document.getElementById("taskCount");
+  if(gc){ gc.hidden=!g; gc.textContent=g; }
+  if(tc){ tc.hidden=!t; tc.textContent=t; }
+}
+function filteredSessions(){ const q=searchQ.trim().toLowerCase();
+  return S.sessions.filter(x=>!q || [x.title,x.type,x.scope,x.origin,x.notes,(blockById(x.blockId)||{}).name||""].join(" ").toLowerCase().includes(q)); }
+function greeting(){ const h=new Date().getHours(); return h<12?"Good morning":h<18?"Good afternoon":"Good evening"; }
+
+function vDashboard(){
+  const g=guards(), rd=readiness(), gates=pendingGates();
+  const l7=load7d(todayStr());
+  const weekStart=addDays(todayStr(),-6);
+  const vol7=S.sessions.filter(x=>x.date>=weekStart && x.date<=todayStr() && (x.stage==="Completed"||x.stage==="Assessed")).reduce((a,x)=>a+(Number(x.distance)||0),0);
+  const done=S.sessions.filter(x=>x.stage==="Completed"||x.stage==="Assessed").length;
+  const race=S.races[0];
+  const daysToRace=race? Math.round((new Date(race.date+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/86400000) : null;
+  document.getElementById("view-dashboard").innerHTML=`
+  <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.athlete? S.settings.athlete.split(" ")[0] : "athlete")}.</h2>
+  <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · ${race? esc(race.name)+" in "+daysToRace+" days" : "No race set yet"}.</p></div>
+  <span class="sp"></span>
+  <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+  <button class="btn primary" onclick="advanceTraining()">▶ Advance</button></div>
+  <div style="height:18px"></div>
+  <div class="tiles">
+    <div class="tile"><div class="v">${l7}</div><div class="k">7-day training load</div><div class="d ${l7>OVERLOAD_7D?"bad":"hint"}">${l7>OVERLOAD_7D?"above the "+OVERLOAD_7D+" threshold":"threshold "+OVERLOAD_7D}</div></div>
+    <div class="tile"><div class="v">${vol7.toFixed(1)} km</div><div class="k">Volume · last 7 days</div><div class="d hint">${done} of ${S.sessions.length} sessions done</div></div>
+    <div class="tile"><div class="v">${rd.score}</div><div class="k">Readiness / 100</div><div class="d ${rd.score<70?"warn":"hint"}">${rd.missed? rd.missed+" missed session(s)" : "no missed sessions"}</div></div>
+    <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+    <div class="tile"><div class="v">${S.sessions.filter(x=>x.degree==="C").length}</div><div class="k">Sessions at Canon</div><div class="d ok">proved &amp; gated</div></div>
+    <div class="tile"><div class="v">${S.unknowns.filter(u=>u.status==="Open").length}</div><div class="k">Open unknowns</div><div class="d hint">named, not lurking</div></div>
+  </div>
+  ${g.overtraining.windows.length||g.overtraining.stretches.length?`<div class="panel"><h3>Overtraining Guard — firing</h3>
+    ${g.overtraining.windows.map(w=>`<p class="bad">Rolling 7-day load ${w.load} ending ${fmtD(w.ending)} — above the ${OVERLOAD_7D} threshold.</p>`).join("")}
+    ${g.overtraining.stretches.map(s2=>`<p class="bad">Hard stretch: ${s2.days} consecutive days at load ${OVERLOAD_DAY}+ (${fmtD(s2.from)} – ${fmtD(s2.to)}), loads ${s2.loads.join(", ")}.</p>`).join("")}
+    <p class="psub">Take an easy day or a rest day, then re-check the 7-day load before the next hard session.</p></div>`:""}
+  ${g.missed.length?`<div class="panel"><h3>Missed-Session Guard — firing</h3>
+    ${g.missed.map(x=>`<div class="checkitem"><span style="flex:1"><strong>${esc(x.title)}</strong> <span class="bad">was due ${fmtD(x.date)} and is still Planned</span></span><button class="btn small" onclick="openSession('${x.id}')">Open</button></div>`).join("")}
+    <p class="psub">Decide: reschedule it, mark it done with its metrics, or retract it with a reason.</p></div>`:""}
+  <div class="grid2" style="align-items:start">
+    <div class="panel"><h3>This week</h3><p class="psub">Sessions from ${fmtD(weekStart)} to ${fmtD(todayStr())}.</p>
+      ${S.sessions.filter(x=>x.date>=weekStart && x.date<=todayStr()).sort((a,b)=>a.date<b.date?-1:1).map(x=>`<div class="checkitem"><span style="flex:1"><strong>${esc(x.title)}</strong><br><span class="hint">${fmtD(x.date)} · ${esc(x.type)} · load ${x.load} · RPE ${x.rpe||"—"}</span></span>${stagePill(x.stage)} ${degreePill(x.degree)}</div>`).join("") || "<p class='empty'>No sessions this week.</p>"}</div>
+    <div>
+      <div class="panel"><h3>Today's gates</h3>
+        ${gates.length? gates.map(gt=>`<div class="checkitem"><span style="flex:1"><strong>${esc(gt.label)}</strong><br><span class="hint">${esc(gt.kind)} · ${esc(gt.scope||"")}</span></span><button class="btn small primary" onclick="switchView('gates')">Decide</button></div>`).join("") : "<p class='empty'>Nothing is waiting for a decision.</p>"}</div>
+      <div class="panel"><h3>Next 72 hours</h3>
+        ${S.sessions.filter(x=>x.date>=todayStr() && x.date<=plusDays(3)).sort((a,b)=>a.date<b.date?-1:1).map(x=>`<div class="checkitem"><span style="flex:1">${esc(x.title)}<br><span class="hint">${dueLabel(x.date)} · ${esc(x.type)}</span></span><button class="btn small" onclick="openSession('${x.id}')">Open</button></div>`).join("") || "<p class='empty'>Clear runway for three days.</p>"}</div>
+    </div>
+  </div>
+  <div class="panel"><h3>Recent activity</h3><div class="log">
+    ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || "<p class='empty'>No activity yet.</p>"}
+  </div></div>`;
+}
+
+function sessionCard(x){
+  const b=blockById(x.blockId), p=checkProgress(x);
+  return `<article class="card" onclick="openSession('${x.id}')">
+    <p class="t">${esc(x.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(x.degree)}<span class="pill t${x.tier[0]}">${x.tier}</span><span class="pill soft">${esc(x.type)}</span></div>
+    <div class="meta" style="margin-top:5px">${x.distance?`<span class="amt">${x.distance} km</span>`:""}<span>${x.duration||"—"} min</span><span>load ${x.load||"—"}</span><span>RPE ${x.rpe||"—"}</span></div>
+    <div class="meta" style="margin-top:3px"><span class="${dueState(x.date)}">${fmtD(x.date)}</span><span>evidence ${x.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}</div>
+    ${b?`<div class="meta" style="margin-top:3px"><span>${esc(b.name)}</span></div>`:""}
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function vBoard(){
+  const isSessions = boardPipeline==="sessions";
+  const stages = isSessions? SESSION_STAGES : BLOCK_STAGES;
+  const items = isSessions? S.sessions : S.blocks;
+  const stageOf = it => it.stage;
+  document.getElementById("view-board").innerHTML=`
+  <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">${isSessions?"Workouts move Planned → Completed → Assessed. Only Canon may govern race-day decisions.":"Blocks move Base → Build → Peak → Taper. A block is Canon only when all its sessions are complete."}</p></div>
+  <span class="sp"></span>
+  <div class="seg"><button class="${isSessions?"on":""}" onclick="setBoardPipeline('sessions')">Workouts</button><button class="${!isSessions?"on":""}" onclick="setBoardPipeline('blocks')">Blocks</button></div>
+  <button class="btn primary" onclick="${isSessions?"openNewSession()":"openNewBlock()"}">+ New ${isSessions?"session":"block"}</button></div>
+  <div style="height:16px"></div>
+  <div class="board">${stages.map(st=>{
+    const cards=items.filter(it=>stageOf(it)===st && (!searchQ || (it.title||it.name||"").toLowerCase().includes(searchQ.toLowerCase())));
+    const load=cards.reduce((a,it)=>a+(Number(it.load)||0),0);
+    return `<div class="col"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${isSessions&&load?"load "+load:""}</span></header>
+    <div class="cards">${cards.map(it=> isSessions? sessionCard(it) : `<article class="card" onclick="openBlock('${it.id}')"><p class="t">${esc(it.name)||"(untitled)"}</p><div class="meta">${degreePill(it.degree)}<span class="pill t${it.tier[0]}">${it.tier}</span></div><div class="meta" style="margin-top:5px"><span>${fmtD(it.startDate)} – ${fmtD(it.endDate)}</span><span>${sessionsForBlock(it.id).length} sessions</span></div><div class="meta" style="margin-top:3px"><span>${sessionsForBlock(it.id).filter(x=>x.stage==="Completed"||x.stage==="Assessed").length} complete</span></div></article>`).join("") || "<p class='empty' style='padding:2px 6px'>—</p>"}</div>
+    <button class="btn small ghost addcard" onclick="${isSessions?"openNewSession()":"openNewBlock()"}">+ Add here</button></div>`; }).join("")}
+  </div>`;
+}
+function setBoardPipeline(p){ boardPipeline=p; renderAll(); }
+
+function sortBy(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderAll(); }
+function vSessions(){
+  const rows=filteredSessions().slice().sort((a,b)=>{
+    const av=a[sortKey], bv=b[sortKey];
+    if(av<bv) return -1*sortDir; if(av>bv) return 1*sortDir; return 0; });
+  document.getElementById("view-sessions").innerHTML=`
+  <div class="rowhead"><div><h2>Sessions</h2><p class="sub" style="margin-bottom:0">Every workout in one sortable table. Click a row to open the file.</p></div>
+  <span class="sp"></span><button class="btn primary" onclick="openNewSession()">+ New session</button></div>
+  <div style="height:16px"></div>
+  <div class="panel"><table><thead><tr>
+    <th onclick="sortBy('title')">Session</th><th onclick="sortBy('type')">Type</th><th onclick="sortBy('date')">Date</th>
+    <th onclick="sortBy('stage')">Stage</th><th>Degree</th><th onclick="sortBy('distance')">Distance</th>
+    <th onclick="sortBy('duration')">Duration</th><th onclick="sortBy('load')">Load</th><th onclick="sortBy('rpe')">RPE</th></tr></thead>
+  <tbody>${rows.map(x=>`<tr class="clickable" onclick="openSession('${x.id}')"><td><strong>${esc(x.title)||"(untitled)"}</strong></td><td>${esc(x.type)}</td><td>${fmtD(x.date)}</td><td>${esc(x.stage)}</td><td>${degreePill(x.degree)}</td><td>${x.distance?x.distance+" km":"—"}</td><td>${x.duration?x.duration+" min":"—"}</td><td>${x.load||"—"}</td><td>${x.rpe||"—"}</td></tr>`).join("") || "<tr><td colspan='9' class='empty'>No sessions yet.</td></tr>"}</tbody></table></div>`;
+}
+
+function vBlocks(){
+  document.getElementById("view-blocks").innerHTML=`
+  <div class="rowhead"><div><h2>Training blocks</h2><p class="sub" style="margin-bottom:0">Base → Build → Peak → Taper. A block is Canon only when every session in it is complete.</p></div>
+  <span class="sp"></span><button class="btn primary" onclick="openNewBlock()">+ New block</button></div>
+  <div style="height:16px"></div>
+  ${S.races.map(r=>`<div class="panel"><h3>Race — ${esc(r.name)}</h3><p class="psub">${fmtD(r.date)} · ${esc(r.location)} · ${r.distance} km · goal ${esc(r.goalTime||"—")}</p><p>${esc(r.notes||"")}</p></div>`).join("")}
+  ${S.blocks.map(b=>{ const ss=sessionsForBlock(b.id), done=ss.filter(x=>x.stage==="Completed"||x.stage==="Assessed").length;
+    const vol=ss.reduce((a,x)=>a+(Number(x.distance)||0),0), load=ss.reduce((a,x)=>a+(Number(x.load)||0),0);
+    return `<div class="panel"><div class="rowhead"><div><h3>${esc(b.name)}</h3><p class="psub">${esc(b.stage)} · ${fmtD(b.startDate)} – ${fmtD(b.endDate)} · ${done}/${ss.length} sessions complete · ${vol.toFixed(1)} km · load ${load}</p></div>
+    <span class="sp"></span>${degreePill(b.degree)}<button class="btn small" onclick="openBlock('${b.id}')">Open</button></div>
+    <div class="bar"><i style="width:${ss.length?Math.round(100*done/ss.length):0}%"></i></div>
+    <p class="psub" style="margin-top:8px">${esc(b.scope||"")}</p>
+    <p class="hint">Evidence: ${b.evidence.length? b.evidence.map(esc).join("; ") : "none yet"}</p></div>`; }).join("") || "<p class='empty'>No blocks yet.</p>"}`;
+}
+
+function vCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDow=first.getDay();
+  const daysIn=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate();
+  const cells=[];
+  for(let i=0;i<startDow;i++) cells.push({d:prevDays-startDow+1+i, dim:true, mo:m-1});
+  for(let d=1;d<=daysIn;d++) cells.push({d, dim:false, mo:m});
+  while(cells.length%7) cells.push({d:cells.length-startDow-daysIn+1, dim:true, mo:m+1});
+  const dsOf=(c)=>{ const dt=new Date(y,c.mo,c.d); return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"); };
+  document.getElementById("view-calendar").innerHTML=`
+  <div class="rowhead"><div><h2>Calendar</h2><p class="sub" style="margin-bottom:0">${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})} — sessions, races and tasks on one clock.</p></div>
+  <span class="sp"></span><button class="btn" onclick="calPrev()">‹ Prev</button><button class="btn" onclick="calNext()">Next ›</button></div>
+  <div style="height:16px"></div>
+  <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}
+  ${cells.map(c=>{ const ds=dsOf(c);
+    const ss=S.sessions.filter(x=>x.date===ds), rc=S.races.filter(r=>r.date===ds), tk=S.tasks.filter(t=>t.due===ds && !t.done);
+    return `<div class="day ${c.dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${c.d}</div>
+    ${rc.map(r=>`<div class="ev" style="background:var(--ok-bg);border-color:var(--ok)"><strong>Race:</strong> ${esc(r.name)}</div>`).join("")}
+    ${ss.map(x=>`<div class="ev" onclick="openSession('${x.id}')">${esc(x.title)}</div>`).join("")}
+    ${tk.map(t=>`<div class="ev task" onclick="switchView('tasks')">✓ ${esc(t.title)}</div>`).join("")}</div>`; }).join("")}</div>`;
+}
+function calPrev(){ calCursor.setMonth(calCursor.getMonth()-1); renderAll(); }
+function calNext(){ calCursor.setMonth(calCursor.getMonth()+1); renderAll(); }
+
+function vTasks(){
+  const open=S.tasks.filter(t=>!t.done), doneT=S.tasks.filter(t=>t.done);
+  document.getElementById("view-tasks").innerHTML=`
+  <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work next to the sessions it serves.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="panel"><h3>Add a task</h3><div class="kv"><div class="field"><label>Task</label><input id="tkTitle" placeholder="e.g. Book physio"></div>
+  <div class="field"><label>Due</label><input id="tkDue" type="date" value="${todayStr()}"></div></div>
+  <div style="margin-top:10px"><button class="btn primary" onclick="addTask()">Add task</button></div></div>
+  <div class="panel"><h3>Open (${open.length})</h3>
+  ${open.map(t=>`<div class="checkitem"><input type="checkbox" onclick="toggleTask('${t.id}')" ${t.done?"checked":""}><span style="flex:1"><strong>${esc(t.title)}</strong><br><span class="hint">${t.due?dueLabel(t.due):"no due date"} · ${esc(t.priority)}</span></span><button class="btn small ghost" onclick="deleteTask('${t.id}')">Delete</button></div>`).join("") || "<p class='empty'>Nothing open.</p>"}
+  <h4>Done</h4>${doneT.map(t=>`<div class="checkitem done"><input type="checkbox" checked onclick="toggleTask('${t.id}')"><span class="ct" style="flex:1">${esc(t.title)}</span><button class="btn small ghost" onclick="deleteTask('${t.id}')">Delete</button></div>`).join("") || "<p class='empty'>Nothing done yet.</p>"}</div>`;
+}
+function addTask(){ const title=document.getElementById("tkTitle").value.trim(); if(!title){ toast("Write the task first"); return; }
+  const t=Object.assign(blankTask(),{title, due:document.getElementById("tkDue").value, priority:"Medium"});
+  S.tasks.push(t); audit("Task added: "+title); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit("Task "+(t.done?"done":"reopened")+": "+t.title); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+function vGates(){
+  const gs=S.gates;
+  document.getElementById("view-gates").innerHTML=`
+  <div class="rowhead"><div><h2>Gate Queue</h2><p class="sub" style="margin-bottom:0">Canon is granted here, by a named human, never in the editor. Approval is refused — with the reason stated — if scope, evidence, metrics, RPE, block completion, or the decision-maker's name is missing.</p></div></div>
+  <div style="height:16px"></div>
+  ${gs.length? gs.map(g=>{
+    const target = g.kind==="session"? sessionById(g.refId) : blockById(g.refId);
+    const cur = target? degreePill(target.degree) : "";
+    return `<div class="panel"><div class="rowhead"><div><h3>${esc(g.label)}</h3><p class="psub">${esc(g.kind)} · ${esc(g.scope||"")} · status: <strong>${esc(g.status)}</strong> ${g.askedFor? "· "+esc(g.askedFor):""} ${g.decidedBy? "· decided by "+esc(g.decidedBy):""}</p></div><span class="sp"></span>${cur}</div>
+    ${target && g.kind==="session"? `<p class="hint">Stage ${esc(target.stage)} · ${target.distance} km · ${target.duration} min · load ${target.load} · RPE ${target.rpe||"—"} · evidence ${target.evidence.length}: ${target.evidence.map(esc).join("; ")||"none"}</p>`:""}
+    ${target && g.kind==="block"? `<p class="hint">${sessionsForBlock(target.id).filter(x=>x.stage==="Planned").length} session(s) still Planned · evidence ${target.evidence.length}: ${target.evidence.map(esc).join("; ")||"none"}</p>`:""}
+    ${g.status==="pending"||g.status==="more"? `<div class="kv"><div class="field"><label>Decision-maker name</label><input id="gateName_${g.id}" placeholder="Your name" value="${esc(S.settings.athlete||"")}"></div>
+    <div class="field"><label>Add evidence</label><input id="gateEv_${g.id}" placeholder="e.g. GPS track — 24 km"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn primary" onclick="decideGate('${g.id}')">Approve → Canon</button>
+      <button class="btn" onclick="addEvidenceFromInput('${g.id}')">Add evidence</button>
+      <button class="btn" onclick="askMorePrompt('${g.id}')">Ask for more</button>
+      <button class="btn danger" onclick="blockPrompt('${g.id}')">Block</button></div>`:""}
+    ${g.status==="blocked"? `<p class="warn">Held at gate: ${esc(g.askedFor||"")}. Advance reports it as blocked and never marks it gate-ready behind your back.</p><button class="btn" onclick="returnToGate('${g.id}')">Return to Gate Queue</button>`:""}
+    ${g.status==="decided"? `<p class="ok">Decided by ${esc(g.decidedBy)} — now Canon.</p>`:""}
+    </div>`; }).join("") : "<p class='empty'>The Gate Queue is empty.</p>"}`;
+}
+function decideGate(id){
+  const nameEl=document.getElementById("gateName_"+id);
+  const name=nameEl? nameEl.value : (S.settings.athlete||"");
+  const r=approveGate(id, name);
+  if(!r.ok) infoDialog("Gate refused", r.reason);
+  else toast("Approved — now Canon");
+}
+function addEvidenceFromInput(id){ const el=document.getElementById("gateEv_"+id); if(!el) return;
+  const v=el.value; if(!v.trim()){ toast("Write the evidence first"); return; } addEvidenceToGate(id, v); toast("Evidence added"); }
+function askMorePrompt(id){ openModal("<h3>Ask for more</h3><p>What is missing? This stays Provisional until the evidence arrives — and returns to the queue automatically when it does.</p><div class='field'><label>What is needed</label><input id='askMoreText' placeholder='e.g. GPS track for the long run'></div><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick=\"askMoreGate('"+id+"', document.getElementById('askMoreText').value); closeModal();\">Record request</button></div>"); }
+function blockPrompt(id){ openModal("<h3>Block this item</h3><p>Blocked items stay held. Advance reports them as blocked and never marks them gate-ready behind your back.</p><div class='field'><label>Reason</label><input id='blockText' placeholder='Why is this held?'></div><div style='display:flex;gap:8px;justify-content:flex-end;margin-top:16px'><button class='btn' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick=\"blockGate('"+id+"', document.getElementById('blockText').value); closeModal();\">Block item</button></div>"); }
+
+function vPeople(){
+  document.getElementById("view-people").innerHTML=`
+  <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Coach and training partners — the people your training depends on.</p></div>
+  <span class="sp"></span><button class="btn primary" onclick="openNewPerson()">+ New person</button></div>
+  <div style="height:16px"></div>
+  <div class="panel"><table><thead><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th></th></tr></thead>
+  <tbody>${S.people.map(p=>`<tr><td><strong>${esc(p.name)||"(unnamed)"}</strong></td><td>${esc(p.kind)}</td><td>${esc(p.email||"")}${p.phone?" · "+esc(p.phone):""}</td><td>${esc(p.tags||"")}</td><td>${p.lastTouch?fmtD(p.lastTouch):"—"}</td><td><button class="btn small" onclick="touchPerson('${p.id}')">Touched today</button> <button class="btn small" onclick="openPerson('${p.id}')">Edit</button></td></tr>`).join("") || "<tr><td colspan='6' class='empty'>No people yet.</td></tr>"}</tbody></table></div>`;
+}
+function touchPerson(id){ const p=personById(id); if(!p) return; p.lastTouch=todayStr(); audit("Touched today: "+p.name); save(); renderAll(); }
+
+function vReports(){
+  const g=guards(), rd=readiness();
+  const weeks=[];
+  for(let w=3;w>=0;w--){ const end=addDays(todayStr(),-w*7), start=addDays(end,-6);
+    const ss=S.sessions.filter(x=>x.date>=start && x.date<=end);
+    weeks.push({label:fmtD(start)+" – "+fmtD(end), vol:ss.reduce((a,x)=>a+(Number(x.distance)||0),0), load:ss.reduce((a,x)=>a+(Number(x.load)||0),0), n:ss.filter(x=>x.stage!=="Planned").length}); }
+  const maxLoad=Math.max(1,...weeks.map(w=>w.load));
+  document.getElementById("view-reports").innerHTML=`
+  <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">Load, volume and readiness — the training counted the method's way.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="tiles">
+    <div class="tile"><div class="v">${rd.load7d}</div><div class="k">7-day load</div><div class="d ${rd.load7d>OVERLOAD_7D?"bad":"hint"}">threshold ${OVERLOAD_7D}</div></div>
+    <div class="tile"><div class="v">${rd.score}</div><div class="k">Readiness / 100</div><div class="d hint">10 points per missed session; load over threshold costs more</div></div>
+    <div class="tile"><div class="v">${S.sessions.filter(x=>x.degree==="C").length}</div><div class="k">Sessions at Canon</div><div class="d hint">of ${S.sessions.length} total</div></div>
+    <div class="tile"><div class="v">${g.missed.length}</div><div class="k">Missed sessions</div><div class="d ${g.missed.length?"bad":"hint"}">still Planned past their date</div></div>
+  </div>
+  <div class="panel"><h3>Load by week</h3><p class="psub">Rolling 7-day load, last four weeks. The Overtraining Guard fires above ${OVERLOAD_7D}.</p>
+    ${weeks.map(w=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 190px;font-weight:600">${w.label}</span><div class="bar" style="flex:1"><i style="width:${Math.round(100*w.load/maxLoad)}%;${w.load>OVERLOAD_7D?"background:var(--bad)":""}"></i></div><span style="flex:0 0 170px;text-align:right" class="hint">load ${w.load} · ${w.vol.toFixed(1)} km · ${w.n} done</span></div>`).join("")}</div>
+  <div class="panel"><h3>Session health</h3><table><thead><tr><th>Session</th><th>Date</th><th>Stage</th><th>Degree</th><th>Metrics</th><th>RPE</th><th>Evidence</th></tr></thead>
+  <tbody>${S.sessions.map(x=>`<tr class="clickable" onclick="openSession('${x.id}')"><td>${esc(x.title)||"(untitled)"}</td><td>${fmtD(x.date)}</td><td>${esc(x.stage)}</td><td>${degreePill(x.degree)}</td><td>${(Number(x.distance)>0&&Number(x.duration)>0)?"recorded":"missing"}</td><td>${x.rpe||"missing"}</td><td>${x.evidence.length}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function vChecklists(){
+  const g=guards();
+  document.getElementById("view-checklists").innerHTML=`
+  <div class="rowhead"><div><h2>Checklists &amp; Guard</h2><p class="sub" style="margin-bottom:0">Warrant checklists for every session, and the two Guards that watch the plan.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="panel"><h3>Overtraining Guard</h3>
+    <p class="psub">Fires when rolling 7-day load exceeds ${OVERLOAD_7D}, or on ${OVERLOAD_DAYS}+ consecutive days each with load ${OVERLOAD_DAY}+.</p>
+    ${g.overtraining.windows.length||g.overtraining.stretches.length?
+      g.overtraining.windows.map(w=>`<p class="bad">7-day load ${w.load} ending ${fmtD(w.ending)} — over threshold.</p>`).join("")+
+      g.overtraining.stretches.map(s2=>`<p class="bad">Hard stretch ${fmtD(s2.from)} – ${fmtD(s2.to)} (${s2.days} days, loads ${s2.loads.join(", ")}).</p>`).join("")
+      : "<p class='ok'>Not firing — load is inside the threshold.</p>"}</div>
+  <div class="panel"><h3>Missed-Session Guard</h3><p class="psub">Fires on any session whose date has passed while still Planned.</p>
+    ${g.missed.length? g.missed.map(x=>`<p class="bad">${esc(x.title)} — due ${fmtD(x.date)}, still Planned.</p>`).join("") : "<p class='ok'>Not firing — no missed sessions.</p>"}</div>
+  <div class="grid2">${Object.entries(CHECKLISTS).map(([k,cl])=>`<div class="panel"><h3>${esc(cl.label)}</h3>${cl.items.map(i=>`<div class="checkitem"><span class="ct">${esc(i)}</span></div>`).join("")}<p class="hint">Attach a checklist to a session in its editor and tick items only as they are truly done.</p></div>`).join("")}</div>`;
+}
+
+function calcLoadUI(){ const el=document.getElementById("loadOut"); if(!el) return;
+  const v=calcLoad(document.getElementById("clMin").value, document.getElementById("clRpe").value);
+  el.innerHTML="<div class='big'>"+v+"</div><div class='hint'>Training load = duration × RPE. Reference: 90 min × RPE 6 = 540.</div>"; }
+function calcPaceUI(){ const el=document.getElementById("paceOut"); if(!el) return;
+  const r=calcPace(document.getElementById("pcMin").value, document.getElementById("pcSec").value, document.getElementById("pcDist").value);
+  el.innerHTML=r? "<div class='big'>"+formatPace(r.perKm)+" /km · "+formatPace(r.perMile)+" /mile</div><div class='hint'>Reference: 42:00 over 10 km = 4:12 /km (6:46 /mile).</div>"
+    : "<div class='big'>—</div><div class='hint'>Enter a time and a distance.</div>"; }
+function calcRecoveryUI(){ const el=document.getElementById("recOut"); if(!el) return;
+  const v=calcRecovery(document.getElementById("rcLoad").value);
+  el.innerHTML="<div class='big'>"+v+" hours</div><div class='hint'>Recovery = round(load × 0.08). Reference: load 540 → 43 hours.</div>"; }
+function calcVolumeUI(){ const el=document.getElementById("volOut"); if(!el) return;
+  const ds=[]; for(let i=0;i<7;i++){ const e=document.getElementById("vw"+i); if(e) ds.push(e.value); }
+  const r=calcWeeklyVolume(ds);
+  el.innerHTML="<div class='big'>"+r.total.toFixed(1)+" km</div><div class='hint'>Average "+r.avg.toFixed(1)+" km/day over "+r.days+" days entered. Reference: 8, 10, 0, 12, 6, 15, 21 km = 72 km, 10.3 km/day.</div>"; }
+function vCalculators(){
+  document.getElementById("view-calculators").innerHTML=`
+  <div class="rowhead"><div><h2>Calculators</h2><p class="sub" style="margin-bottom:0">Live numbers for training decisions. Every reference case is hand-verified — see the manual.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="grid2">
+  <div class="panel"><h3>Training load</h3><p class="psub">Session load = duration × RPE (session-RPE method).</p>
+    <div class="kv"><div class="field"><label>Duration (minutes)</label><input id="clMin" type="number" value="90" oninput="calcLoadUI()"></div>
+    <div class="field"><label>RPE (1–10)</label><input id="clRpe" type="number" value="6" min="1" max="10" oninput="calcLoadUI()"></div></div>
+    <div class="calc-out" id="loadOut"></div></div>
+  <div class="panel"><h3>Pace</h3><p class="psub">Pace = time ÷ distance, per kilometre and per mile.</p>
+    <div class="kv"><div class="field"><label>Minutes</label><input id="pcMin" type="number" value="42" oninput="calcPaceUI()"></div>
+    <div class="field"><label>Seconds</label><input id="pcSec" type="number" value="0" oninput="calcPaceUI()"></div>
+    <div class="field"><label>Distance (km)</label><input id="pcDist" type="number" value="10" step="0.1" oninput="calcPaceUI()"></div></div>
+    <div class="calc-out" id="paceOut"></div></div>
+  <div class="panel"><h3>Recovery time</h3><p class="psub">Suggested recovery after a session, from its load.</p>
+    <div class="field"><label>Training load</label><input id="rcLoad" type="number" value="540" oninput="calcRecoveryUI()"></div>
+    <div class="calc-out" id="recOut"></div></div>
+  <div class="panel"><h3>Weekly volume</h3><p class="psub">Enter each day's distance in km.</p>
+    <div class="kv">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=>`<div class="field"><label>${d}</label><input id="vw${i}" type="number" step="0.1" value="${[8,10,0,12,6,15,21][i]}" oninput="calcVolumeUI()"></div>`).join("")}</div>
+    <div class="calc-out" id="volOut"></div></div>
+  </div>`;
+}
+
+function vAudit(){
+  document.getElementById("view-audit").innerHTML=`
+  <div class="rowhead"><div><h2>Audit &amp; Unknowns</h2><p class="sub" style="margin-bottom:0">Append-only record, and open questions as first-class work.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="panel"><h3>Unknown Register</h3>
+    <div class="kv"><div class="field"><label>New unknown</label><input id="unkText" placeholder="e.g. Goal pace — 5:20 or 5:30/km?"></div></div>
+    <div style="margin-top:10px"><button class="btn primary" onclick="addUnknown()">Add unknown</button></div>
+    ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1" class="${u.status!=="Open"?"ct":""}"><strong>${esc(u.text)}</strong> <span class="hint">${esc(u.status)}</span></span>
+      ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}<button class="btn small ghost" onclick="deleteUnknown('${u.id}')">Delete</button></div>`).join("") || "<p class='empty'>No unknowns.</p>"}</div>
+  <div class="panel"><h3>Audit log</h3><div class="log">
+    ${S.audit.map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || "<p class='empty'>No activity yet.</p>"}
+  </div></div>`;
+}
+function addUnknown(){ const el=document.getElementById("unkText"); const t=el.value.trim(); if(!t){ toast("Write the unknown first"); return; }
+  S.unknowns.push({id:uid("unk"), text:t, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown added: "+t); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function deleteUnknown(id){ const u=S.unknowns.find(x=>x.id===id); S.unknowns=S.unknowns.filter(x=>x.id!==id); if(u) audit("Unknown deleted: "+u.text); save(); renderAll(); }
+
+function vVersions(){
+  document.getElementById("view-versions").innerHTML=`
+  <div class="rowhead"><div><h2>Checkpoints</h2><p class="sub" style="margin-bottom:0">Named, lossless snapshots of everything.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="panel"><h3>Save a checkpoint</h3>
+    <div class="kv"><div class="field"><label>Name</label><input id="cpName" placeholder="e.g. Week 3 — before the 24 km long run"></div></div>
+    <div style="margin-top:10px"><button class="btn primary" onclick="addCheckpoint()">Save checkpoint</button></div></div>
+  <div class="panel"><h3>Saved checkpoints</h3>
+    ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats}</span></span>
+    <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+    <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+    <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">Delete</button></div>`).join("") || "<p class='empty'>No checkpoints yet.</p>"}</div>`;
+}
+function addCheckpoint(){ const el=document.getElementById("cpName"); const name=el.value.trim()||("Checkpoint "+new Date().toLocaleDateString());
+  const data=JSON.parse(JSON.stringify(S)); delete data.checkpoints;
+  S.checkpoints.push({id:uid("cp"), name, t:nowISO(), stats:S.sessions.length+" sessions, "+S.blocks.length+" blocks, "+S.gates.filter(g=>g.status==="pending").length+" gates pending", data});
+  audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved"); }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  confirmDialog("Restore checkpoint “"+cp.name+"”?", "Your current data is replaced by the checkpoint. This cannot be undone — export a backup first if you are unsure.", "Restore", ()=>{
+    const keep=S.checkpoints; const restored=JSON.parse(JSON.stringify(cp.data)); restored.checkpoints=keep;
+    S=restored; audit("Checkpoint restored: "+cp.name); save(); renderAll(); toast("Checkpoint restored"); }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); S.checkpoints=S.checkpoints.filter(x=>x.id!==id); if(cp) audit("Checkpoint deleted: "+cp.name); save(); renderAll(); }
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const d=cp.data;
+  const lines=["Sessions then: "+d.sessions.length+" · now: "+S.sessions.length,
+    "Blocks then: "+d.blocks.length+" · now: "+S.blocks.length,
+    "Canon then: "+d.sessions.filter(x=>x.degree==="C").length+" · now: "+S.sessions.filter(x=>x.degree==="C").length,
+    "Gates pending then: "+d.gates.filter(g=>g.status==="pending").length+" · now: "+S.gates.filter(g=>g.status==="pending").length,
+    "Tasks open then: "+d.tasks.filter(t=>!t.done).length+" · now: "+S.tasks.filter(t=>!t.done).length];
+  infoDialog("Compare — "+cp.name, lines.join("  |  ")); }
+
+function vSettings(){
+  document.getElementById("view-settings").innerHTML=`
+  <div class="rowhead"><div><h2>Settings &amp; Data</h2><p class="sub" style="margin-bottom:0">Profile, theme, backups, and the factory reset.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="panel"><h3>Profile</h3><p class="psub">Your name is recorded when you decide gates.</p>
+    <div class="kv"><div class="field"><label>Your name</label><input id="setAthlete" value="${esc(S.settings.athlete||"")}" onchange="S.settings.athlete=this.value; save();"></div>
+    <div class="field"><label>Coach name</label><input id="setCoach" value="${esc(S.settings.coach||"")}" onchange="S.settings.coach=this.value; save();"></div></div></div>
+  <div class="panel"><h3>Data</h3><p class="psub">Export is your whole training backup — one JSON file.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportJSON()">Export JSON</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
+      <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+      <button class="btn danger" onclick="erasePrompt()">Erase everything</button></div>
+    <p class="hint" style="margin-top:10px">Erase everything is a true factory reset: every session, block, race, person, task, gate, unknown, audit entry and checkpoint is cleared, the profile is blanked, and the welcome screen appears again. Nothing is reseeded.</p></div>`;
+}
+function startFresh(){ confirmDialog("Clear samples & start fresh?", "All sample data is removed. Your profile is kept. Export a backup first if you want to keep the samples.", "Start fresh", ()=>{
+  const keep={athlete:S.settings.athlete, coach:S.settings.coach, theme:S.settings.theme};
+  S=emptyState(); S.settings.athlete=keep.athlete; S.settings.coach=keep.coach; S.settings.theme=keep.theme; S.settings.welcomed=true;
+  audit("Started fresh — samples cleared"); save(); renderAll(); toast("Fresh start — samples cleared"); }); }
+function erasePrompt(){ confirmDialog("Erase everything?", "This clears every session, block, race, person, task, gate, unknown, audit entry and checkpoint, blanks the profile, and shows the welcome screen again. Nothing is reseeded. This cannot be undone.", "Erase everything", ()=>eraseAll()); }
+function eraseAll(){
+  S=emptyState();
+  save();
+  renderAll();
+  showWelcome();
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)], {type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="keystone-training-os-backup.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  audit("Exported backup"); save();
+}
+function importJSON(input){
+  const f=input.files && input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || !Array.isArray(s.sessions)) throw new Error("bad file");
+    S=dedupeGhosts(s); S.settings.welcomed=true; audit("Imported backup"); save(); renderAll(); toast("Backup imported"); }
+    catch(e){ infoDialog("Import failed", "That file is not a Keystone Training OS backup."); } };
+  r.readAsText(f); input.value="";
+}
+
+/* ================= drawer editors ================= */
+let drawerKind=null, drawerId=null, drawerIsNew=false, drawerPrevDegree=null;
+function openDrawer(kind, id, title, html){
+  drawerKind=kind; drawerId=id;
+  const d=document.getElementById("drawer");
+  d.innerHTML="<header><h3>"+esc(title)+"</h3><button class='btn ghost' onclick='closeDrawer()'>✕</button></header><div class='body'>"+html+"</div><footer><button class='btn primary' onclick='saveDrawer()'>Save</button><button class='btn' onclick='closeDrawer()'>Close</button><span class='hint' id='drawerHint'></span></footer>";
+  d.classList.add("open"); document.getElementById("scrim").classList.add("open");
+}
+function closeDrawer(){
+  if(drawerKind) collectDrawer();
+  if(drawerKind==="session" && drawerIsNew){
+    const x=sessionById(drawerId);
+    if(x && isGhostSession(x)){ S.sessions=S.sessions.filter(s2=>s2.id!==x.id); audit("Discarded untouched new session draft"); save(); }
+  }
+  if(drawerKind==="block" && drawerIsNew){
+    const b=blockById(drawerId);
+    if(b && !String(b.name||"").trim() && !b.evidence.length && !String(b.scope||"").trim()){ S.blocks=S.blocks.filter(z=>z.id!==b.id); save(); }
+  }
+  if(drawerKind==="person" && drawerIsNew){
+    const p=personById(drawerId);
+    if(p && !String(p.name||"").trim()){ S.people=S.people.filter(z=>z.id!==p.id); save(); }
+  }
+  drawerKind=null; drawerId=null; drawerIsNew=false;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("scrim").classList.remove("open");
+  renderAll();
+}
+function collectDrawer(){
+  if(drawerKind==="session"){
+    const x=sessionById(drawerId); if(!x) return;
+    x.title=document.getElementById("f_title").value;
+    x.type=document.getElementById("f_type").value;
+    x.date=document.getElementById("f_date").value;
+    x.stage=document.getElementById("f_stage").value;
+    x.tier=document.getElementById("f_tier").value;
+    x.blockId=document.getElementById("f_block").value;
+    x.distance=Number(document.getElementById("f_dist").value)||0;
+    x.duration=Number(document.getElementById("f_dur").value)||0;
+    x.rpe=Number(document.getElementById("f_rpe").value)||0;
+    x.avgHr=Number(document.getElementById("f_hr").value)||0;
+    x.load=calcLoad(x.duration, x.rpe);
+    x.scope=document.getElementById("f_scope").value;
+    x.origin=document.getElementById("f_origin").value;
+    x.checklistId=document.getElementById("f_checklist").value;
+    x.notes=document.getElementById("f_notes").value;
+  } else if(drawerKind==="block"){
+    const b=blockById(drawerId); if(!b) return;
+    b.name=document.getElementById("f_name").value;
+    b.stage=document.getElementById("f_stage").value;
+    b.startDate=document.getElementById("f_start").value;
+    b.endDate=document.getElementById("f_end").value;
+    b.tier=document.getElementById("f_tier").value;
+    b.scope=document.getElementById("f_scope").value;
+    b.origin=document.getElementById("f_origin").value;
+    b.notes=document.getElementById("f_notes").value;
+  } else if(drawerKind==="person"){
+    const p=personById(drawerId); if(!p) return;
+    p.name=document.getElementById("f_name").value;
+    p.kind=document.getElementById("f_kind").value;
+    p.email=document.getElementById("f_email").value;
+    p.phone=document.getElementById("f_phone").value;
+    p.tags=document.getElementById("f_tags").value;
+    p.notes=document.getElementById("f_notes").value;
+  }
+}
+function saveDrawer(){
+  collectDrawer();
+  const x = drawerKind==="session"? sessionById(drawerId) : drawerKind==="block"? blockById(drawerId) : personById(drawerId);
+  if(x){ touch(x, (drawerIsNew?"Created":"Updated")); audit((drawerIsNew?"Created ":"Updated ")+drawerKind+": "+(x.title||x.name||"(untitled)")); }
+  drawerIsNew=false; save(); closeDrawer(); toast("Saved");
+}
+function onDegreeChange(sel){
+  if(sel.value==="C"){
+    infoDialog("Canon is granted at a gate, not here", "A session becomes Canon only in the Gate Queue, when scope is stated, evidence is attached, metrics and RPE are recorded, and a named human approves. Your degree stays "+DEGREES[drawerPrevDegree||"P"]+".");
+    sel.value=drawerPrevDegree||"P";
+    return;
+  }
+  drawerPrevDegree=sel.value;
+  const x=sessionById(drawerId); if(x){ x.degree=sel.value; }
+}
+function openSession(id){
+  const x=sessionById(id); if(!x) return;
+  drawerIsNew=false; drawerPrevDegree=x.degree;
+  const cl=CHECKLISTS[x.checklistId];
+  const gate=S.gates.find(g=>g.kind==="session" && g.refId===x.id && g.status!=="decided");
+  openDrawer("session", id, x.title||"(untitled session)", `
+  <div class="kv">
+    <div class="field full"><label>Title</label><input id="f_title" value="${esc(x.title)}"></div>
+    <div class="field"><label>Type</label><select id="f_type">${SESSION_TYPES.map(t=>`<option ${t===x.type?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label>Date</label><input id="f_date" type="date" value="${esc(x.date)}"></div>
+    <div class="field"><label>Stage</label><select id="f_stage">${SESSION_STAGES.map(t=>`<option ${t===x.stage?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label>Degree</label><select id="f_degree" onchange="onDegreeChange(this)">${Object.keys(DEGREES).map(d=>`<option value="${d}" ${d===x.degree?"selected":""}>${d} · ${DEGREES[d]}</option>`).join("")}</select></div>
+    <div class="field"><label>Tier</label><select id="f_tier">${TIERS.map(t=>`<option ${t===x.tier?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label>Training block</label><select id="f_block"><option value="">— none —</option>${S.blocks.map(b=>`<option value="${b.id}" ${b.id===x.blockId?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>
+    <div class="field"><label>Distance (km)</label><input id="f_dist" type="number" step="0.1" value="${x.distance||""}"></div>
+    <div class="field"><label>Duration (min)</label><input id="f_dur" type="number" value="${x.duration||""}"></div>
+    <div class="field"><label>RPE (1–10)</label><input id="f_rpe" type="number" min="0" max="10" value="${x.rpe||""}"></div>
+    <div class="field"><label>Avg heart rate</label><input id="f_hr" type="number" value="${x.avgHr||""}"></div>
+    <div class="field"><label>Load (auto: duration × RPE)</label><input value="${x.load||""}" disabled></div>
+    <div class="field full"><label>Scope</label><textarea id="f_scope">${esc(x.scope)}</textarea></div>
+    <div class="field full"><label>Origin</label><input id="f_origin" value="${esc(x.origin)}"></div>
+    <div class="field full"><label>Warrant checklist</label><select id="f_checklist" onchange="collectDrawer(); openSession('${x.id}')"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,c])=>`<option value="${k}" ${k===x.checklistId?"selected":""}>${esc(c.label)}</option>`).join("")}</select></div>
+    ${cl? `<div class="field full"><label>${esc(cl.label)}</label>${cl.items.map(i=>`<div class="checkitem ${x.checks[i]?"done":""}"><input type="checkbox" ${x.checks[i]?"checked":""} onchange="toggleCheck('${x.id}','${esc(i)}',this.checked)"><span class="ct">${esc(i)}</span></div>`).join("")}</div>`:""}
+    <div class="field full"><label>Evidence / warrant</label>
+      ${x.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" disabled><button class="btn small ghost" onclick="removeEvidence('${x.id}',${i})">Remove</button></div>`).join("")}
+      <div class="evrow"><input id="evNew" placeholder="Add evidence, e.g. GPS track — 24 km"><button class="btn small" onclick="addEvidenceDrawer('${x.id}')">Add</button></div></div>
+    <div class="field full"><label>Notes</label><textarea id="f_notes">${esc(x.notes)}</textarea></div>
+  </div>
+  ${x.gateDecision?`<p class="hint">Gate: ${esc(x.gateDecision)} by ${esc(x.gateName||"")} ${x.gateAt? "· "+fmtDT(x.gateAt):""}</p>`:""}
+  ${gate?`<p><button class="btn" onclick="returnToGate('${gate.id}'); closeDrawer();">Return to Gate Queue</button></p>`:""}
+  <p><button class="btn danger" onclick="deleteSession('${x.id}')">Delete session</button>
+  <button class="btn" onclick="retractSession('${x.id}')">Retract</button></p>
+  <h4>Lineage</h4><div class="hist">${x.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> ${esc(h.msg)}</div>`).join("")}</div>`);
+}
+function toggleCheck(id, item, checked){
+  collectDrawer();
+  const x=sessionById(id); if(!x) return;
+  x.checks[item]=checked; save(); openSession(id);
+}
+function addEvidenceDrawer(id){
+  collectDrawer();
+  const el=document.getElementById("evNew"); const v=el? el.value.trim() : "";
+  if(!v){ toast("Write the evidence first"); return; }
+  const x=sessionById(id); if(!x) return;
+  x.evidence.push(v); touch(x,"Evidence added: "+v);
+  const g=S.gates.find(gt=>gt.kind==="session" && gt.refId===id && gt.status==="more");
+  if(g){ g.status="pending"; g.askedFor=""; audit("Evidence added — gate re-queued: "+g.label); }
+  save(); openSession(id);
+}
+function removeEvidence(id, i){
+  collectDrawer();
+  const x=sessionById(id); if(!x) return;
+  const e=x.evidence[i]; x.evidence.splice(i,1); touch(x,"Evidence removed: "+e); save(); openSession(id);
+}
+function deleteSession(id){ const x=sessionById(id); if(!x) return;
+  confirmDialog("Delete session “"+(x.title||"untitled")+"”?", "This removes the session. The audit keeps a note. Retracting keeps the record instead.", "Delete", ()=>{
+    S.sessions=S.sessions.filter(s2=>s2.id!==id); S.gates=S.gates.filter(g=>!(g.kind==="session"&&g.refId===id));
+    audit("Session deleted: "+x.title); drawerKind=null; drawerId=null; save(); closeDrawer(); }); }
+function retractSession(id){ const x=sessionById(id); if(!x) return;
+  collectDrawer(); x.degree="R"; touch(x,"Retracted"); audit("Session retracted: "+x.title); save(); openSession(id); }
+function openNewSession(){
+  const x=blankSession(); S.sessions.push(x);
+  openSession(x.id);
+  drawerIsNew=true; drawerPrevDegree="H";
+}
+function openBlock(id){
+  const b=blockById(id); if(!b) return;
+  drawerIsNew=false;
+  const ss=sessionsForBlock(b.id), incomplete=ss.filter(x=>x.stage==="Planned");
+  const gate=S.gates.find(g=>g.kind==="block" && g.refId===b.id && g.status!=="decided");
+  openDrawer("block", id, b.name||"(untitled block)", `
+  <div class="kv">
+    <div class="field full"><label>Name</label><input id="f_name" value="${esc(b.name)}"></div>
+    <div class="field"><label>Stage</label><select id="f_stage">${BLOCK_STAGES.map(t=>`<option ${t===b.stage?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label>Tier</label><select id="f_tier">${TIERS.map(t=>`<option ${t===b.tier?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label>Start</label><input id="f_start" type="date" value="${esc(b.startDate)}"></div>
+    <div class="field"><label>End</label><input id="f_end" type="date" value="${esc(b.endDate)}"></div>
+    <div class="field"><label>Degree</label><input value="${b.degree} · ${DEGREES[b.degree]} (Canon only via Gate Queue)" disabled></div>
+    <div class="field full"><label>Scope</label><textarea id="f_scope">${esc(b.scope)}</textarea></div>
+    <div class="field full"><label>Origin</label><input id="f_origin" value="${esc(b.origin)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="f_notes">${esc(b.notes)}</textarea></div>
+  </div>
+  <p class="hint">Sessions: ${ss.length} · complete ${ss.length-incomplete.length} · still Planned ${incomplete.length}${incomplete.length?": "+incomplete.map(x=>esc(x.title)).join("; "):""}</p>
+  <p class="hint">Evidence: ${b.evidence.length? b.evidence.map(esc).join("; ") : "none yet"}</p>
+  <div class="evrow"><input id="evNewBlock" placeholder="Add evidence"><button class="btn small" onclick="addEvidenceBlock('${b.id}')">Add</button></div>
+  ${gate?`<p><button class="btn" onclick="returnToGate('${gate.id}'); closeDrawer();">Return to Gate Queue</button></p>`:""}
+  <h4>Lineage</h4><div class="hist">${b.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> ${esc(h.msg)}</div>`).join("")}</div>`);
+}
+function addEvidenceBlock(id){ collectDrawer(); const el=document.getElementById("evNewBlock"); const v=el? el.value.trim():""; if(!v){ toast("Write the evidence first"); return; }
+  const b=blockById(id); if(!b) return; b.evidence.push(v); touch(b,"Evidence added: "+v);
+  const g=S.gates.find(gt=>gt.kind==="block" && gt.refId===id && gt.status==="more");
+  if(g){ g.status="pending"; g.askedFor=""; audit("Evidence added — gate re-queued: "+g.label); }
+  save(); openBlock(id); }
+function openNewBlock(){
+  const b=blankBlock(); S.blocks.push(b);
+  S.gates.push({id:uid("gt"), kind:"block", refId:b.id, label:b.name||"New block", scope:"", status:"pending", askedFor:"", decidedBy:"", decidedAt:"", createdAt:nowISO()});
+  openBlock(b.id);
+  drawerIsNew=true;
+}
+function openPerson(id){
+  const p=personById(id); if(!p) return;
+  drawerIsNew=false;
+  openDrawer("person", id, p.name||"(unnamed person)", `
+  <div class="kv">
+    <div class="field full"><label>Name</label><input id="f_name" value="${esc(p.name)}"></div>
+    <div class="field"><label>Kind</label><select id="f_kind">${PEOPLE_KINDS.map(k=>`<option ${k===p.kind?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Email</label><input id="f_email" value="${esc(p.email)}"></div>
+    <div class="field"><label>Phone</label><input id="f_phone" value="${esc(p.phone)}"></div>
+    <div class="field"><label>Tags</label><input id="f_tags" value="${esc(p.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="f_notes">${esc(p.notes)}</textarea></div>
+  </div>`);
+}
+function openNewPerson(){
+  const p=blankPerson(); S.people.push(p); openPerson(p.id);
+  drawerIsNew=true;
+}
+
+/* ================= palette / search / welcome ================= */
+function paletteCommands(){
+  const cmds=[
+    {label:"Go to Dashboard", hint:"view", run:()=>switchView("dashboard")},
+    {label:"Go to Board", hint:"view", run:()=>switchView("board")},
+    {label:"Go to Sessions", hint:"view", run:()=>switchView("sessions")},
+    {label:"Go to Blocks", hint:"view", run:()=>switchView("blocks")},
+    {label:"Go to Calendar", hint:"view", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", hint:"view", run:()=>switchView("tasks")},
+    {label:"Go to Gate Queue", hint:"view", run:()=>switchView("gates")},
+    {label:"Go to People", hint:"view", run:()=>switchView("people")},
+    {label:"Go to Reports", hint:"view", run:()=>switchView("reports")},
+    {label:"Go to Checklists & Guard", hint:"view", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", hint:"view", run:()=>switchView("calculators")},
+    {label:"Go to Audit & Unknowns", hint:"view", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", hint:"view", run:()=>switchView("versions")},
+    {label:"Go to Settings & Data", hint:"view", run:()=>switchView("settings")},
+    {label:"Go to How it works", hint:"view", run:()=>switchView("help")},
+    {label:"New session", hint:"action", run:()=>openNewSession()},
+    {label:"New block", hint:"action", run:()=>openNewBlock()},
+    {label:"Advance — verification report", hint:"action", run:()=>advanceTraining()},
+    {label:"Export JSON backup", hint:"action", run:()=>exportJSON()},
+    {label:"Toggle theme", hint:"action", run:()=>setTheme(S.settings.theme==="silver"?"black":"silver")}
+  ];
+  S.sessions.forEach(x=>cmds.push({label:"Session: "+(x.title||"(untitled)"), hint:x.stage, run:()=>openSession(x.id)}));
+  S.blocks.forEach(b=>cmds.push({label:"Block: "+(b.name||"(untitled)"), hint:b.stage, run:()=>openBlock(b.id)}));
+  S.people.forEach(p=>cmds.push({label:"Person: "+(p.name||"(unnamed)"), hint:p.kind, run:()=>openPerson(p.id)}));
+  return cmds;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open"); paletteSel=0;
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); inp.focus(); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q){
+  const query=(q||"").toLowerCase();
+  paletteItems=paletteCommands().filter(c=>!query || c.label.toLowerCase().includes(query));
+  if(paletteSel>=paletteItems.length) paletteSel=Math.max(0,paletteItems.length-1);
+  document.getElementById("paletteRes").innerHTML=paletteItems.map((c,i)=>`<button class="${i===paletteSel?"sel":""}" onclick="runPalette(${i})"><span>${esc(c.label)}</span><span class="k hint">${esc(c.hint)}</span></button>`).join("") || "<p class='empty'>No matches.</p>";
+}
+function runPalette(i){
+  const c=paletteItems[i]; if(!c) return;
+  closePalette(); c.run();
+}
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+  <h3 style="margin-top:12px">Keystone Training OS</h3>
+  <p>Athlete training for a race — one file, no account, no server. Every session is a claim packet: scope, evidence, metrics, RPE, and a degree. Only Canon, admitted at a human gate, governs race-day decisions.</p></div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+  <button class="btn primary" onclick="startSample()">Start with the sample business</button>
+  <button class="btn" onclick="startEmpty()">Start empty</button></div>
+  <p class="hint" style="text-align:center;margin-top:14px">The sample is a 6-week marathon build: 24 sessions, one race, a coach and two training partners — including one overtraining-risk stretch and one missed session, so both Guards fire on first open.</p>`);
+}
+function startSample(){ S=seedState(); S.settings.welcomed=true; save(); closeModal(); renderAll(); toast("Sample training loaded"); }
+function startEmpty(){ S=emptyState(); S.settings.welcomed=true; save(); closeModal(); renderAll(); toast("Empty training — add your first session"); }
+
+function vHelp(){
+  document.getElementById("view-help").innerHTML=`
+  <div class="rowhead"><div><h2>How it works</h2><p class="sub" style="margin-bottom:0">The method in plain language.</p></div></div>
+  <div style="height:16px"></div>
+  <div class="panel"><h3>Claim packets and degrees</h3>
+  <p>Every session and block is a claim packet: the claim (title), its scope, its origin, its evidence (the warrant), its metrics, and its degree:</p>
+  <p><span class="pill H">H · Hypothesis</span> A plan, an idea, an unverified claim. <span class="pill P">P · Provisional</span> Evidence is arriving. <span class="pill C">C · Canon</span> Admitted at a gate — scope stated, evidence attached, metrics and RPE recorded, a named human decided. Only Canon governs race-day decisions. <span class="pill R">R · Retracted</span> Withdrawn, with the reason in the record.</p></div>
+  <div class="panel"><h3>Gates</h3><p>A session is Canon only when metrics are recorded and RPE is logged, with scope and evidence, decided by a named human in the Gate Queue. A block is Canon only when all its sessions are complete. The editor refuses Canon — if the refusal names a gap, that is the product working as designed.</p></div>
+  <div class="panel"><h3>Guards</h3><p><strong>Overtraining Guard:</strong> rolling 7-day load above ${OVERLOAD_7D}, or ${OVERLOAD_DAYS}+ consecutive days each at load ${OVERLOAD_DAY}+. <strong>Missed-Session Guard:</strong> any session whose date has passed while still Planned.</p></div>
+  <div class="panel"><h3>Calculators</h3><p>Training load = duration × RPE. Pace = time ÷ distance. Recovery = round(load × 0.08) hours. Weekly volume = the sum of seven daily distances. Reference cases are in the manual and in the Calculators view.</p></div>
+  <div class="panel"><h3>Keys</h3><p>Cmd-K / Ctrl-K opens the command palette. Escape closes dialogs and the palette. The search box filters sessions and blocks. Export every week — auto-save protects you from a closed tab; only Export protects you from cleared browser data.</p></div>`;
+}
+
+/* ================= init ================= */
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); return; }
+  if(e.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")){ closeAbout(); return; }
+    if(document.getElementById("palette").classList.contains("open")){ closePalette(); return; }
+    if(document.getElementById("modal").classList.contains("open")){ closeModal(); return; }
+    if(document.getElementById("drawer").classList.contains("open")){ closeDrawer(); return; }
+  }
+  if(document.getElementById("palette").classList.contains("open")){
+    if(e.key==="ArrowDown"){ e.preventDefault(); paletteSel=Math.min(paletteSel+1, paletteItems.length-1); renderPalette(document.getElementById("paletteInput").value); }
+    if(e.key==="ArrowUp"){ e.preventDefault(); paletteSel=Math.max(paletteSel-1, 0); renderPalette(document.getElementById("paletteInput").value); }
+    if(e.key==="Enter"){ e.preventDefault(); runPalette(paletteSel); }
+  }
+});
+document.getElementById("paletteInput").addEventListener("input", e=>{ paletteSel=0; renderPalette(e.target.value); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("scrim").addEventListener("click", ()=>closeDrawer());
+document.getElementById("searchBox").addEventListener("input", e=>{ searchQ=e.target.value; if(currentView==="board"||currentView==="sessions") renderAll(); });
+document.querySelectorAll("nav.side button").forEach(b=>b.addEventListener("click", ()=>switchView(b.dataset.view)));
+document.documentElement.setAttribute("data-theme", S.settings.theme||"silver");
+document.getElementById("thSilver").classList.toggle("on", (S.settings.theme||"silver")==="silver");
+document.getElementById("thBlack").classList.toggle("on", S.settings.theme==="black");
+renderAll();
+if(!S.settings.welcomed) showWelcome();
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+window.KTrain = { get S(){ return S; }, set S(v){ S=v; }, LS_KEY, SESSION_STAGES, BLOCK_STAGES, CHECKLISTS,
+  guards, readiness, pendingGates, gateCheck, approveGate, askMoreGate, blockGate, returnToGate, addEvidenceToGate,
+  calcLoad, calcPace, calcRecovery, calcWeeklyVolume, formatPace, load7d, missedSessions,
+  openNewSession, openSession, openBlock, openNewBlock, closeDrawer, closeModal, eraseAll, startSample, startEmpty,
+  showWelcome, advanceTraining, switchView, openPalette, renderPalette,
+  get paletteItems(){ return paletteItems; }, get paletteSel(){ return paletteSel; } };
+</script>
+</body>
+</html>

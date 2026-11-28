@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Novel OS — The Fiction Writer's Workbench</title>
+<!--
+  KEYSTONE NOVEL OS · v1
+  The free manuscript workbench for fiction writers.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every chapter is a claim packet with
+  scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern the
+  manuscript. A Continuity Guard watches character details, timeline and
+  plot threads so the reader never catches a contradiction first.
+  Free to use, copy and give away. Companion manual: Keystone-Novel-OS-Instructions.pdf
+-->
+<style>
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">N</div>
+    <div><div class="name">Keystone Novel OS</div><div class="tag">The fiction writer's workbench — warrant, not vibes</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search chapters, characters, threads, people…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="chapters"><span class="ic">☰</span><span class="lbl">Chapters</span></button>
+    <button data-view="characters"><span class="ic">◉</span><span class="lbl">Characters</span></button>
+    <button data-view="threads"><span class="ic">∿</span><span class="lbl">Plot Threads</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Manuscript</div>
+    <button data-view="people"><span class="ic">◍</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-chapters"></section>
+    <section class="view" id="view-characters"></section>
+    <section class="view" id="view-threads"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-people"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Novel OS</strong> is free software for working writers — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A manuscript is a long-lived web of facts; this tool keeps them consistent. Nothing here is publishing, legal or tax advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search chapters, characters, threads, people…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneNovel.v1";
+const PIPELINES = {
+  chapters:   { label:"Chapters",     stages:["Outline","Draft","Revised","Continuity-checked","Canon"] },
+  characters: { label:"Characters",   stages:["Concept","Introduced","Developing","Established","Canon"] },
+  threads:    { label:"Plot threads", stages:["Open","Developing","Resolved"] }
+};
+const PARTS = ["Part One","Part Two","Part Three"];
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const PERSON_KINDS = ["Beta reader","Editor","Agent","Critique partner","Other"];
+const CHECKLISTS = {
+  chapterRevision:{label:"Chapter Revision", items:["Structure — scenes in the right order","POV consistent throughout","Dialogue reads cleanly aloud","Show, don't tell — sensory detail present","Chapter ends with a turn","Word count within target ±10%","Continuity notes updated","Read-through done aloud"]},
+  continuity:{label:"Continuity", items:["Character details match the character sheet","Ages and dates consistent","Timeline days in order","Plot threads tracked to resolution","Names spelled consistently","No dropped threads"]},
+  submission:{label:"Manuscript Submission", items:["Manuscript complete at target length","Synopsis written","Query letter drafted","First 50 pages polished","Beta reader notes addressed","Formatting per submission guide","Cover letter personalised","Submission log started"]}
+};
+const CONTINUITY_ITEMS = CHECKLISTS.continuity.items;
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankChapter(){ return { id:uid("ch"), title:"", chapterNo:0, type:"Chapter", pipeline:"chapters", stage:"Outline",
+  part:"Part One", degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", words:0, targetWords:5000, timelineDay:0, characters:"", checklistId:"", checks:{}, notes:"", gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankCharacter(){ return { id:uid("cr"), name:"", role:"", age:"", eyeColour:"", hairColour:"", stage:"Concept",
+  degree:"H", tier:"Medium", notes:"", appearances:[], history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankThread(){ return { id:uid("th"), title:"", status:"Open", plannedChapter:0, description:"", degree:"H",
+  tier:"Medium", notes:"", history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankPerson(){ return { id:uid("pp"), name:"", kind:"Beta reader", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", chapterId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const s = { version:1, novel:{ title:"The Salt Road", targetWords:90000, deadline:plusDays(40) },
+    chapters:[], characters:[], threads:[], people:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+    settings:{ author:"R. E. Halloran", theme:"silver", welcomed:false } };
+  const contAll = {}; CONTINUITY_ITEMS.forEach(i=>contAll[i]=true);
+  const mk=(o)=>{ const c=Object.assign(blankChapter(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.chapters.push(c); return c; };
+  mk({title:"Low Tide", chapterNo:1, stage:"Outline", degree:"H", tier:"Low", part:"Part One", words:0, targetWords:5000, timelineDay:1,
+      scope:"Opening chapter — establish the harbour and Mara's return", origin:"Outline sketch, week 1", notes:"Needs the opening image: the bell, the tide, the empty quay."});
+  mk({title:"The Cartographer's Daughter", chapterNo:2, stage:"Draft", degree:"P", tier:"Medium", part:"Part One", words:4200, targetWords:5000, timelineDay:3,
+      scope:"Introduce Mara and her father's map", origin:"First draft", due:plusDays(2), checklistId:"chapterRevision",
+      checks:{"Structure — scenes in the right order":true,"POV consistent throughout":true},
+      evidence:["Hand-drawn map of the harbour (reference file)"], notes:"Mara, 34, grey-green eyes, returns to the harbour."});
+  mk({title:"Salt in the Wound", chapterNo:3, stage:"Draft", degree:"P", tier:"Medium", part:"Part One", words:3800, targetWords:5000, timelineDay:4,
+      scope:"The smugglers' offer and Mara's refusal", origin:"First draft", due:plusDays(4), checklistId:"chapterRevision",
+      checks:{"Structure — scenes in the right order":true}, evidence:["Smugglers' route notes"], notes:"Joss Marlowe introduced."});
+  mk({title:"The Ledger", chapterNo:4, stage:"Revised", degree:"P", tier:"High", part:"Part One", words:5100, targetWords:5000, timelineDay:6,
+      scope:"Mara finds the missing ledger in her father's study", origin:"Second draft", due:plusDays(3), checklistId:"continuity",
+      checks:{"Character details match the character sheet":true,"Ages and dates consistent":true},
+      evidence:["Ledger transcript (draft)"], notes:"Gate-blocked: continuity checklist is only 2 of 6."});
+  mk({title:"Harbour Lights", chapterNo:5, stage:"Revised", degree:"P", tier:"High", part:"Part One", words:4900, targetWords:5000, timelineDay:9,
+      scope:"The harbour festival; the bell rings at the wrong hour", origin:"Second draft", due:plusDays(5), checklistId:"continuity",
+      checks:Object.assign({}, contAll), evidence:["Festival programme (reference)","Bell-ringing log (draft)"], notes:"Gate-ready: revised, continuity complete."});
+  mk({title:"What the Sea Keeps", chapterNo:6, stage:"Continuity-checked", degree:"P", tier:"High", part:"Part Two", words:5300, targetWords:5000, timelineDay:12,
+      scope:"The storm takes the smugglers' boat; Eda Rook's choice", origin:"Second draft", due:plusDays(7), checklistId:"continuity",
+      checks:Object.assign({}, contAll), evidence:["Storm timeline (draft)","Eda Rook character sheet"], notes:"Gate-ready: continuity-checked, continuity complete."});
+  mk({title:"A Different Age", chapterNo:7, stage:"Continuity-checked", degree:"P", tier:"Medium", part:"Part Two", words:4700, targetWords:5000, timelineDay:10,
+      scope:"Mara remembers her childhood — and the age does not add up", origin:"Second draft", due:plusDays(9), checklistId:"continuity",
+      checks:Object.assign({}, contAll), evidence:["Childhood flashback notes"], notes:"Planted continuity problem: Mara's age and the story day both contradict earlier chapters. Fix before Canon."});
+  mk({title:"The Missing Ledger", chapterNo:8, stage:"Draft", degree:"P", tier:"Medium", part:"Part Two", words:2100, targetWords:5000, timelineDay:14,
+      scope:"The ledger's last page names the harbour bell", origin:"First draft", due:plusDays(11), checklistId:"chapterRevision",
+      checks:{}, evidence:[], notes:"Half-drafted; the thread it resolves is still open past its planned chapter."});
+  mk({title:"Storm Warning", chapterNo:9, stage:"Outline", degree:"H", tier:"Low", part:"Part Two", words:0, targetWords:5000, timelineDay:15,
+      scope:"The town prepares for the second storm", origin:"Outline sketch", notes:"Beat sheet only."});
+  mk({title:"The Cartographer's Map", chapterNo:10, stage:"Revised", degree:"P", tier:"Medium", part:"Part Three", words:4400, targetWords:5000, timelineDay:18,
+      scope:"Tomas reads the map at last and sees the route", origin:"Second draft", due:plusDays(14), checklistId:"chapterRevision",
+      checks:{"Structure — scenes in the right order":true,"POV consistent throughout":true,"Dialogue reads cleanly aloud":true},
+      evidence:["Annotated map (draft)"], notes:"Tomas appears here; his eye colour in the draft contradicts his sheet."});
+  mk({title:"High Water", chapterNo:11, stage:"Continuity-checked", degree:"P", tier:"High", part:"Part Three", words:4800, targetWords:5000, timelineDay:21,
+      scope:"The flood; Mara chooses the harbour over the ledger", origin:"Second draft", due:plusDays(16), checklistId:"continuity",
+      checks:Object.assign({}, contAll), evidence:["Flood sequence notes","Harbour map (final)"], notes:"Gate-ready: continuity-checked, continuity complete."});
+  mk({title:"The Salt Road Home", chapterNo:12, stage:"Canon", degree:"C", tier:"High", part:"Part Three", words:5200, targetWords:5000, timelineDay:24,
+      scope:"The final chapter — Mara walks the salt road home", origin:"Third draft", due:plusDays(20), checklistId:"continuity",
+      checks:Object.assign({}, contAll), evidence:["Final draft (printed)","Beta notes from Priya — addressed"],
+      gateName:"R. E. Halloran", gateDecision:"Approved", gateAt:nowISO(), notes:"Admitted to Canon at a recorded gate."});
+  const C = (o)=>{ const c=Object.assign(blankCharacter(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.characters.push(c); return c; };
+  C({name:"Mara Voss", role:"Protagonist — the cartographer's daughter", age:"34", eyeColour:"grey-green", hairColour:"dark brown", stage:"Established", degree:"P", tier:"High",
+     appearances:[{chapterNo:2, age:"34", eyeColour:"grey-green"},{chapterNo:7, age:"29", eyeColour:"grey-green"}],
+     notes:"Returns to the harbour after ten years away. Her age is 34 — chapter 7 says 29, which the Guard flags."});
+  C({name:"Tomas Ibarra", role:"The map-reader; Mara's ally", age:"41", eyeColour:"brown", hairColour:"black", stage:"Developing", degree:"P", tier:"Medium",
+     appearances:[{chapterNo:5, age:"41", eyeColour:"brown"},{chapterNo:10, age:"41", eyeColour:"blue"}],
+     notes:"Reads maps the way other people read faces. His sheet says brown eyes; chapter 10 says blue."});
+  C({name:"Sister Agnes", role:"Keeper of the harbour bell", age:"68", eyeColour:"grey", hairColour:"white", stage:"Established", degree:"P", tier:"Medium",
+     appearances:[{chapterNo:5, age:"68", eyeColour:"grey"}], notes:"Rings the bell; knows when it rang wrong."});
+  C({name:"Joss Marlowe", role:"Smuggler with a conscience", age:"29", eyeColour:"green", hairColour:"sandy", stage:"Developing", degree:"P", tier:"Low",
+     appearances:[{chapterNo:3, age:"29", eyeColour:"green"}], notes:"Offers Mara the route; she refuses."});
+  C({name:"Captain Eda Rook", role:"Harbourmaster", age:"52", eyeColour:"dark brown", hairColour:"grey-streaked black", stage:"Introduced", degree:"P", tier:"Medium",
+     appearances:[{chapterNo:6, age:"52", eyeColour:"dark brown"}], notes:"Chooses the town over the boat in the storm."});
+  C({name:"Elias Voss", role:"The Cartographer (deceased)", age:"57", eyeColour:"grey-green", hairColour:"grey", stage:"Established", degree:"P", tier:"Medium",
+     appearances:[{chapterNo:2, age:"57", eyeColour:"grey-green"}], notes:"Dead before the novel opens; present in maps, the ledger and memory."});
+  C({name:"Lena Kade", role:"The lighthouse keeper's daughter", age:"24", eyeColour:"hazel", hairColour:"red", stage:"Introduced", degree:"H", tier:"Low",
+     appearances:[], notes:"Small part so far; may carry the epilogue."});
+  C({name:"Old Finn", role:"The quay's oldest fisherman", age:"73", eyeColour:"blue", hairColour:"white", stage:"Concept", degree:"H", tier:"Low",
+     appearances:[], notes:"Concept only — voice not yet found."});
+  const T = (o)=>{ const t=Object.assign(blankThread(),o); t.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.threads.push(t); return t; };
+  T({title:"The missing ledger", status:"Open", plannedChapter:8, degree:"P", tier:"High",
+     description:"What the ledger records, who hid it, and why the last page names the bell.",
+     notes:"Planned to resolve in chapter 8. Chapters beyond 8 exist and it is still open — the Guard flags it."});
+  T({title:"Mara's true parentage", status:"Developing", plannedChapter:12, degree:"P", tier:"High",
+     description:"Who Mara's mother was, and what the cartographer never told her.", notes:"Builds through chapters 7 and 11."});
+  T({title:"The smugglers' route", status:"Developing", plannedChapter:11, degree:"P", tier:"Medium",
+     description:"The route through the salt marshes, and who still uses it.", notes:"Joss carries this thread."});
+  T({title:"The harbour bell", status:"Resolved", plannedChapter:6, degree:"C", tier:"Medium",
+     description:"Why the bell rang at the wrong hour during the festival.", notes:"Resolved in chapter 6 — the bell-keeper's error, admitted."});
+  const P = (o)=>{ const p=Object.assign(blankPerson(),o); s.people.push(p); return p; };
+  P({name:"Priya Nair", kind:"Beta reader", email:"priya@example.com", phone:"555-0142", tags:"fast, thorough", lastTouch:plusDays(-2), notes:"Reading chapters 1–3. Sharp on pacing."});
+  P({name:"Daniel Osei", kind:"Editor", email:"daniel@example.com", phone:"555-0119", tags:"developmental", lastTouch:plusDays(-4), notes:"Notes on chapter 6 due this week."});
+  P({name:"Mara Chen", kind:"Beta reader", email:"mchen@example.com", phone:"555-0177", tags:"genre reader", lastTouch:plusDays(-6), notes:"Loves the harbour chapters."});
+  P({name:"Luis Herrera", kind:"Beta reader", email:"luis@example.com", phone:"555-0108", tags:"line-level", lastTouch:todayStr(), notes:"Catching typos in chapters 4–5."});
+  P({name:"Eleanor Whitaker", kind:"Editor", email:"eleanor@example.com", phone:"555-0163", tags:"copy editor", lastTouch:plusDays(-9), notes:"Booked for the final pass."});
+  s.tasks.push(Object.assign(blankTask(),{title:"Send chapters 1–3 to Priya", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Chase Daniel's notes on chapter 6", due:plusDays(1), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Write the synopsis (one page)", due:plusDays(4), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Check the harbour-bell thread against chapter 12", due:plusDays(7), priority:"Low"}));
+  s.unknowns.push({id:uid("unk"), text:"Does the ledger thread resolve in chapter 8 or 9? Decide before drafting chapter 9.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Elias Voss's birth year — needed to make Mara's age arithmetic work.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Does the smugglers' route need a map in the appendix?", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Novel OS initialized with sample novel “The Salt Road” — replace it with your own manuscript whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostChapter(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.words && !c.characters && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.chapters.filter(isGhostChapter);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.chapters=s.chapters.filter(c=>!isGhostChapter(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank chapter(s) left by untouched “New chapter” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function fmtN(n){ return (Number(n)||0).toLocaleString(); }
+function chapterById(id){ return S.chapters.find(c=>c.id===id); }
+function characterById(id){ return S.characters.find(c=>c.id===id); }
+function threadById(id){ return S.threads.find(t=>t.id===id); }
+function personById(id){ return S.people.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function continuityComplete(c){ return CONTINUITY_ITEMS.every(i=>c.checks[i]); }
+function pendingGates(){ return S.chapters.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueChapters(){ return S.chapters.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Canon"); }
+function totalWords(){ return S.chapters.reduce((a,c)=>a+(Number(c.words)||0),0); }
+function daysLeft(){ const dl=S.novel.deadline; if(!dl) return 0; return Math.max(0, Math.round((new Date(dl+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/86400000)); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+
+/* ================= Continuity Guard ================= */
+function computeGuardFlags(){
+  const flags=[];
+  S.characters.forEach(ch=>{
+    ["age","eyeColour"].forEach(field=>{
+      const label = field==="age" ? "age" : "eye colour";
+      const seen={}; const order=[];
+      const sheetVal=String(ch[field]||"").trim();
+      if(sheetVal){ seen[sheetVal]=["character sheet"]; order.push(sheetVal); }
+      (ch.appearances||[]).forEach(a=>{ const v=String(a[field]||"").trim(); if(!v) return;
+        if(!seen[v]){ seen[v]=[]; order.push(v); } seen[v].push("ch. "+a.chapterNo); });
+      if(order.length>1){
+        flags.push({kind:"Character detail", text: ch.name+" — "+label+" stated as "+order.map(v=>v+" ("+seen[v].join(", ")+")").join(" but ")});
+      }
+    });
+  });
+  const sorted=S.chapters.filter(c=>c.chapterNo>0).slice().sort((a,b)=>a.chapterNo-b.chapterNo);
+  for(let i=1;i<sorted.length;i++){
+    if(sorted[i].timelineDay && sorted[i-1].timelineDay && sorted[i].timelineDay < sorted[i-1].timelineDay){
+      flags.push({kind:"Timeline", text:"Ch. "+sorted[i].chapterNo+" “"+sorted[i].title+"” is set on story day "+sorted[i].timelineDay+", before ch. "+sorted[i-1].chapterNo+" “"+sorted[i-1].title+"” on story day "+sorted[i-1].timelineDay});
+    }
+  }
+  const maxCh=Math.max(0,...S.chapters.map(c=>c.chapterNo||0));
+  S.threads.forEach(t=>{
+    if(t.status!=="Resolved" && t.plannedChapter>0 && maxCh>t.plannedChapter){
+      flags.push({kind:"Open thread", text:"“"+t.title+"” is still "+t.status.toLowerCase()+" past its planned resolution chapter "+t.plannedChapter+" (latest chapter is "+maxCh+")"});
+    }
+  });
+  return flags;
+}
+function guardFlags(){ return computeGuardFlags(); }
+
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "chapters";
+let searchTerm = "";
+let sortKey = "chapterNo", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearchCh(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  return [c.title,c.scope,c.origin,c.notes,c.part,c.characters].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- dashboard ---------- */
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueChapters(), flags=guardFlags();
+  const words=totalWords(), target=S.novel.targetWords||0;
+  const pace= daysLeft()>0 ? Math.ceil((target-words)/daysLeft()) : 0;
+  const revised=S.chapters.filter(c=>["Revised","Continuity-checked","Canon"].includes(c.stage)).length;
+  const dueSoon=S.chapters.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  const stageRows=PIPELINES.chapters.stages.map(st=>({label:st, n:S.chapters.filter(c=>c.stage===st && c.degree!=="R").length,
+    val:S.chapters.filter(c=>c.stage===st).reduce((a,c)=>a+(Number(c.words)||0),0)}));
+  const max=Math.max(1,...stageRows.map(r=>r.n));
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.author? S.settings.author.split(" ").slice(-1)[0] : "writer")}.</h2>
+    <p class="sub" style="margin-bottom:0">“${esc(S.novel.title)}” · ${fmtN(words)} of ${fmtN(target)} words · deadline ${S.novel.deadline? fmtD(S.novel.deadline):"not set"} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance Manuscript</button></div>
+    <div style="height:18px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${fmtN(words)}</div><div class="k">Words written</div><div class="d hint">of ${fmtN(target)} target (${target? Math.round(100*words/target):0}%)</div></div>
+      <div class="tile"><div class="v">${fmtN(Math.max(0,pace))}</div><div class="k">Words / day needed</div><div class="d hint">${daysLeft()} days left to deadline</div></div>
+      <div class="tile"><div class="v">${S.chapters.filter(c=>c.degree==="C").length}</div><div class="k">Chapters at Canon</div><div class="d ok">proved &amp; gated</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${flags.length}</div><div class="k">Guard flags</div><div class="d ${flags.length?"bad":"hint"}">${flags.length?"continuity conflicts":"manuscript consistent"}</div></div>
+      <div class="tile"><div class="v">${S.threads.filter(t=>t.status!=="Resolved").length}</div><div class="k">Open plot threads</div><div class="d hint">${revised} of ${S.chapters.length} chapters revised</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Chapters by stage</h3><p class="psub">Chapters and words per stage.</p>
+        ${stageRows.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+          <span style="flex:0 0 150px;font-weight:600">${r.label}</span>
+          <div class="bar" style="flex:1"><i style="width:${Math.round(100*r.n/max)}%"></i></div>
+          <span style="flex:0 0 130px;text-align:right" class="hint">${r.n} ch · ${fmtN(r.val)} words</span></div>`).join("")}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>Continuity Guard · ${flags.length} flag${flags.length===1?"":"s"}</h3>
+          ${flags.length? flags.map(f=>`<div class="checkitem"><span style="flex:1"><span class="pill soft">${esc(f.kind)}</span><br>${esc(f.text)}</span></div>`).join("") : `<p class="empty">No continuity conflicts. The manuscript is consistent — for now.</p>`}
+          <p class="hint" style="margin-top:8px">See Checklists &amp; Guard for the full list and how to clear each flag.</p></div>
+        <div class="panel"><h3>Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>Ch. ${c.chapterNo} — ${esc(c.title)}</strong><br><span class="hint">${esc(c.part)} · evidence: ${c.evidence.length} · ${esc(c.stage)}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>Next 72 hours</h3>
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>Ch. ${c.chapterNo} — ${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">Ch. ${c.chapterNo} — ${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+
+/* ---------- board ---------- */
+function boardItems(){
+  if(currentPipeline==="chapters") return S.chapters.map(c=>({kind:"chapters", id:c.id, title:"Ch. "+c.chapterNo+" — "+(c.title||"(untitled)"), degree:c.degree, tier:c.tier, stage:c.stage, part:c.part, due:c.due, words:c.words, targetWords:c.targetWords, evidence:c.evidence, checklistId:c.checklistId, checks:c.checks, gateReady:c.gateReady, held:c.held, onClick:"openDrawer('"+c.id+"')"}));
+  if(currentPipeline==="characters") return S.characters.map(c=>({kind:"characters", id:c.id, title:c.name||"(unnamed)", degree:c.degree, tier:c.tier, stage:c.stage, part:c.role||"", due:"", words:0, targetWords:0, evidence:[], checklistId:"", checks:{}, gateReady:false, held:false, onClick:"editCharacter('"+c.id+"')"}));
+  return S.threads.map(t=>({kind:"threads", id:t.id, title:t.title||"(untitled)", degree:t.degree, tier:t.tier, stage:t.status, part:"resolves ch. "+(t.plannedChapter||"—"), due:"", words:0, targetWords:0, evidence:[], checklistId:"", checks:{}, gateReady:false, held:false, onClick:"editThread('"+t.id+"')"}));
+}
+function itemCardHTML(it){
+  const p=it.checklistId? checkProgress(it):null;
+  return `<article class="card" draggable="true" data-kind="${it.kind}" data-drag="${it.id}" onclick="${it.onClick}">
+    <p class="t">${esc(it.title)}</p>
+    <div class="meta">${degreePill(it)}<span class="pill t${it.tier[0]}">${it.tier}</span>${it.part?`<span class="pill soft">${esc(it.part)}</span>`:""}
+    ${it.gateReady?'<span class="pill ready">gate-ready</span>':""}${it.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${it.words?`<span class="amt">${fmtN(it.words)} words</span>`:""}
+      ${it.targetWords?`<span>of ${fmtN(it.targetWords)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${it.due?`<span class="${dueState(it.due)}">${dueLabel(it.due)}</span>`:""}
+      <span>evidence ${it.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}
+    </div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  const p=PIPELINES[currentPipeline];
+  const items=boardItems().filter(it=>!searchTerm || it.title.toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag items along their pipeline. Only Canon may govern the manuscript.</p></div>
+    <span class="sp"></span>
+    <div class="seg">${Object.entries(PIPELINES).map(([k,v])=>`<button class="${k===currentPipeline?"on":""}" onclick="setPipeline('${k}')">${v.label}</button>`).join("")}</div>
+    ${currentPipeline==="chapters"?`<button class="btn primary" onclick="addChapter('${esc(p.stages[0])}')">+ New chapter</button>`
+      : currentPipeline==="characters"?`<button class="btn primary" onclick="editCharacter('')">+ New character</button>`
+      :`<button class="btn primary" onclick="editThread('')">+ New thread</button>`}</div>
+    <div style="height:16px"></div>
+    <div class="board">${p.stages.map(st=>{ const cards=items.filter(it=>it.stage===st);
+      const val=cards.reduce((a,c)=>a+(Number(c.words)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?fmtN(val)+" words":""}</span></header>
+      <div class="cards">${cards.map(itemCardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      ${currentPipeline==="chapters"?`<button class="btn small ghost addcard" onclick="addChapter('${esc(st)}')">+ Add here</button>`:""}</div>`; }).join("")}
+    </div>`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=>{ e.dataTransfer.setData("text/plain", el.getAttribute("data-drag")); e.dataTransfer.setData("text/kind", el.getAttribute("data-kind")); }));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const kind=e.dataTransfer.getData("text/kind")||"chapters"; const id=e.dataTransfer.getData("text/plain");
+      const st=col.getAttribute("data-stage");
+      if(kind==="chapters"){ const c=chapterById(id); if(!c||c.stage===st) return; c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: Ch. ${c.chapterNo} “${c.title}” → ${st}`); }
+      else if(kind==="characters"){ const c=characterById(id); if(!c||c.stage===st) return; c.stage=st; touch(c,"Moved to stage: "+st); audit(`Character stage: “${c.name}” → ${st}`); }
+      else { const t=threadById(id); if(!t||t.status===st) return; t.status=st; touch(t,"Moved to stage: "+st); audit(`Thread: “${t.title}” → ${st}`); }
+      save(); renderAll(); });
+  });
+}
+function addChapter(stage){ const c=blankChapter(); c.isDraft=true; c.stage=stage||"Outline";
+  c.chapterNo=(Math.max(0,...S.chapters.map(x=>x.chapterNo||0))+1);
+  S.chapters.push(c); audit("Created chapter in "+stage); save(); renderAll(); openDrawer(c.id); }
+
+/* ---------- chapters table ---------- */
+function renderChapters(){
+  let rows=S.chapters.filter(matchesSearchCh).slice();
+  const kf={chapterNo:(a,b)=>(a.chapterNo||0)-(b.chapterNo||0), due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, words:(a,b)=>(a.words||0)-(b.words||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-chapters").innerHTML = `
+    <div class="rowhead"><div><h2>Chapters</h2><p class="sub" style="margin-bottom:0">Every claim packet in the manuscript, in one table. Click a row to open it.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addChapter('Outline')">+ New chapter</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("chapterNo","Ch.")}${th("title","Chapter")}<th>Stage</th>${th("degree","Degree")}<th>Tier</th>${th("words","Words")}<th>Day</th>${th("due","Due")}<th>Evidence</th><th>List</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${c.chapterNo||"—"}</strong></td>
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.part)} · ${esc(c.characters||"no characters listed")}</span></td>
+      <td>${esc(c.stage)}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${fmtN(c.words)}<br><span class="hint">of ${fmtN(c.targetWords)}</span></td>
+      <td>${c.timelineDay||"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p? p.done+"/"+p.total : "—"}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="11" class="empty">No chapters match.</td></tr>`}
+    </table></div>`;
+}
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderChapters(); }
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.chapters.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} Ch. ${c.chapterNo} ${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from chapters and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the chapters it serves. Checklist items live inside each chapter.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Send chapters 1–3 to Priya">
+      <select id="taskChapter" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to chapter… (optional)</option>${S.chapters.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">Ch. ${c.chapterNo} — ${c.title? esc(c.title) : "(untitled)"}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.chapterId && chapterById(t.chapterId)? " · Ch. "+chapterById(t.chapterId).chapterNo+" "+esc(chapterById(t.chapterId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, chapterId:(document.getElementById("taskChapter")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional chapters wait here for a recorded human decision. Approval promotes a chapter to
+    <strong>Canon</strong> — only with scope stated, evidence attached, a stage of Revised or Continuity-checked, the continuity checklist complete, and your name on the decision. Only Canon governs the manuscript.</p>
+    ${g.length? g.map(c=>`<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">Ch. ${c.chapterNo} — ${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(c.part)}</span>
+      <span class="hint">${esc(c.stage)} · ${fmtN(c.words)} words · continuity ${continuityComplete(c)?"complete":"incomplete"}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Stage:</strong> ${esc(c.stage)}${["Revised","Continuity-checked"].includes(c.stage)?"":' <span class="bad">— must be Revised or Continuity-checked for Canon</span>'}<br>
+      <strong>Continuity checklist:</strong> ${continuityComplete(c)? '<span class="ok">complete (6/6)</span>' : '<span class="bad">incomplete — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.author)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open chapter</button>
+      </div></div>`).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional chapters will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=chapterById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.author || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached"); if(!name) problems.push("no gate name recorded");
+    if(!["Revised","Continuity-checked"].includes(c.stage)) problems.push("chapter is at "+c.stage+", not Revised or Continuity-checked");
+    if(!continuityComplete(c)) problems.push("continuity checklist is incomplete");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the chapter and complete the warrant first."); return; }
+    c.degree="C"; c.stage="Canon"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: Ch. ${c.chapterNo} “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: Ch. ${c.chapterNo} “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.chapters.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    if(c.degree==="P" && ["Revised","Continuity-checked"].includes(c.stage) && !continuityComplete(c)) missing.push("continuity checklist incomplete");
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Canon"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  const flags=guardFlags();
+  audit(`Advance Manuscript — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length} · guard flags ${flags.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>Ch. ${x.c.chapterNo} — ${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>Ch. ${x.c.chapterNo} — ${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>Ch. ${x.c.chapterNo} — ${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>Ch. ${x.c.chapterNo} — ${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <h4 style="color:var(--bad)">Continuity Guard flags · ${flags.length}</h4>${li(flags,x=>`<li>${esc(x.text)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- drawer: chapter editor ---------- */
+let drawerChapterId=null;
+function openDrawer(id){
+  const c=chapterById(id); if(!c) return; drawerChapterId=id;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c);
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>Ch. ${c.chapterNo} — ${esc(c.title)||"New chapter"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the chapter, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Chapter number</label><input id="f_chapterNo" type="number" min="1" value="${c.chapterNo||""}"></div>
+        <div class="field"><label>Part</label><select id="f_part">${PARTS.map(t=>`<option ${c.part===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES.chapters.stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Words written</label><input id="f_words" type="number" min="0" step="100" value="${c.words||""}"></div>
+        <div class="field"><label>Target words</label><input id="f_targetWords" type="number" min="0" step="500" value="${c.targetWords||""}"></div>
+        <div class="field"><label>Story day (timeline)</label><input id="f_timelineDay" type="number" min="0" value="${c.timelineDay||""}"></div>
+        <div class="field full"><label>Characters in this chapter (comma-separated)</label><input id="f_characters" value="${esc(c.characters)}" placeholder="e.g. Mara Voss, Tomas Ibarra"></div>
+        <div class="field full"><label>Scope — what this chapter must do (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Mara finds the ledger; the bell rings wrong"></div>
+        <div class="field full"><label>Origin — where this chapter came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — draft, note, reference, beta comment…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional chapters wait in the Gate Queue. Canon also needs stage Revised or Continuity-checked and the continuity checklist complete.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the chapter can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${p?`· ${p.done}/${p.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      <div style="margin-top:8px" id="chkList">${cl? cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach a checklist to track this chapter's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractChapter()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteChapter()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const c=collectDrawer(); if(c){ touch(c,"Checklist changed"); save(); openDrawer(c.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerChapterId;
+  if(id){ const c=chapterById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostChapter(c)){ S.chapters=S.chapters.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerChapterId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=chapterById(drawerChapterId); if(!c) return null; const g=id=>document.getElementById(id);
+  c.title=g("f_title").value.trim(); c.chapterNo=Math.max(0, Number(g("f_chapterNo").value)||0); c.part=g("f_part").value;
+  c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value; c.words=Math.max(0, Number(g("f_words").value)||0);
+  c.targetWords=Math.max(0, Number(g("f_targetWords").value)||0);
+  c.timelineDay=Math.max(0, Number(g("f_timelineDay").value)||0);
+  c.characters=g("f_characters").value.trim();
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  c.checklistId=g("f_checklist").value;
+  const nd=g("f_degree").value;
+  if(nd!==c.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, stage Revised or Continuity-checked, the continuity checklist complete, and a recorded human decision. This chapter stays at <strong>"+DEGREES[c.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: Ch. ${c.chapterNo} “${c.title}”`); }
+    else { const f=c.degree; c.degree=nd; touch(c,`Degree ${f} → ${nd}`); audit(`Degree: Ch. ${c.chapterNo} “${c.title}” ${f} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: Ch. ${c.chapterNo} “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: Ch. ${c.chapterNo} “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to Ch. ${c.chapterNo} “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: Ch. ${c.chapterNo} “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from Ch. ${c.chapterNo} “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractChapter(){ const c0=collectDrawer(); const c=c0||chapterById(drawerChapterId); if(!c) return;
+  dlgPrompt("Retract this chapter?", "Reason — written to the lineage and the audit. The chapter moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: Ch. ${c.chapterNo} “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteChapter(){ const c=chapterById(drawerChapterId); if(!c) return;
+  dlgConfirm("Delete this chapter?", `“Ch. ${c.chapterNo} — ${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.chapters=S.chapters.filter(x=>x.id!==c.id); audit(`Deleted chapter: Ch. ${c.chapterNo} “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- characters ---------- */
+function renderCharacters(){
+  const rows=S.characters.filter(x=>!searchTerm || [x.name,x.role,x.notes].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-characters").innerHTML = `
+    <div class="rowhead"><div><h2>Characters</h2><p class="sub" style="margin-bottom:0">The people of the novel — one sheet each, so a detail stated once stays stated. Appearances record what each chapter says about them; the Guard compares.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editCharacter('')">+ New character</button></div>
+    <div style="height:16px"></div>
+    <div class="grid3">${rows.map(x=>{ const apps=(x.appearances||[]).length; return `<div class="panel" style="margin:0">
+      <div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">${esc(x.name)||"(unnamed)"}</h3>${degreePill(x)}</div>
+      <p class="hint" style="margin:6px 0">${esc(x.role||"—")}</p>
+      <p style="margin:4px 0">Age <strong>${esc(x.age||"—")}</strong> · Eyes <strong>${esc(x.eyeColour||"—")}</strong> · Hair <strong>${esc(x.hairColour||"—")}</strong></p>
+      <p class="hint" style="margin:4px 0">Stage: ${esc(x.stage)} · ${apps} recorded appearance${apps===1?"":"s"}${apps? " — "+x.appearances.map(a=>"ch. "+a.chapterNo+" (age "+esc(a.age)+", "+esc(a.eyeColour)+" eyes)").join("; "):""}</p>
+      ${x.notes?`<p style="margin:6px 0" class="hint">${esc(x.notes)}</p>`:""}
+      <div style="display:flex;gap:8px;margin-top:8px"><span class="hint" style="flex:1"></span>
+      <button class="btn small" onclick="editCharacter('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteCharacter('${x.id}')">✕</button></div></div>`; }).join("") || `<p class="empty">No characters yet.</p>`}
+    </div>`;
+}
+function editCharacter(id){
+  const x=id? characterById(id) : blankCharacter(); if(!x) return; const isNew=!id;
+  const apps=(x.appearances||[]).map((a,i)=>`<div class="evrow"><span class="hint" style="align-self:center">Ch.</span><input type="number" value="${a.chapterNo}" data-app-no="${i}" style="flex:0 0 70px"><input value="${esc(a.age)}" data-app-age="${i}" placeholder="age" style="flex:0 0 70px"><input value="${esc(a.eyeColour)}" data-app-eye="${i}" placeholder="eye colour"><button class="btn small danger" onclick="delAppearance('${x.id}', ${i}, ${isNew})">Remove</button></div>`).join("");
+  openModal(`<h3>${isNew?"New character":"Edit character"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="cr_name" value="${esc(x.name)}"></div>
+    <div class="field full"><label>Role</label><input id="cr_role" value="${esc(x.role)}"></div>
+    <div class="field"><label>Age (character sheet)</label><input id="cr_age" value="${esc(x.age)}"></div>
+    <div class="field"><label>Eye colour</label><input id="cr_eye" value="${esc(x.eyeColour)}"></div>
+    <div class="field"><label>Hair colour</label><input id="cr_hair" value="${esc(x.hairColour)}"></div>
+    <div class="field"><label>Stage</label><select id="cr_stage">${PIPELINES.characters.stages.map(s=>`<option ${x.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+    <div class="field"><label>Degree</label><select id="cr_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${x.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select></div>
+    <div class="field"><label>Consequence tier</label><select id="cr_tier">${TIERS.map(t=>`<option ${x.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field full"><label>Notes</label><textarea id="cr_notes">${esc(x.notes)}</textarea></div></div>
+    <h4 style="margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Appearances — what each chapter states</h4>
+    <div id="appList">${apps || `<p class="hint">No appearances recorded yet.</p>`}</div>
+    <div class="evrow"><input id="appNewNo" type="number" placeholder="Ch. no" style="flex:0 0 90px"><input id="appNewAge" placeholder="age" style="flex:0 0 90px"><input id="appNewEye" placeholder="eye colour"><button class="btn small" onclick="addAppearance('${x.id}', ${isNew})">Add appearance</button></div>
+    <p class="hint">The Continuity Guard compares the sheet against every appearance. A mismatch is a flag, not a silent edit.</p>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveCharacter('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+  window._editingCharacter = x;
+}
+function collectCharacterForm(x){
+  const g=i=>document.getElementById(i); if(!g("cr_name")) return x;
+  x.name=g("cr_name").value.trim(); x.role=g("cr_role").value.trim(); x.age=g("cr_age").value.trim();
+  x.eyeColour=g("cr_eye").value.trim(); x.hairColour=g("cr_hair").value.trim(); x.stage=g("cr_stage").value;
+  x.degree=g("cr_degree").value; x.tier=g("cr_tier").value; x.notes=g("cr_notes").value;
+  const apps=[];
+  document.querySelectorAll("[data-app-no]").forEach(inp=>{ const i=Number(inp.getAttribute("data-app-no"));
+    apps[i]={ chapterNo:Number(inp.value)||0,
+      age:(document.querySelector('[data-app-age="'+i+'"]')||{}).value||"",
+      eyeColour:(document.querySelector('[data-app-eye="'+i+'"]')||{}).value||"" }; });
+  x.appearances=apps.filter(a=>a.chapterNo>0);
+  return x;
+}
+function addAppearance(id, isNew){ const x=window._editingCharacter; if(!x) return; collectCharacterForm(x);
+  const no=Number((document.getElementById("appNewNo")||{}).value)||0;
+  const age=(document.getElementById("appNewAge")||{}).value||"";
+  const eye=(document.getElementById("appNewEye")||{}).value||"";
+  if(!no) return; x.appearances.push({chapterNo:no, age, eyeColour:eye}); saveCharacterFormOnly(x, isNew); editCharacter(x.id); window._editingCharacter=x; }
+function delAppearance(id, i, isNew){ const x=window._editingCharacter; if(!x) return; collectCharacterForm(x);
+  x.appearances.splice(i,1); saveCharacterFormOnly(x, isNew); editCharacter(x.id); window._editingCharacter=x; }
+function saveCharacterFormOnly(x, isNew){ if(isNew && !S.characters.find(c=>c.id===x.id)) S.characters.unshift(x); save(); }
+function saveCharacter(id, isNew){
+  const x=isNew? window._editingCharacter : characterById(id); if(!x) return;
+  collectCharacterForm(x);
+  if(isNew && !S.characters.find(c=>c.id===x.id)) S.characters.unshift(x);
+  touch(x, isNew?"Created":"Edited"); audit(`${isNew?"Added character":"Edited character"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function deleteCharacter(id){ const x=characterById(id); if(!x) return;
+  dlgConfirm("Delete this character?", `“${esc(x.name)}” and their appearances will be removed. Chapters that mention them keep their own text.`, "Delete", ()=>{
+    S.characters=S.characters.filter(c=>c.id!==id); audit("Deleted character: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- plot threads ---------- */
+function renderThreads(){
+  const rows=S.threads.filter(x=>!searchTerm || [x.title,x.description,x.notes].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  const maxCh=Math.max(0,...S.chapters.map(c=>c.chapterNo||0));
+  document.getElementById("view-threads").innerHTML = `
+    <div class="rowhead"><div><h2>Plot Threads</h2><p class="sub" style="margin-bottom:0">Every open question the manuscript owes the reader — with the chapter it is promised to resolve by. A thread still open past that chapter is a Guard flag.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editThread('')">+ New thread</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Thread</th><th>Status</th><th>Resolves by</th><th>Degree</th><th>Tier</th><th>Guard</th><th></th></tr>
+    ${rows.map(x=>{ const overdue=x.status!=="Resolved" && x.plannedChapter>0 && maxCh>x.plannedChapter;
+      return `<tr><td><strong>${esc(x.title)||"(untitled)"}</strong>${x.description?`<br><span class="hint">${esc(x.description)}</span>`:""}</td>
+      <td><span class="pill ${x.status==="Resolved"?"C":x.status==="Developing"?"P":"H"}">${esc(x.status)}</span></td>
+      <td>Ch. ${x.plannedChapter||"—"}</td><td>${degreePill(x)}</td><td><span class="pill t${x.tier[0]}">${x.tier}</span></td>
+      <td>${overdue? '<span class="bad">open past ch. '+x.plannedChapter+'</span>' : '<span class="ok">on track</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="editThread('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteThread('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No threads yet.</td></tr>`}
+    </table></div>`;
+}
+function editThread(id){
+  const x=id? threadById(id) : blankThread(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New plot thread":"Edit plot thread"}</h3><div class="kv">
+    <div class="field full"><label>Thread — the question the manuscript owes the reader</label><input id="th_title" value="${esc(x.title)}"></div>
+    <div class="field"><label>Status</label><select id="th_status">${PIPELINES.threads.stages.map(s=>`<option ${x.status===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+    <div class="field"><label>Planned resolution chapter</label><input id="th_planned" type="number" min="0" value="${x.plannedChapter||""}"></div>
+    <div class="field"><label>Degree</label><select id="th_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${x.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select></div>
+    <div class="field"><label>Consequence tier</label><select id="th_tier">${TIERS.map(t=>`<option ${x.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field full"><label>Description</label><textarea id="th_desc">${esc(x.description)}</textarea></div>
+    <div class="field full"><label>Notes</label><textarea id="th_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveThread('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+  window._editingThread = x;
+}
+function saveThread(id, isNew){
+  const x=isNew? window._editingThread : threadById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.title=g("th_title").trim(); x.status=g("th_status"); x.plannedChapter=Math.max(0, Number(g("th_planned"))||0);
+  x.degree=g("th_degree"); x.tier=g("th_tier"); x.description=g("th_desc"); x.notes=g("th_notes");
+  if(isNew && !S.threads.find(t=>t.id===x.id)) S.threads.unshift(x);
+  touch(x, isNew?"Created":"Edited"); audit(`${isNew?"Added thread":"Edited thread"}: ${x.title||"(untitled)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function deleteThread(id){ const x=threadById(id); if(!x) return;
+  dlgConfirm("Delete this thread?", `“${esc(x.title)}” will be removed from the thread register.`, "Delete", ()=>{
+    S.threads=S.threads.filter(t=>t.id!==id); audit("Deleted thread: "+x.title); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people (beta readers / editors) ---------- */
+function renderPeople(){
+  const rows=S.people.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-people").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Beta readers, editors, agent, critique partners — the humans who read the manuscript before the world does.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editPerson('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th></th></tr>
+    ${rows.map(x=>`<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td class="hint">${esc(x.tags)}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchPerson('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editPerson('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deletePerson('${x.id}')">✕</button></td></tr>`).join("") || `<tr><td colspan="6" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editPerson(id){
+  const x=id? personById(id) : blankPerson(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="pp_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="pp_kind">${PERSON_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="pp_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="pp_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="pp_phone" value="${esc(x.phone)}"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="pp_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="pp_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="savePerson('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function savePerson(id, isNew){
+  const x=isNew? blankPerson() : personById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("pp_name").trim(); x.kind=g("pp_kind"); x.lastTouch=g("pp_touch"); x.email=g("pp_email").trim();
+  x.phone=g("pp_phone").trim(); x.tags=g("pp_tags"); x.notes=g("pp_notes");
+  if(isNew) S.people.unshift(x);
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchPerson(id){ const x=personById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function deletePerson(id){ const x=personById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed.`, "Delete", ()=>{
+    S.people=S.people.filter(c=>c.id!==id); audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.chapters.filter(c=>c.degree===d).length}));
+  const words=totalWords(), target=S.novel.targetWords||0;
+  const revised=S.chapters.filter(c=>["Revised","Continuity-checked","Canon"].includes(c.stage)).length;
+  const flags=guardFlags();
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The manuscript, counted the way the method counts: progress and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${fmtN(words)}</div><div class="k">Words written</div><div class="d">of ${fmtN(target)} target</div></div>
+      <div class="tile"><div class="v">${revised}/${S.chapters.length}</div><div class="k">Chapters revised</div><div class="d">${S.chapters.length? (100*revised/S.chapters.length).toFixed(1)+"%":"—"}</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved chapters</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="P").n}</div><div class="k">Provisional</div><div class="d hint">evidence arriving</div></div>
+      <div class="tile"><div class="v">${flags.length}</div><div class="k">Guard flags</div><div class="d ${flags.length?"bad":"hint"}">continuity conflicts</div></div>
+      <div class="tile"><div class="v">${S.threads.filter(t=>t.status==="Resolved").length}/${S.threads.length}</div><div class="k">Threads resolved</div><div class="d hint">${S.characters.length} characters tracked</div></div>
+    </div>
+    <div class="panel"><h3>Chapters by stage</h3><div style="overflow-x:auto"><table>
+      <tr><th>Stage</th><th>Chapters</th><th>Words</th><th>Canon</th></tr>
+      ${PIPELINES.chapters.stages.map(st=>{ const cs=S.chapters.filter(c=>c.stage===st);
+        return `<tr><td><strong>${esc(st)}</strong></td><td>${cs.length}</td><td>${fmtN(cs.reduce((a,c)=>a+(Number(c.words)||0),0))}</td><td>${cs.filter(c=>c.degree==="C").length}</td></tr>`; }).join("")}
+    </table></div>
+    <p class="hint">Targets from the method: a chapter reaches Canon only revised, continuity-checked and gated; no thread stays open past its planned chapter; no character detail changes without a note.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Chapter health</h3>
+        ${S.chapters.filter(c=>c.degree!=="R").slice().sort((a,b)=>(a.chapterNo||0)-(b.chapterNo||0)).map(c=>{ const p=checkProgress(c);
+          return `<div class="checkitem"><span style="flex:1"><strong>Ch. ${c.chapterNo} — ${esc(c.title)}</strong><br><span class="hint">${p? `checklist ${p.done}/${p.total}`:"no checklist"} · evidence ${c.evidence.length} · continuity ${continuityComplete(c)?"complete":"incomplete"} · ${c.gateReady?'<span class="ok">gate-ready</span>': c.held?'<span class="warn">at gate</span>':""}</span></span>${degreePill(c)}</div>`; }).join("") || `<p class="empty">No chapters.</p>`}
+      </div>
+      <div>
+      <div class="panel"><h3>Degree distribution</h3>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.chapters.length? Math.round(100*x.n/S.chapters.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>Continuity</h4>
+        ${flags.length? flags.map(f=>`<p style="margin:4px 0"><span class="pill soft">${esc(f.kind)}</span> ${esc(f.text)}</p>`).join("") : `<p class="ok">No continuity flags. The manuscript is consistent.</p>`}
+        <h4>Manuscript</h4>
+        <p class="hint">${S.chapters.length} chapters · ${S.characters.length} characters · ${S.threads.length} plot threads · ${S.people.length} readers/editors · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints</p>
+      </div>
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const flags=guardFlags();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The method's standard procedures as warrant checklists — attach any of them to a chapter from its editor; Advance Manuscript verifies completion. The Continuity Guard watches character details, timeline and plot threads.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Continuity Guard · ${flags.length} flag${flags.length===1?"":"s"}</h3><p class="psub">Long-lived facts must stay consistent across entries. Each flag names the fact, the values, and where they were stated. Clear a flag by fixing the chapter or the character sheet — the Guard re-checks on every render.</p>
+        ${flags.length? flags.map(f=>`<div class="checkitem"><span style="flex:1"><span class="pill soft">${esc(f.kind)}</span><br>${esc(f.text)}</span></div>`).join("") : `<p class="empty">No flags. Character details, timeline and threads are consistent.</p>`}
+        <h4>How to clear each kind</h4>
+        <p class="hint">Character detail — open the character, correct the sheet or the appearance, and save. Timeline — open the later chapter and correct its story day. Open thread — resolve the thread, or move its planned resolution chapter and record why in its notes.</p></div>
+      <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists</h3>
+        ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+        <h4>Gate rule</h4><p class="hint">Canon requires the Continuity list complete (6/6) — not just any list. Attach it to a chapter from the editor and tick items only as they are truly done.</p>
+      </div>
+    </div>`;
+}
+
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">The writer's real numbers, computed live. A pace is a plan, not a promise — re-check it every week.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Word-Count Pace</h3><p class="psub">Words per day to hit the deadline, from where you actually are.</p><div class="kv">
+        <div class="field"><label>Target words (manuscript)</label><input type="number" id="pcTarget" value="${S.novel.targetWords||""}"></div>
+        <div class="field"><label>Words written so far</label><input type="number" id="pcWritten" value="${totalWords()}"></div>
+        <div class="field"><label>Days left to deadline</label><input type="number" id="pcDays" value="${daysLeft()}"></div>
+        <div class="field"><label>Writing days per week</label><input type="number" id="pcWeek" value="7"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcPace()">Compute pace</button><div id="pcOut"></div>
+        <p class="hint">Reference: 80,000 target − 32,000 written, 40 days left → 1,200 words/day.</p></div>
+      <div class="panel"><h3>Daily Target</h3><p class="psub">The steady daily rate for a manuscript of a given size over a given span.</p><div class="kv">
+        <div class="field"><label>Total words</label><input type="number" id="dtTotal" value="${S.novel.targetWords||""}"></div>
+        <div class="field"><label>Total days</label><input type="number" id="dtDays" value="90"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcDaily()">Compute daily target</button><div id="dtOut"></div>
+        <p class="hint">Reference: 90,000 words ÷ 90 days → 1,000 words/day.</p></div>
+      <div class="panel"><h3>Revision Progress</h3><p class="psub">How much of the manuscript has actually been revised — not just drafted.</p><div class="kv">
+        <div class="field"><label>Chapters revised</label><input type="number" id="rvRevised" value="${S.chapters.filter(c=>["Revised","Continuity-checked","Canon"].includes(c.stage)).length}"></div>
+        <div class="field"><label>Total chapters</label><input type="number" id="rvTotal" value="${S.chapters.length}"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcRevision()">Compute progress</button><div id="rvOut"></div>
+        <p class="hint">Reference: 7 revised of 12 chapters → 58.3%.</p></div>
+      <div class="panel"><h3>Reading the numbers</h3>
+        <p class="hint">Pace answers “what must I write now, given where I am?” Daily target answers “what rate was this plan built on?” Revision progress answers “how much is actually finished?” If the pace is double the daily target, the deadline — not the writer — is wrong. Move the deadline with a reason, and note it in the audit.</p></div>
+    </div>`;
+}
+function calcPace(){ const target=num("pcTarget"), written=num("pcWritten"), days=num("pcDays"), perWeek=num("pcWeek")||7;
+  const remaining=Math.max(0, target-written);
+  const out=document.getElementById("pcOut");
+  if(days<=0){ out.innerHTML=`<div class="calc-out"><span class="warn">Enter days left greater than zero.</span></div>`; return; }
+  const pace=remaining/days;
+  const perWritingDay= pace*7/perWeek;
+  out.innerHTML=`<div class="calc-out"><div class="big">${fmtN(Math.round(pace))} words/day</div>
+    <div>${fmtN(remaining)} words remaining ÷ ${days} days left</div>
+    <div class="hint">${perWeek<7? "At "+perWeek+" writing days a week, that is "+fmtN(Math.round(perWritingDay))+" words per writing day." : "At 7 writing days a week, the daily and per-writing-day figures are the same."}${remaining===0? " Manuscript target already reached.":""}</div></div>`; }
+function calcDaily(){ const total=num("dtTotal"), days=num("dtDays");
+  const out=document.getElementById("dtOut");
+  if(days<=0){ out.innerHTML=`<div class="calc-out"><span class="warn">Enter total days greater than zero.</span></div>`; return; }
+  const daily=total/days;
+  out.innerHTML=`<div class="calc-out"><div class="big">${fmtN(Math.round(daily))} words/day</div>
+    <div>${fmtN(total)} words ÷ ${days} days · ${fmtN(Math.round(daily*7))} words/week</div></div>`; }
+function calcRevision(){ const rev=num("rvRevised"), total=num("rvTotal");
+  const out=document.getElementById("rvOut");
+  if(total<=0){ out.innerHTML=`<div class="calc-out"><span class="warn">Enter total chapters greater than zero.</span></div>`; return; }
+  const pct=100*rev/total;
+  out.innerHTML=`<div class="calc-out"><div class="big">${pct.toFixed(1)}%</div>
+    <div>${rev} of ${total} chapters revised · ${Math.max(0,total-rev)} still to revise</div></div>`; }
+
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise in chapter 9.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Does the ledger resolve in ch. 8 or 9?"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { chapters:data.chapters.length, canon:data.chapters.filter(c=>c.degree==="C").length,
+  gates:data.chapters.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length, words:data.chapters.reduce((a,c)=>a+(Number(c.words)||0),0) }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole manuscript", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({novel:S.novel, chapters:S.chapters, characters:S.characters, threads:S.threads, people:S.people, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole manuscript — “before the chapter 7 rewrite”, “as sent to Daniel”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.chapters} chapters · ${fmtN(cp.stats.words)} words · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.chapters.map(c=>c.id)), nowIds=new Set(S.chapters.map(c=>c.id));
+  const added=S.chapters.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.chapters.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.chapters.filter(c=>{ const o=cp.data.chapters.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · chapters ${then.chapters} → ${nowS.chapters} (${added} added, ${removed} removed) · words ${fmtN(then.words)} → ${fmtN(nowS.words)} · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current manuscript. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.novel=d.novel; S.chapters=d.chapters; S.characters=d.characters||[]; S.threads=d.threads||[]; S.people=d.people||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your name is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile &amp; manuscript</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAuthor" value="${esc(S.settings.author)}"></div>
+        <div class="field"><label>Novel title</label><input id="setTitle" value="${esc(S.novel.title)}"></div>
+        <div class="field"><label>Target words</label><input id="setTarget" type="number" value="${S.novel.targetWords||""}"></div>
+        <div class="field"><label>Deadline</label><input id="setDeadline" type="date" value="${esc(S.novel.deadline)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire manuscript as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties chapters, characters, threads, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the workbench to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.author=document.getElementById("setAuthor").value.trim();
+  S.novel.title=document.getElementById("setTitle").value.trim();
+  S.novel.targetWords=Math.max(0, Number(document.getElementById("setTarget").value)||0);
+  S.novel.deadline=document.getElementById("setDeadline").value;
+  save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-novel-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported manuscript backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.chapters)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current manuscript.", "Import", ()=>{
+      S=s; S.characters=S.characters||[]; S.threads=S.threads||[]; S.people=S.people||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.novel=S.novel||{title:"", targetWords:0, deadline:""};
+      S.settings=Object.assign({author:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.chapters=S.chapters.map(c=> Object.assign(blankChapter(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported manuscript backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Novel OS backup", "That file is not a Keystone Novel OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All chapters, characters, threads, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.chapters=[]; S.characters=[]; S.threads=[]; S.people=[]; S.tasks=[]; S.unknowns=[]; S.novel={title:"", targetWords:0, deadline:""}; S.audit=[{t:nowISO(), msg:"Manuscript cleared — fresh start."}]; save(); renderAll(); toast("Fresh manuscript");
+}, true); }
+function emptyState(){ return { version:1, novel:{title:"", targetWords:0, deadline:""}, chapters:[], characters:[], threads:[], people:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Novel OS erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ author:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every chapter, character, thread, person, task, unknown, checkpoint and your profile will be permanently removed. The workbench returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every chapter is a <strong>claim packet</strong> — the chapter, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs the manuscript?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea, an outline, an unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The day loop</h4><p>Outline as Hypothesis → Draft → Revise (evidence + checklist) → Gate (your recorded decision) → Canon → Submit. <strong>Advance</strong> runs Verify across the whole manuscript at once and reports gate-ready / blocked / held / refused, plus Guard flags.</p>
+    <h4>The Continuity Guard</h4><p>Character details, timeline days and plot threads are long-lived facts. The Guard compares the character sheet against every chapter appearance, checks story days run in order, and flags threads still open past their planned resolution chapter. Fix the fact, not the flag.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a pace is a plan, not a promise).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add chapters, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, chapters, characters, threads and people.</p></div>`;
+}
+
+/* ---------- in-app dialogs ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">N</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Novel OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free workbench for fiction writers. Every chapter, character and plot thread —
+    organized as claims with evidence and a trust degree, so no contradiction ever reaches a reader.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Boards that prove themselves</strong><br><span class="hint">Pipelines for chapters, characters and plot threads — with gates only Canon may pass.</span></div>
+      <div><strong>A Guard that reads the manuscript</strong><br><span class="hint">Character details, timeline days and open threads, checked against each other on every render.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample novel</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole workbench is one keystroke away.</p>`);
+}
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample novel loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample novel loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank workbench — add your first chapter from the Board"); }
+
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  return [
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Chapters", run:()=>switchView("chapters")}, {label:"Go to Characters", run:()=>switchView("characters")},
+    {label:"Go to Plot Threads", run:()=>switchView("threads")}, {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("people")}, {label:"Go to Reports", run:()=>switchView("reports")},
+    {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"▶ Advance Manuscript — run verification", run:()=>advanceFiles()},
+    {label:"+ New chapter", run:()=>addChapter("Outline")},
+    {label:"+ New character", run:()=>{ switchView("characters"); editCharacter(""); }},
+    {label:"+ New plot thread", run:()=>{ switchView("threads"); editThread(""); }},
+    {label:"+ New person", run:()=>{ switchView("people"); editPerson(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const chs=S.chapters.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:"Ch. "+c.chapterNo+" — "+c.title, kind:"Chapter", run:()=>openDrawer(c.id)}));
+  const chars=S.characters.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Character", run:()=>{ switchView("characters"); editCharacter(x.id); }}));
+  const ths=S.threads.filter(x=>!q || x.title.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.title, kind:"Plot thread", run:()=>{ switchView("threads"); editThread(x.id); }}));
+  const ppl=S.people.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("people"); editPerson(x.id); }}));
+  palItems=[...acts, ...chs, ...chars, ...ths, ...ppl].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, chapters:renderChapters, characters:renderCharacters, threads:renderThreads,
+    calendar:renderCalendar, tasks:renderTasks, gates:renderGates, people:renderPeople, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","chapters","characters","threads","people"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

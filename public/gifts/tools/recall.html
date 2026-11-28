@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Recall OS — The Dental Practice's Work Canvas</title>
+<!--
+  KEYSTONE RECALL OS · v1
+  The free work-management dashboard for a dental receptionist running the
+  recall list and the chair diary of a small dental practice — recalls,
+  treatment plans, chairs.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every item is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or binding commitments. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Recall-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+.guardbox{border:1.5px solid var(--bad);background:var(--bad-bg);border-radius:var(--radius);padding:14px 17px;margin-bottom:15px}
+.guardbox.ok{border-color:var(--ok);background:var(--ok-bg)}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">K</div>
+    <div><div class="name">Keystone Recall OS</div><div class="tag">The dental practice's work canvas — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search recalls, treatment plans, people…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="recalls"><span class="ic">◉</span><span class="lbl">Recalls</span></button>
+    <button data-view="plans"><span class="ic">✉</span><span class="lbl">Treatment Plans</span></button>
+    <button data-view="chairs"><span class="ic">⚕</span><span class="lbl">Chairs</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Business</div>
+    <button data-view="contacts"><span class="ic">◉</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+</nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-recalls"></section>
+    <section class="view" id="view-plans"></section>
+    <section class="view" id="view-chairs"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Recall OS</strong> is free software for dental receptionists — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A recall is Canon only when booked and insurance is verified; a treatment plan is Canon only when accepted and costed.
+  Nothing here is legal, tax or medical advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search recalls, treatment plans, people…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneRecall.v1";
+const PIPELINES = {
+  recalls: { label:"Recalls", stages:["Due","Contacted","Booked","Seen","Canon"] },
+  plans: { label:"Treatment Plans", stages:["Proposed","Discussed","Accepted","Scheduled","Completed"] }
+};
+const DIVISIONS = { D1:"D1 · Governance", D2:"D2 · Reception", D3:"D3 · Clinical", D4:"D4 · Treatment Plans" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Recall","TreatmentPlan"];
+const CONTACT_KINDS = ["Patient","Dentist","Hygienist","Chair","Receptionist","Other"];
+/* Per-kind gate rulebook (State-field gate rulebook, Campaign OS):
+   Canon requirements declared as data per item kind: a required stage
+   (the booking / acceptance stage) plus boolean state fields, each with the
+   refusal phrase the Gate Queue names when the field is missing.
+   One helper (gateMissing) computes the missing preconditions; the Gate
+   Queue refusal, Advance's blocked list, and the editor's gate-conditions
+   section all read that same helper. */
+const GATE_RULES = {
+  Recall: { stage:["Booked","Seen","Canon"], stagePhrase:"recall not in Booked stage or later",
+    extra:[["booked","recall not booked"],["insuranceVerified","insurance not verified"]] },
+  TreatmentPlan: { stage:["Accepted","Scheduled","Completed"], stagePhrase:"treatment plan not in Accepted stage or later",
+    extra:[["accepted","treatment plan not accepted"],["costed","treatment plan not costed"]] }
+};
+function gateMissing(c){
+  const problems = [];
+  if(!String(c.scope||"").trim()) problems.push("scope is not stated");
+  if(!c.evidence || c.evidence.length===0) problems.push("no evidence attached");
+  const rule = GATE_RULES[c.type] || GATE_RULES.Recall;
+  if(rule.stage && !rule.stage.includes(c.stage)) problems.push(rule.stagePhrase);
+  rule.extra.forEach(([field, phrase])=>{ if(!c[field]) problems.push(phrase); });
+  return problems;
+}
+
+const CHECKLISTS = {
+  recallCall:{label:"Recall Call", items:["Recall list for the month pulled","Patient contact details checked","Call made or message left","Reason for recall stated (six-month check, scale and polish, treatment review)","Appointment offered with two or three times","Chair and dentist confirmed","Insurance checked before booking","Recall marked Contacted with the outcome noted"]},
+  newPatient:{label:"New Patient", items:["Patient registered with full contact details","Medical history and allergies recorded","Consent form signed and filed","Insurance details taken and verified","Previous dentist details recorded","First appointment booked and confirmed","Treatment plan discussed","Notes filed under the patient's record"]},
+  insurance:{label:"Insurance", items:["Insurer and policy number recorded","Cover checked for the planned treatment","Excess noted","Pre-authorisation obtained where required","Verification recorded with the date","Patient told what is covered and what is not","Renewal date diarised"]},
+  treatmentPlan:{label:"Treatment Plan", items:["Examination findings recorded","Treatment options discussed with costs","Plan costed item by item","Patient acceptance recorded","Consent signed","Appointments scheduled in order","Insurance claim prepared","Plan reviewed at the next visit"]}
+};
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const daysAgo = n => plusDays(-n);
+
+function blankCard(){ return { id:uid("card"), title:"", type:"Recall", pipeline:"recalls", stage:"Due", division:"D2",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, contactId:"", chairId:"", dentistId:"", startTime:"", durationMin:30,
+  booked:false, contacted:false, insuranceVerified:false,
+  accepted:false, costed:false,
+  checklistId:"", checks:{}, notes:"",
+  gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Patient", email:"", phone:"", tags:"", notes:"",
+  specialty:"", room:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const s = { version:1, cards:[], contacts:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"", clinic:"Riverside Dental Practice", theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankContact(),o); s.contacts.push(c); return c; };
+  /* --- 3 chairs --- */
+  C({name:"Chair 1", kind:"Chair", email:"", phone:"", tags:"chair", specialty:"", room:"Surgery 1", lastTouch:todayStr(), notes:"Chair 1 — Surgery 1."});
+  C({name:"Chair 2", kind:"Chair", email:"", phone:"", tags:"chair", specialty:"", room:"Surgery 2", lastTouch:todayStr(), notes:"Chair 2 — Surgery 2."});
+  C({name:"Chair 3", kind:"Chair", email:"", phone:"", tags:"chair", specialty:"", room:"Surgery 3", lastTouch:todayStr(), notes:"Chair 3 — Surgery 3."});
+  /* --- 2 dentists + 1 hygienist --- */
+  C({name:"Dr. Amelia Hart", kind:"Dentist", email:"amelia.hart@example.com", phone:"555-0301", tags:"principal dentist", specialty:"Principal dentist", room:"Surgery 1", lastTouch:todayStr(), notes:"Principal dentist."});
+  C({name:"Dr. Ben Osei", kind:"Dentist", email:"ben.osei@example.com", phone:"555-0302", tags:"associate dentist", specialty:"Associate dentist", room:"Surgery 2", lastTouch:todayStr(), notes:"Associate dentist."});
+  C({name:"Sarah Lindqvist", kind:"Hygienist", email:"sarah.lindqvist@example.com", phone:"555-0303", tags:"hygienist", specialty:"Hygienist", room:"Surgery 3", lastTouch:todayStr(), notes:"Hygienist."});
+  /* --- 30 patients --- */
+  C({name:"Margaret Ellison", kind:"Patient", email:"margaret.ellison@example.com", phone:"555-0311", tags:"six-month check", lastTouch:daysAgo(3), notes:"Six-month check due."});
+  C({name:"Daniel Okafor", kind:"Patient", email:"daniel.okafor@example.com", phone:"555-0312", tags:"six-month check", lastTouch:daysAgo(10), notes:"Six-month check booked."});
+  C({name:"Ruth Calloway", kind:"Patient", email:"ruth.calloway@example.com", phone:"555-0313", tags:"scale and polish", lastTouch:daysAgo(6), notes:"Scale and polish."});
+  C({name:"William Hart", kind:"Patient", email:"william.hart@example.com", phone:"555-0314", tags:"scale and polish", lastTouch:daysAgo(2), notes:"Scale and polish booked."});
+  C({name:"Katherine Moore", kind:"Patient", email:"katherine.moore@example.com", phone:"555-0315", tags:"crown", lastTouch:daysAgo(12), notes:"Crown treatment plan."});
+  C({name:"Thomas Reed", kind:"Patient", email:"thomas.reed@example.com", phone:"555-0316", tags:"implant", lastTouch:daysAgo(9), notes:"Implant consultation."});
+  C({name:"Anna Kowalski", kind:"Patient", email:"anna.kowalski@example.com", phone:"555-0317", tags:"orthodontics", lastTouch:daysAgo(4), notes:"Orthodontic review."});
+  C({name:"George Papas", kind:"Patient", email:"george.papas@example.com", phone:"555-0318", tags:"root canal", lastTouch:daysAgo(8), notes:"Root canal treatment plan."});
+  C({name:"Linda Foster", kind:"Patient", email:"linda.foster@example.com", phone:"555-0319", tags:"dentures", lastTouch:daysAgo(5), notes:"Dentures."});
+  C({name:"Sofia Almeida", kind:"Patient", email:"sofia.almeida@example.com", phone:"555-0320", tags:"whitening", lastTouch:daysAgo(7), notes:"Whitening completed."});
+  C({name:"Nathan Brooks", kind:"Patient", email:"nathan.brooks@example.com", phone:"555-0321", tags:"check-up", lastTouch:daysAgo(1), notes:"Check-up."});
+  C({name:"Evelyn Marsh", kind:"Patient", email:"evelyn.marsh@example.com", phone:"555-0322", tags:"filling", lastTouch:daysAgo(11), notes:"Filling review."});
+  C({name:"Clara Beaumont", kind:"Patient", email:"clara.beaumont@example.com", phone:"555-0323", tags:"check-up", lastTouch:daysAgo(3), notes:"Check-up."});
+  C({name:"Henry Ashworth", kind:"Patient", email:"henry.ashworth@example.com", phone:"555-0324", tags:"bridge", lastTouch:daysAgo(6), notes:"Bridge."});
+  C({name:"Nadia Karim", kind:"Patient", email:"nadia.karim@example.com", phone:"555-0325", tags:"check-up", lastTouch:daysAgo(2), notes:"Check-up."});
+  C({name:"Felix Grant", kind:"Patient", email:"felix.grant@example.com", phone:"555-0326", tags:"extraction", lastTouch:todayStr(), notes:"Extraction follow-up."});
+  C({name:"Lucia Ferraro", kind:"Patient", email:"lucia.ferraro@example.com", phone:"555-0327", tags:"check-up", lastTouch:todayStr(), notes:"Check-up."});
+  C({name:"Robert Sandoval", kind:"Patient", email:"robert.sandoval@example.com", phone:"555-0328", tags:"gum treatment", lastTouch:daysAgo(1), notes:"Gum treatment."});
+  C({name:"Mei Lin", kind:"Patient", email:"mei.lin@example.com", phone:"555-0329", tags:"check-up", lastTouch:daysAgo(4), notes:"Check-up."});
+  C({name:"Arthur Doyle", kind:"Patient", email:"arthur.doyle@example.com", phone:"555-0330", tags:"dentures", lastTouch:daysAgo(5), notes:"Denture review."});
+  C({name:"Grace Nolan", kind:"Patient", email:"grace.nolan@example.com", phone:"555-0331", tags:"check-up", lastTouch:daysAgo(3), notes:"Check-up."});
+  C({name:"Peter Quinn", kind:"Patient", email:"peter.quinn@example.com", phone:"555-0332", tags:"filling", lastTouch:daysAgo(8), notes:"Filling."});
+  C({name:"Hannah Weiss", kind:"Patient", email:"hannah.weiss@example.com", phone:"555-0333", tags:"check-up", lastTouch:daysAgo(2), notes:"Check-up."});
+  C({name:"Oliver Grant", kind:"Patient", email:"oliver.grant@example.com", phone:"555-0334", tags:"scale and polish", lastTouch:daysAgo(6), notes:"Scale and polish."});
+  C({name:"Isla Bennett", kind:"Patient", email:"isla.bennett@example.com", phone:"555-0335", tags:"check-up", lastTouch:daysAgo(9), notes:"Check-up."});
+  C({name:"Jack Morrison", kind:"Patient", email:"jack.morrison@example.com", phone:"555-0336", tags:"check-up", lastTouch:daysAgo(4), notes:"Check-up."});
+  C({name:"Ruby Walsh", kind:"Patient", email:"ruby.walsh@example.com", phone:"555-0337", tags:"whitening", lastTouch:daysAgo(7), notes:"Whitening."});
+  C({name:"Leo Fitzgerald", kind:"Patient", email:"leo.fitzgerald@example.com", phone:"555-0338", tags:"check-up", lastTouch:daysAgo(1), notes:"Check-up."});
+  C({name:"Mia Thompson", kind:"Patient", email:"mia.thompson@example.com", phone:"555-0339", tags:"filling", lastTouch:daysAgo(5), notes:"Filling."});
+  C({name:"Noah Clarke", kind:"Patient", email:"noah.clarke@example.com", phone:"555-0340", tags:"check-up", lastTouch:daysAgo(2), notes:"Check-up."});
+
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  const pat = n => (s.contacts.find(x=>x.name===n)||{}).id || "";
+  const ch = n => (s.contacts.find(x=>x.name===n)||{}).id || "";
+  const den = n => (s.contacts.find(x=>x.name===n)||{}).id || "";
+  /* --- Named recalls: gate targets + all three Guard triggers --- */
+  mk({title:"Recall — Daniel Okafor, six-month check", type:"Recall", pipeline:"recalls", stage:"Booked", division:"D2",
+    degree:"P", tier:"High", due:plusDays(1), startTime:"09:00", durationMin:30, chairId:ch("Chair 1"), dentistId:den("Dr. Amelia Hart"), contactId:pat("Daniel Okafor"),
+    checklistId:"recallCall", checks:{"Recall list for the month pulled":true,"Patient contact details checked":true,"Call made or message left":true,"Reason for recall stated (six-month check, scale and polish, treatment review)":true,"Appointment offered with two or three times":true,"Chair and dentist confirmed":true,"Insurance checked before booking":true,"Recall marked Contacted with the outcome noted":true},
+    evidence:["Recall letter sent","Insurance verification letter"], booked:true, contacted:true, insuranceVerified:true,
+    origin:"Recall list",
+    scope:"Six-month check for Daniel Okafor with Dr. Amelia Hart, Chair 1",
+    notes:"Gate-ready: booked, insurance verified. Shares Chair 1's 09:00 slot tomorrow with Ruth Calloway at 09:15 — the double-booking."});
+  mk({title:"Recall — Ruth Calloway, scale and polish", type:"Recall", pipeline:"recalls", stage:"Booked", division:"D2",
+    degree:"P", tier:"High", due:plusDays(1), startTime:"09:15", durationMin:30, chairId:ch("Chair 1"), dentistId:den("Dr. Amelia Hart"), contactId:pat("Ruth Calloway"),
+    checklistId:"recallCall", checks:{"Recall list for the month pulled":true,"Patient contact details checked":true,"Call made or message left":true,"Appointment offered with two or three times":true},
+    evidence:[], booked:true, contacted:true, insuranceVerified:true,
+    origin:"Recall list",
+    scope:"Scale and polish for Ruth Calloway with Dr. Amelia Hart, Chair 1",
+    notes:"Gate-refusal target: no evidence attached. Overlaps Daniel Okafor 09:00–09:30 — the double-booking."});
+  mk({title:"Recall — William Hart, scale and polish", type:"Recall", pipeline:"recalls", stage:"Booked", division:"D3",
+    degree:"P", tier:"Medium", due:plusDays(2), startTime:"10:00", durationMin:30, chairId:ch("Chair 2"), dentistId:den("Dr. Ben Osei"), contactId:pat("William Hart"),
+    checklistId:"recallCall", checks:{"Recall list for the month pulled":true,"Patient contact details checked":true,"Call made or message left":true,"Appointment offered with two or three times":true,"Chair and dentist confirmed":true},
+    evidence:["Recall letter sent"], booked:true, contacted:true, insuranceVerified:false,
+    origin:"Recall list",
+    scope:"Scale and polish for William Hart with Dr. Ben Osei, Chair 2",
+    notes:"Unverified-Insurance Guard trigger: Booked with insurance not verified. Also the gate-refusal target naming insurance not verified."});
+  mk({title:"Recall — Margaret Ellison, six-month check", type:"Recall", pipeline:"recalls", stage:"Due", division:"D2",
+    degree:"P", tier:"Medium", due:daysAgo(1), startTime:"", durationMin:30, chairId:"", dentistId:den("Dr. Amelia Hart"), contactId:pat("Margaret Ellison"),
+    checklistId:"recallCall", checks:{"Recall list for the month pulled":true},
+    evidence:["Recall letter sent"], booked:false, contacted:false, insuranceVerified:true,
+    origin:"Recall list",
+    scope:"Six-month check for Margaret Ellison with Dr. Amelia Hart",
+    notes:"Overdue-Recall Guard trigger: still Due one day after the due date. Call her today."});
+  /* --- 36 generated recalls: Due 9, Contacted 8, Booked 7, Seen 8, Canon 4 ---
+     No two generated recalls share a (chair, day) with overlapping times:
+     each stage group uses one start time (Due 09:00, Contacted 10:30,
+     Booked 11:00, Seen 09:30, Canon 14:00) and distinct days per chair,
+     so the only double-booking in the seed is the Daniel/Ruth pair. */
+  const patients=["Nathan Brooks","Evelyn Marsh","Clara Beaumont","Henry Ashworth","Nadia Karim","Felix Grant","Lucia Ferraro","Robert Sandoval","Mei Lin","Arthur Doyle","Grace Nolan","Peter Quinn","Hannah Weiss","Oliver Grant","Isla Bennett","Jack Morrison","Ruby Walsh","Leo Fitzgerald","Mia Thompson","Noah Clarke","Katherine Moore","Thomas Reed","Anna Kowalski","George Papas","Linda Foster","Sofia Almeida","Margaret Ellison","Daniel Okafor","Ruth Calloway","William Hart","Nathan Brooks","Evelyn Marsh","Clara Beaumont","Henry Ashworth","Nadia Karim","Felix Grant"];
+  const chairs=["Chair 1","Chair 2","Chair 3"];
+  const dentists=["Dr. Amelia Hart","Dr. Ben Osei","Sarah Lindqvist"];
+  const reasons=["six-month check","scale and polish","treatment review","six-month check","scale and polish"];
+  const gen=[
+    ["Due",9,1,9,"09:00","H","Low"],
+    ["Contacted",8,1,8,"10:30","P","Low"],
+    ["Booked",7,2,8,"11:00","P","Medium"],
+    ["Seen",8,-1,-8,"09:30","P","Medium"],
+    ["Canon",4,-2,-5,"14:00","P","Medium"]
+  ];
+  let gi=0;
+  gen.forEach(([stage, count, offFrom, offTo, time, degree, tier])=>{
+    const step = offTo>=offFrom ? 1 : -1;
+    for(let k=0;k<count;k++){
+      const off = offFrom + k*step;
+      const patient = patients[gi % patients.length];
+      const chair = chairs[(gi+1) % 3];
+      const dentist = dentists[gi % 3];
+      const reason = reasons[gi % reasons.length];
+      const canonDegree = (stage==="Canon" && k===0);
+      mk({title:"Recall — "+patient+", "+reason, type:"Recall", pipeline:"recalls", stage,
+        division: (stage==="Seen"||stage==="Canon")?"D3":"D2", degree: canonDegree?"C":degree, tier, due:plusDays(off),
+        startTime: time, durationMin:30, chairId: ch(chair), dentistId: den(dentist), contactId: pat(patient),
+        checklistId:"recallCall", checks: stage==="Due"?{"Recall list for the month pulled":true}:{"Recall list for the month pulled":true,"Patient contact details checked":true,"Call made or message left":true},
+        evidence: stage==="Due"?["Recall letter sent"]:["Recall letter sent","Insurance verification letter"],
+        origin:"Recall list",
+        scope: reason[0].toUpperCase()+reason.slice(1)+" for "+patient+" with "+dentist+", "+chair,
+        booked: stage!=="Due" && stage!=="Contacted", contacted: stage!=="Due", insuranceVerified:true,
+        gateName: canonDegree?"Receptionist":"", gateDecision: canonDegree?"Approved":"", gateAt: canonDegree?nowISO():"",
+        notes: canonDegree?"Gate-approved at Canon by the receptionist.":"Sample recall."});
+      gi++;
+    }
+  });
+  /* --- 6 treatment plans: Proposed 2, Discussed 1, Accepted 1, Scheduled 1, Completed 1 --- */
+  mk({title:"Treatment plan — Katherine Moore, crown", type:"TreatmentPlan", pipeline:"plans", stage:"Accepted", division:"D4",
+    degree:"P", tier:"High", due:plusDays(5), value:850, contactId:pat("Katherine Moore"), dentistId:den("Dr. Amelia Hart"),
+    checklistId:"treatmentPlan", checks:{"Examination findings recorded":true,"Treatment options discussed with costs":true,"Plan costed item by item":true,"Patient acceptance recorded":true},
+    evidence:["Examination notes","Itemised cost estimate"], accepted:true, costed:true,
+    origin:"Examination",
+    scope:"Crown for Katherine Moore with Dr. Amelia Hart — costed at $850",
+    notes:"Gate-ready: accepted and costed."});
+  mk({title:"Treatment plan — Thomas Reed, implant consultation", type:"TreatmentPlan", pipeline:"plans", stage:"Accepted", division:"D4",
+    degree:"P", tier:"High", due:plusDays(7), value:0, contactId:pat("Thomas Reed"), dentistId:den("Dr. Ben Osei"),
+    checklistId:"treatmentPlan", checks:{"Examination findings recorded":true,"Treatment options discussed with costs":true},
+    evidence:["Examination notes"], accepted:true, costed:false,
+    origin:"Examination",
+    scope:"Implant consultation for Thomas Reed with Dr. Ben Osei",
+    notes:"Gate-refusal target: accepted but not costed — the refusal must name treatment plan not costed."});
+  mk({title:"Treatment plan — Anna Kowalski, orthodontic review", type:"TreatmentPlan", pipeline:"plans", stage:"Proposed", division:"D4",
+    degree:"H", tier:"Medium", due:plusDays(10), value:0, contactId:pat("Anna Kowalski"), dentistId:den("Dr. Amelia Hart"),
+    checklistId:"treatmentPlan", checks:{"Examination findings recorded":true},
+    evidence:["Examination notes"], accepted:false, costed:false,
+    origin:"Examination",
+    scope:"Orthodontic review for Anna Kowalski with Dr. Amelia Hart",
+    notes:"Proposed; options not yet discussed."});
+  mk({title:"Treatment plan — George Papas, root canal", type:"TreatmentPlan", pipeline:"plans", stage:"Discussed", division:"D4",
+    degree:"P", tier:"Medium", due:plusDays(12), value:1200, contactId:pat("George Papas"), dentistId:den("Dr. Ben Osei"),
+    checklistId:"treatmentPlan", checks:{"Examination findings recorded":true,"Treatment options discussed with costs":true},
+    evidence:["Examination notes","Itemised cost estimate"], accepted:false, costed:true,
+    origin:"Examination",
+    scope:"Root canal for George Papas with Dr. Ben Osei — costed at $1,200",
+    notes:"Discussed; waiting on the patient's decision."});
+  mk({title:"Treatment plan — Linda Foster, dentures", type:"TreatmentPlan", pipeline:"plans", stage:"Scheduled", division:"D4",
+    degree:"P", tier:"Medium", due:plusDays(14), value:1400, contactId:pat("Linda Foster"), dentistId:den("Dr. Amelia Hart"),
+    checklistId:"treatmentPlan", checks:{"Examination findings recorded":true,"Treatment options discussed with costs":true,"Plan costed item by item":true,"Patient acceptance recorded":true,"Consent signed":true,"Appointments scheduled in order":true},
+    evidence:["Examination notes","Itemised cost estimate","Signed consent"], accepted:true, costed:true,
+    origin:"Examination",
+    scope:"Dentures for Linda Foster with Dr. Amelia Hart — costed at $1,400",
+    notes:"Accepted and scheduled; appointments booked in order."});
+  mk({title:"Treatment plan — Sofia Almeida, whitening", type:"TreatmentPlan", pipeline:"plans", stage:"Completed", division:"D4",
+    degree:"C", tier:"Medium", due:daysAgo(3), value:300, contactId:pat("Sofia Almeida"), dentistId:den("Dr. Amelia Hart"),
+    checklistId:"treatmentPlan", checks:{"Examination findings recorded":true,"Treatment options discussed with costs":true,"Plan costed item by item":true,"Patient acceptance recorded":true,"Consent signed":true,"Appointments scheduled in order":true,"Insurance claim prepared":true,"Plan reviewed at the next visit":true},
+    evidence:["Examination notes","Itemised cost estimate","Signed consent","Payment receipt"], accepted:true, costed:true,
+    gateName:"Receptionist", gateDecision:"Approved", gateAt:nowISO(),
+    origin:"Examination",
+    scope:"Whitening for Sofia Almeida with Dr. Amelia Hart — costed at $300",
+    notes:"Completed and gate-approved at Canon."});
+  s.tasks.push(Object.assign(blankTask(),{title:"Call Margaret Ellison — six-month recall overdue by a day", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Phone William Hart — verify insurance before scale and polish", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Resolve the double-booking: Chair 1, tomorrow 09:00 / 09:15", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Chase Ruth Calloway — no evidence attached for the gate", due:todayStr(), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"File Seen notes from yesterday", due:plusDays(1), priority:"Low"}));
+  s.unknowns.push({id:uid("unk"), text:"Did the crown estimate for Katherine Moore include the lab fee?", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Which insurer covers the implant consultation for Thomas Reed?", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Recall OS initialized with sample data — replace it with your own practice whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.contactId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank item(s) left by untouched “New item” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Canon" && c.stage!=="Completed"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+function daysBetween(a,b){ return Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000); }
+
+/* ================= guards ================= */
+/* Double-Booking Guard: same chair, overlapping time slots, same day. */
+/* Double-Booking Guard: same chair, overlapping time slots, same day.
+   The flag names both recalls, the chair, the date, and the times. */
+function slotMinutes(t){ if(!t) return null; const m=String(t).match(/^(\d{1,2}):(\d{2})$/); return m? (+m[1])*60 + (+m[2]) : null; }
+/* Double-Booking Guard (skill register, Clinic OS): same chair, overlapping
+   time slots, same day. The flag names both recalls, the chair, the date,
+   and the overlapping times. */
+function slotMinutes(t){ if(!t) return null; const m=String(t).match(/^(\d{1,2}):(\d{2})$/); return m? (+m[1])*60 + (+m[2]) : null; }
+function doubleBookings(){
+  const out=[];
+  const recs=S.cards.filter(c=>c.type==="Recall" && c.degree!=="R" && c.chairId && c.due && c.startTime);
+  for(let i=0;i<recs.length;i++) for(let j=i+1;j<recs.length;j++){
+    const a=recs[i], b=recs[j];
+    if(a.chairId!==b.chairId || a.due!==b.due) continue;
+    const s1=slotMinutes(a.startTime), e1=s1+(Number(a.durationMin)||30);
+    const s2=slotMinutes(b.startTime), e2=s2+(Number(b.durationMin)||30);
+    if(s1==null||s2==null) continue;
+    if(s1<e2 && s2<e1) out.push({a, b, chair:chairName(a.chairId)});
+  }
+  return out;
+}
+/* Overdue-Recall Guard: still Due or Contacted past the due date. */
+/* Overdue-Recall Guard: still Due or Contacted past the due date. */
+/* Overdue-Recall Guard: a recall still in Due or Contacted whose due date
+   has passed. The flag names the recall, the patient, and the days overdue. */
+function overdueRecalls(){ return S.cards.filter(c=> c.type==="Recall" && ["Due","Contacted"].includes(c.stage) && c.due && c.due<todayStr() && c.degree!=="R"); }
+/* Unverified-Insurance Guard: Booked or later, insurance not verified. */
+
+/* Unverified-Insurance Guard: a recall in Booked or later with insurance
+   not verified. The flag names the recall and the patient. */
+function unverifiedInsurance(){ return S.cards.filter(c=> c.type==="Recall" && ["Booked","Seen","Canon"].includes(c.stage) && !c.insuranceVerified && c.degree!=="R"); }
+function guardCount(){ return doubleBookings().length + overdueRecalls().length + unverifiedInsurance().length; }
+function chairName(id){ const x=contactById(id); return x? x.name : ""; }
+function dentistName(id){ const x=contactById(id); return x? x.name : ""; }
+function recallsToday(){ return S.cards.filter(c=>c.type==="Recall" && c.due===todayStr() && c.degree!=="R").length; }
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "recalls";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const ct=contactById(c.contactId);
+  return [c.title,c.type,c.scope,c.origin,c.notes,c.division, ct?ct.name:"", chairName(c.chairId), dentistName(c.dentistId)].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function guardBannerHTML(){
+  const db=doubleBookings(), ov=overdueRecalls(), ui=unverifiedInsurance();
+  if(!db.length && !ov.length && !ui.length) return `<div class="guardbox ok"><strong class="ok">All Guards clear.</strong> <span class="hint">No double-bookings, no overdue recalls, no unverified insurance.</span></div>`;
+  let h=`<div class="guardbox"><h3 style="margin:0 0 6px">Guards firing — ${db.length+ov.length+ui.length}</h3>`;
+  db.forEach(x=>{ h+=`<p style="margin:4px 0"><strong>Double-Booking Guard:</strong> ${esc(x.chair)} is booked twice on ${fmtD(x.a.due)} — “${esc(x.a.title)}” (${esc(x.a.startTime)}) overlaps “${esc(x.b.title)}” (${esc(x.b.startTime)}). Move one recall. <button class="btn small" onclick="openDrawer('${x.a.id}')">Open first</button> <button class="btn small" onclick="openDrawer('${x.b.id}')">Open second</button></p>`; });
+  ov.forEach(c=>{ const days=daysBetween(c.due, todayStr());
+    h+=`<p style="margin:4px 0"><strong>Overdue-Recall Guard:</strong> ${esc(c.title)} — still ${esc(c.stage)}, ${days} day${days===1?"":"s"} overdue (due ${fmtD(c.due)}). Call the patient today. <button class="btn small" onclick="openDrawer('${c.id}')">Open</button></p>`; });
+  ui.forEach(c=>{ h+=`<p style="margin:4px 0"><strong>Unverified-Insurance Guard:</strong> ${esc(c.title)} — ${esc(c.stage)} with insurance not verified. Verify cover before the visit. <button class="btn small" onclick="openDrawer('${c.id}')">Open</button></p>`; });
+  return h+`</div>`;
+}
+/* ---------- dashboard ---------- */
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueCards();
+  const recs=S.cards.filter(c=>c.type==="Recall" && c.degree!=="R");
+  const plans=S.cards.filter(c=>c.type==="TreatmentPlan" && c.degree!=="R");
+  const plansOpen=plans.filter(c=>c.stage!=="Completed").length;
+  const seen=recs.filter(c=>c.stage==="Seen"||c.stage==="Canon").length;
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "dental receptionist")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · ${esc(S.settings.clinic||"Dental Practice")} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance Files</button></div>
+    <div style="height:18px"></div>
+    ${guardBannerHTML()}
+    <div class="tiles">
+      <div class="tile"><div class="v">${recallsToday()}</div><div class="k">Recalls today</div><div class="d hint">${recs.length} recalls in total</div></div>
+      <div class="tile"><div class="v">${seen}</div><div class="k">Seen</div><div class="d hint">Seen or at Canon</div></div>
+      <div class="tile"><div class="v">${plansOpen}</div><div class="k">Treatment plans open</div><div class="d hint">${plans.length} plans in total</div></div>
+      <div class="tile"><div class="v">${S.cards.filter(c=>c.degree==="C").length}</div><div class="k">At Canon</div><div class="d ok">proved &amp; gated</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${guardCount()}</div><div class="k">Guards firing</div><div class="d ${guardCount()?"bad":"hint"}">double-bookings, overdue, insurance</div></div>
+      <div class="tile"><div class="v">${over.length + openTasks().filter(t=>t.due && t.due<todayStr()).length}</div><div class="k">Overdue</div><div class="d ${over.length?"bad":"hint"}">items &amp; tasks</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Recall pipeline</h3>
+        ${PIPELINES.recalls.stages.map(st=>{ const n=recs.filter(c=>c.stage===st).length;
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 108px;font-weight:600">${esc(st)}</span>
+          <div class="bar" style="flex:1"><i style="width:${recs.length? Math.round(100*n/recs.length):0}%"></i></div>
+          <span style="flex:0 0 40px;text-align:right" class="hint">${n}</span></div>`; }).join("")}
+        <h4>Treatment plans</h4>
+        ${PIPELINES.plans.stages.map(st=>{ const n=plans.filter(c=>c.stage===st).length;
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 108px;font-weight:600">${esc(st)}</span>
+          <div class="bar" style="flex:1"><i style="width:${plans.length? Math.round(100*n/plans.length):0}%"></i></div><span style="flex:0 0 40px;text-align:right" class="hint">${n}</span></div>`; }).join("")}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>⚖ Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(DIVISIONS[c.division])} · evidence: ${c.evidence.length} · ${esc(c.type)}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>⏰ Next 72 hours</h3>
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const ct=contactById(c.contactId);
+  const ch=c.chairId? contactById(c.chairId):null;
+  const dn=c.dentistId? contactById(c.dentistId):null;
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.division.split(" ")[0])}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${ch?`<span>◉ ${esc(ch.name)}</span>`:""}
+      ${dn?`<span>${esc(dn.name)}</span>`:""}
+      ${ct?`<span>${esc(ct.name)}</span>`:""}
+      ${c.startTime?`<span>${esc(c.startTime)}${c.durationMin? " · "+c.durationMin+" min":""}</span>`:""}
+      ${c.value?`<span>${money(c.value)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}
+    </div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  const p=PIPELINES[currentPipeline];
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag items along their pipeline. Only Canon may govern money, signatures or binding commitments.</p></div>
+    <span class="sp"></span>
+    <div class="seg">${Object.entries(PIPELINES).map(([k,v])=>`<button class="${k===currentPipeline?"on":""}" onclick="setPipeline('${k}')">${v.label}</button>`).join("")}</div>
+    <button class="btn primary" onclick="addCard('${currentPipeline}','${esc(p.stages[0])}')">+ New item</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===currentPipeline && c.stage===st && matchesSearch(c) && (currentPipeline==="recalls" ? c.type!=="TreatmentPlan" : c.type==="TreatmentPlan"));
+      const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?money(val):""}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${currentPipeline}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return; const st=col.getAttribute("data-stage");
+      if(c.stage!==st){ c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.type = pipeline==="plans" ? "TreatmentPlan" : "Recall";
+  c.division = pipeline==="plans"?"D4":"D2";
+  S.cards.unshift(c); audit("Created item in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+/* ---------- recalls & treatment plans tables ---------- */
+function renderTableView(kind, viewId, title, sub){
+  let rows=S.cards.filter(c=>c.type===kind && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  const isPlan = kind==="TreatmentPlan";
+  document.getElementById(viewId).innerHTML = `
+    <div class="rowhead"><div><h2>${title}</h2><p class="sub" style="margin-bottom:0">${sub}</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('${isPlan?"plans":"recalls"}','${esc(PIPELINES[isPlan?"plans":"recalls"].stages[0])}')">+ New ${isPlan?"treatment plan":"recall"}</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title",isPlan?"Treatment plan":"Recall")}<th>Stage</th>${th("degree","Degree")}<th>Tier</th><th>${isPlan?"Cost":"Chair"}</th>${th("due","When")}<th>Evidence</th><th>List</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division])}</span></td>
+      <td>${esc(c.stage)}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${isPlan? (c.value? money(c.value) : "—") : esc(chairName(c.chairId)||"—")}</td>
+      <td class="${dueState(c.due)}">${c.due? fmtD(c.due)+(c.startTime? " · "+esc(c.startTime):"") : "—"}</td>
+      <td>${c.evidence.length}</td><td>${p? p.done+"/"+p.total : "—"}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="9" class="empty">No ${isPlan?"treatment plans":"recalls"} match.</td></tr>`}
+    </table></div>`;
+}
+function renderRecalls(){ renderTableView("Recall","view-recalls","Recalls","Every recall in one table. Click a row to open the file."); }
+function renderPlans(){ renderTableView("TreatmentPlan","view-plans","Treatment Plans","Every treatment plan in one table. A plan is Canon only when accepted and costed."); }
+function renderChairs(){
+  const rows=S.contacts.filter(x=>x.kind==="Chair" && (!searchTerm || [x.name,x.room,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase())));
+  document.getElementById("view-chairs").innerHTML = `
+    <div class="rowhead"><div><h2>Chairs</h2><p class="sub" style="margin-bottom:0">The practice's three chairs — surgery, recall load, and next appointment. Recalls link to a chair; the Double-Booking Guard reads the same link.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('', 'Chair')">+ New chair</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Chair</th><th>Surgery</th><th>Recalls</th><th>Today</th><th>Next recall</th><th></th></tr>
+    ${rows.map(x=>{ const mine=S.cards.filter(c=>c.chairId===x.id && c.type==="Recall" && c.degree!=="R");
+      const today=mine.filter(c=>c.due===todayStr()).length;
+      const next=mine.filter(c=>c.due && c.due>=todayStr() && c.stage!=="Seen" && c.stage!=="Canon").sort((a,b)=>a.due<b.due?-1:1)[0];
+      return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td>${esc(x.room||"—")}</td>
+      <td>${mine.length}</td><td>${today}</td><td>${next? esc(next.title)+" · "+fmtD(next.due)+(next.startTime? " "+esc(next.startTime):"") : "—"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="6" class="empty">No chairs yet.</td></tr>`}
+    </table></div>`;
+}
+/* Old table function removed — see renderRecalls above. */
+/* Old table function removed — see renderPlans above. */
+/* Old table function removed — see renderChairs above. */
+function renderRecalls2(){ /* replaced by renderTableView block above */ }
+function renderPlans2(){ /* replaced by renderTableView block above */ }
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; }
+  if(currentView==="recalls") renderRecalls(); else if(currentView==="plans") renderPlans(); else renderAll(); }
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from recalls, treatment plans and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the recalls and treatment plans it serves. Checklist items live inside each item.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Call the patient about their recall">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to item… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional items wait here for a recorded human decision. Approval promotes a claim to
+    <strong>Canon</strong> — only with scope stated, evidence attached, and your name on the decision. A recall is Canon only when
+    booked and insurance is verified; a treatment plan is Canon only when accepted and costed. Only Canon governs money, signatures or binding commitments.</p>
+    ${g.length? g.map(c=>{ const miss=gateMissing(c); return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(DIVISIONS[c.division])}</span>
+      <span class="hint">${esc(c.type)} · ${PIPELINES[c.pipeline].label} → ${esc(c.stage)}${c.due? " · "+fmtD(c.due):""}${c.startTime? " "+esc(c.startTime):""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}<br>
+      ${c.type==="Recall"? `<strong>Recall conditions:</strong> ${c.booked? '<span class="ok">booked</span>':'<span class="bad">not booked</span>'} · ${c.insuranceVerified? '<span class="ok">insurance verified</span>':'<span class="bad">insurance not verified</span>'} · ${c.contacted? '<span class="ok">contacted</span>':'<span class="bad">not contacted</span>'} · chair: ${esc(chairName(c.chairId)||"—")}`:""}
+      ${c.type==="TreatmentPlan"? `<strong>Plan conditions:</strong> ${c.accepted? '<span class="ok">accepted</span>':'<span class="bad">not accepted</span>'} · ${c.costed? '<span class="ok">costed</span>':'<span class="bad">not costed</span>'} · cost: ${c.value? money(c.value):"—"}`:""}
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open file</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional items will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=gateMissing(c); if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the file and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(!String(c.scope||"").trim()) missing.push("scope is not stated");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    gateMissing(c).forEach(m=>{ if(m!=="scope is not stated" && m!=="no evidence attached" && !missing.includes(m)) missing.push(m); });
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Canon" || c.stage==="Completed"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance Files — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+/* ---------- drawer: item editor ---------- */
+let drawerCardId=null;
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c);
+  const gateHint = c.type==="TreatmentPlan" ? "A treatment plan is Canon only when accepted and costed."
+    : "A recall is Canon only when booked and insurance is verified.";
+  const miss=gateMissing(c);
+  const chairs=S.contacts.filter(x=>x.kind==="Chair");
+  const dentists=S.contacts.filter(x=>x.kind==="Dentist" || x.kind==="Hygienist");
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New item"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Division (owner)</label><select id="f_division">${Object.entries(DIVISIONS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Start time</label><input id="f_start" type="time" value="${esc(c.startTime)}"></div>
+        <div class="field"><label>Duration (minutes)</label><input id="f_duration" type="number" min="5" step="5" value="${c.durationMin||30}"></div>
+        <div class="field"><label>Chair</label><select id="f_chair"><option value="">— none —</option>${chairs.map(x=>`<option value="${x.id}" ${c.chairId===x.id?"selected":""}>${esc(x.name)} (${esc(x.room||"")})</option>`).join("")}</select></div>
+        <div class="field"><label>Dentist / Hygienist</label><select id="f_dentist"><option value="">— none —</option>${dentists.map(x=>`<option value="${x.id}" ${c.dentistId===x.id?"selected":""}>${esc(x.name)} (${esc(x.specialty||x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Patient</label><select id="f_contact"><option value="">— none —</option>${S.contacts.map(x=>`<option value="${x.id}" ${c.contactId===x.id?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Cost (treatment plans)</label><input id="f_value" type="number" min="0" step="1" value="${c.value||0}"></div>
+        <div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Six-month check for Daniel Okafor with Dr. Amelia Hart, Chair 1"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Gate conditions — ${esc(gateHint)}</h4>
+      ${miss.length? `<p class="hint" style="color:var(--bad)">Still missing for Canon: ${esc(miss.join("; "))}.</p>` : `<p class="hint" style="color:var(--ok)">All gate conditions met — the Gate Queue can approve this item.</p>`}
+      <div style="margin-top:8px">
+        <label class="checkitem"><input type="checkbox" id="f_contacted" ${c.contacted?"checked":""}><span class="ct">Patient contacted about the recall</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_booked" ${c.booked?"checked":""}><span class="ct">Recall booked (chair and time confirmed)</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_insverified" ${c.insuranceVerified?"checked":""}><span class="ct">Insurance verified</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_accepted" ${c.accepted?"checked":""}><span class="ct">Treatment plan accepted by the patient</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_costed" ${c.costed?"checked":""}><span class="ct">Treatment plan costed item by item</span></label>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — recall letter, insurance verification, cost estimate…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional items wait in the Gate Queue.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the item can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${p?`· ${p.done}/${p.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      <div style="margin-top:8px">${cl? cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach a checklist to track this item's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_pipeline").addEventListener("change", e=>{
+    document.getElementById("f_stage").innerHTML = PIPELINES[e.target.value].stages.map(s=>`<option>${esc(s)}</option>`).join(""); });
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const c=collectDrawer(); if(c){ touch(c,"Checklist changed"); save(); openDrawer(c.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  const wasDegree=c.degree;
+  c.title=g("f_title").value.trim(); c.type=g("f_type").value; c.division=g("f_division").value;
+  c.pipeline=g("f_pipeline").value; c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value;
+  c.startTime=g("f_start").value; c.durationMin=Math.max(5, Number(g("f_duration").value)||30);
+  c.chairId=g("f_chair").value;
+  c.dentistId=g("f_dentist").value;
+  c.contactId=g("f_contact").value;
+  c.value=Math.max(0, Number(g("f_value").value)||0);
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  c.checklistId=g("f_checklist").value;
+  c.contacted=g("f_contacted").checked;
+  c.booked=g("f_booked").checked; c.insuranceVerified=g("f_insverified").checked;
+  c.accepted=g("f_accepted").checked; c.costed=g("f_costed").checked;
+  const nd=g("f_degree").value;
+  if(nd!==wasDegree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, and a recorded human decision. This item stays at <strong>"+DEGREES[wasDegree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { c.degree=nd; touch(c,`Degree ${wasDegree} → ${nd}`); audit(`Degree: “${c.title}” ${wasDegree} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this item?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted item: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people ---------- */
+function renderContacts(){
+  const rows=S.contacts.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags,x.specialty,x.room].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Patients and everyone the practice touches — linked to their recalls and treatment plans. Chairs have their own workspace; they appear here too.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Specialty / Surgery</th><th>Last touch</th><th>Items</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.contactId===x.id || c.chairId===x.id || c.dentistId===x.id).length;
+      return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td>${esc([x.specialty,x.room].filter(Boolean).join(" · ")||"—")}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToRecalls('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editContact(id, presetKind){
+  const x=id? contactById(id) : blankContact(); if(!x) return; const isNew=!id;
+  if(isNew && presetKind) x.kind=presetKind;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="ct_kind">${CONTACT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="ct_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+    <div class="field"><label>Specialty (dentists / hygienist)</label><input id="ct_specialty" value="${esc(x.specialty)}" placeholder="e.g. Principal dentist"></div>
+    <div class="field"><label>Surgery (chairs)</label><input id="ct_room" value="${esc(x.room)}" placeholder="e.g. Surgery 1"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveContact('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+/* Restatement ledger removed for Clinic OS — not used here. */
+/* Restatement-ledger dialog removed for Clinic OS. */
+function saveContact(id, isNew){
+  let x;
+  if(isNew){ x = window._newContactDraft || blankContact(); if(!S.contacts.find(c=>c.id===x.id)) S.contacts.unshift(x); }
+  else { x = contactById(id); }
+  if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("ct_name").trim(); x.kind=g("ct_kind"); x.lastTouch=g("ct_touch"); x.email=g("ct_email").trim();
+  x.phone=g("ct_phone").trim(); x.specialty=g("ct_specialty").trim(); x.room=g("ct_room").trim(); x.tags=g("ct_tags"); x.notes=g("ct_notes");
+  window._newContactDraft=null;
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToRecalls(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("recalls"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed. Linked items keep their history but lose the link.`, "Delete", ()=>{
+    S.contacts=S.contacts.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.contactId===id) c.contactId=""; if(c.chairId===id) c.chairId=""; if(c.dentistId===id) c.dentistId=""; });
+    audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const recs=S.cards.filter(c=>c.type==="Recall" && c.degree!=="R");
+  const plans=S.cards.filter(c=>c.type==="TreatmentPlan" && c.degree!=="R");
+  const seen=recs.filter(c=>c.stage==="Seen"||c.stage==="Canon").length;
+  const chairs=S.contacts.filter(x=>x.kind==="Chair");
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The practice, counted the way the method counts: realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${recs.length}</div><div class="k">Recalls</div><div class="d">${seen} seen or at Canon</div></div>
+      <div class="tile"><div class="v">${plans.length}</div><div class="k">Treatment plans</div><div class="d">${plans.filter(c=>c.stage!=="Completed").length} open</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved claims</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="P").n}</div><div class="k">Provisional</div><div class="d hint">evidence arriving</div></div>
+      <div class="tile"><div class="v">${guardCount()}</div><div class="k">Guards firing</div><div class="d ${guardCount()?"bad":"hint"}">see Checklists &amp; Guard</div></div>
+      <div class="tile"><div class="v">${chairs.length}</div><div class="k">Chairs</div><div class="d">${S.contacts.filter(x=>x.kind==="Patient").length} patients on file</div></div>
+    </div>
+    <div class="panel"><h3>Recall pipeline by stage</h3><div style="overflow-x:auto"><table>
+      <tr><th>Stage</th><th>Recalls</th><th>Chairs involved</th></tr>
+      ${PIPELINES.recalls.stages.map(st=>{ const rows=recs.filter(c=>c.stage===st);
+        const who=[...new Set(rows.map(c=>chairName(c.chairId)).filter(Boolean))].join(", ");
+        return `<tr><td><strong>${esc(st)}</strong></td><td>${rows.length}</td><td>${esc(who||"—")}</td></tr>`; }).join("")}
+      <tr><th>Plan stage</th><th>Plans</th><th></th></tr>
+      ${PIPELINES.plans.stages.map(st=>{ const rows=plans.filter(c=>c.stage===st);
+        return `<tr><td><strong>${esc(st)}</strong></td><td>${rows.length}</td><td></td></tr>`; }).join("")}
+    </table></div>
+    <p class="hint">Recall rate, chair utilisation, treatment acceptance and next-month fill are measured in the Calculators with your own figures — the table above counts pipeline position, not performance.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Chair load</h3>
+        ${chairs.map(x=>{ const mine=recs.filter(c=>c.chairId===x.id);
+          const today=mine.filter(c=>c.due===todayStr()).length;
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(x.name)}</strong> — ${esc(x.room||"")}<br><span class="hint">${mine.length} recalls · ${today} today</span></span><span class="hint">${mine.length? Math.round(100*mine.length/Math.max(1,recs.length))+"% of recalls":"no recalls"}</span></div>`; }).join("") || `<p class="empty">No chairs.</p>`}
+        <h4>Guards</h4>
+        <p class="hint">${doubleBookings().length} double-booking(s) · ${overdueRecalls().length} overdue recall(s) · ${unverifiedInsurance().length} unverified insurance.</p>
+      </div>
+      <div class="panel"><h3>Item health</h3>
+        ${S.cards.filter(c=>c.degree!=="R").map(c=>{ const p=checkProgress(c);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${p? `checklist ${p.done}/${p.total}`:"no checklist"} · evidence ${c.evidence.length} · ${c.gateReady?'<span class="ok">gate-ready</span>': c.held?'<span class="warn">at gate</span>':""}</span></span>${degreePill(c)}</div>`; }).join("") || `<p class="empty">No items.</p>`}
+      </div>
+      <div class="panel"><h3>Degree distribution</h3>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>People &amp; work</h4>
+        <p class="hint">${S.contacts.length} people · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints · ${S.unknowns.filter(u=>u.status==="Open").length} open unknowns</p>
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const db=doubleBookings(), ov=overdueRecalls(), ui=unverifiedInsurance();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The practice's standard procedures as warrant checklists — attach any of them to an item from its editor; Advance Files verifies completion. The Guards below fire on the seeded data: fix the underlying fact, never dismiss the flag.</p>
+    ${guardBannerHTML()}
+    <div class="grid2">
+      <div class="panel"><h3>Double-Booking Guard · ${db.length} firing</h3>
+        <p class="psub">Two recalls for the same chair whose time slots overlap on the same day. Move one recall, shorten it, or retract it — the flag clears when the overlap is gone.</p>
+        ${db.length? db.map(x=>`<div class="checkitem"><span style="flex:1"><strong>${esc(x.chair)} — ${fmtD(x.a.due)}</strong><br><span class="hint">${esc(x.a.title)} (${esc(x.a.startTime)}) overlaps ${esc(x.b.title)} (${esc(x.b.startTime)})</span></span><button class="btn small" onclick="openDrawer('${x.a.id}')">Open first</button> <button class="btn small" onclick="openDrawer('${x.b.id}')">Open second</button></div>`).join("") : `<p class="empty">No overlapping recalls for any chair.</p>`}
+        <h4>Overdue-Recall Guard · ${ov.length} firing</h4>
+        <p class="psub">A recall still in Due or Contacted whose due date has passed. Call the patient; the flag clears when the recall is contacted, booked, or retracted.</p>
+        ${ov.length? ov.map(c=>{ const days=daysBetween(c.due, todayStr());
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(c.stage)} · due ${fmtD(c.due)} · ${days} day${days===1?"":"s"} overdue</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`; }).join("") : `<p class="empty">No recall is overdue.</p>`}
+        <h4>Unverified-Insurance Guard · ${ui.length} firing</h4>
+        <p class="psub">A recall in Booked or later with insurance not verified. Verify cover before the visit.</p>
+        ${ui.length? ui.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(c.stage)} · ${fmtD(c.due)}${c.startTime? " · "+esc(c.startTime):""} · ${esc(chairName(c.chairId))}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("") : `<p class="empty">Every Booked-or-later recall has insurance verified.</p>`}
+      </div>
+      <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists</h3>
+        ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+      </div>
+    </div>`;
+}
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">The practice's real numbers, computed live. Reference cases are printed under each calculator — check them against your own arithmetic.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Recall Rate</h3><p class="psub">Recalls booked ÷ recalls due × 100. A recall that is never chased is a patient quietly lost — the rate is the practice's memory, measured.</p><div class="kv">
+        <div class="field"><label>Recalls due</label><input type="number" id="rrDue"></div>
+        <div class="field"><label>Recalls booked</label><input type="number" id="rrBooked"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcRecallRate()">Compute recall rate</button><div id="rrOut"></div>
+        <p class="hint">Reference: 32 recalls booked of 40 due = 80.0%.</p></div>
+      <div class="panel"><h3>Chair Utilisation</h3><p class="psub">Booked chair-minutes ÷ available chair-minutes × 100. Available minutes are the chairs' open diary, not the dentists' wish list.</p><div class="kv">
+        <div class="field"><label>Available chair-minutes</label><input type="number" id="cuAvail"></div>
+        <div class="field"><label>Booked chair-minutes</label><input type="number" id="cuBooked"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcChairUtil()">Compute chair utilisation</button><div id="cuOut"></div>
+        <p class="hint">Reference: 1,080 booked of 1,440 available chair-minutes (3 chairs × 480 min) = 75.0%.</p></div>
+      <div class="panel"><h3>Treatment Acceptance</h3><p class="psub">Accepted plans ÷ proposed plans × 100. Acceptance is measured on plans the patient has actually heard, not on plans still sitting in Proposed.</p><div class="kv">
+        <div class="field"><label>Plans proposed</label><input type="number" id="taProposed"></div>
+        <div class="field"><label>Plans accepted</label><input type="number" id="taAccepted"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcAcceptance()">Compute treatment acceptance</button><div id="taOut"></div>
+        <p class="hint">Reference: 4 accepted plans of 6 proposed = 66.7%.</p></div>
+      <div class="panel"><h3>Next-Month Fill</h3><p class="psub">Booked appointments next month ÷ available slots next month × 100. The fill number is what the recall calls are planned around.</p><div class="kv">
+        <div class="field"><label>Available slots next month</label><input type="number" id="nfSlots"></div>
+        <div class="field"><label>Booked appointments next month</label><input type="number" id="nfBooked"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcNextMonthFill()">Compute next-month fill</button><div id="nfOut"></div>
+        <p class="hint">Reference: 45 booked of 60 available slots = 75.0%.</p></div>
+    </div>`;
+}
+function calcRecallRate(){ const due=num("rrDue"), booked=num("rrBooked");
+  document.getElementById("rrOut").innerHTML = due>0
+    ? `<div class="calc-out"><div class="big">${(100*booked/due).toFixed(1)}%</div><div>${booked} recalls booked of ${due} due · ${due-booked} still to chase</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the recalls due.</span></div>`; }
+function calcChairUtil(){ const avail=num("cuAvail"), booked=num("cuBooked");
+  document.getElementById("cuOut").innerHTML = avail>0
+    ? `<div class="calc-out"><div class="big">${(100*booked/avail).toFixed(1)}%</div><div>${booked} booked of ${avail} available chair-minutes · ${avail-booked} minutes free</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the available chair-minutes.</span></div>`; }
+function calcAcceptance(){ const proposed=num("taProposed"), accepted=num("taAccepted");
+  document.getElementById("taOut").innerHTML = proposed>0
+    ? `<div class="calc-out"><div class="big">${(100*accepted/proposed).toFixed(1)}%</div><div>${accepted} plans accepted of ${proposed} proposed · ${proposed-accepted} still undecided</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the plans proposed.</span></div>`; }
+function calcNextMonthFill(){ const slots=num("nfSlots"), booked=num("nfBooked");
+  document.getElementById("nfOut").innerHTML = slots>0
+    ? `<div class="calc-out"><div class="big">${(100*booked/slots).toFixed(1)}%</div><div>${booked} booked of ${slots} available slots next month · ${slots-booked} slots still open</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the available slots.</span></div>`; }
+/* Recall calculators live in the renderCalculators block above. */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* Clinic calculators live in the renderCalculators block above. */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Did the crown estimate include the lab fee?"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole clinic", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, contacts:S.contacts, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole practice — “before the recall list went out”, “end of the week”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} items · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · items ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current clinic. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.contacts=d.contacts||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Practice name</label><input id="setClinic" value="${esc(S.settings.clinic)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire practice as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties recalls, treatment plans, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the practice to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.clinic=document.getElementById("setClinic").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-recall-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported clinic backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current clinic.", "Import", ()=>{
+      S=s; S.contacts=S.contacts||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({agent:"",clinic:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported clinic backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Recall OS backup", "That file is not a Keystone Recall OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All recalls, treatment plans, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.contacts=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Practice cleared — fresh start."}]; save(); renderAll(); toast("Fresh practice");
+}, true); }
+function emptyState(){ return { version:1, cards:[], contacts:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Recall OS erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", clinic:"Riverside Dental Practice", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every recall, treatment plan, person, task, unknown, checkpoint and your profile will be permanently removed. The practice returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every item is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs money / signatures / commitments?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The gates that matter most</h4>
+    <p><strong>A recall is Canon only when booked and insurance is verified.</strong> <strong>A treatment plan is Canon only when accepted and costed.</strong> The Gate Queue checks both, and names what is missing.</p>
+    <h4>The Guards</h4>
+    <p>Double-Booking Guard (same chair, overlapping times) · Overdue-Recall Guard (still Due or Contacted past the due date) · Unverified-Insurance Guard (Booked or later, insurance not verified). Fix the underlying fact; never dismiss the flag.</p>
+    <h4>The day loop</h4><p>Recall list → Call and book → Chair diary → See the patient → Treatment plan → Follow up. <strong>Advance</strong> runs Verify across the whole practice at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (an overdue recall is chased, not deleted).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add items, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, recalls, treatment plans, chairs and people.</p></div>`;
+}
+/* ---------- in-app dialogs (native alert/confirm/prompt are never used) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button id="confirmYes" class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Recall OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free work canvas for a dental receptionist. Every recall and treatment plan —
+    organized as claims with evidence and a trust degree, so nothing consequential ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Boards that prove themselves</strong><br><span class="hint">Pipelines for recalls and treatment plans — with gates only Canon may pass.</span></div>
+      <div><strong>Guards that catch the miss</strong><br><span class="hint">Double-booked chairs, overdue recalls, and unverified insurance — flagged before the patient arrives.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample practice</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole practice is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample practice loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample practice loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank practice — add your first recall from the Board"); }
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Recalls", run:()=>switchView("recalls")}, {label:"Go to Treatment Plans", run:()=>switchView("plans")},
+    {label:"Go to Chairs", run:()=>switchView("chairs")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("contacts")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"▶ Advance Files — run verification", run:()=>advanceFiles()},
+    {label:"+ New recall", run:()=>addCard("recalls","Due")},
+    {label:"+ New treatment plan", run:()=>addCard("plans","Proposed")},
+    {label:"+ New person", run:()=>{ switchView("contacts"); editContact(""); }},
+    {label:"+ New chair", run:()=>{ switchView("chairs"); editContact("", "Chair"); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:c.type+" · "+PIPELINES[c.pipeline].label, run:()=>openDrawer(c.id)}));
+  const people=S.contacts.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("contacts"); editContact(x.id); }}));
+  palItems=[...acts, ...cards, ...people].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, recalls:renderRecalls, plans:renderPlans, chairs:renderChairs, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, contacts:renderContacts, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","recalls","plans","chairs","contacts"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

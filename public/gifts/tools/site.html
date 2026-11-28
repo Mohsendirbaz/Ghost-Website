@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Site OS — The Contractor's Work Dashboard</title>
+<!--
+  KEYSTONE SITE OS · v1
+  The free work-management dashboard for general contractors.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every job is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  payment milestones, handovers or job starts. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Site-Instructions.pdf
+-->
+<style>
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 238px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.cal .ev.permit{background:var(--warn-bg)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* ---------- About Keystone by Ghost ---------- */
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">K</div>
+    <div><div class="name">Keystone Site OS</div><div class="tag">The contractor's work dashboard — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search jobs, subcontractors, suppliers, materials…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="jobs"><span class="ic">☰</span><span class="lbl">Jobs</span></button>
+    <button data-view="bids"><span class="ic">✎</span><span class="lbl">Bids &amp; Estimates</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Business</div>
+    <button data-view="subs"><span class="ic">◉</span><span class="lbl">Subcontractors &amp; Suppliers</span></button>
+    <button data-view="materials"><span class="ic">▤</span><span class="lbl">Materials &amp; Equipment</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-jobs"></section>
+    <section class="view" id="view-bids"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-subs"></section>
+    <section class="view" id="view-materials"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Site OS</strong> is free software for working contractors — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A jurisdiction-agnostic blueprint: licensing, permit, insurance, safety and building-code rules differ by
+  jurisdiction and must be applied as your regulator and insurer require. Nothing here is legal, tax or construction advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search jobs, subcontractors, suppliers…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneSite.v1";
+const PIPELINES = {
+  jobs: { label:"Jobs", stages:["Bid","Awarded","Permitted","In Progress","Inspection","Punch List","Handover","Warranty"] }
+};
+const STAGES = PIPELINES.jobs.stages;
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["New build","Remodel","Addition","Fit-out","Repair","Roofing","Electrical","Plumbing","Other"];
+const TRADES = ["General","Framing","Electrical","Plumbing","Roofing","Drywall","Painting","Concrete","HVAC","Flooring","Other"];
+const BID_STATUS = ["Draft","Submitted","Won","Lost"];
+const CHECKLISTS = {
+  bid:{label:"Bid · scope, takeoff and price", items:["Site visit completed and photos taken","Scope of work written in plain language","Takeoff quantities measured from drawings or site","Labour hours estimated by trade","Material prices confirmed with supplier (dated quote)","Subcontractor quotes on file — at least two where practical","Margin and contingency stated, not hidden","Exclusions and assumptions listed in writing","Bid validity date and payment terms stated","Client walkthrough of the bid completed"]},
+  permit:{label:"Permit application", items:["Drawings complete and checked against the scope","Permit application form completed","Application fee paid — receipt filed","Zoning / setback check done","Neighbour / HOA notice given where required","Permit number recorded in the job file","Permit card posted on site","Permit expiry date on the calendar","Conditions of approval read and noted","Inspector contact recorded"]},
+  safety:{label:"Pre-construction & safety", items:["Site safety plan written and posted","Hazard assessment completed for this site","PPE requirements briefed to every worker on site","First-aid kit and emergency numbers on site","Subcontractor insurance verified — in date, on file","Tool and equipment checks done (guards, cords, ladders)","Site access, parking and neighbour rules agreed","Waste and dust control plan in place","Daily toolbox talk started","Safety checklist signed by the site lead"]},
+  inspection:{label:"Inspection readiness", items:["Work complete for the stage being inspected","Drawings and permit card available on site","Defects from the last inspection closed out","Access clear for the inspector","Subcontractor sign-off obtained for their trade","Photos of concealed work taken before covering","Test certificates on file (electrical, plumbing, gas where applicable)","Inspection booked and confirmed","Inspector's name and time recorded","Result recorded the same day — pass, fail, or re-inspection"]},
+  punch:{label:"Punch list", items:["Walkthrough completed with the client","Every defect photographed and described","Each item assigned an owner and a due date","Materials ordered for punch repairs","Repairs completed and re-checked","Client sign-off obtained item by item","Site cleaned — broom-clean minimum","Spare materials and paint left with the client where agreed","Warranty terms explained to the client in writing","Final photos taken"]},
+  handover:{label:"Handover", items:["Punch list 100% complete and signed off","Final inspection passed — certificate on file","All payment milestones released only after inspection gates passed","As-built notes and manuals handed over","Warranties and guarantees listed with expiry dates","Keys, remotes and access codes handed over","Final account agreed — variations priced and signed","Client sign-off form signed","Warranty follow-up date set","Job file archived — complete"]},
+  warranty:{label:"Warranty follow-up", items:["Warranty period and terms recorded","30-day check-in call booked","90-day check-in completed","Defects reported during warranty logged and dated","Warranty repairs scheduled within the promised window","Warranty work photographed before and after","Client sign-off on warranty repairs","Warranty expiry date on the calendar","Final close-out note written","Referral or review requested"]}
+};
+</script>
+
+<script>
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankCard(){ return { id:uid("job"), title:"", client:"", address:"", type:"Remodel", pipeline:"jobs", stage:"Bid",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, cost:0, permitNo:"", permitExpiry:"", inspectionDate:"", subId:"", supplierId:"",
+  checklistId:"", checks:{}, notes:"", gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankSub(){ return { id:uid("sub"), name:"", trade:"General", company:"", email:"", phone:"", insuranceExpiry:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankSupplier(){ return { id:uid("sup"), name:"", contact:"", email:"", phone:"", materials:"", notes:"", createdAt:nowISO() }; }
+function blankBid(){ return { id:uid("bid"), title:"", client:"", amount:0, status:"Draft", due:"", jobId:"", notes:"", createdAt:nowISO() }; }
+function blankMaterial(){ return { id:uid("mat"), name:"", qty:0, unit:"each", unitCost:0, jobId:"", status:"Ordered", createdAt:nowISO() }; }
+function blankEquipment(){ return { id:uid("eq"), name:"", status:"Available", dayRate:0, jobId:"", notes:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const s = { version:1, cards:[], subs:[], suppliers:[], bids:[], materials:[], equipment:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"Sam Okafor", company:"Keystone General Contracting", theme:"silver", welcomed:false } };
+  const SB = (o)=>{ const x=Object.assign(blankSub(),o); s.subs.push(x); return x; };
+  const SP = (o)=>{ const x=Object.assign(blankSupplier(),o); s.suppliers.push(x); return x; };
+  const elec = SB({name:"Rosa Delgado", trade:"Electrical", company:"Delgado Electric", email:"rosa@delgadoelectric.example", phone:"555-0181", insuranceExpiry:plusDays(120), notes:"Licensed electrician. Panel upgrades and rough-in."});
+  const plumb = SB({name:"Tom Becker", trade:"Plumbing", company:"Becker Plumbing", email:"tom@beckerplumbing.example", phone:"555-0147", insuranceExpiry:plusDays(-12), notes:"Insurance expired — do not schedule until renewed. See Guard."});
+  const frame = SB({name:"Alicia Grant", trade:"Framing", company:"Grant Framing", email:"alicia@grantframing.example", phone:"555-0163", insuranceExpiry:plusDays(200), notes:"Framing crew of four. Reliable on duplex work."});
+  const roof = SB({name:"Dan Whitfield", trade:"Roofing", company:"Whitfield Roofing", email:"dan@whitfieldroofing.example", phone:"555-0129", insuranceExpiry:plusDays(45), notes:"Shingle and flat roofing."});
+  const lumber = SP({name:"Northside Lumber Yard", contact:"Priya Nair", email:"orders@northsidelumber.example", phone:"555-0112", materials:"Framing lumber, sheet goods, decking"});
+  const plumbSup = SP({name:"City Plumbing Supply", contact:"Marcus Hale", email:"sales@cityplumbing.example", phone:"555-0155", materials:"Pipe, fittings, fixtures"});
+  const elecSup = SP({name:"Brightline Electrical Supply", contact:"June Park", email:"june@brightline.example", phone:"555-0176", materials:"Wire, panels, breakers, lighting"});
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  mk({title:"Deck & rear extension — 41 Hillcrest Drive", client:"The Alvarez family", address:"41 Hillcrest Drive", type:"Addition", stage:"Bid", degree:"H", tier:"Medium",
+      due:plusDays(6), value:48000, cost:36200, checklistId:"bid",
+      checks:{"Site visit completed and photos taken":true,"Scope of work written in plain language":true,"Takeoff quantities measured from drawings or site":true},
+      evidence:["Site photos, 12 frames","Deck drawings (client-supplied)"], origin:"Client referral", scope:"12 x 16 ft deck and 8 ft rear extension, single storey",
+      notes:"Sample. Finish the Bid checklist, then submit the bid from Bids & Estimates."});
+  mk({title:"Duplex build — 22 River Road", client:"River Road Developments", address:"22 River Road", type:"New build", stage:"Permitted", degree:"P", tier:"High",
+      due:plusDays(60), value:385000, cost:298000, permitNo:"BLD-2026-1184", permitExpiry:plusDays(180), subId:frame.id, supplierId:lumber.id, checklistId:"safety",
+      checks:{"Site safety plan written and posted":true,"Hazard assessment completed for this site":true,"PPE requirements briefed to every worker on site":true,"Subcontractor insurance verified — in date, on file":true},
+      evidence:["Permit BLD-2026-1184","Signed contract","Safety plan v1"], origin:"Tender — won", scope:"Two-unit duplex, 2,400 sq ft, turnkey",
+      notes:"Permit on file. Safety gate must reach Canon before work starts — see Gate Queue."});
+  mk({title:"Kitchen remodel — 14 Oak Street", client:"M. & J. Chen", address:"14 Oak Street", type:"Remodel", stage:"In Progress", degree:"P", tier:"High",
+      due:plusDays(18), value:86000, cost:61400, permitNo:"BLD-2026-0931", permitExpiry:plusDays(90), inspectionDate:plusDays(4), subId:elec.id, supplierId:plumbSup.id, checklistId:"inspection",
+      checks:{"Work complete for the stage being inspected":true,"Drawings and permit card available on site":true,"Photos of concealed work taken before covering":true},
+      evidence:["Permit BLD-2026-0931","Signed contract","Rough-in photos"], origin:"Repeat client", scope:"Full kitchen gut and refit, electrical and plumbing rough-in",
+      notes:"Rough-in inspection in 4 days. No payment milestone releases until the inspection checklist passes."});
+  mk({title:"Office fit-out — 300 Commerce Avenue, Suite 4", client:"Harbourline Legal", address:"300 Commerce Avenue, Suite 4", type:"Fit-out", stage:"Inspection", degree:"P", tier:"High",
+      due:plusDays(9), value:124000, cost:92800, permitNo:"BLD-2026-0772", permitExpiry:plusDays(60), inspectionDate:plusDays(2), subId:elec.id, supplierId:elecSup.id, checklistId:"inspection",
+      checks:{"Work complete for the stage being inspected":true,"Drawings and permit card available on site":true,"Defects from the last inspection closed out":true,"Subcontractor sign-off obtained for their trade":true,"Inspection booked and confirmed":true},
+      evidence:["Permit BLD-2026-0772","Electrical test certificate","Fit-out drawings rev C"], origin:"Tender — won", scope:"1,800 sq ft office fit-out, partitions, electrical, data",
+      notes:"Final inspection in 2 days. Inspection checklist nearly complete."});
+  mk({title:"Bathroom remodel — 7 Birch Lane", client:"E. Whitaker", address:"7 Birch Lane", type:"Remodel", stage:"Punch List", degree:"P", tier:"Medium",
+      due:plusDays(5), value:34000, cost:24100, permitNo:"BLD-2026-1020", permitExpiry:plusDays(120), subId:plumb.id, supplierId:plumbSup.id, checklistId:"punch",
+      checks:{"Walkthrough completed with the client":true,"Every defect photographed and described":true,"Each item assigned an owner and a due date":true,"Site cleaned — broom-clean minimum":true},
+      evidence:["Punch list — 6 items, photographed","Client walkthrough notes"], origin:"Referral", scope:"Main bathroom refit, tile, fixtures, ventilation",
+      notes:"Two punch items still open. Handover is blocked until the punch list is 100% complete."});
+  s.bids.push(Object.assign(blankBid(),{title:"Deck & rear extension — 41 Hillcrest Drive", client:"The Alvarez family", amount:48000, status:"Draft", due:plusDays(6), notes:"Draft bid — finish the Bid checklist first."}));
+  s.bids.push(Object.assign(blankBid(),{title:"Garage conversion — 9 Maple Court", client:"D. Osei", amount:52000, status:"Submitted", due:plusDays(3), notes:"Submitted Nov 18. Follow up in 5 days."}));
+  s.materials.push(Object.assign(blankMaterial(),{name:"Framing lumber 2x6 x 12 ft", qty:180, unit:"each", unitCost:9.40, jobId:s.cards[1].id, status:"Delivered"}));
+  s.materials.push(Object.assign(blankMaterial(),{name:"Kitchen cabinets — shaker, white", qty:1, unit:"set", unitCost:14800, jobId:s.cards[2].id, status:"Ordered"}));
+  s.materials.push(Object.assign(blankMaterial(),{name:"Porcelain floor tile 600x600", qty:42, unit:"sq m", unitCost:38, jobId:s.cards[4].id, status:"Delivered"}));
+  s.equipment.push(Object.assign(blankEquipment(),{name:"Mini excavator 1.7 t", status:"On site", dayRate:180, jobId:s.cards[1].id, notes:"Hired — return Friday."}));
+  s.equipment.push(Object.assign(blankEquipment(),{name:"Scaffold tower 6 m", status:"Available", dayRate:45, jobId:"", notes:"In the yard."}));
+  s.equipment.push(Object.assign(blankEquipment(),{name:"Tile saw — wet cut", status:"On site", dayRate:25, jobId:s.cards[4].id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Confirm rough-in inspection — 14 Oak Street", due:plusDays(2), priority:"High", cardId:s.cards[2].id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Chase Becker Plumbing insurance renewal", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Order decking for 41 Hillcrest", due:plusDays(3), priority:"Medium", cardId:s.cards[0].id}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Send final account to Harbourline Legal", due:plusDays(7), priority:"Medium", cardId:s.cards[3].id}));
+  s.unknowns.push({id:uid("unk"), text:"Duplex — soil report for the rear footing not yet received.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"Office fit-out — does the landlord require after-hours work only? Confirm in writing.", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Site OS initialized with sample business — replace it with your own jobs whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.cost && !c.client && !c.address && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank job(s) left by untouched “New job” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function money2(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function subById(id){ return S.subs.find(c=>c.id===id); }
+function supplierById(id){ return S.suppliers.find(c=>c.id===id); }
+function bidById(id){ return S.bids.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function safetyProgress(c){
+  const cl=CHECKLISTS.safety; const done=cl.items.filter(i=>c.checks[i]).length;
+  return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length), attached:c.checklistId==="safety"};
+}
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Handover" && c.stage!=="Warranty"); }
+function activeJobs(){ return S.cards.filter(c=>c.degree!=="R" && c.stage!=="Handover" && c.stage!=="Warranty"); }
+function jobMargin(c){ const v=Number(c.value)||0, k=Number(c.cost)||0; return {margin:v-k, pct:v? 100*(v-k)/v : 0}; }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+/* ---------- Permit & Safety Guard ---------- */
+function guardFlags(){
+  const flags=[];
+  S.cards.filter(c=>c.degree!=="R").forEach(c=>{
+    const started=["In Progress","Inspection","Punch List","Handover","Warranty"].includes(c.stage);
+    if(started && !String(c.permitNo||"").trim()) flags.push({kind:"Permit", job:c, msg:"Work started with no permit on file"});
+    if(c.permitExpiry && c.permitExpiry<todayStr() && started) flags.push({kind:"Permit", job:c, msg:"Permit expired "+fmtD(c.permitExpiry)});
+    const sp=safetyProgress(c);
+    if(started && c.checklistId!=="safety" && sp.done===0) flags.push({kind:"Safety", job:c, msg:"No safety checklist attached or started"});
+    else if(started && c.checklistId==="safety" && sp.done<sp.total) flags.push({kind:"Safety", job:c, msg:"Safety checklist incomplete — "+sp.done+"/"+sp.total});
+  });
+  S.subs.forEach(x=>{
+    if(x.insuranceExpiry && x.insuranceExpiry<todayStr()) flags.push({kind:"Insurance", sub:x, msg:"Subcontractor insurance expired "+fmtD(x.insuranceExpiry)});
+    else if(x.insuranceExpiry && x.insuranceExpiry<=plusDays(30)) flags.push({kind:"Insurance", sub:x, msg:"Subcontractor insurance expires soon — "+fmtD(x.insuranceExpiry)});
+  });
+  return flags;
+}
+function stageGateBlock(c, stage){
+  if(stage==="In Progress"){
+    if(!String(c.permitNo||"").trim()) return "No job starts until the safety gate is Canon — and there is no permit on file for this job. Record the permit number first.";
+    if(c.degree!=="C" && c.tier==="High") return "No job starts until the safety gate is Canon. This High-consequence job is still "+DEGREES[c.degree]+" — decide it in the Gate Queue first.";
+  }
+  if(stage==="Handover"){
+    const cl=CHECKLISTS.punch; const p=c.checklistId==="punch"? checkProgress(c):null;
+    const done=p? p.done : 0, total=p? p.total : cl.items.length;
+    if(!p || done<total) return "No handover until the punch list is complete. Punch list is "+done+"/"+total+" — finish it first.";
+  }
+  return null;
+}
+</script>
+
+<script>
+/* ================= views ================= */
+let currentView = "dashboard";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const sb=subById(c.subId), sp=supplierById(c.supplierId);
+  return [c.title,c.client,c.address,c.type,c.scope,c.origin,c.notes,c.permitNo, sb?sb.name:"", sp?sp.name:""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- dashboard ---------- */
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueCards(), flags=guardFlags();
+  const act=activeJobs();
+  const qMargin=act.reduce((a,c)=>a+jobMargin(c).margin,0);
+  const inspDue=S.cards.filter(c=>c.inspectionDate && c.inspectionDate>=todayStr() && c.inspectionDate<=plusDays(14) && c.degree!=="R").sort((a,b)=>a.inspectionDate<b.inspectionDate?-1:1);
+  const punchOver=S.cards.filter(c=>c.stage==="Punch List" && c.due && c.due<todayStr());
+  const punchOpen=S.cards.filter(c=>c.stage==="Punch List");
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  const stageCounts=STAGES.map(st=>({st, n:S.cards.filter(c=>c.stage===st && c.degree!=="R").length}));
+  const max=Math.max(1,...stageCounts.map(r=>r.n));
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "builder")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · ${esc(S.settings.company||"Your contracting business")} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance Jobs</button></div>
+    <div style="height:18px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${act.length}</div><div class="k">Active jobs</div><div class="d hint">${money(act.reduce((a,c)=>a+(Number(c.value)||0),0))} contracted</div></div>
+      <div class="tile"><div class="v">${money(qMargin)}</div><div class="k">Margin — active jobs</div><div class="d ${qMargin>=0?"ok":"bad"}">${act.length? Math.round(100*qMargin/Math.max(1,act.reduce((a,c)=>a+(Number(c.value)||0),0)))+"% blended margin":"no active jobs"}</div></div>
+      <div class="tile"><div class="v">${inspDue.length}</div><div class="k">Inspections due (14 days)</div><div class="d ${inspDue.length?"warn":"hint"}">${inspDue.length? "next: "+fmtD(inspDue[0].inspectionDate):"none booked"}</div></div>
+      <div class="tile"><div class="v">${punchOver.length}</div><div class="k">Overdue punch items</div><div class="d ${punchOver.length?"bad":"hint"}">${punchOpen.length} job(s) on punch list</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${flags.length}</div><div class="k">Guard flags</div><div class="d ${flags.length?"bad":"ok"}">${flags.length?"permit / safety / insurance":"clear"}</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Jobs by stage</h3><p class="psub">Bid → Awarded → Permitted → In Progress → Inspection → Punch List → Handover → Warranty.</p>
+        ${stageCounts.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 108px;font-weight:600">${r.st}</span><div class="bar" style="flex:1"><i style="width:${Math.round(100*r.n/max)}%"></i></div><span style="flex:0 0 40px;text-align:right" class="hint">${r.n}</span></div>`).join("")}
+        <h4>Permit &amp; Safety Guard — ${flags.length? flags.length+" flag(s)" : "clear"}</h4>
+        ${flags.length? flags.map(f=>`<div class="checkitem"><span style="flex:1"><strong class="bad">${esc(f.kind)}</strong> — ${esc(f.msg)}<br><span class="hint">${f.job? esc(f.job.title): esc(f.sub.name+" · "+f.sub.trade)}</span></span>${f.job?`<button class="btn small" onclick="openDrawer('${f.job.id}')">Open</button>`:`<button class="btn small" onclick="switchView('subs')">Subs</button>`}</div>`).join("") : `<p class="empty">No permit, safety or insurance flags. The guard checks on every render.</p>`}
+      </div>
+      <div>
+        <div class="panel"><h3>Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(c.type)} · evidence: ${c.evidence.length} · ${money(c.value)}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>Inspections coming up</h3>
+          ${inspDue.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">Inspection ${fmtD(c.inspectionDate)} · ${esc(c.address)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("") || `<p class="empty">No inspections booked in the next 14 days.</p>`}
+        </div>
+        <div class="panel"><h3>Next 72 hours</h3>
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const sb=subById(c.subId); const m=jobMargin(c);
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.type)}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${c.value?`<span class="amt">${money(c.value)}</span>`:""}
+      ${c.cost?`<span>margin ${money(m.margin)}</span>`:""}
+      ${sb?`<span>◉ ${esc(sb.name)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.address?`<span>${esc(c.address)}</span>`:""}
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}
+      ${c.permitNo?`<span>permit ${esc(c.permitNo)}</span>`:""}
+    </div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag jobs along the pipeline. Only Canon may govern money, payment milestones, handovers or job starts.</p></div>
+    <span class="sp"></span>
+    <button class="btn primary" onclick="addCard('jobs','Bid')">+ New job</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${STAGES.map(st=>{ const cards=S.cards.filter(c=>c.stage===st && matchesSearch(c));
+      const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?money(val):""}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('jobs','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>
+    <p class="hint">Gates enforced on moves: no job starts (→ In Progress) without a permit and a Canon safety gate; no handover until the punch list is complete.</p>`;
+  bindDrag();
+}
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return; const st=col.getAttribute("data-stage");
+      if(c.stage!==st){
+        const block=stageGateBlock(c, st);
+        if(block){ dlgAlert("Gate blocks this move", esc(block)); return; }
+        c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  S.cards.unshift(c); audit("Created job in "+stage); save(); renderAll(); openDrawer(c.id); }
+
+/* ---------- jobs table ---------- */
+function renderJobs(){
+  let rows=S.cards.filter(matchesSearch).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1,
+    margin:(a,b)=>jobMargin(a).margin-jobMargin(b).margin};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-jobs").innerHTML = `
+    <div class="rowhead"><div><h2>Jobs</h2><p class="sub" style="margin-bottom:0">Every job in the business, in one table. Click a row to open it.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('jobs','Bid')">+ New job</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Job")}<th>Stage</th>${th("degree","Degree")}<th>Tier</th>${th("value","Contract")}${th("margin","Margin")}${th("due","Due")}<th>Permit</th><th>List</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); const m=jobMargin(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.client)} · ${esc(c.address)}</span></td>
+      <td>${esc(c.stage)}<br><span class="hint">${esc(c.type)}</span></td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${c.value?money(c.value):"—"}</td>
+      <td class="${m.margin<0?"bad":""}">${c.value? money(m.margin)+" ("+Math.round(m.pct)+"%)":"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${esc(c.permitNo)||"—"}</td><td>${p? p.done+"/"+p.total : "—"}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">No jobs match.</td></tr>`}
+    </table></div>`;
+}
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderJobs(); }
+
+/* ---------- bids ---------- */
+function renderBids(){
+  const won=S.bids.filter(b=>b.status==="Won").length, lost=S.bids.filter(b=>b.status==="Lost").length;
+  const rate=(won+lost)? Math.round(100*won/(won+lost)) : null;
+  document.getElementById("view-bids").innerHTML = `
+    <div class="rowhead"><div><h2>Bids &amp; Estimates</h2><p class="sub" style="margin-bottom:0">Bids tracked separately from jobs. A bid becomes a job when it is won — use “Convert to job”.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editBid('')">+ New bid</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${S.bids.filter(b=>b.status==="Submitted").length}</div><div class="k">Submitted — awaiting decision</div><div class="d hint">${money(S.bids.filter(b=>b.status==="Submitted").reduce((a,b)=>a+(Number(b.amount)||0),0))} in play</div></div>
+      <div class="tile"><div class="v">${rate===null?"—":rate+"%"}</div><div class="k">Bid win rate</div><div class="d hint">${won} won · ${lost} lost</div></div>
+      <div class="tile"><div class="v">${money(S.bids.filter(b=>b.status==="Won").reduce((a,b)=>a+(Number(b.amount)||0),0))}</div><div class="k">Won bid value</div><div class="d hint">${won} bid(s) won</div></div>
+      <div class="tile"><div class="v">${S.bids.filter(b=>b.status==="Draft").length}</div><div class="k">Draft bids</div><div class="d hint">finish the Bid checklist first</div></div>
+    </div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Bid</th><th>Client</th><th>Amount</th><th>Status</th><th>Due</th><th></th></tr>
+    ${S.bids.map(b=>`<tr><td><strong>${esc(b.title)||"(untitled bid)"}</strong>${b.notes?`<br><span class="hint">${esc(b.notes)}</span>`:""}</td>
+      <td>${esc(b.client)}</td><td>${b.amount?money(b.amount):"—"}</td>
+      <td><span class="pill ${b.status==="Won"?"C":b.status==="Lost"?"R":b.status==="Submitted"?"P":"H"}">${esc(b.status)}</span></td>
+      <td class="${dueState(b.due)}">${b.due?fmtD(b.due):"—"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="editBid('${b.id}')">Edit</button>
+      ${b.status!=="Won"?`<button class="btn small" onclick="convertBid('${b.id}')">Convert to job</button>`:""}
+      <button class="btn small ghost" onclick="deleteBid('${b.id}')">✕</button></td></tr>`).join("") || `<tr><td colspan="6" class="empty">No bids yet.</td></tr>`}
+    </table></div>
+    <p class="hint">Tip: price a bid with the Job Estimate calculator (Calculators), then record it here.</p>`;
+}
+function editBid(id){
+  const x=id? bidById(id) : blankBid(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New bid":"Edit bid"}</h3><div class="kv">
+    <div class="field full"><label>Bid title</label><input id="bd_title" value="${esc(x.title)}"></div>
+    <div class="field"><label>Client</label><input id="bd_client" value="${esc(x.client)}"></div>
+    <div class="field"><label>Amount ($)</label><input id="bd_amount" type="number" value="${x.amount||""}"></div>
+    <div class="field"><label>Status</label><select id="bd_status">${BID_STATUS.map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div class="field"><label>Due / validity date</label><input id="bd_due" type="date" value="${esc(x.due)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="bd_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveBid('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveBid(id, isNew){
+  const x=isNew? blankBid() : bidById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.title=g("bd_title").trim(); x.client=g("bd_client").trim(); x.amount=Number(g("bd_amount"))||0; x.status=g("bd_status"); x.due=g("bd_due"); x.notes=g("bd_notes");
+  if(isNew) S.bids.unshift(x);
+  audit(`${isNew?"Added bid":"Edited bid"}: ${x.title||"(untitled)"} — ${x.status}`); save(); closeModal(); renderAll(); toast("Bid saved");
+}
+function convertBid(id){ const b=bidById(id); if(!b) return;
+  dlgConfirm("Convert this bid to a job?", `“${esc(b.title)}” becomes a job at stage Awarded, contract ${money(b.amount)}. The bid is marked Won.`, "Convert to job", ()=>{
+    b.status="Won";
+    const c=blankCard(); c.title=b.title; c.client=b.client; c.value=b.amount; c.stage="Awarded"; c.degree="P"; c.tier="High";
+    c.due=b.due; c.checklistId="permit"; c.origin="Bid won — "+b.title; c.scope="Scope as bid — see bid notes"; c.notes=b.notes;
+    c.history=[{t:nowISO(), msg:"Created from won bid"}]; S.cards.unshift(c);
+    audit(`Bid won & converted to job: “${b.title}” (${money(b.amount)})`); save(); renderAll(); openDrawer(c.id); toast("Bid won — job created");
+  }); }
+function deleteBid(id){ const b=bidById(id); if(!b) return;
+  dlgConfirm("Delete this bid?", `“${esc(b.title)}” will be removed.`, "Delete", ()=>{
+    S.bids=S.bids.filter(x=>x.id!==id); audit("Deleted bid: "+b.title); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.cards.filter(c=>c.inspectionDate===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="Inspection — ${esc(c.title)}">Inspection — ${esc(c.title)}</div>`).join("")
+      + S.cards.filter(c=>c.permitExpiry===ds && c.degree!=="R").map(c=>`<div class="ev permit" onclick="openDrawer('${c.id}')" title="Permit expires — ${esc(c.title)}">Permit expires — ${esc(c.title)}</div>`).join("")
+      + S.bids.filter(b=>b.due===ds).map(b=>`<div class="ev" onclick="switchView('bids')" title="Bid due — ${esc(b.title)}">Bid due — ${esc(b.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Job deadlines, inspections, permit expiries, bid due dates and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the jobs it serves. Checklist items live inside each job.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Call the inspector about Thursday">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to job… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+</script>
+
+<script>
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional jobs wait here for a recorded human decision. Approval promotes a job to
+    <strong>Canon</strong> — only with scope stated, evidence attached, and your name on the decision. Only Canon governs money, payment milestones, handovers and job starts. No payment milestone releases until the inspection checklist for that stage passes; no handover until the punch list is complete; no job starts until the safety gate is Canon.</p>
+    ${g.length? g.map(c=>`<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(c.type)}</span>
+      <span class="hint">${esc(c.stage)}${c.value? " · "+money(c.value):""}${c.permitNo? " · permit "+esc(c.permitNo):" · no permit on file"}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open job</button>
+      </div></div>`).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional jobs will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached"); if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the job and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.stage==="Handover" && c.checklistId==="punch"){ const pp=checkProgress(c); if(pp && pp.done<pp.total){ refused.push({c, reason:"Handover with incomplete punch list — "+pp.done+"/"+pp.total}); c.gateReady=false; return; } }
+    if(c.stage==="Handover" && c.checklistId!=="punch"){ refused.push({c, reason:"Handover with no punch list attached"}); c.gateReady=false; return; }
+    if(["In Progress","Inspection","Punch List"].includes(c.stage) && !String(c.permitNo||"").trim()){ refused.push({c, reason:"Work started with no permit on file"}); c.gateReady=false; return; }
+    if(["Inspection","Punch List"].includes(c.stage) && c.checklistId==="inspection"){ const pp=checkProgress(c); if(pp && pp.done<pp.total){ blocked.push({c, missing:["payment milestone blocked — inspection checklist "+pp.done+"/"+pp.total+" for this stage"]}); c.gateReady=false; return; } }
+    if(c.degree==="C" || c.stage==="Warranty"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance Jobs — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- drawer: job editor ---------- */
+let drawerCardId=null;
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c); const m=jobMargin(c);
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New job"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the job, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Client</label><input id="f_client" value="${esc(c.client)}"></div>
+        <div class="field"><label>Site address</label><input id="f_address" value="${esc(c.address)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${STAGES.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Inspection date</label><input id="f_insp" type="date" value="${esc(c.inspectionDate)}"></div>
+        <div class="field"><label>Contract value ($)</label><input id="f_value" type="number" min="0" step="500" value="${c.value||""}"></div>
+        <div class="field"><label>Estimated cost ($)</label><input id="f_cost" type="number" min="0" step="100" value="${c.cost||""}"></div>
+        <div class="field"><label>Permit number</label><input id="f_permit" value="${esc(c.permitNo)}" placeholder="e.g. BLD-2026-0000"></div>
+        <div class="field"><label>Permit expiry</label><input id="f_permexp" type="date" value="${esc(c.permitExpiry)}"></div>
+        <div class="field"><label>Lead subcontractor</label><select id="f_sub"><option value="">— none —</option>${S.subs.map(x=>`<option value="${x.id}" ${c.subId===x.id?"selected":""}>${esc(x.name)} (${esc(x.trade)})</option>`).join("")}</select></div>
+        <div class="field"><label>Main supplier</label><select id="f_sup"><option value="">— none —</option>${S.suppliers.map(x=>`<option value="${x.id}" ${c.supplierId===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+        <div class="field full"><label>Scope — what is included, and what is not (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Full kitchen gut and refit, electrical and plumbing rough-in"></div>
+        <div class="field full"><label>Origin — where this job came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <p class="hint" style="margin-top:8px">Margin on this job: <strong>${money(m.margin)} (${Math.round(m.pct)}%)</strong> — contract ${money(c.value)} − cost ${money(c.cost)}.</p>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — permit, contract, photo set, test certificate…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional jobs wait in the Gate Queue.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the job can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${p?`· ${p.done}/${p.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      <div style="margin-top:8px">${cl? cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach a checklist to track this job's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const c=collectDrawer(); if(c){ touch(c,"Checklist changed"); save(); openDrawer(c.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  c.title=g("f_title").value.trim(); c.client=g("f_client").value.trim(); c.address=g("f_address").value.trim();
+  c.type=g("f_type").value; c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value; c.inspectionDate=g("f_insp").value;
+  c.value=Math.max(0, Number(g("f_value").value)||0); c.cost=Math.max(0, Number(g("f_cost").value)||0);
+  c.permitNo=g("f_permit").value.trim(); c.permitExpiry=g("f_permexp").value;
+  c.subId=g("f_sub").value; c.supplierId=g("f_sup").value;
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  c.checklistId=g("f_checklist").value;
+  const nd=g("f_degree").value;
+  if(nd!==c.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, and a recorded human decision. This job stays at <strong>"+DEGREES[c.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { const f=c.degree; c.degree=nd; touch(c,`Degree ${f} → ${nd}`); audit(`Degree: “${c.title}” ${f} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return;
+  const block=c.stage==="Handover"? stageGateBlock(c,"Handover") : null;
+  if(block){ dlgAlert("Gate blocks handover", esc(block)); return; }
+  delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this job?", "Reason — written to the lineage and the audit. The job moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this job?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted job: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+</script>
+
+<script>
+/* ---------- subcontractors & suppliers ---------- */
+function renderSubs(){
+  const subs=S.subs.filter(x=>!searchTerm || [x.name,x.trade,x.company,x.email].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  const sups=S.suppliers.filter(x=>!searchTerm || [x.name,x.contact,x.materials].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-subs").innerHTML = `
+    <div class="rowhead"><div><h2>Subcontractors &amp; Suppliers</h2><p class="sub" style="margin-bottom:0">The people and firms your jobs depend on. Insurance expiry is watched by the Guard — an expired subcontractor must not be scheduled.</p></div>
+    <span class="sp"></span><button class="btn" onclick="editSupplier('')">+ New supplier</button><button class="btn primary" onclick="editSub('')">+ New subcontractor</button></div>
+    <div style="height:16px"></div>
+    <div class="panel"><h3>Subcontractors · ${S.subs.length}</h3>
+    <div class="panel" style="padding:6px 14px;box-shadow:none"><table><tr><th>Name</th><th>Trade</th><th>Contact</th><th>Insurance expiry</th><th>Jobs</th><th>Last touch</th><th></th></tr>
+    ${subs.map(x=>{ const n=S.cards.filter(c=>c.subId===x.id).length; const exp=x.insuranceExpiry && x.insuranceExpiry<todayStr(); const soon=x.insuranceExpiry && !exp && x.insuranceExpiry<=plusDays(30);
+      return `<tr><td><strong>${esc(x.name)||"(unnamed)"}</strong><br><span class="hint">${esc(x.company)}</span>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.trade)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td class="${exp?"bad":soon?"warn":""}">${x.insuranceExpiry? fmtD(x.insuranceExpiry)+(exp?" — EXPIRED":soon?" — expires soon":""):"—"}</td>
+      <td>${n}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchSub('${x.id}')">Touched today</button>
+      <button class="btn small" onclick="editSub('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteSub('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No subcontractors yet.</td></tr>`}
+    </table></div></div>
+    <div class="panel"><h3>Suppliers · ${S.suppliers.length}</h3>
+    <div class="panel" style="padding:6px 14px;box-shadow:none"><table><tr><th>Supplier</th><th>Contact</th><th>Materials</th><th>Jobs</th><th></th></tr>
+    ${sups.map(x=>{ const n=S.cards.filter(c=>c.supplierId===x.id).length;
+      return `<tr><td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td>${esc(x.contact)}<br><span class="hint">${esc(x.email)} ${esc(x.phone)}</span></td>
+      <td class="hint">${esc(x.materials)}</td><td>${n}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="editSupplier('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteSupplier('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">No suppliers yet.</td></tr>`}
+    </table></div></div>`;
+}
+function editSub(id){
+  const x=id? subById(id) : blankSub(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New subcontractor":"Edit subcontractor"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="sb_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Company</label><input id="sb_company" value="${esc(x.company)}"></div>
+    <div class="field"><label>Trade</label><select id="sb_trade">${TRADES.map(k=>`<option ${x.trade===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Email</label><input id="sb_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="sb_phone" value="${esc(x.phone)}"></div>
+    <div class="field"><label>Insurance expiry</label><input id="sb_ins" type="date" value="${esc(x.insuranceExpiry)}"></div>
+    <div class="field"><label>Last touch</label><input id="sb_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="sb_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveSub('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveSub(id, isNew){
+  const x=isNew? blankSub() : subById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("sb_name").trim(); x.company=g("sb_company").trim(); x.trade=g("sb_trade"); x.email=g("sb_email").trim();
+  x.phone=g("sb_phone").trim(); x.insuranceExpiry=g("sb_ins"); x.lastTouch=g("sb_touch"); x.notes=g("sb_notes");
+  if(isNew) S.subs.unshift(x);
+  audit(`${isNew?"Added subcontractor":"Edited subcontractor"}: ${x.name||"(unnamed)"} (${x.trade})`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchSub(id){ const x=subById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function deleteSub(id){ const x=subById(id); if(!x) return;
+  dlgConfirm("Delete this subcontractor?", `“${esc(x.name)}” will be removed. Linked jobs keep their history but lose the link.`, "Delete", ()=>{
+    S.subs=S.subs.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.subId===id) c.subId=""; });
+    audit("Deleted subcontractor: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+function editSupplier(id){
+  const x=id? supplierById(id) : blankSupplier(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New supplier":"Edit supplier"}</h3><div class="kv">
+    <div class="field full"><label>Supplier name</label><input id="sp_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Contact person</label><input id="sp_contact" value="${esc(x.contact)}"></div>
+    <div class="field"><label>Email</label><input id="sp_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="sp_phone" value="${esc(x.phone)}"></div>
+    <div class="field full"><label>Materials supplied</label><input id="sp_mat" value="${esc(x.materials)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="sp_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveSupplier('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveSupplier(id, isNew){
+  const x=isNew? blankSupplier() : supplierById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("sp_name").trim(); x.contact=g("sp_contact").trim(); x.email=g("sp_email").trim(); x.phone=g("sp_phone").trim(); x.materials=g("sp_mat"); x.notes=g("sp_notes");
+  if(isNew) S.suppliers.unshift(x);
+  audit(`${isNew?"Added supplier":"Edited supplier"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function deleteSupplier(id){ const x=supplierById(id); if(!x) return;
+  dlgConfirm("Delete this supplier?", `“${esc(x.name)}” will be removed. Linked jobs keep their history but lose the link.`, "Delete", ()=>{
+    S.suppliers=S.suppliers.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.supplierId===id) c.supplierId=""; });
+    audit("Deleted supplier: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- materials & equipment ---------- */
+function renderMaterials(){
+  const matCost=S.materials.reduce((a,m)=>a+(Number(m.qty)||0)*(Number(m.unitCost)||0),0);
+  document.getElementById("view-materials").innerHTML = `
+    <div class="rowhead"><div><h2>Materials &amp; Equipment</h2><p class="sub" style="margin-bottom:0">What is ordered, delivered and on site — and what it costs. Materials total ${money(matCost)}.</p></div>
+    <span class="sp"></span><button class="btn" onclick="editEquipment('')">+ New equipment</button><button class="btn primary" onclick="editMaterial('')">+ New material</button></div>
+    <div style="height:16px"></div>
+    <div class="panel"><h3>Materials · ${S.materials.length}</h3>
+    <div class="panel" style="padding:6px 14px;box-shadow:none"><table><tr><th>Material</th><th>Qty</th><th>Unit cost</th><th>Line total</th><th>Job</th><th>Status</th><th></th></tr>
+    ${S.materials.map(m=>{ const j=cardById(m.jobId); return `<tr><td><strong>${esc(m.name)}</strong></td>
+      <td>${m.qty} ${esc(m.unit)}</td><td>${money2(m.unitCost)}</td><td>${money((Number(m.qty)||0)*(Number(m.unitCost)||0))}</td>
+      <td>${j? esc(j.title):"—"}</td><td><span class="pill soft">${esc(m.status)}</span></td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="editMaterial('${m.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteMaterial('${m.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No materials yet.</td></tr>`}
+    </table></div></div>
+    <div class="panel"><h3>Equipment · ${S.equipment.length}</h3>
+    <div class="panel" style="padding:6px 14px;box-shadow:none"><table><tr><th>Equipment</th><th>Day rate</th><th>Status</th><th>Job</th><th>Notes</th><th></th></tr>
+    ${S.equipment.map(e=>{ const j=cardById(e.jobId); return `<tr><td><strong>${esc(e.name)}</strong></td>
+      <td>${e.dayRate? money(e.dayRate)+"/day":"—"}</td><td><span class="pill ${e.status==="On site"?"P":e.status==="In repair"?"R":"H"}">${esc(e.status)}</span></td>
+      <td>${j? esc(j.title):"—"}</td><td class="hint">${esc(e.notes)}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="editEquipment('${e.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteEquipment('${e.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="6" class="empty">No equipment yet.</td></tr>`}
+    </table></div></div>`;
+}
+function editMaterial(id){
+  const x=id? S.materials.find(m=>m.id===id) : blankMaterial(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New material":"Edit material"}</h3><div class="kv">
+    <div class="field full"><label>Material</label><input id="mt_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Quantity</label><input id="mt_qty" type="number" step="0.01" value="${x.qty||""}"></div>
+    <div class="field"><label>Unit</label><select id="mt_unit">${["each","sq m","sq ft","m","ft","kg","L","set","box"].map(u=>`<option ${x.unit===u?"selected":""}>${u}</option>`).join("")}</select></div>
+    <div class="field"><label>Unit cost ($)</label><input id="mt_cost" type="number" step="0.01" value="${x.unitCost||""}"></div>
+    <div class="field"><label>Status</label><select id="mt_status">${["Ordered","Delivered","On site","Used","Returned"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div class="field full"><label>Job</label><select id="mt_job"><option value="">— none —</option>${S.cards.map(c=>`<option value="${c.id}" ${x.jobId===c.id?"selected":""}>${esc(c.title)}</option>`).join("")}</select></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveMaterial('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveMaterial(id, isNew){
+  const x=isNew? blankMaterial() : S.materials.find(m=>m.id===id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("mt_name").trim(); x.qty=Number(g("mt_qty"))||0; x.unit=g("mt_unit"); x.unitCost=Number(g("mt_cost"))||0; x.status=g("mt_status"); x.jobId=g("mt_job");
+  if(isNew) S.materials.unshift(x);
+  audit(`${isNew?"Added material":"Edited material"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function deleteMaterial(id){ const x=S.materials.find(m=>m.id===id); if(!x) return;
+  dlgConfirm("Delete this material?", `“${esc(x.name)}” will be removed.`, "Delete", ()=>{ S.materials=S.materials.filter(m=>m.id!==id); audit("Deleted material: "+x.name); save(); renderAll(); toast("Deleted"); }, true); }
+function editEquipment(id){
+  const x=id? S.equipment.find(m=>m.id===id) : blankEquipment(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New equipment":"Edit equipment"}</h3><div class="kv">
+    <div class="field full"><label>Equipment</label><input id="eq_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Day rate ($)</label><input id="eq_rate" type="number" value="${x.dayRate||""}"></div>
+    <div class="field"><label>Status</label><select id="eq_status">${["Available","On site","In repair","Hired out"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div class="field full"><label>Job</label><select id="eq_job"><option value="">— none —</option>${S.cards.map(c=>`<option value="${c.id}" ${x.jobId===c.id?"selected":""}>${esc(c.title)}</option>`).join("")}</select></div>
+    <div class="field full"><label>Notes</label><textarea id="eq_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveEquipment('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveEquipment(id, isNew){
+  const x=isNew? blankEquipment() : S.equipment.find(m=>m.id===id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("eq_name").trim(); x.dayRate=Number(g("eq_rate"))||0; x.status=g("eq_status"); x.jobId=g("eq_job"); x.notes=g("eq_notes");
+  if(isNew) S.equipment.unshift(x);
+  audit(`${isNew?"Added equipment":"Edited equipment"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function deleteEquipment(id){ const x=S.equipment.find(m=>m.id===id); if(!x) return;
+  dlgConfirm("Delete this equipment?", `“${esc(x.name)}” will be removed.`, "Delete", ()=>{ S.equipment=S.equipment.filter(m=>m.id!==id); audit("Deleted equipment: "+x.name); save(); renderAll(); toast("Deleted"); }, true); }
+
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const won=S.bids.filter(b=>b.status==="Won").length, lost=S.bids.filter(b=>b.status==="Lost").length;
+  const rate=(won+lost)? Math.round(100*won/(won+lost)) : null;
+  const jobs=S.cards.filter(c=>c.degree!=="R");
+  const totVal=jobs.reduce((a,c)=>a+(Number(c.value)||0),0), totCost=jobs.reduce((a,c)=>a+(Number(c.cost)||0),0);
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The business, counted the way the method counts: realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${money(totVal-totCost)}</div><div class="k">Total margin (all jobs)</div><div class="d">${totVal? Math.round(100*(totVal-totCost)/totVal)+"% on "+money(totVal):"no jobs"}</div></div>
+      <div class="tile"><div class="v">${rate===null?"—":rate+"%"}</div><div class="k">Bid win rate</div><div class="d hint">${won} won · ${lost} lost</div></div>
+      <div class="tile"><div class="v">${overdueCards().length}</div><div class="k">Overdue jobs</div><div class="d ${overdueCards().length?"bad":"hint"}">schedule variance — past due</div></div>
+      <div class="tile"><div class="v">${S.cards.filter(c=>c.stage==="Warranty").length}</div><div class="k">In warranty</div><div class="d hint">handed over, still yours</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved jobs</div></div>
+      <div class="tile"><div class="v">${S.audit.length}</div><div class="k">Audit entries</div><div class="d hint">append-only</div></div>
+    </div>
+    <div class="panel"><h3>Job profitability</h3><div style="overflow-x:auto"><table>
+      <tr><th>Job</th><th>Stage</th><th>Contract</th><th>Est. cost</th><th>Margin</th><th>Margin %</th><th>Schedule</th></tr>
+      ${jobs.map(c=>{ const m=jobMargin(c); const sched=!c.due? "—" : c.due<todayStr() && c.stage!=="Handover" && c.stage!=="Warranty" ? "Overdue" : c.stage==="Handover"||c.stage==="Warranty" ? "Complete" : "On schedule";
+        return `<tr class="clickable" onclick="openDrawer('${c.id}')"><td><strong>${esc(c.title)}</strong></td><td>${esc(c.stage)}</td>
+        <td>${money(c.value)}</td><td>${money(c.cost)}</td><td class="${m.margin<0?"bad":""}">${money(m.margin)}</td><td>${Math.round(m.pct)}%</td>
+        <td class="${sched==="Overdue"?"bad":""}">${sched}${c.due? " · "+fmtD(c.due):""}</td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No jobs.</td></tr>`}
+    </table></div>
+    <p class="hint">Schedule variance, plainly: a job past its due date that is not handed over is overdue. No smoothing, no excuses — move the date with a reason, or do the work.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Bid win rate</h3>
+        ${S.bids.map(b=>`<div class="checkitem"><span style="flex:1"><strong>${esc(b.title)}</strong><br><span class="hint">${esc(b.client)} · ${money(b.amount)}</span></span><span class="pill ${b.status==="Won"?"C":b.status==="Lost"?"R":b.status==="Submitted"?"P":"H"}">${esc(b.status)}</span></div>`).join("") || `<p class="empty">No bids recorded.</p>`}
+        <p class="hint">Win rate ${rate===null?"— not yet measurable (no decided bids)":rate+"% ("+won+" won of "+(won+lost)+" decided)"}. Drafts and submitted bids do not count.</p></div>
+      <div class="panel"><h3>Degree distribution</h3>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>Business</h4>
+        <p class="hint">${S.subs.length} subcontractors · ${S.suppliers.length} suppliers · ${S.materials.length} materials · ${S.equipment.length} equipment items · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints</p>
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+</script>
+
+<script>
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const flags=guardFlags();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">Seven warrant checklists — attach any of them to a job from its editor; Advance verifies completion. The Permit &amp; Safety Guard runs on every view and flags work starting without a permit, expired subcontractor insurance, or a job with no safety checklist.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Permit &amp; Safety Guard — ${flags.length? flags.length+" flag(s)" : "clear"}</h3>
+        <p class="psub">Flags, not advice: work starting without a permit on file · expired subcontractor insurance · a job with no safety checklist. Fix the fact, not the flag.</p>
+        ${flags.length? flags.map(f=>`<div class="checkitem"><span style="flex:1"><strong class="bad">${esc(f.kind)}</strong> — ${esc(f.msg)}<br><span class="hint">${f.job? esc(f.job.title): esc(f.sub.name+" · "+f.sub.trade)}</span></span>${f.job?`<button class="btn small" onclick="openDrawer('${f.job.id}')">Open</button>`:`<button class="btn small" onclick="switchView('subs')">Subs</button>`}</div>`).join("") : `<p class="empty">No flags. Every job that has started has a permit and a safety checklist; every subcontractor's insurance is in date.</p>`}
+        <div style="margin-top:10px"><button class="btn" onclick="renderAll();toast('Guard re-checked — '+guardFlags().length+' flag(s)')">Re-check guard</button></div>
+      </div>
+      <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists</h3>
+        ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+      </div>
+    </div>
+    <div class="panel"><h3>Checklist progress by job</h3>
+      ${S.cards.filter(c=>c.checklistId).map(c=>{ const p=checkProgress(c); return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(CHECKLISTS[c.checklistId].label)} · ${p.done}/${p.total}</span></span><div class="bar" style="width:180px"><i style="width:${p.pct}%"></i></div><span class="hint">${p.pct}%</span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`; }).join("") || `<p class="empty">No job has a checklist attached yet.</p>`}
+    </div>`;
+}
+
+/* ---------- calculators ---------- */
+function num(id){ const el=document.getElementById(id); if(!el) return 0; const v=parseFloat(el.value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">Real arithmetic, stated plainly. Every figure shows its inputs — a price with hidden margin is a guess, not an estimate.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Job Estimate — labour + materials + margin</h3><div class="kv">
+        <div class="field"><label>Labour hours</label><input type="number" id="jeHours" step="0.5"></div>
+        <div class="field"><label>Labour rate ($/hr)</label><input type="number" id="jeRate" step="0.5"></div>
+        <div class="field"><label>Materials ($)</label><input type="number" id="jeMat"></div>
+        <div class="field"><label>Subcontractors ($)</label><input type="number" id="jeSub"></div>
+        <div class="field"><label>Other costs ($)</label><input type="number" id="jeOther"></div>
+        <div class="field"><label>Margin %</label><input type="number" id="jeMargin" step="0.5" value="15"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcJE()">Compute estimate</button><div id="jeOut"></div></div>
+      <div class="panel"><h3>Job Margin</h3><div class="kv">
+        <div class="field"><label>Contract value ($)</label><input type="number" id="jmVal"></div>
+        <div class="field"><label>Total cost ($)</label><input type="number" id="jmCost"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcJM()">Compute margin</button><div id="jmOut"></div>
+        <p class="hint">Or open any job — its margin is shown in the editor and in Reports.</p></div>
+      <div class="panel"><h3>Material Takeoff Sketch</h3><div class="kv">
+        <div class="field"><label>Length (m)</label><input type="number" id="toL" step="0.01"></div>
+        <div class="field"><label>Width (m)</label><input type="number" id="toW" step="0.01"></div>
+        <div class="field"><label>Unit coverage (sq m per unit)</label><input type="number" id="toCov" step="0.01" value="1"></div>
+        <div class="field"><label>Waste allowance %</label><input type="number" id="toWaste" step="0.5" value="10"></div>
+        <div class="field"><label>Price per unit ($)</label><input type="number" id="toPrice" step="0.01"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcTO()">Compute takeoff</button><div id="toOut"></div></div>
+      <div class="panel"><h3>Labour Hours</h3><div class="kv">
+        <div class="field"><label>Crew size (people)</label><input type="number" id="lhCrew" value="2"></div>
+        <div class="field"><label>Days on site</label><input type="number" id="lhDays" step="0.5"></div>
+        <div class="field"><label>Hours per day</label><input type="number" id="lhHpd" step="0.5" value="8"></div>
+        <div class="field"><label>Rate ($/hr)</label><input type="number" id="lhRate" step="0.5"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcLH()">Compute labour</button><div id="lhOut"></div></div>
+      <div class="panel"><h3>Change-Order Pricing</h3><div class="kv">
+        <div class="field"><label>Direct cost of the change ($)</label><input type="number" id="coCost"></div>
+        <div class="field"><label>Markup %</label><input type="number" id="coMarkup" step="0.5" value="15"></div>
+        <div class="field"><label>Tax % (if applicable)</label><input type="number" id="coTax" step="0.1" value="0"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcCO()">Price the change order</button><div id="coOut"></div>
+        <p class="hint">A change order is not Canon until the client signs it — price it here, then attach the signed copy as evidence on the job.</p></div>
+      <div class="panel"><h3>Progress-Billing Schedule</h3><div class="kv">
+        <div class="field"><label>Contract value ($)</label><input type="number" id="pbVal"></div>
+        <div class="field"><label>Deposit %</label><input type="number" id="pbDep" value="10"></div>
+        <div class="field"><label>Rough-in / framing %</label><input type="number" id="pbMid1" value="40"></div>
+        <div class="field"><label>Fit-out %</label><input type="number" id="pbMid2" value="40"></div>
+        <div class="field"><label>On completion %</label><input type="number" id="pbFin" value="10"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcPB()">Build schedule</button><div id="pbOut"></div>
+        <p class="hint">Milestones release only after the inspection checklist for that stage passes — the gate, not the calendar, releases money.</p></div>
+    </div>`;
+}
+function calcJE(){ const lab=num("jeHours")*num("jeRate"), cost=lab+num("jeMat")+num("jeSub")+num("jeOther");
+  const price=cost*(1+num("jeMargin")/100);
+  document.getElementById("jeOut").innerHTML=`<div class="calc-out"><div class="big">${money(price)}</div>
+  <div>Labour ${money(lab)} + materials ${money(num("jeMat"))} + subs ${money(num("jeSub"))} + other ${money(num("jeOther"))} = cost ${money(cost)} · margin ${num("jeMargin")}% → ${money(price-cost)}</div></div>`; }
+function calcJM(){ const v=num("jmVal"), k=num("jmCost"), m=v-k;
+  document.getElementById("jmOut").innerHTML=`<div class="calc-out"><div class="big">${money(m)} (${v? Math.round(100*m/v):0}%)</div>
+  <div>Contract ${money(v)} − cost ${money(k)} = margin ${money(m)}.</div></div>`; }
+function calcTO(){ const area=num("toL")*num("toW"), cov=num("toCov")||1;
+  const units=Math.ceil(area/cov*(1+num("toWaste")/100) - 1e-9);
+  document.getElementById("toOut").innerHTML=`<div class="calc-out"><div class="big">${units} units · ${money(units*num("toPrice"))}</div>
+  <div>Area ${area.toFixed(2)} sq m ÷ ${cov} sq m/unit = ${(area/cov).toFixed(2)} units + ${num("toWaste")}% waste → ${units} units at ${money(num("toPrice"))} each.</div>
+  <div class="hint">Sketch only — measure twice, order once, and confirm the supplier's coverage figure.</div></div>`; }
+function calcLH(){ const hrs=num("lhCrew")*num("lhDays")*num("lhHpd"), cost=hrs*num("lhRate");
+  document.getElementById("lhOut").innerHTML=`<div class="calc-out"><div class="big">${hrs} hours · ${money(cost)}</div>
+  <div>${num("lhCrew")} people × ${num("lhDays")} days × ${num("lhHpd")} hrs/day at ${money(num("lhRate"))}/hr.</div></div>`; }
+function calcCO(){ const base=num("coCost")*(1+num("coMarkup")/100), total=base*(1+num("coTax")/100);
+  document.getElementById("coOut").innerHTML=`<div class="calc-out"><div class="big">${money(total)}</div>
+  <div>Direct cost ${money(num("coCost"))} + ${num("coMarkup")}% markup = ${money(base)}${num("coTax")? " + "+num("coTax")+"% tax = "+money(total):""}.</div></div>`; }
+function calcPB(){ const v=num("pbVal");
+  const rows=[["Deposit",num("pbDep")],["Rough-in / framing",num("pbMid1")],["Fit-out",num("pbMid2")],["On completion",num("pbFin")]];
+  const tot=rows.reduce((a,r)=>a+r[1],0);
+  document.getElementById("pbOut").innerHTML=`<div class="calc-out">
+    ${rows.map(r=>`<div style="display:flex;justify-content:space-between"><span>${r[0]} — ${r[1]}%</span><strong>${money(v*r[1]/100)}</strong></div>`).join("")}
+    <div style="margin-top:6px">Total scheduled: <strong>${tot}% — ${money(v*tot/100)}</strong>${tot!==100?` <span class="warn">— percentages do not total 100%.</span>`:""}</div></div>`; }
+
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Soil report not yet received"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole site", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, subs:S.subs, suppliers:S.suppliers, bids:S.bids, materials:S.materials, equipment:S.equipment, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole site — “as submitted to the client”, “before the price change”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} jobs · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · jobs ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current site. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.subs=d.subs||[]; S.suppliers=d.suppliers||[]; S.bids=d.bids||[]; S.materials=d.materials||[]; S.equipment=d.equipment||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Company</label><input id="setBroker" value="${esc(S.settings.company)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire site as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties jobs, bids, subcontractors, suppliers, materials, equipment, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the site to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.company=document.getElementById("setBroker").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-site-os-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported site backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current site.", "Import", ()=>{
+      S=s; S.subs=S.subs||[]; S.suppliers=S.suppliers||[]; S.bids=S.bids||[]; S.materials=S.materials||[]; S.equipment=S.equipment||[];
+      S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({agent:"",company:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported site backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Site OS backup", "That file is not a Keystone Site OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All jobs, bids, subcontractors, suppliers, materials, equipment, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.subs=[]; S.suppliers=[]; S.bids=[]; S.materials=[]; S.equipment=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Site cleared — fresh start."}]; save(); renderAll(); toast("Fresh site");
+}, true); }
+function emptyState(){ return { version:1, cards:[], subs:[], suppliers:[], bids:[], materials:[], equipment:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Site erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", company:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every job, bid, subcontractor, supplier, material, equipment item, task, unknown, checkpoint and your profile will be permanently removed. The site returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every job is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs money / milestones / handovers?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim — a bid not yet priced, a scope not yet agreed.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for preparation and scheduling.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The gates that never weaken</h4><p><strong>No payment milestone releases</strong> until the inspection checklist for that stage passes. <strong>No handover</strong> until the punch list is complete. <strong>No job starts</strong> until the safety gate is Canon — permit on file, safety checklist complete, subcontractor insurance in date.</p>
+    <h4>The day loop</h4><p>Bid as Hypothesis → Price and evidence it → Gate (your recorded decision) → Build, inspect and record → Punch, hand over, warrant. <strong>Advance</strong> runs verification across the whole business at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (an estimate shows its inputs and its margin — never a single unexplained number).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add jobs, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, jobs, subcontractors and suppliers.</p></div>`;
+}
+
+/* ---------- in-app dialogs (no native alert/confirm/prompt anywhere) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Site OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free work dashboard for general contractors. Every bid, permit, inspection, punch list and handover — organized as jobs with evidence and a trust degree, so nothing consequential ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Boards that prove themselves</strong><br><span class="hint">One pipeline from Bid to Warranty — with gates only Canon may pass.</span></div>
+      <div><strong>Checklists that close jobs</strong><br><span class="hint">Bid, permit, safety, inspection, punch list, handover and warranty — plus a Guard that watches permits, safety and insurance.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with sample business</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole site is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample business loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample business loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank site — add your first job from the Board"); }
+
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Jobs", run:()=>switchView("jobs")}, {label:"Go to Bids & Estimates", run:()=>switchView("bids")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to Subcontractors & Suppliers", run:()=>switchView("subs")}, {label:"Go to Materials & Equipment", run:()=>switchView("materials")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"Go to How it works", run:()=>switchView("help")},
+    {label:"▶ Advance Jobs — run verification", run:()=>advanceFiles()},
+    {label:"+ New job", run:()=>addCard("jobs","Bid")},
+    {label:"+ New bid", run:()=>{ switchView("bids"); editBid(""); }},
+    {label:"+ New subcontractor", run:()=>{ switchView("subs"); editSub(""); }},
+    {label:"+ New supplier", run:()=>{ switchView("subs"); editSupplier(""); }},
+    {label:"+ New material", run:()=>{ switchView("materials"); editMaterial(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:"Job · "+c.stage, run:()=>openDrawer(c.id)}));
+  const people=S.subs.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Subcontractor · "+x.trade, run:()=>{ switchView("subs"); editSub(x.id); }}));
+  const sups=S.suppliers.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Supplier", run:()=>{ switchView("subs"); editSupplier(x.id); }}));
+  palItems=[...acts, ...cards, ...people, ...sups].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, jobs:renderJobs, bids:renderBids, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, subs:renderSubs, materials:renderMaterials, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","jobs","subs","materials","bids"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

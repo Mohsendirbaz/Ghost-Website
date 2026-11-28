@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Dispatch OS — The Fleet's Work Canvas</title>
+<!--
+  KEYSTONE DISPATCH OS · v1
+  The free work-management dashboard for a fleet dispatcher running daily
+  routes, drivers and vehicles out of one depot.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every item is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or binding commitments. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Dispatch-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+.guardbox{border:1.5px solid var(--bad);background:var(--bad-bg);border-radius:var(--radius);padding:14px 17px;margin-bottom:15px}
+.guardbox.ok{border-color:var(--ok);background:var(--ok-bg)}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">K</div>
+    <div><div class="name">Keystone Dispatch OS</div><div class="tag">The fleet's work canvas — warrant, not hype</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search routes, vehicles, people…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="routes"><span class="ic">◉</span><span class="lbl">Routes</span></button>
+    <button data-view="vehicles"><span class="ic">▣</span><span class="lbl">Vehicles</span></button>
+    <button data-view="drivers"><span class="ic">⚕</span><span class="lbl">Drivers</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Business</div>
+    <button data-view="contacts"><span class="ic">◉</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+</nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-routes"></section>
+    <section class="view" id="view-vehicles"></section>
+    <section class="view" id="view-drivers"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Dispatch OS</strong> is free software for fleet dispatchers — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A route is Canon only when driver, vehicle and load are all confirmed; a delivery is Canon only when proof of delivery is attached.
+  Nothing here is legal, tax or transport advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search routes, vehicles, people…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneDispatch.v1";
+const PIPELINES = {
+  routes: { label:"Routes", stages:["Planned","Assigned","En route","Delivered","Canon"] },
+  vehicles: { label:"Vehicles", stages:["Available","In service","Maintenance"] }
+};
+const DIVISIONS = { D1:"D1 · Governance", D2:"D2 · Dispatch desk", D3:"D3 · Fleet & workshop", D4:"D4 · Customers & proof" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Route","Vehicle"];
+const CONTACT_KINDS = ["Driver","Customer","Mechanic","Dispatcher","Other"];
+/* Per-kind gate rulebook (State-field gate rulebook, Campaign OS, plus the
+   per-kind evidence rulebook, Portfolio OS): Canon requirements declared as
+   data per item kind: a required stage (the confirmation stage) plus boolean
+   state fields, each with the refusal phrase the Gate Queue names when the
+   field is missing, plus — for a Route — a proof-of-delivery evidence group
+   (the delivery gate) matched by alias against attached evidence.
+   One helper (gateMissing) computes the missing preconditions; the Gate
+   Queue refusal, Advance's blocked list, and the editor's gate-conditions
+   section all read that same helper. */
+const POD_ALIASES = ["proof of delivery","pod","signed delivery note","delivery receipt"];
+const GATE_RULES = {
+  Route: { stage:["Delivered","Canon"], stagePhrase:"route not in Delivered stage or later",
+    extra:[["driverConfirmed","driver not confirmed"],["vehicleConfirmed","vehicle not confirmed"],["loadConfirmed","load not confirmed"]],
+    podAliases:POD_ALIASES, podPhrase:"proof of delivery not attached" },
+  Vehicle: { stage:["Available","In service","Maintenance"], stagePhrase:"vehicle not in a working stage",
+    extra:[] }
+};
+function gateMissing(c){
+  const problems = [];
+  if(!String(c.scope||"").trim()) problems.push("scope is not stated");
+  if(!c.evidence || c.evidence.length===0) problems.push("no evidence attached");
+  const rule = GATE_RULES[c.type] || GATE_RULES.Route;
+  if(rule.stage && !rule.stage.includes(c.stage)) problems.push(rule.stagePhrase);
+  rule.extra.forEach(([field, phrase])=>{ if(!c[field]) problems.push(phrase); });
+  if(rule.podAliases){
+    const ev=(c.evidence||[]).join(" ").toLowerCase();
+    const hasPod=rule.podAliases.some(a=>ev.includes(a));
+    if(!hasPod) problems.push(rule.podPhrase);
+  }
+  return problems;
+}
+
+const CHECKLISTS = {
+  routePlan:{label:"Route Plan", items:["Customer, address and contact confirmed","Load weighed and counted against the manifest","Driver briefed on the route and the delivery window","Vehicle assigned and fuel checked","Delivery order and stop sequence agreed","Proof-of-delivery form or device ready","Customer told the arrival window","Route filed with the depot before departure"]},
+  vehicleCheck:{label:"Vehicle Check", items:["Walk-around done — tyres, lights, mirrors, body","Oil, coolant and washer fluid checked","Brakes tested before leaving the yard","Load secured and weight within capacity","Fuel or charge sufficient for the route plus reserve","Documents on board (registration, insurance)","Defects written up, not driven on","Maintenance due date checked against today's date"]},
+  delivery:{label:"Delivery", items:["Arrive inside the agreed window","Check the goods against the order with the customer","Note any damage or shortage on the spot","Proof of delivery signed by the customer (or photo taken)","Goods left only as instructed","Customer told the next delivery date if any","Proof of delivery filed the same day — never left in the cab"]},
+  endOfDay:{label:"End-of-Day Close", items:["Every Delivered route has its proof of delivery attached","Vehicles refuelled and parked","Defects reported to the workshop","Tomorrow's routes checked against double-bookings","Unassigned loads flagged to the dispatcher","Driver hours totalled for the day","Overdue maintenance flagged","Yard locked and keys returned"]}
+};
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const daysAgo = n => plusDays(-n);
+
+function blankCard(){ return { id:uid("card"), title:"", type:"Route", pipeline:"routes", stage:"Planned", division:"D2",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, contactId:"", driverId:"", vehicleId:"", startTime:"", durationMin:60, distanceMiles:0,
+  driverConfirmed:false, vehicleConfirmed:false, loadConfirmed:false,
+  maintenanceDue:"", capacityKg:0, vehicleKind:"",
+  checklistId:"", checks:{}, notes:"",
+  gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Driver", email:"", phone:"", tags:"", notes:"",
+  specialty:"", room:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const s = { version:1, cards:[], contacts:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"", depot:"Riverside Depot", theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankContact(),o); s.contacts.push(c); return c; };
+  /* --- 8 drivers --- */
+  C({name:"Marcus Webb", kind:"Driver", email:"marcus.webb@example.com", phone:"555-0301", tags:"C1", specialty:"C1", room:"Bay A", lastTouch:todayStr(), notes:"C1 licence."});
+  C({name:"Dana Whitfield", kind:"Driver", email:"dana.whitfield@example.com", phone:"555-0302", tags:"B", specialty:"B", room:"Bay A", lastTouch:todayStr(), notes:"B licence."});
+  C({name:"Leo Fontaine", kind:"Driver", email:"leo.fontaine@example.com", phone:"555-0303", tags:"C", specialty:"C", room:"Bay B", lastTouch:daysAgo(1), notes:"C licence."});
+  C({name:"Rosa Delgado", kind:"Driver", email:"rosa.delgado@example.com", phone:"555-0304", tags:"C1", specialty:"C1", room:"Bay B", lastTouch:todayStr(), notes:"C1 licence."});
+  C({name:"Sam Okafor", kind:"Driver", email:"sam.okafor@example.com", phone:"555-0305", tags:"B", specialty:"B", room:"Bay C", lastTouch:daysAgo(2), notes:"B licence."});
+  C({name:"Ingrid Halvorsen", kind:"Driver", email:"ingrid.halvorsen@example.com", phone:"555-0306", tags:"C", specialty:"C", room:"Bay C", lastTouch:daysAgo(1), notes:"C licence."});
+  C({name:"Ben Kowalski", kind:"Driver", email:"ben.kowalski@example.com", phone:"555-0307", tags:"B", specialty:"B", room:"Bay D", lastTouch:todayStr(), notes:"B licence."});
+  C({name:"Nadia Rahman", kind:"Driver", email:"nadia.rahman@example.com", phone:"555-0308", tags:"C1", specialty:"C1", room:"Bay D", lastTouch:daysAgo(3), notes:"C1 licence."});
+  /* --- 6 customers --- */
+  C({name:"Northgate Retail", kind:"Customer", email:"orders@northgate.example.com", phone:"555-0311", tags:"retail", lastTouch:daysAgo(1), notes:"Weekly retail deliveries."});
+  C({name:"Riverside Pharmacy", kind:"Customer", email:"deliveries@riversidepharmacy.example.com", phone:"555-0312", tags:"pharmacy", lastTouch:daysAgo(2), notes:"Timed pharmacy runs."});
+  C({name:"Harper & Sons Grocers", kind:"Customer", email:"receiving@harper.example.com", phone:"555-0313", tags:"grocers", lastTouch:daysAgo(4), notes:"Grocery restocks."});
+  C({name:"Elm Street Café", kind:"Customer", email:"hello@elmstreetcafe.example.com", phone:"555-0314", tags:"café", lastTouch:daysAgo(3), notes:"Café deliveries before opening."});
+  C({name:"Beacon Hardware", kind:"Customer", email:"yard@beaconhardware.example.com", phone:"555-0315", tags:"hardware", lastTouch:todayStr(), notes:"Hardware, heavy loads."});
+  C({name:"Larkspur Florist", kind:"Customer", email:"shop@larkspur.example.com", phone:"555-0316", tags:"florist", lastTouch:daysAgo(5), notes:"Flowers — refrigerated truck."});
+
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  const cust = n => (s.contacts.find(x=>x.name===n)||{}).id || "";
+  const drv = n => (s.contacts.find(x=>x.name===n)||{}).id || "";
+  const veh = n => (s.cards.find(x=>x.title.includes(n))||{}).id || "";
+  const planChecks = {"Customer, address and contact confirmed":true,"Load weighed and counted against the manifest":true,"Driver briefed on the route and the delivery window":true,"Vehicle assigned and fuel checked":true,"Delivery order and stop sequence agreed":true,"Proof-of-delivery form or device ready":true};
+  /* --- 6 vehicles: Available 3, In service 2, Maintenance 1 --- */
+  mk({title:"Box truck — V-101", type:"Vehicle", pipeline:"vehicles", stage:"In service", division:"D3",
+    degree:"P", tier:"Low", due:plusDays(45), vehicleKind:"Box truck", capacityKg:3500, maintenanceDue:plusDays(45),
+    checklistId:"vehicleCheck", checks:{"Walk-around done — tyres, lights, mirrors, body":true,"Oil, coolant and washer fluid checked":true,"Brakes tested before leaving the yard":true,"Load secured and weight within capacity":true},
+    evidence:["Service record — last service 3 months ago"], origin:"Depot fleet list",
+    scope:"Box truck V-101, 3,500 kg capacity, in daily service",
+    notes:"Workhorse of the fleet."});
+  mk({title:"Van — V-102", type:"Vehicle", pipeline:"vehicles", stage:"Available", division:"D3",
+    degree:"P", tier:"Low", due:plusDays(60), vehicleKind:"Van", capacityKg:1200, maintenanceDue:plusDays(60),
+    checklistId:"vehicleCheck", checks:{"Walk-around done — tyres, lights, mirrors, body":true,"Oil, coolant and washer fluid checked":true},
+    evidence:["Service record — last service 2 months ago"], origin:"Depot fleet list",
+    scope:"Van V-102, 1,200 kg capacity, available for assignment",
+    notes:"Available."});
+  mk({title:"Van — V-103", type:"Vehicle", pipeline:"vehicles", stage:"Maintenance", division:"D3",
+    degree:"P", tier:"Low", due:daysAgo(5), vehicleKind:"Van", capacityKg:1200, maintenanceDue:daysAgo(5),
+    checklistId:"vehicleCheck", checks:{"Walk-around done — tyres, lights, mirrors, body":true,"Defects written up, not driven on":true},
+    evidence:["Service record — maintenance overdue, booked into the workshop"], origin:"Depot fleet list",
+    scope:"Van V-103, 1,200 kg capacity, in the workshop for overdue maintenance",
+    notes:"Overdue-Maintenance Guard trigger: maintenance was due 5 days ago. Do not assign until serviced."});
+  mk({title:"Box truck — V-104", type:"Vehicle", pipeline:"vehicles", stage:"Available", division:"D3",
+    degree:"P", tier:"Low", due:plusDays(30), vehicleKind:"Box truck", capacityKg:3500, maintenanceDue:plusDays(30),
+    checklistId:"vehicleCheck", checks:{"Walk-around done — tyres, lights, mirrors, body":true},
+    evidence:["Service record — last service 1 month ago"], origin:"Depot fleet list",
+    scope:"Box truck V-104, 3,500 kg capacity, available for assignment",
+    notes:"Available."});
+  mk({title:"Refrigerated truck — V-105", type:"Vehicle", pipeline:"vehicles", stage:"In service", division:"D3",
+    degree:"P", tier:"Low", due:plusDays(90), vehicleKind:"Refrigerated truck", capacityKg:2500, maintenanceDue:plusDays(90),
+    checklistId:"vehicleCheck", checks:{"Walk-around done — tyres, lights, mirrors, body":true,"Oil, coolant and washer fluid checked":true,"Brakes tested before leaving the yard":true},
+    evidence:["Service record — refrigeration unit checked"], origin:"Depot fleet list",
+    scope:"Refrigerated truck V-105, 2,500 kg capacity, in daily service",
+    notes:"Cold chain — check the refrigeration unit on every walk-around."});
+  mk({title:"Van — V-106", type:"Vehicle", pipeline:"vehicles", stage:"Available", division:"D3",
+    degree:"P", tier:"Low", due:plusDays(120), vehicleKind:"Van", capacityKg:1200, maintenanceDue:plusDays(120),
+    checklistId:"vehicleCheck", checks:{"Walk-around done — tyres, lights, mirrors, body":true},
+    evidence:["Service record — last service 1 month ago"], origin:"Depot fleet list",
+    scope:"Van V-106, 1,200 kg capacity, available for assignment",
+    notes:"Available."});
+  /* --- Named routes: gate targets + all three Guard triggers --- */
+  mk({title:"Route — Riverside depot to Northgate Retail", type:"Route", pipeline:"routes", stage:"Delivered", division:"D2",
+    degree:"P", tier:"High", due:daysAgo(1), startTime:"08:00", durationMin:120, distanceMiles:48, driverId:drv("Marcus Webb"), vehicleId:veh("V-101"), contactId:cust("Northgate Retail"),
+    checklistId:"routePlan", checks:planChecks,
+    evidence:["Proof of delivery — signed by Northgate Retail","Load manifest"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Standing weekly order",
+    scope:"Weekly delivery from Riverside depot to Northgate Retail, 48 miles, driver Marcus Webb, box truck V-101",
+    notes:"Gate-ready: driver, vehicle and load all confirmed, proof of delivery attached."});
+  mk({title:"Route — Riverside depot to Harper & Sons", type:"Route", pipeline:"routes", stage:"Delivered", division:"D2",
+    degree:"P", tier:"High", due:daysAgo(1), startTime:"09:00", durationMin:90, distanceMiles:36, driverId:drv("Dana Whitfield"), vehicleId:veh("V-102"), contactId:cust("Harper & Sons Grocers"),
+    checklistId:"routePlan", checks:planChecks,
+    evidence:["Proof of delivery — signed by Harper & Sons","Load manifest"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:false,
+    origin:"Standing restock order",
+    scope:"Restock delivery from Riverside depot to Harper & Sons Grocers, 36 miles, driver Dana Whitfield, van V-102",
+    notes:"Gate-refusal target: driver and vehicle confirmed and proof of delivery attached, but the load was never confirmed against the manifest."});
+  mk({title:"Route — Riverside depot to Elm Street Café", type:"Route", pipeline:"routes", stage:"Delivered", division:"D2",
+    degree:"P", tier:"High", due:daysAgo(2), startTime:"08:30", durationMin:60, distanceMiles:22, driverId:drv("Leo Fontaine"), vehicleId:veh("V-104"), contactId:cust("Elm Street Café"),
+    checklistId:"routePlan", checks:planChecks,
+    evidence:["Load manifest"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Standing café order",
+    scope:"Morning delivery from Riverside depot to Elm Street Café, 22 miles, driver Leo Fontaine, box truck V-104",
+    notes:"Delivery-gate refusal target: driver, vehicle and load all confirmed, but no proof of delivery was attached. Chase the signed form from the café."});
+  mk({title:"Route — Northgate depot run", type:"Route", pipeline:"routes", stage:"Planned", division:"D2",
+    degree:"P", tier:"Medium", due:plusDays(2), startTime:"10:00", durationMin:90, distanceMiles:52, driverId:"", vehicleId:"", contactId:cust("Northgate Retail"),
+    checklistId:"routePlan", checks:{"Customer, address and contact confirmed":true},
+    evidence:["Load manifest"], driverConfirmed:false, vehicleConfirmed:false, loadConfirmed:true,
+    origin:"Customer order",
+    scope:"Depot run to Northgate Retail, 52 miles — driver and vehicle not yet assigned",
+    notes:"Unassigned-Load Guard trigger: a Planned load with no driver and no vehicle. Assign both before the day of the run."});
+  mk({title:"Route — Beacon Hardware morning run", type:"Route", pipeline:"routes", stage:"Assigned", division:"D2",
+    degree:"P", tier:"Medium", due:plusDays(1), startTime:"08:00", durationMin:120, distanceMiles:40, driverId:drv("Rosa Delgado"), vehicleId:veh("V-105"), contactId:cust("Beacon Hardware"),
+    checklistId:"routePlan", checks:{"Customer, address and contact confirmed":true,"Load weighed and counted against the manifest":true,"Driver briefed on the route and the delivery window":true},
+    evidence:["Delivery order"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Customer order",
+    scope:"Morning run to Beacon Hardware, 40 miles, driver Rosa Delgado, refrigerated truck V-105",
+    notes:"Double-Booking Guard trigger: shares Rosa Delgado and V-105 tomorrow 08:00–10:00 with the Larkspur Florist run at 09:00–11:00."});
+  mk({title:"Route — Larkspur Florist morning run", type:"Route", pipeline:"routes", stage:"Assigned", division:"D2",
+    degree:"P", tier:"Medium", due:plusDays(1), startTime:"09:00", durationMin:120, distanceMiles:33, driverId:drv("Rosa Delgado"), vehicleId:veh("V-105"), contactId:cust("Larkspur Florist"),
+    checklistId:"routePlan", checks:{"Customer, address and contact confirmed":true,"Load weighed and counted against the manifest":true},
+    evidence:["Delivery order"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Customer order",
+    scope:"Morning run to Larkspur Florist, 33 miles, driver Rosa Delgado, refrigerated truck V-105",
+    notes:"Double-Booking Guard trigger: overlaps the Beacon Hardware run tomorrow 09:00–11:00 — same driver, same vehicle."});
+  mk({title:"Route — Riverside Pharmacy express", type:"Route", pipeline:"routes", stage:"Planned", division:"D2",
+    degree:"P", tier:"Low", due:plusDays(3), startTime:"10:00", durationMin:60, distanceMiles:18, driverId:drv("Sam Okafor"), vehicleId:veh("V-106"), contactId:cust("Riverside Pharmacy"),
+    checklistId:"routePlan", checks:{"Customer, address and contact confirmed":true},
+    evidence:["Delivery order"], driverConfirmed:false, vehicleConfirmed:false, loadConfirmed:true,
+    origin:"Pharmacy order",
+    scope:"Express pharmacy run, 18 miles, driver Sam Okafor, van V-106",
+    notes:"Sample route."});
+  mk({title:"Route — Harper & Sons restock", type:"Route", pipeline:"routes", stage:"Planned", division:"D2",
+    degree:"P", tier:"Medium", due:plusDays(4), startTime:"07:00", durationMin:180, distanceMiles:36, driverId:drv("Ingrid Halvorsen"), vehicleId:veh("V-102"), contactId:cust("Harper & Sons Grocers"),
+    checklistId:"routePlan", checks:{"Customer, address and contact confirmed":true,"Load weighed and counted against the manifest":true},
+    evidence:["Delivery order"], driverConfirmed:false, vehicleConfirmed:false, loadConfirmed:true,
+    origin:"Standing restock order",
+    scope:"Restock run to Harper & Sons Grocers, 36 miles, driver Ingrid Halvorsen, van V-102",
+    notes:"Sample route."});
+  mk({title:"Route — Elm Street Café weekly", type:"Route", pipeline:"routes", stage:"Assigned", division:"D2",
+    degree:"P", tier:"Medium", due:plusDays(2), startTime:"11:00", durationMin:60, distanceMiles:22, driverId:drv("Ben Kowalski"), vehicleId:veh("V-104"), contactId:cust("Elm Street Café"),
+    checklistId:"routePlan", checks:{"Customer, address and contact confirmed":true,"Load weighed and counted against the manifest":true,"Driver briefed on the route and the delivery window":true},
+    evidence:["Delivery order"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Standing café order",
+    scope:"Weekly café delivery, 22 miles, driver Ben Kowalski, box truck V-104",
+    notes:"Sample route."});
+  mk({title:"Route — Beacon Hardware restock", type:"Route", pipeline:"routes", stage:"En route", division:"D2",
+    degree:"P", tier:"Medium", due:todayStr(), startTime:"09:00", durationMin:120, distanceMiles:40, driverId:drv("Nadia Rahman"), vehicleId:veh("V-106"), contactId:cust("Beacon Hardware"),
+    checklistId:"routePlan", checks:planChecks,
+    evidence:["Delivery order","Load manifest"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Customer order",
+    scope:"Restock run to Beacon Hardware, 40 miles, driver Nadia Rahman, van V-106",
+    notes:"Out on the road now."});
+  mk({title:"Route — Northgate Retail weekly", type:"Route", pipeline:"routes", stage:"En route", division:"D2",
+    degree:"P", tier:"Medium", due:todayStr(), startTime:"13:00", durationMin:90, distanceMiles:48, driverId:drv("Marcus Webb"), vehicleId:veh("V-101"), contactId:cust("Northgate Retail"),
+    checklistId:"routePlan", checks:planChecks,
+    evidence:["Delivery order","Load manifest"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Standing weekly order",
+    scope:"Weekly delivery to Northgate Retail, 48 miles, driver Marcus Webb, box truck V-101",
+    notes:"Out on the road now."});
+  mk({title:"Route — Riverside Pharmacy weekly", type:"Route", pipeline:"routes", stage:"Canon", division:"D2",
+    degree:"C", tier:"Medium", due:daysAgo(3), startTime:"08:00", durationMin:90, distanceMiles:18, driverId:drv("Sam Okafor"), vehicleId:veh("V-102"), contactId:cust("Riverside Pharmacy"),
+    checklistId:"delivery", checks:{"Arrive inside the agreed window":true,"Check the goods against the order with the customer":true,"Note any damage or shortage on the spot":true,"Proof of delivery signed by the customer (or photo taken)":true,"Goods left only as instructed":true,"Customer told the next delivery date if any":true,"Proof of delivery filed the same day — never left in the cab":true},
+    evidence:["Proof of delivery — signed by Riverside Pharmacy","Load manifest"], driverConfirmed:true, vehicleConfirmed:true, loadConfirmed:true,
+    origin:"Standing pharmacy order",
+    scope:"Weekly pharmacy delivery, 18 miles, driver Sam Okafor, van V-102",
+    gateName:"Fleet dispatcher", gateDecision:"Approved", gateAt:nowISO(),
+    notes:"Canon: delivered with proof of delivery, approved at the gate by the fleet dispatcher."});
+  s.tasks = [
+    {id:uid("tk"), title:"Book Van V-103 into the workshop — maintenance 5 days overdue", due:todayStr(), done:false, priority:"High", cardId:"", createdAt:nowISO()},
+    {id:uid("tk"), title:"Chase proof of delivery from Elm Street Café", due:todayStr(), done:false, priority:"High", cardId:"", createdAt:nowISO()},
+    {id:uid("tk"), title:"Assign a driver and a vehicle to the Northgate depot run", due:plusDays(1), done:false, priority:"High", cardId:"", createdAt:nowISO()},
+    {id:uid("tk"), title:"Call Beacon Hardware about the Friday delivery window", due:plusDays(1), done:false, priority:"Medium", cardId:"", createdAt:nowISO()},
+    {id:uid("tk"), title:"Refuel V-105 before tomorrow's runs", due:plusDays(1), done:false, priority:"Medium", cardId:"", createdAt:nowISO()}
+  ];
+  s.unknowns = [
+    {id:uid("uk"), title:"Did the Northgate delivery include the damaged crate?", status:"Open", createdAt:nowISO()},
+    {id:uid("uk"), title:"Is V-104's insurance renewal filed?", status:"Open", createdAt:nowISO()}
+  ];
+  s.audit.push({t:nowISO(), msg:"Dispatch initialized with sample data — replace it with your own fleet whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.contactId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank item(s) left by untouched “New item” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="⚠ Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null;
+  const done=cl.items.filter(i=>c.checks[i]).length; return {done,total:cl.items.length,pct:Math.round(100*done/cl.items.length)}; }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Canon"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+function daysBetween(a,b){ return Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000); }
+
+/* ================= guards ================= */
+/* Double-Booking Guard: same vehicle or driver, overlapping time slots, same day. */
+/* Double-Booking Guard: same vehicle or driver, overlapping time slots, same day. */
+function slotMinutes(t){ if(!t) return null; const m=String(t).match(/^(\d{1,2}):(\d{2})$/); return m? (+m[1])*60 + (+m[2]) : null; }
+/* Double-Booking Guard: same vehicle or same driver, overlapping time slots, same day.
+   The flag names both routes, the vehicle, the driver, the date, and the times. */
+function doubleBookings(){
+  const out=[];
+  const routes=S.cards.filter(c=>c.type==="Route" && c.degree!=="R" && c.due && c.startTime && (c.vehicleId || c.driverId));
+  for(let i=0;i<routes.length;i++) for(let j=i+1;j<routes.length;j++){
+    const a=routes[i], b=routes[j];
+    if(a.due!==b.due) continue;
+    if(a.vehicleId!==b.vehicleId && a.driverId!==b.driverId) continue;
+    if(!a.vehicleId && !b.vehicleId && a.driverId!==b.driverId) continue;
+    if(!a.driverId && !b.driverId && a.vehicleId!==b.vehicleId) continue;
+    const s1=slotMinutes(a.startTime), e1=s1+(Number(a.durationMin)||60);
+    const s2=slotMinutes(b.startTime), e2=s2+(Number(b.durationMin)||60);
+    if(s1==null||s2==null) continue;
+    if(s1<e2 && s2<e1) out.push({a, b, vehicle:vehicleName(a.vehicleId||b.vehicleId), driver:driverName(a.driverId||b.driverId)});
+  }
+  return out;
+}
+/* Unassigned-Load Guard: Planned or Assigned route with no driver or no vehicle. */
+/* Unassigned-Load Guard: Planned or Assigned route with no driver or no vehicle. */
+/* Unassigned-Load Guard: a route in Planned or Assigned with no driver or no vehicle. */
+function unassignedLoads(){ return S.cards.filter(c=> c.type==="Route" && ["Planned","Assigned"].includes(c.stage) && (!c.driverId || !c.vehicleId) && c.degree!=="R"); }
+/* Overdue-Maintenance Guard (Deadline-Window Guard): maintenance due date passed. */
+/* Overdue-Maintenance Guard (Deadline-Window Guard): a vehicle whose maintenance due date has passed. */
+/* Overdue-Maintenance Guard (Deadline-Window Guard): a vehicle whose maintenance due date has passed. */
+function overdueMaintenance(){ return S.cards.filter(c=> c.type==="Vehicle" && c.maintenanceDue && c.degree!=="R"
+  && daysBetween(todayStr(), c.maintenanceDue) < 0); }
+function guardCount(){ return doubleBookings().length + unassignedLoads().length + overdueMaintenance().length; }
+function driverName(id){ const x=contactById(id); return x? x.name : ""; }
+function vehicleName(id){ const x=S.cards.find(c=>c.id===id); return x? x.title : ""; }
+function routesToday(){ return S.cards.filter(c=>c.type==="Route" && c.due===todayStr() && c.degree!=="R").length; }
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "routes";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const ct=contactById(c.contactId);
+  return [c.title,c.type,c.scope,c.origin,c.notes,c.division, ct?ct.name:"", driverName(c.driverId), vehicleName(c.vehicleId), c.vehicleKind||""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function guardBannerHTML(){
+  const db=doubleBookings(), ul=unassignedLoads(), om=overdueMaintenance();
+  if(!db.length && !ul.length && !om.length) return `<div class="guardbox ok"><strong class="ok">All Guards clear.</strong> <span class="hint">No double-bookings, no unassigned loads, no overdue maintenance.</span></div>`;
+  let h=`<div class="guardbox"><h3 style="margin:0 0 6px">Guards firing — ${db.length+ul.length+om.length}</h3>`;
+  db.forEach(x=>{ h+=`<p style="margin:4px 0"><strong>Double-Booking Guard:</strong> ${esc(x.vehicle||x.driver)} is promised twice on ${fmtD(x.a.due)} — “${esc(x.a.title)}” (${esc(x.a.startTime)}) overlaps “${esc(x.b.title)}” (${esc(x.b.startTime)}). Move one route. <button class="btn small" onclick="openDrawer('${x.a.id}')">Open first</button> <button class="btn small" onclick="openDrawer('${x.b.id}')">Open second</button></p>`; });
+  ul.forEach(c=>{ h+=`<p style="margin:4px 0"><strong>Unassigned-Load Guard:</strong> ${esc(c.title)} — ${esc(c.stage)} with ${!c.driverId && !c.vehicleId? "no driver and no vehicle" : !c.driverId? "no driver" : "no vehicle"} assigned. Assign both before the day of the run. <button class="btn small" onclick="openDrawer('${c.id}')">Open</button></p>`; });
+  om.forEach(c=>{ const days=daysBetween(todayStr(), c.maintenanceDue);
+    h+=`<p style="margin:4px 0"><strong>Overdue-Maintenance Guard:</strong> ${esc(c.title)} — maintenance was due ${fmtD(c.maintenanceDue)} (${Math.abs(days)} days ago). Do not assign it until serviced. <button class="btn small" onclick="openDrawer('${c.id}')">Open</button></p>`; });
+  return h+`</div>`;
+}
+/* ---------- dashboard ---------- */
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueCards();
+  const routes=S.cards.filter(c=>c.type==="Route" && c.degree!=="R");
+  const vehicles=S.cards.filter(c=>c.type==="Vehicle" && c.degree!=="R");
+  const enRoute=routes.filter(c=>c.stage==="En route").length;
+  const delivered=routes.filter(c=>c.stage==="Delivered"||c.stage==="Canon").length;
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "fleet dispatcher")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · ${esc(S.settings.depot||"Depot")} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">▶ Advance Files</button></div>
+    <div style="height:18px"></div>
+    ${guardBannerHTML()}
+    <div class="tiles">
+      <div class="tile"><div class="v">${routesToday()}</div><div class="k">Routes today</div><div class="d hint">${routes.length} routes in total</div></div>
+      <div class="tile"><div class="v">${enRoute}</div><div class="k">En route now</div><div class="d hint">out on the road</div></div>
+      <div class="tile"><div class="v">${delivered}</div><div class="k">Delivered</div><div class="d hint">delivered or Canon</div></div>
+      <div class="tile"><div class="v">${vehicles.filter(c=>c.stage==="In service").length}</div><div class="k">Vehicles in service</div><div class="d hint">${vehicles.length} vehicles in total</div></div>
+      <div class="tile"><div class="v">${S.cards.filter(c=>c.degree==="C").length}</div><div class="k">At Canon</div><div class="d ok">proved &amp; gated</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${guardCount()}</div><div class="k">Guards firing</div><div class="d ${guardCount()?"bad":"hint"}">double-bookings, loads, maintenance</div></div>
+      <div class="tile"><div class="v">${over.length + openTasks().filter(t=>t.due && t.due<todayStr()).length}</div><div class="k">Overdue</div><div class="d ${over.length?"bad":"hint"}">items &amp; tasks</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Route pipeline</h3>
+        ${PIPELINES.routes.stages.map(st=>{ const n=routes.filter(c=>c.stage===st).length;
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 108px;font-weight:600">${esc(st)}</span>
+          <div class="bar" style="flex:1"><i style="width:${routes.length? Math.round(100*n/routes.length):0}%"></i></div>
+          <span style="flex:0 0 40px;text-align:right" class="hint">${n}</span></div>`; }).join("")}
+        <h4>Vehicles</h4>
+        ${PIPELINES.vehicles.stages.map(st=>{ const n=vehicles.filter(c=>c.stage===st).length;
+          return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 108px;font-weight:600">${esc(st)}</span>
+          <div class="bar" style="flex:1"><i style="width:${vehicles.length? Math.round(100*n/vehicles.length):0}%"></i></div><span style="flex:0 0 40px;text-align:right" class="hint">${n}</span></div>`; }).join("")}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>⚖ Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(DIVISIONS[c.division])} · evidence: ${c.evidence.length} · ${esc(c.type)}</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>⏰ Next 72 hours</h3>
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !dueSoon.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const ct=contactById(c.contactId);
+  const dr=c.driverId? contactById(c.driverId):null;
+  const vh=c.vehicleId? vehicleName(c.vehicleId):"";
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.division.split(" ")[0])}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${dr?`<span>◉ ${esc(dr.name)}</span>`:""}
+      ${vh?`<span>${esc(vh)}</span>`:""}
+      ${ct?`<span>${esc(ct.name)}</span>`:""}
+      ${c.startTime?`<span>${esc(c.startTime)}${c.durationMin? " · "+c.durationMin+" min":""}</span>`:""}
+      ${c.maintenanceDue && c.type==="Vehicle"?`<span>service due ${fmtD(c.maintenanceDue)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span>${p?`<span>list ${p.done}/${p.total}</span>`:""}
+    </div>
+    ${p?`<div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>`:""}
+  </article>`;
+}
+function renderBoard(){
+  const p=PIPELINES[currentPipeline];
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag items along their pipeline. Only Canon may govern money, signatures or binding commitments.</p></div>
+    <span class="sp"></span>
+    <div class="seg">${Object.entries(PIPELINES).map(([k,v])=>`<button class="${k===currentPipeline?"on":""}" onclick="setPipeline('${k}')">${v.label}</button>`).join("")}</div>
+    <button class="btn primary" onclick="addCard('${currentPipeline}','${esc(p.stages[0])}')">+ New item</button></div>
+    <div style="height:16px"></div>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===currentPipeline && c.stage===st && matchesSearch(c));
+      const val=cards.reduce((a,c)=>a+(Number(c.value)||0),0);
+      return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${val?money(val):""}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${currentPipeline}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return; const st=col.getAttribute("data-stage");
+      if(c.stage!==st){ c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.type = pipeline==="vehicles" ? "Vehicle" : "Route";
+  c.division = pipeline==="vehicles"?"D3":"D2";
+  S.cards.unshift(c); audit("Created item in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+/* ---------- routes & vehicles tables ---------- */
+function renderTableView(kind, viewId, title, sub){
+  let rows=S.cards.filter(c=>c.type===kind && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById(viewId).innerHTML = `
+    <div class="rowhead"><div><h2>${title}</h2><p class="sub" style="margin-bottom:0">${sub}</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('${kind==="Vehicle"?"vehicles":"routes"}','${esc(PIPELINES[kind==="Vehicle"?"vehicles":"routes"].stages[0])}')">+ New ${kind.toLowerCase()}</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title",kind)}<th>Stage</th>${th("degree","Degree")}<th>Tier</th><th>${kind==="Vehicle"?"Maintenance due":"Driver / Vehicle"}</th>${th("due","When")}<th>Evidence</th><th>List</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division])}</span></td>
+      <td>${esc(c.stage)}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${kind==="Vehicle"? (c.maintenanceDue? fmtD(c.maintenanceDue):"—") : esc((driverName(c.driverId)||"—")+" / "+(vehicleName(c.vehicleId)||"—"))}</td>
+      <td class="${dueState(c.due)}">${c.due? fmtD(c.due)+(c.startTime? " · "+esc(c.startTime):"") : "—"}</td>
+      <td>${c.evidence.length}</td><td>${p? p.done+"/"+p.total : "—"}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="9" class="empty">No ${kind.toLowerCase()}s match.</td></tr>`}
+    </table></div>`;
+}
+function renderRoutes(){ renderTableView("Route","view-routes","Routes","Every route in one table. Click a row to open the file."); }
+function renderVehicles(){ renderTableView("Vehicle","view-vehicles","Vehicles","Every vehicle in one table. A vehicle is Canon-ready only when its maintenance is in date and its service record is attached."); }
+function renderDrivers(){
+  const rows=S.contacts.filter(x=>x.kind==="Driver" && (!searchTerm || [x.name,x.specialty,x.room,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase())));
+  document.getElementById("view-drivers").innerHTML = `
+    <div class="rowhead"><div><h2>Drivers</h2><p class="sub" style="margin-bottom:0">The fleet's drivers — licence class, bay, and load. Routes link to a driver; the Double-Booking Guard reads the same link.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('', 'Driver')">+ New driver</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Driver</th><th>Licence</th><th>Bay</th><th>Routes</th><th>Today</th><th>Next route</th><th></th></tr>
+    ${rows.map(x=>{ const mine=S.cards.filter(c=>c.driverId===x.id && c.type==="Route" && c.degree!=="R");
+      const today=mine.filter(c=>c.due===todayStr()).length;
+      const next=mine.filter(c=>c.due && c.due>=todayStr() && c.stage!=="Delivered" && c.stage!=="Canon").sort((a,b)=>a.due<b.due?-1:1)[0];
+      return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td>${esc(x.specialty||"—")}</td><td>${esc(x.room||"—")}</td>
+      <td>${mine.length}</td><td>${today}</td><td>${next? esc(next.title)+" · "+fmtD(next.due)+(next.startTime? " "+esc(next.startTime):"") : "—"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No drivers yet.</td></tr>`}
+    </table></div>`;
+}
+/* replaced by renderRoutes in the renderTableView block above */
+/* replaced by renderVehicles in the renderTableView block above */
+/* replaced by renderDrivers in the renderTableView block above */
+function renderRoutes2(){ /* replaced by renderTableView block above */ }
+function renderVehicles2(){ /* replaced by renderTableView block above */ }
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; }
+  if(currentView==="routes") renderRoutes(); else if(currentView==="vehicles") renderVehicles(); else renderAll(); }
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from routes, vehicles and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the routes and vehicles it serves. Checklist items live inside each item.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Call the customer about Thursday">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to item… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional items wait here for a recorded human decision. Approval promotes a claim to
+    <strong>Canon</strong> — only with scope stated, evidence attached, and your name on the decision. A route is Canon only when
+    driver, vehicle and load are all confirmed — and its delivery is Canon only when proof of delivery is attached. Only Canon governs money, signatures or binding commitments.</p>
+    ${g.length? g.map(c=>{ const miss=gateMissing(c); return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(DIVISIONS[c.division])}</span>
+      <span class="hint">${esc(c.type)} · ${PIPELINES[c.pipeline].label} → ${esc(c.stage)}${c.due? " · "+fmtD(c.due):""}${c.startTime? " "+esc(c.startTime):""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}<br>
+      ${c.type==="Route"? `<strong>Route gate:</strong> ${c.driverConfirmed? '<span class="ok">driver confirmed</span>':'<span class="bad">driver not confirmed</span>'} · ${c.vehicleConfirmed? '<span class="ok">vehicle confirmed</span>':'<span class="bad">vehicle not confirmed</span>'} · ${c.loadConfirmed? '<span class="ok">load confirmed</span>':'<span class="bad">load not confirmed</span>'}<br><strong>Delivery gate:</strong> ${POD_ALIASES.some(a=>c.evidence.join(" ").toLowerCase().includes(a))? '<span class="ok">proof of delivery attached</span>':'<span class="bad">proof of delivery not attached</span>'} · driver: ${esc(driverName(c.driverId)||"—")} · vehicle: ${esc(vehicleName(c.vehicleId)||"—")}`:""}
+      ${c.type==="Vehicle"? `<strong>Vehicle:</strong> maintenance due ${c.maintenanceDue? fmtD(c.maintenanceDue):"—"}`:""}
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open file</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional items will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=gateMissing(c); if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the file and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const p=checkProgress(c); const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    if(!String(c.scope||"").trim()) missing.push("scope is not stated");
+    if(p && p.done<p.total) missing.push(`checklist ${p.done}/${p.total} — next: ${CHECKLISTS[c.checklistId].items.find(i=>!c.checks[i])}`);
+    gateMissing(c).forEach(m=>{ if(m!=="scope is not stated" && m!=="no evidence attached" && !missing.includes(m)) missing.push(m); });
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Canon"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  audit(`Advance Files — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+/* ---------- drawer: item editor ---------- */
+let drawerCardId=null;
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const cl=CHECKLISTS[c.checklistId]; const p=checkProgress(c);
+  const gateHint = c.type==="Vehicle" ? "A vehicle is Canon only when its maintenance is in date and its service record is attached."
+    : "A route is Canon only when driver, vehicle and load are all confirmed — and its delivery is Canon only when proof of delivery is attached.";
+  const miss=gateMissing(c);
+  const drivers=S.contacts.filter(x=>x.kind==="Driver");
+  const vehicles=S.cards.filter(x=>x.type==="Vehicle" && x.id!==c.id);
+  const isRoute=c.type==="Route";
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New item"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Division (owner)</label><select id="f_division">${Object.entries(DIVISIONS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        ${isRoute? `<div class="field"><label>Start time</label><input id="f_start" type="time" value="${esc(c.startTime)}"></div>
+        <div class="field"><label>Duration (minutes)</label><input id="f_duration" type="number" min="5" step="5" value="${c.durationMin||60}"></div>
+        <div class="field"><label>Distance (miles)</label><input id="f_distance" type="number" min="0" step="1" value="${c.distanceMiles||0}"></div>
+        <div class="field"><label>Driver</label><select id="f_driver"><option value="">— none —</option>${drivers.map(x=>`<option value="${x.id}" ${c.driverId===x.id?"selected":""}>${esc(x.name)} (${esc(x.specialty||x.kind)})</option>`).join("")}</select></div>
+        <div class="field"><label>Vehicle</label><select id="f_vehicle"><option value="">— none —</option>${vehicles.map(x=>`<option value="${x.id}" ${c.vehicleId===x.id?"selected":""}>${esc(x.title)}</option>`).join("")}</select></div>
+        <div class="field"><label>Customer</label><select id="f_contact"><option value="">— none —</option>${S.contacts.filter(x=>x.kind==="Customer").map(x=>`<option value="${x.id}" ${c.contactId===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>`
+        : `<div class="field"><label>Vehicle kind</label><input id="f_vehicleKind" value="${esc(c.vehicleKind)}" placeholder="e.g. Van"></div>
+        <div class="field"><label>Capacity (kg)</label><input id="f_capacity" type="number" min="0" step="100" value="${c.capacityKg||0}"></div>
+        <div class="field"><label>Maintenance due</label><input id="f_maintenance" type="date" value="${esc(c.maintenanceDue)}"></div>`}
+        <div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Weekly delivery to Northgate Retail, 48 miles, driver Marcus Webb, box truck V-101"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Gate conditions — ${esc(gateHint)}</h4>
+      ${miss.length? `<p class="hint" style="color:var(--bad)">Still missing for Canon: ${esc(miss.join("; "))}.</p>` : `<p class="hint" style="color:var(--ok)">All gate conditions met — the Gate Queue can approve this item.</p>`}
+      ${isRoute? `<div style="margin-top:8px">
+        <label class="checkitem"><input type="checkbox" id="f_driverConf" ${c.driverConfirmed?"checked":""}><span class="ct">Driver confirmed for this route</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_vehicleConf" ${c.vehicleConfirmed?"checked":""}><span class="ct">Vehicle confirmed for this route</span></label>
+        <label class="checkitem"><input type="checkbox" id="f_loadConf" ${c.loadConfirmed?"checked":""}><span class="ct">Load confirmed against the manifest</span></label>
+      </div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — load manifest, proof of delivery, service record…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional items wait in the Gate Queue.</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the item can be decided again.</span></div>`:""}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Warrant checklist ${p?`· ${p.done}/${p.total}`:""}</h4>
+      <div class="field"><select id="f_checklist"><option value="">— none —</option>${Object.entries(CHECKLISTS).map(([k,v])=>`<option value="${k}" ${c.checklistId===k?"selected":""}>${esc(v.label)}</option>`).join("")}</select></div>
+      <div style="margin-top:8px">${cl? cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("") : `<p class="hint">Attach a checklist to track this item's warrant step by step.</p>`}</div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_pipeline").addEventListener("change", e=>{
+    document.getElementById("f_stage").innerHTML = PIPELINES[e.target.value].stages.map(s=>`<option>${esc(s)}</option>`).join(""); });
+  document.getElementById("f_checklist").addEventListener("change", ()=>{ const c=collectDrawer(); if(c){ touch(c,"Checklist changed"); save(); openDrawer(c.id); renderAll(); } });
+}
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  const gv=id=>{ const e=g(id); return e? e.value : ""; };
+  const gc=id=>{ const e=g(id); return e? e.checked : false; };
+  const wasDegree=c.degree;
+  c.title=gv("f_title").trim(); c.type=gv("f_type"); c.division=gv("f_division");
+  c.pipeline=gv("f_pipeline"); c.stage=gv("f_stage"); c.tier=gv("f_tier");
+  c.due=gv("f_due");
+  if(g("f_start")){ c.startTime=gv("f_start"); c.durationMin=Math.max(5, Number(gv("f_duration"))||60); c.distanceMiles=Math.max(0, Number(gv("f_distance"))||0);
+    c.driverId=gv("f_driver"); c.vehicleId=gv("f_vehicle"); c.contactId=gv("f_contact");
+    c.driverConfirmed=gc("f_driverConf"); c.vehicleConfirmed=gc("f_vehicleConf"); c.loadConfirmed=gc("f_loadConf"); }
+  if(g("f_vehicleKind")){ c.vehicleKind=gv("f_vehicleKind"); c.capacityKg=Math.max(0, Number(gv("f_capacity"))||0); c.maintenanceDue=gv("f_maintenance"); }
+  c.scope=gv("f_scope").trim(); c.origin=gv("f_origin").trim(); c.notes=gv("f_notes");
+  c.checklistId=gv("f_checklist");
+  const nd=gv("f_degree");
+  if(nd!==wasDegree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, and a recorded human decision. This item stays at <strong>"+DEGREES[wasDegree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { c.degree=nd; touch(c,`Degree ${wasDegree} → ${nd}`); audit(`Degree: “${c.title}” ${wasDegree} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this item?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted item: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people ---------- */
+function renderContacts(){
+  const rows=S.contacts.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags,x.specialty,x.room].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Drivers, customers and everyone the depot touches — linked to their routes and vehicles. Drivers have their own workspace; they appear here too.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Licence / Bay</th><th>Last touch</th><th>Items</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.contactId===x.id || c.driverId===x.id).length;
+      return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td>${esc([x.specialty,x.room].filter(Boolean).join(" · ")||"—")}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToRoutes('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editContact(id, presetKind){
+  const x=id? contactById(id) : blankContact(); if(!x) return; const isNew=!id;
+  if(isNew && presetKind) x.kind=presetKind;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="ct_kind">${CONTACT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="ct_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+    <div class="field"><label>Licence class (drivers)</label><input id="ct_specialty" value="${esc(x.specialty)}" placeholder="e.g. C1"></div>
+    <div class="field"><label>Bay (drivers)</label><input id="ct_room" value="${esc(x.room)}" placeholder="e.g. Bay A"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveContact('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+/* Restatement ledger removed for Dispatch OS — not used here. */
+/* Restatement-ledger dialog removed for Dispatch OS. */
+function saveContact(id, isNew){
+  let x;
+  if(isNew){ x = window._newContactDraft || blankContact(); if(!S.contacts.find(c=>c.id===x.id)) S.contacts.unshift(x); }
+  else { x = contactById(id); }
+  if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("ct_name").trim(); x.kind=g("ct_kind"); x.lastTouch=g("ct_touch"); x.email=g("ct_email").trim();
+  x.phone=g("ct_phone").trim(); x.specialty=g("ct_specialty").trim(); x.room=g("ct_room").trim(); x.tags=g("ct_tags"); x.notes=g("ct_notes");
+  window._newContactDraft=null;
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToRoutes(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("routes"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed. Linked items keep their history but lose the link.`, "Delete", ()=>{
+    S.contacts=S.contacts.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.contactId===id) c.contactId=""; if(c.driverId===id) c.driverId=""; });
+    audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const routes=S.cards.filter(c=>c.type==="Route" && c.degree!=="R");
+  const vehicles=S.cards.filter(c=>c.type==="Vehicle" && c.degree!=="R");
+  const delivered=routes.filter(c=>c.stage==="Delivered"||c.stage==="Canon").length;
+  const drivers=S.contacts.filter(x=>x.kind==="Driver");
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">The fleet, counted the way the method counts: realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${routes.length}</div><div class="k">Routes</div><div class="d">${delivered} delivered or Canon</div></div>
+      <div class="tile"><div class="v">${vehicles.length}</div><div class="k">Vehicles</div><div class="d">${vehicles.filter(c=>c.stage==="In service").length} in service · ${vehicles.filter(c=>c.stage==="Maintenance").length} in maintenance</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved claims</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="P").n}</div><div class="k">Provisional</div><div class="d hint">evidence arriving</div></div>
+      <div class="tile"><div class="v">${guardCount()}</div><div class="k">Guards firing</div><div class="d ${guardCount()?"bad":"hint"}">see Checklists &amp; Guard</div></div>
+      <div class="tile"><div class="v">${drivers.length}</div><div class="k">Drivers</div><div class="d">${S.contacts.filter(x=>x.kind==="Customer").length} customers on file</div></div>
+    </div>
+    <div class="panel"><h3>Route pipeline by stage</h3><div style="overflow-x:auto"><table>
+      <tr><th>Stage</th><th>Routes</th><th>Drivers involved</th></tr>
+      ${PIPELINES.routes.stages.map(st=>{ const rows=routes.filter(c=>c.stage===st);
+        const who=[...new Set(rows.map(c=>driverName(c.driverId)).filter(Boolean))].join(", ");
+        return `<tr><td><strong>${esc(st)}</strong></td><td>${rows.length}</td><td>${esc(who||"—")}</td></tr>`; }).join("")}
+      <tr><th>Vehicle stage</th><th>Vehicles</th><th></th></tr>
+      ${PIPELINES.vehicles.stages.map(st=>{ const rows=vehicles.filter(c=>c.stage===st);
+        return `<tr><td><strong>${esc(st)}</strong></td><td>${rows.length}</td><td></td></tr>`; }).join("")}
+    </table></div>
+    <p class="hint">On-time %, fuel cost, driver hours and delivery cost are measured in the Calculators with your own figures — the table above counts pipeline position, not performance.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Driver load</h3>
+        ${drivers.map(x=>{ const mine=routes.filter(c=>c.driverId===x.id);
+          const today=mine.filter(c=>c.due===todayStr()).length;
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(x.name)}</strong> — ${esc(x.specialty||"")}<br><span class="hint">${mine.length} routes · ${today} today · ${esc(x.room||"")}</span></span><span class="hint">${mine.length? Math.round(100*mine.length/Math.max(1,routes.length))+"% of routes":"no routes"}</span></div>`; }).join("") || `<p class="empty">No drivers.</p>`}
+        <h4>Guards</h4>
+        <p class="hint">${doubleBookings().length} double-booking(s) · ${unassignedLoads().length} unassigned load(s) · ${overdueMaintenance().length} vehicle(s) with overdue maintenance.</p>
+      </div>
+      <div class="panel"><h3>Item health</h3>
+        ${S.cards.filter(c=>c.degree!=="R").map(c=>{ const p=checkProgress(c);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${p? `checklist ${p.done}/${p.total}`:"no checklist"} · evidence ${c.evidence.length} · ${c.gateReady?'<span class="ok">gate-ready</span>': c.held?'<span class="warn">at gate</span>':""}</span></span>${degreePill(c)}</div>`; }).join("") || `<p class="empty">No items.</p>`}
+      </div>
+      <div class="panel"><h3>Degree distribution</h3>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>People &amp; work</h4>
+        <p class="hint">${S.contacts.length} people · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints · ${S.unknowns.filter(u=>u.status==="Open").length} open unknowns</p>
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const db=doubleBookings(), ul=unassignedLoads(), om=overdueMaintenance();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The depot's standard procedures as warrant checklists — attach any of them to an item from its editor; Advance Files verifies completion. The Guards below fire on the seeded data: fix the underlying fact, never dismiss the flag.</p>
+    ${guardBannerHTML()}
+    <div class="grid2">
+      <div class="panel"><h3>Double-Booking Guard · ${db.length} firing</h3>
+        <p class="psub">Two routes for the same vehicle or driver whose time slots overlap on the same day. Move one route, shorten it, or retract it — the flag clears when the overlap is gone.</p>
+        ${db.length? db.map(x=>`<div class="checkitem"><span style="flex:1"><strong>${esc(x.vehicle||x.driver)} — ${fmtD(x.a.due)}</strong><br><span class="hint">${esc(x.a.title)} (${esc(x.a.startTime)}) overlaps ${esc(x.b.title)} (${esc(x.b.startTime)})</span></span><button class="btn small" onclick="openDrawer('${x.a.id}')">Open first</button> <button class="btn small" onclick="openDrawer('${x.b.id}')">Open second</button></div>`).join("") : `<p class="empty">No overlapping routes for any vehicle or driver.</p>`}
+        <h4>Unassigned-Load Guard · ${ul.length} firing</h4>
+        <p class="psub">A route in Planned or Assigned with no driver or no vehicle. Assign both before the day of the run.</p>
+        ${ul.length? ul.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(c.stage)} · ${fmtD(c.due)}${c.startTime? " · "+esc(c.startTime):""} · ${!c.driverId && !c.vehicleId? "no driver, no vehicle" : !c.driverId? "no driver" : "no vehicle"}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("") : `<p class="empty">Every Planned or Assigned route has a driver and a vehicle.</p>`}
+        <h4>Overdue-Maintenance Guard · ${om.length} firing</h4>
+        <p class="psub">A vehicle whose maintenance due date has passed. Book it into the workshop and do not assign it until serviced.</p>
+        ${om.length? om.map(c=>{ const days=daysBetween(todayStr(), c.maintenanceDue);
+          return `<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">maintenance was due ${fmtD(c.maintenanceDue)} — ${Math.abs(days)} days ago</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`; }).join("") : `<p class="empty">No vehicle has overdue maintenance.</p>`}
+      </div>
+      <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists</h3>
+        ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+      </div>
+    </div>`;
+}
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">The fleet's real numbers, computed live. Reference cases are printed under each calculator — check them against your own arithmetic.</p>
+    <div class="grid2">
+      <div class="panel"><h3>On-Time %</h3><p class="psub">On-time deliveries ÷ total deliveries × 100. A late delivery is recorded with its reason, never deleted — it is the fleet's delivery truth.</p><div class="kv">
+        <div class="field"><label>Total deliveries</label><input type="number" id="otTotal"></div>
+        <div class="field"><label>On-time deliveries</label><input type="number" id="otOnTime"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcOnTime()">Compute on-time %</button><div id="otOut"></div>
+        <p class="hint">Reference: 9 on-time deliveries of 10 deliveries = 90.0%.</p></div>
+      <div class="panel"><h3>Fuel Cost</h3><p class="psub">Miles ÷ miles per gallon × price per gallon. The cost of one trip, before labour and wear.</p><div class="kv">
+        <div class="field"><label>Distance (miles)</label><input type="number" id="fcMiles"></div>
+        <div class="field"><label>Fuel economy (mpg)</label><input type="number" id="fcMpg"></div>
+        <div class="field"><label>Price per gallon ($)</label><input type="number" step="0.01" id="fcPrice"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcFuel()">Compute fuel cost</button><div id="fcOut"></div>
+        <p class="hint">Reference: 120 miles ÷ 12 mpg × $3.50 per gallon = $35.00.</p></div>
+      <div class="panel"><h3>Driver Hours</h3><p class="psub">Total driver hours ÷ drivers. The average shift length the day's plan actually asks of each driver.</p><div class="kv">
+        <div class="field"><label>Total driver hours</label><input type="number" id="dhHours"></div>
+        <div class="field"><label>Drivers</label><input type="number" id="dhDrivers"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcDriverHours()">Compute driver hours</button><div id="dhOut"></div>
+        <p class="hint">Reference: 40 total driver hours across 5 drivers = 8.0 hours per driver.</p></div>
+      <div class="panel"><h3>Delivery Cost</h3><p class="psub">(Fuel cost + labour cost) ÷ deliveries. The full cost of putting one delivery on a customer's doorstep.</p><div class="kv">
+        <div class="field"><label>Fuel cost ($)</label><input type="number" step="0.01" id="dcFuel"></div>
+        <div class="field"><label>Labour cost ($)</label><input type="number" step="0.01" id="dcLabour"></div>
+        <div class="field"><label>Deliveries</label><input type="number" id="dcDeliveries"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcDeliveryCost()">Compute delivery cost</button><div id="dcOut"></div>
+        <p class="hint">Reference: ($35.00 fuel + $120.00 labour) ÷ 5 deliveries = $31.00 per delivery.</p></div>
+    </div>`;
+}
+function calcOnTime(){ const total=num("otTotal"), on=num("otOnTime");
+  document.getElementById("otOut").innerHTML = total>0
+    ? `<div class="calc-out"><div class="big">${(100*on/total).toFixed(1)}%</div><div>${on} on-time deliveries of ${total} deliveries · ${total-on} late</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the total delivery count.</span></div>`; }
+function calcFuel(){ const miles=num("fcMiles"), mpg=num("fcMpg"), price=num("fcPrice");
+  document.getElementById("fcOut").innerHTML = mpg>0
+    ? `<div class="calc-out"><div class="big">$${(miles/mpg*price).toFixed(2)}</div><div>${miles} miles ÷ ${mpg} mpg = ${(miles/mpg).toFixed(2)} gallons × $${price.toFixed(2)} per gallon</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the fuel economy (mpg).</span></div>`; }
+function calcDriverHours(){ const hours=num("dhHours"), drivers=num("dhDrivers");
+  document.getElementById("dhOut").innerHTML = drivers>0
+    ? `<div class="calc-out"><div class="big">${(hours/drivers).toFixed(1)} hours per driver</div><div>${hours} total driver hours across ${drivers} drivers</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the driver count.</span></div>`; }
+function calcDeliveryCost(){ const fuel=num("dcFuel"), labour=num("dcLabour"), n=num("dcDeliveries");
+  document.getElementById("dcOut").innerHTML = n>0
+    ? `<div class="calc-out"><div class="big">$${((fuel+labour)/n).toFixed(2)} per delivery</div><div>$${fuel.toFixed(2)} fuel + $${labour.toFixed(2)} labour = $${(fuel+labour).toFixed(2)} across ${n} deliveries</div></div>`
+    : `<div class="calc-out"><span class="warn">Enter the delivery count.</span></div>`; }
+/* Dispatch calculators live in the renderCalculators block above. */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* Dispatch calculators live in the renderCalculators block above. */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* (see renderCalculators) */
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Did the Northgate delivery include the damaged crate?"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole dispatch", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, contacts:S.contacts, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole fleet — “before the morning runs went out”, “end of the week”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} items · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · items ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current dispatch. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.contacts=d.contacts||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>Depot name</label><input id="setDepot" value="${esc(S.settings.depot)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire fleet as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties routes, vehicles, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the fleet to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.depot=document.getElementById("setDepot").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-dispatch-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported dispatch backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current dispatch.", "Import", ()=>{
+      S=s; S.contacts=S.contacts||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({agent:"",dispatch:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported dispatch backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Dispatch OS backup", "That file is not a Keystone Dispatch OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All routes, vehicles, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.contacts=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Fleet cleared — fresh start."}]; save(); renderAll(); toast("Fresh fleet");
+}, true); }
+function emptyState(){ return { version:1, cards:[], contacts:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Fleet erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", depot:"Riverside Depot", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every route, vehicle, person, task, unknown, checkpoint and your profile will be permanently removed. The fleet returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every item is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs money / signatures / commitments?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The gates that matter most</h4>
+    <p><strong>A route is Canon only when driver, vehicle and load are all confirmed.</strong> <strong>A delivery is Canon only when proof of delivery is attached.</strong> The Gate Queue checks both, and names what is missing.</p>
+    <h4>The Guards</h4>
+    <p>Double-Booking Guard (same vehicle or driver, overlapping times) · Unassigned-Load Guard (Planned or Assigned route with no driver or no vehicle) · Overdue-Maintenance Guard (maintenance due date passed). Fix the underlying fact; never dismiss the flag.</p>
+    <h4>The day loop</h4><p>Morning vehicle check → Plan and assign routes → Dispatch → Deliver with proof → End-of-day close. <strong>Advance</strong> runs Verify across the whole fleet at once and reports gate-ready / blocked / held / refused.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a late delivery is recorded, not deleted).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add items, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, routes, vehicles, drivers and people.</p></div>`;
+}
+/* ---------- in-app dialogs (native alert/confirm/prompt are never used) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button id="confirmYes" class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">K</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Dispatch OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free work canvas for a fleet dispatcher. Every route, driver and vehicle —
+    organized as claims with evidence and a trust degree, so nothing consequential ever runs on a guess.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>Boards that prove themselves</strong><br><span class="hint">Pipelines for routes and vehicles — with gates only Canon may pass.</span></div>
+      <div><strong>Guards that catch the miss</strong><br><span class="hint">Double-bookings, unassigned loads, and maintenance gone overdue — flagged before the truck leaves the yard.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample fleet</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole fleet is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample fleet loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample fleet loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank fleet — add your first route from the Board"); }
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Routes", run:()=>switchView("routes")}, {label:"Go to Vehicles", run:()=>switchView("vehicles")},
+    {label:"Go to Drivers", run:()=>switchView("drivers")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("contacts")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"▶ Advance Files — run verification", run:()=>advanceFiles()},
+    {label:"+ New route", run:()=>addCard("routes","Planned")},
+    {label:"+ New vehicle", run:()=>addCard("vehicles","Available")},
+    {label:"+ New person", run:()=>{ switchView("contacts"); editContact(""); }},
+    {label:"+ New driver", run:()=>{ switchView("drivers"); editContact("", "Driver"); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:c.type+" · "+PIPELINES[c.pipeline].label, run:()=>openDrawer(c.id)}));
+  const people=S.contacts.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("contacts"); editContact(x.id); }}));
+  palItems=[...acts, ...cards, ...people].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, routes:renderRoutes, vehicles:renderVehicles, drivers:renderDrivers, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, contacts:renderContacts, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","routes","vehicles","drivers","contacts"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

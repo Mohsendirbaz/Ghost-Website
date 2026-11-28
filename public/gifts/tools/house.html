@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone House OS — The Homeowner's Canvas</title>
+<!--
+  KEYSTONE HOUSE OS · v1
+  The free home-maintenance and projects canvas for a homeowner.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every repair and project is a claim packet with
+  scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures or a "done" claim. A repair is Canon only when fixed and verified;
+  a project is Canon only when complete and inspected. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-House-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.guard{background:var(--bad-bg);border:1px solid var(--bad);border-radius:var(--radius);padding:15px 18px;margin-bottom:15px}
+.guard h3{color:var(--bad);margin:0 0 4px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">H</div>
+    <div><div class="name">Keystone House OS</div><div class="tag">The homeowner's canvas — 14 Willow Lane</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search maintenance, projects, contractors…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">▣</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">▦</span><span class="lbl">Board</span></button>
+    <button data-view="maintenance"><span class="ic">☰</span><span class="lbl">Maintenance</span></button>
+    <button data-view="projects"><span class="ic">✎</span><span class="lbl">Projects</span></button>
+    <button data-view="calendar"><span class="ic">▤</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">✓</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">⚖</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">House</div>
+    <button data-view="contacts"><span class="ic">◉</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">∿</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">☑</span><span class="lbl">Checklists & Guard</span></button>
+    <button data-view="calculators"><span class="ic">＝</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">≡</span><span class="lbl">Audit & Unknowns</span></button>
+    <button data-view="versions"><span class="ic">↺</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">⚙</span><span class="lbl">Settings & Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-maintenance"></section>
+    <section class="view" id="view-projects"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone House OS</strong> is free software for homeowners — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A planning tool, not a building, legal or financial authority: your own tradespeople, surveyor
+  and insurer govern. Nothing here is legal, tax or financial advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search maintenance, projects, contractors…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+/* ================= Keystone House OS · v1 ================= */
+const LS_KEY = "keystoneHouse.v1";
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = { Low:"Low", Medium:"Medium", High:"High" };
+const PIPELINES = {
+  maintenance: { label:"Maintenance", stages:["Reported","Scheduled","Fixed","Verified"] },
+  projects:    { label:"Projects",    stages:["Idea","Planned","In Progress","Done"] }
+};
+const OVERDUE_WINDOW_DAYS = 7;   // Deadline-Window Guard: due within 7 days or past
+const UNVERIFIED_WINDOW_DAYS = 7; // Unverified-Fix Guard: Fixed longer than 7 days, never verified
+const CHECKLISTS = {
+  seasonal: { label:"Seasonal — Through the Year", items:["Gutters cleared","Downspouts clear and draining away from the house","Roof checked for loose or missing shingles","Furnace filter changed","Smoke and CO alarms tested","Outdoor taps shut off and drained (autumn) or opened (spring)","Garden hoses stored","Heating system serviced","Air-conditioning serviced","Window seals checked for draughts","Driveway and paths checked for cracks","Chimney swept"] },
+  safety: { label:"Safety — The House That Cannot Hurt You", items:["Smoke alarms on every floor tested","CO alarm tested","Fire extinguisher in date and accessible","Escape routes clear","Electrical panel labelled","GFCI outlets tested","Water shut-off location known to everyone in the house","Gas shut-off location known","First-aid kit stocked","Emergency numbers posted"] },
+  movein: { label:"Move-in — First Week in the House", items:["Locks changed","Smoke and CO alarms fitted","Water, gas and electric shut-offs located","Fuse box labelled","Meter readings recorded","Boiler manual and service history filed","Insurance in place","Bin and collection day confirmed"] },
+  renovation: { label:"Renovation — Before, During, After", items:["Scope and budget written down","Permits checked","Contractor quotes compared","Start and finish dates agreed","Materials ordered","Work inspected at each stage","Snag list written","Final inspection done","Warranties and manuals filed","Final invoice matched to the quote"] }
+};
+const GATE_RULES = {
+  maintenance: { requiredStage:"Verified", evidenceAliases:[["photo","repair"],["receipt","invoice"]], checklistId:null,
+    missingStageMsg:"the confirming stage — the repair must be Verified, not merely Fixed" },
+  projects: { requiredStage:"Done", evidenceAliases:[["inspection"],["before","after","photo"]], checklistId:"renovation",
+    missingStageMsg:"the confirming stage — the project must be Done, not merely In Progress" }
+};
+function d(n){ const t=new Date(); t.setDate(t.getDate()+n); return t.toISOString().slice(0,10); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function nowISO(){ return new Date().toISOString(); }
+function uid(p){ return p+"_"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); }
+function daysBetween(a,b){ return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000); }
+
+/* ================= state ================= */
+let S = null;
+let currentView = "dashboard";
+let currentPipeline = "maintenance";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+let drawerCardId = null, drawerIsNew = false;
+let palSel = 0, palItems = [];
+
+function blankCard(kind, stage){
+  return { id:uid("it"), kind:kind||"maintenance", title:"", stage:stage||"Reported", degree:"H", tier:"Medium",
+    scope:"", origin:"", evidence:[], checklistId: kind==="projects" ? "renovation" : "seasonal", checks:{},
+    cost:0, due:"", fixedDate:"", verifiedBy:"", contractorId:"", notes:"", history:[], gateDecision:"",
+    gateAsked:"", createdAt:nowISO(), updatedAt:nowISO() };
+}
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Plumber", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", itemId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const ct = [
+    { id:uid("ct"), name:"Rosa Delgado — Delgado Plumbing", kind:"Plumber", email:"rosa@delgadoplumbing.example", phone:"555-0142", tags:"plumbing, taps, leaks", notes:"Reliable for small jobs; books a week out.", lastTouch:d(-6), createdAt:nowISO() },
+    { id:uid("ct"), name:"Tom Okafor — Okafor Electrical", kind:"Electrician", email:"tom@okafor.example", phone:"555-0187", tags:"electrics, panel, lighting", notes:"Certified; ask for the test certificate on every job.", lastTouch:d(-12), createdAt:nowISO() },
+    { id:uid("ct"), name:"Priya Nair — Nair Roofing", kind:"Roofer", email:"priya@nairroofing.example", phone:"555-0119", tags:"roof, gutters", notes:"Did the 2024 re-flash; guarantees work two years.", lastTouch:d(-30), createdAt:nowISO() },
+    { id:uid("ct"), name:"Sam Whitfield — Whitfield Handyman", kind:"Handyman", email:"sam@whitfield.example", phone:"555-0163", tags:"general, painting, doors", notes:"Good for the small list; not for gas or electrics.", lastTouch:d(-3), createdAt:nowISO() }
+  ];
+  const mk = (o)=>Object.assign(blankCard(o.kind, o.stage), o);
+  const items = [
+    mk({ kind:"maintenance", title:"Clear blocked gutter — north side", stage:"Reported", degree:"P", tier:"Medium", scope:"Clear the north gutter run and check the downspout drains away from the house.", origin:"Spotted during rain: water spilling over the gutter.", evidence:["Photo of overflowing gutter"], cost:120, due:d(-3), contractorId:ct[2].id, notes:"Ladder needed; do not attempt in high wind." }),
+    mk({ kind:"maintenance", title:"Replace kitchen tap washer", stage:"Fixed", degree:"P", tier:"Medium", scope:"Stop the kitchen tap dripping by replacing the washer and checking the seat.", origin:"Tap dripping for a week; bucket under it.", evidence:["Photo of the new washer fitted","Receipt for washer kit"], cost:38, due:d(-12), fixedDate:d(-10), contractorId:ct[0].id, notes:"Fixed by Rosa on the visit; nobody has checked it since." }),
+    mk({ kind:"maintenance", title:"Service the boiler before winter", stage:"Scheduled", degree:"P", tier:"High", scope:"Annual boiler service, flue check and pressure test before the heating season.", origin:"Manufacturer service interval; last service 13 months ago.", evidence:["Last service report"], cost:180, due:d(5), contractorId:ct[0].id }),
+    mk({ kind:"maintenance", title:"Fix the sticking front door", stage:"Reported", degree:"H", tier:"Low", scope:"Plane or re-hang the front door so it closes without forcing.", origin:"Door sticks after rain; likely swollen timber.", evidence:[], cost:60, due:d(9), contractorId:ct[3].id }),
+    mk({ kind:"maintenance", title:"Re-seal the bathroom shower", stage:"Scheduled", degree:"P", tier:"Medium", scope:"Strip old sealant, re-seal the shower tray and check for leaks behind the tiles.", origin:"Damp patch on the ceiling below the bathroom.", evidence:["Photo of the damp patch"], cost:95, due:d(2), contractorId:ct[3].id }),
+    mk({ kind:"maintenance", title:"Replace the cracked hallway light switch", stage:"Fixed", degree:"P", tier:"High", scope:"Replace the cracked switch plate and test the circuit.", origin:"Switch plate cracked; sparking risk if left.", evidence:["Photo of the cracked switch"], cost:75, due:d(-1), fixedDate:d(-1), contractorId:ct[1].id }),
+    mk({ kind:"maintenance", title:"Test smoke and CO alarms", stage:"Verified", degree:"C", tier:"High", scope:"Test every smoke and CO alarm in the house and replace any battery.", origin:"Seasonal safety checklist, autumn round.", evidence:["Alarm test log","Photo of the replaced battery"], checklistId:"safety", checks:{0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true}, cost:15, due:d(-20), fixedDate:d(-20), verifiedBy:"Mohsen", contractorId:ct[3].id, gateDecision:"Approved" }),
+    mk({ kind:"maintenance", title:"Repair the loose deck board", stage:"Verified", degree:"P", tier:"Low", scope:"Re-fix the loose board on the back deck and check the rest for rot.", origin:"Board lifted during the barbecue; trip hazard.", evidence:["Photo of the re-fixed board"], cost:40, due:d(-8), fixedDate:d(-8), verifiedBy:"Mohsen", contractorId:ct[3].id }),
+    mk({ kind:"maintenance", title:"Clear the slow bathroom drain", stage:"Reported", degree:"H", tier:"Low", scope:"Clear the slow drain in the upstairs bathroom and check the trap.", origin:"Water pooling in the shower tray.", evidence:[], cost:55, due:d(14), contractorId:ct[0].id }),
+    mk({ kind:"maintenance", title:"Check the loft insulation", stage:"Scheduled", degree:"P", tier:"Medium", scope:"Check loft insulation depth and top up where it has thinned.", origin:"Energy use rising; loft last checked three years ago.", evidence:["Photo of the thinned insulation"], cost:220, due:d(6), contractorId:ct[3].id }),
+    mk({ kind:"maintenance", title:"Replace the garage door spring", stage:"Fixed", degree:"P", tier:"High", scope:"Replace the broken garage door spring and balance the door.", origin:"Spring snapped; door will not stay open.", evidence:["Invoice for the spring"], cost:260, due:d(-4), fixedDate:d(-2), contractorId:ct[3].id }),
+    mk({ kind:"maintenance", title:"Fix the dripping overflow pipe", stage:"Verified", degree:"P", tier:"Medium", scope:"Find why the overflow pipe drips and fix the faulty ball valve.", origin:"Constant drip outside the bathroom window.", evidence:["Photo of the replaced ball valve"], cost:85, due:d(-15), fixedDate:d(-15), verifiedBy:"Mohsen", contractorId:ct[0].id }),
+    mk({ kind:"projects", title:"Repaint the kitchen", stage:"Idea", degree:"H", tier:"Low", scope:"Repaint the kitchen walls and ceiling in a wipe-clean finish.", origin:"Paint scuffed and tired after five years.", evidence:[], cost:650, due:d(45), contractorId:ct[3].id }),
+    mk({ kind:"projects", title:"Replace the bathroom suite", stage:"Planned", degree:"P", tier:"High", scope:"Replace bath, basin and WC; re-tile the shower wall; keep the layout.", origin:"Suite is 25 years old; enamel worn through on the bath.", evidence:["Quote from Delgado Plumbing","Photo of the worn bath"], cost:6800, due:d(60), contractorId:ct[0].id }),
+    mk({ kind:"projects", title:"Build the garden office", stage:"In Progress", degree:"P", tier:"High", scope:"Insulated garden office, 3m x 2.4m, with power and data, for home working.", origin:"Working from the kitchen table; need a real office.", evidence:["Planning permission check","Photo of the base poured"], cost:14500, due:d(30), contractorId:ct[3].id }),
+    mk({ kind:"projects", title:"Insulate the loft", stage:"Done", degree:"C", tier:"Medium", scope:"Top up loft insulation to 270mm and lag the pipes.", origin:"Energy sketch showed the loft as the biggest heat loss.", evidence:["Inspection note — insulation depth 270mm verified","Before/after photo of the loft"], checklistId:"renovation", checks:{0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true}, cost:950, due:d(-25), fixedDate:d(-25), verifiedBy:"Mohsen", contractorId:ct[3].id, gateDecision:"Approved" })
+  ];
+  return { version:1, welcomed:false,
+    house:{ address:"14 Willow Lane", kind:"3-bed detached", built:1987, sqft:1850, notes:"Family home, built 1987. Boiler replaced 2021; roof re-flashed 2024." },
+    items:items, contacts:ct,
+    tasks:[
+      { id:uid("tk"), title:"Phone Rosa about the boiler service date", due:d(1), done:false, priority:"High", itemId:"", createdAt:nowISO() },
+      { id:uid("tk"), title:"Get a second quote for the bathroom suite", due:d(4), done:false, priority:"Medium", itemId:"", createdAt:nowISO() },
+      { id:uid("tk"), title:"Buy gutter guards before the leaves fall", due:d(7), done:false, priority:"Medium", itemId:"", createdAt:nowISO() },
+      { id:uid("tk"), title:"File the loft insulation warranty", due:d(-2), done:true, priority:"Low", itemId:"", createdAt:nowISO() }
+    ],
+    unknowns:[
+      { id:uid("un"), text:"Does the boiler warranty cover the annual service, or is it charged separately?", owner:"Mohsen", createdAt:nowISO() },
+      { id:uid("un"), text:"Is planning permission needed for the garden office at 3m x 2.4m?", owner:"Mohsen", createdAt:nowISO() }
+    ],
+    audit:[], checkpoints:[],
+    settings:{ theme:"silver", agent:"Mohsen", welcomed:false } };
+}
+
+function isGhost(c){ return c && !String(c.title||"").trim() && (!c.evidence||c.evidence.length===0) && !String(c.notes||"").trim() && !String(c.scope||"").trim(); }
+function dedupeGhosts(s){
+  const ghosts = s.items.filter(isGhost);
+  if(ghosts.length>1){ s.items = s.items.filter((c,i)=>!isGhost(c) || s.items.findIndex(x=>isGhost(x))===i); }
+  return s;
+}
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.version===1){ S=dedupeGhosts(s); save(); return; } } }catch(e){}
+  S = seedState();
+  S.audit.unshift({ t:nowISO(), msg:"Sample house loaded: 14 Willow Lane — 12 maintenance items, 4 projects, 4 contractors." });
+  save();
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const el=document.getElementById("savedDot"); if(el) el.textContent="Saved locally"; }
+  catch(e){ const el=document.getElementById("savedDot"); if(el) el.textContent="Could not save — storage unavailable"; }
+}
+function audit(msg){ S.audit.unshift({ t:nowISO(), msg }); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>\"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const dt=new Date(iso); return isNaN(dt)? iso : dt.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const dt=new Date(iso+"T12:00:00"); return isNaN(dt)? iso : dt.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function money2(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}); }
+function itemById(id){ return S.items.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t); const a=document.getElementById("thSilver"), b=document.getElementById("thBlack"); if(a) a.classList.toggle("on",t==="silver"); if(b) b.classList.toggle("on",t==="black"); save(); }
+function maint(){ return S.items.filter(c=>c.kind==="maintenance"); }
+function projs(){ return S.items.filter(c=>c.kind==="projects"); }
+function pendingGates(){ return S.items.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+
+/* ---- Guards (Deadline-Window Guard pattern) ---- */
+function overdueMaintenance(){
+  return maint().filter(c=>c.due && c.stage!=="Fixed" && c.stage!=="Verified" && c.degree!=="R" && daysBetween(todayStr(), c.due) >= -OVERDUE_WINDOW_DAYS);
+}
+function unverifiedFixes(){
+  return maint().filter(c=>c.stage==="Fixed" && c.degree!=="R" && c.fixedDate && daysBetween(c.fixedDate, todayStr()) > UNVERIFIED_WINDOW_DAYS);
+}
+function guardSummary(){
+  return { overdue: overdueMaintenance(), unverified: unverifiedFixes() };
+}
+
+/* ---- Gate rulebook (per-kind, data-driven) ---- */
+function evidenceMatches(evidence, aliases){
+  const low = (evidence||[]).map(e=>String(e).toLowerCase());
+  return aliases.some(group => group.every(word => low.some(e=>e.includes(word))));
+}
+function gateMissing(c){
+  const rule = GATE_RULES[c.kind]; const missing = [];
+  if(!String(c.scope||"").trim()) missing.push("scope not stated");
+  if(!c.evidence || c.evidence.length===0) missing.push("no evidence attached");
+  if(c.stage !== rule.requiredStage) missing.push(rule.missingStageMsg);
+  if(rule.evidenceAliases && !evidenceMatches(c.evidence, rule.evidenceAliases))
+    missing.push("required evidence missing (" + (c.kind==="maintenance" ? "a photo of the repair or a receipt/invoice" : "an inspection note or a before/after photo") + ")");
+  if(rule.checklistId){
+    const cl = CHECKLISTS[rule.checklistId];
+    const done = cl.items.filter((_,i)=>c.checks && c.checks[i]).length;
+    if(done < cl.items.length) missing.push(cl.label + " incomplete (" + done + "/" + cl.items.length + ")");
+  }
+  return missing;
+}
+function bundleProgress(c){ const cl=CHECKLISTS[c.checklistId]; if(!cl) return null; const done=cl.items.filter((_,i)=>c.checks&&c.checks[i]).length; return { done, total:cl.items.length, complete:done===cl.items.length }; }
+function bundleComplete(c){ const p=bundleProgress(c); return p ? p.complete : true; }
+function checkProgress(c){ return bundleProgress(c); }
+
+/* ---- in-app modal dialogs (no native dialogs anywhere) ---- */
+let armedCallback = null;
+function openModal(html){ document.getElementById("modalBox").innerHTML = html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); document.getElementById("modalBox").innerHTML=""; armedCallback = null; }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+function showAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p>${body}</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+function confirmDialog(title, body, confirmLabel, cb){
+  armedCallback = cb;
+  openModal(`<h3>${esc(title)}</h3><p>${body}</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="runArmed()">${esc(confirmLabel)}</button></div>`);
+}
+function runArmed(){ const cb = armedCallback; armedCallback = null; closeModal(); if(cb) cb(); }
+
+/* ---- Advance: whole-house verification ---- */
+function advanceFiles(){
+  const ready=[], blocked=[], held=[], refused=[];
+  S.items.forEach(c=>{
+    if(c.degree==="R") return;
+    if(c.degree==="C"){ if(!c.evidence||c.evidence.length===0) refused.push([c,"Canon with no evidence"]); return; }
+    const closed = (c.kind==="maintenance" && (c.stage==="Verified")) || (c.kind==="projects" && c.stage==="Done");
+    if(c.gateDecision==="Blocked"){ held.push([c,"Blocked at the gate"]); return; }
+    const missing = gateMissing(c);
+    if(closed && missing.length===0) ready.push(c);
+    else if(missing.length) blocked.push([c, missing.join("; ")]);
+    else ready.push(c);
+  });
+  const g = guardSummary();
+  audit(`Advance run: ${ready.length} gate-ready, ${blocked.length} blocked, ${held.length} held, ${refused.length} refused.`);
+  save();
+  openModal(`<h3>Advance — Run Report</h3>
+    <p class="psub">Verification of every repair and project in the house. ${g.overdue.length} overdue maintenance, ${g.unverified.length} unverified fix${g.unverified.length===1?"":"es"}.</p>
+    <h4 style="margin:12px 0 4px">Gate-ready (${ready.length})</h4>${ready.length? ready.map(c=>`<div class="checkitem"><span class="ct">${esc(c.title)} — ${esc(c.kind==="maintenance"?"Maintenance":"Project")} · ${esc(c.stage)}</span></div>`).join("") : '<p class="hint">None.</p>'}
+    <h4 style="margin:12px 0 4px">Blocked (${blocked.length})</h4>${blocked.length? blocked.map(([c,m])=>`<div class="checkitem"><span class="ct"><strong>${esc(c.title)}</strong> — ${esc(m)}</span></div>`).join("") : '<p class="hint">None.</p>'}
+    <h4 style="margin:12px 0 4px">Held at gate (${held.length})</h4>${held.length? held.map(([c,m])=>`<div class="checkitem"><span class="ct"><strong>${esc(c.title)}</strong> — ${esc(m)}</span></div>`).join("") : '<p class="hint">None.</p>'}
+    <h4 style="margin:12px 0 4px">Refused (${refused.length})</h4>${refused.length? refused.map(([c,m])=>`<div class="checkitem"><span class="ct"><strong>${esc(c.title)}</strong> — ${esc(m)}</span></div>`).join("") : '<p class="hint">None.</p>'}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  renderAll();
+}
+
+/* ================= views ================= */
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase(); return [c.title,c.scope,c.origin,c.stage,c.kind,(c.notes||"")].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function tierPill(c){ return `<span class="pill t${c.tier[0]}">${c.tier}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function localDay(iso){ const dt=new Date(iso); return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"); }
+
+function renderDashboard(){
+  const g = guardSummary();
+  const canon = S.items.filter(c=>c.degree==="C").length;
+  const openCost = S.items.filter(c=>c.degree!=="R" && c.degree!=="C").reduce((a,c)=>a+(Number(c.cost)||0),0);
+  const totalCost = S.items.filter(c=>c.degree!=="R").reduce((a,c)=>a+(Number(c.cost)||0),0);
+  const dueSoon = S.items.filter(c=>c.due && c.due>=todayStr() && c.due<=d(3) && c.degree!=="R");
+  const gates = pendingGates();
+  const guardBanner = (g.overdue.length||g.unverified.length) ? `<div class="guard"><h3>Guards firing — ${g.overdue.length} overdue maintenance · ${g.unverified.length} unverified fix${g.unverified.length===1?"":"es"}</h3>
+    ${g.overdue.map(c=>{ const rem=daysBetween(todayStr(),c.due); return `<div>Overdue-Maintenance Guard: <strong>${esc(c.title)}</strong> — due ${fmtD(c.due)} (${rem<0?(-rem)+" days overdue":rem===0?"due today":"due in "+rem+" days"}).</div>`; }).join("")}
+    ${g.unverified.map(c=>`<div>Unverified-Fix Guard: <strong>${esc(c.title)}</strong> — fixed ${fmtD(c.fixedDate)}, ${daysBetween(c.fixedDate,todayStr())} days ago, never verified.</div>`).join("")}
+    <div style="margin-top:8px"><button class="btn small" onclick="switchView('checklists')">Open Checklists &amp; Guard</button></div></div>` : "";
+  const rows = S.items.filter(c=>c.degree!=="R").slice().sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).slice(0,8);
+  document.getElementById("view-dashboard").innerHTML = `
+    <h2>${greeting()}, ${esc(S.settings.agent||"homeowner")}</h2>
+    <p class="sub">${esc(S.house.address)} · ${esc(S.house.kind)} · built ${S.house.built} · ${S.house.sqft.toLocaleString()} sq ft. The house, counted the Keystone way: nothing is "done" until it is proved.</p>
+    ${guardBanner}
+    <div class="tiles">
+      <div class="tile"><div class="v">${maint().filter(c=>c.stage!=="Verified"&&c.degree!=="R").length}</div><div class="k">Open maintenance</div><div class="d">${g.overdue.length} overdue</div></div>
+      <div class="tile"><div class="v">${projs().filter(c=>c.stage!=="Done"&&c.degree!=="R").length}</div><div class="k">Open projects</div><div class="d">${projs().filter(c=>c.stage==="In Progress").length} in progress</div></div>
+      <div class="tile"><div class="v">${canon}</div><div class="k">At Canon</div><div class="d">proved repairs &amp; projects</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d">High + Provisional</div></div>
+      <div class="tile"><div class="v">${money(openCost)}</div><div class="k">Open work value</div><div class="d">${money(totalCost)} all work</div></div>
+      <div class="tile"><div class="v">${S.unknowns.length}</div><div class="k">Open unknowns</div><div class="d">questions, not guesses</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Due soon</h3><p class="psub">Next up, by due date.</p>
+        ${rows.length? rows.map(c=>`<div class="checkitem"><span class="ct"><strong>${esc(c.title)}</strong> <span class="${dueState(c.due)}">${dueLabel(c.due)}</span> · ${esc(c.stage)} · ${money(c.cost)}</span><button class="btn small" style="margin-left:auto" onclick="openDrawer('${c.id}')">Open</button></div>`).join("") : '<p class="empty">Nothing due.</p>'}
+      </div>
+      <div class="panel"><h3>Today's gates</h3><p class="psub">High-consequence Provisional work waiting for a recorded decision.</p>
+        ${gates.length? gates.map(c=>`<div class="checkitem"><span class="ct"><strong>${esc(c.title)}</strong> — ${esc(c.stage)}</span><button class="btn small" style="margin-left:auto" onclick="switchView('gates')">Decide</button></div>`).join("") : '<p class="empty">No gates waiting.</p>'}
+        <h4>House</h4><p>${esc(S.house.notes)}</p>
+      </div>
+    </div>
+    <div class="panel"><h3>Latest audit</h3>${S.audit.slice(0,6).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("")||'<p class="empty">No audit entries yet.</p>'}</div>`;
+}
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+function cardHTML(c){
+  const ct = contactById(c.contractorId);
+  const p = bundleProgress(c);
+  return `<div class="card" draggable="true" data-id="${c.id}" onclick="openDrawer('${c.id}')">
+    <div class="t">${esc(c.title||"(untitled)")}</div>
+    <div class="meta">${degreePill(c)} ${tierPill(c)} <span class="amt">${money(c.cost)}</span></div>
+    <div class="meta"><span>${esc(c.stage)}</span>${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}${ct?`<span>${esc(ct.name.split(" — ")[0])}</span>`:""}</div>
+    ${p?`<div class="meta"><span>Checklist ${p.done}/${p.total}</span></div><div class="bar"><i style="width:${Math.round(p.done/p.total*100)}%"></i></div>`:""}
+    <div class="meta"><span>${(c.evidence||[]).length} evidence</span></div>
+  </div>`;
+}
+function renderBoard(){
+  const pipe = PIPELINES[currentPipeline];
+  const cols = pipe.stages.map(st=>{
+    const cards = S.items.filter(c=>c.kind===currentPipeline && c.stage===st && matchesSearch(c));
+    const val = cards.reduce((a,c)=>a+(Number(c.cost)||0),0);
+    return `<div class="col" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span><span class="val">${money(val)}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("")||'<p class="empty" style="padding:4px 10px">No items.</p>'}</div>
+      <button class="btn small addcard" onclick="addCard('${currentPipeline}','${esc(st)}')">+ New ${currentPipeline==="maintenance"?"repair":"project"}</button></div>`;
+  }).join("");
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><h2>Board</h2><div class="sp"></div>
+      <div class="seg"><button class="${currentPipeline==="maintenance"?"on":""}" onclick="setPipeline('maintenance')">Maintenance</button><button class="${currentPipeline==="projects"?"on":""}" onclick="setPipeline('projects')">Projects</button></div>
+    </div>
+    <p class="sub">Two pipelines, one discipline. Maintenance: Reported → Scheduled → Fixed → Verified. Projects: Idea → Planned → In Progress → Done. Drag cards between stages or click to open. A repair is Canon only when fixed and verified; a project only when complete and inspected.</p>
+    <div class="board">${cols}</div>`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll(".card").forEach(el=>{
+    el.addEventListener("dragstart", e=>{ e.dataTransfer.setData("text/plain", el.dataset.id); });
+  });
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{
+      e.preventDefault(); col.classList.remove("over");
+      const c = itemById(e.dataTransfer.getData("text/plain")); if(!c) return;
+      const from = c.stage; c.stage = col.dataset.stage;
+      if(c.stage==="Fixed" && !c.fixedDate) c.fixedDate = todayStr();
+      touch(c, `Moved ${from} → ${c.stage}`); audit(`Moved: “${c.title}” ${from} → ${c.stage}`); save(); renderAll(); toast("Moved to "+c.stage);
+    });
+  });
+}
+function addCard(kind, stage){
+  const c = blankCard(kind, stage);
+  c.isDraft = true;
+  S.items.unshift(c); save();          // persist at creation (Researcher OS lesson)
+  drawerIsNew = true;
+  openDrawer(c.id);
+}
+
+function itemTable(kind){
+  const list = S.items.filter(c=>c.kind===kind && matchesSearch(c)).slice().sort((a,b)=>{
+    const av=a[sortKey], bv=b[sortKey];
+    if(sortKey==="cost") return (Number(av)||0)-(Number(bv)||0);
+    return String(av||"").localeCompare(String(bv||""));
+  });
+  if(sortDir===-1) list.reverse();
+  const label = kind==="maintenance" ? "Maintenance" : "Projects";
+  const stages = PIPELINES[kind].stages;
+  return `<div class="rowhead"><h2>${label}</h2><div class="sp"></div><button class="btn primary" onclick="addCard('${kind}','${stages[0]}')">+ New ${kind==="maintenance"?"repair":"project"}</button></div>
+  <p class="sub">${kind==="maintenance" ? "Every repair as a claim packet: scope, evidence, cost, contractor, due date. Canon only when fixed and verified." : "Every improvement as a claim packet. Canon only when complete and inspected."} Click a column header to sort; click a row to open the file.</p>
+  <div class="panel"><table><thead><tr>
+    <th onclick="setSort('title')">Title</th><th onclick="setSort('stage')">Stage</th><th>Degree</th><th>Tier</th><th onclick="setSort('cost')">Cost</th><th onclick="setSort('due')">Due</th><th>Evidence</th>
+  </tr></thead><tbody>
+  ${list.map(c=>`<tr class="clickable" onclick="openDrawer('${c.id}')"><td><strong>${esc(c.title||"(untitled)")}</strong></td><td>${esc(c.stage)}</td><td>${degreePill(c)}</td><td>${tierPill(c)}</td><td>${money(c.cost)}</td><td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td><td>${(c.evidence||[]).length}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">No items.</td></tr>'}
+  </tbody></table></div>`;
+}
+function renderMaintenance(){ document.getElementById("view-maintenance").innerHTML = itemTable("maintenance"); }
+function renderProjects(){ document.getElementById("view-projects").innerHTML = itemTable("projects"); }
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderAll(); }
+
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1); const startDow=first.getDay(); const daysIn=new Date(y,m+1,0).getDate();
+  const monthName=first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const cells=[];
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(dow=>cells.push(`<div class="dow">${dow}</div>`));
+  const prevDays=new Date(y,m,0).getDate();
+  for(let i=0;i<42;i++){
+    const dayNum=i-startDow+1; let dt, dim=false;
+    if(dayNum<1){ dt=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ dt=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else dt=new Date(y,m,dayNum);
+    const key=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+    const evs=S.items.filter(c=>c.due===key && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')">${esc(c.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===key && !t.done).map(t=>`<div class="ev task">${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day${dim?" dim":""}${key===todayStr()?" today":""}"><div class="dn">${dt.getDate()}</div>${evs}</div>`);
+    if(i>=startDow+daysIn-1 && (i+1)%7===0) break;
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><h2>Calendar</h2><div class="sp"></div>
+      <button class="btn" onclick="calMove(-1)">‹ Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next ›</button></div>
+    <p class="sub">${monthName} — every repair and project deadline and every open task, drawn from the same single clock. Overdue work is visible from across the room.</p>
+    <div class="cal">${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+function renderTasks(){
+  const open = openTasks();
+  document.getElementById("view-tasks").innerHTML = `
+    <h2>Tasks</h2><p class="sub">Standalone work with due dates and priorities, sitting next to the repairs and projects it serves. A task can be linked to an item when you create it.</p>
+    <div class="panel"><div class="evrow"><input id="taskNew" placeholder="New task…" onkeydown="if(event.key==='Enter')addTask()"><select id="taskLink"><option value="">No link</option>${S.items.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${esc(c.title||"(untitled)")} · ${esc(c.stage)}</option>`).join("")}</select><button class="btn primary" onclick="addTask()">Add</button></div>
+    ${S.tasks.map(t=>{ const it=t.itemId?itemById(t.itemId):null; return `<div class="checkitem"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')"><span class="ct ${t.done?"done":""}"><strong>${esc(t.title)}</strong> ${t.due?`<span class="${dueState(t.due)}">${dueLabel(t.due)}</span>`:""} · ${esc(t.priority)}${it?` · linked: ${esc(it.title)}`:""}</span><button class="btn small ghost" style="margin-left:auto" onclick="deleteTask('${t.id}')">Delete</button></div>`; }).join("")||'<p class="empty">No tasks.</p>'}
+    <p class="hint">${open.length} open.</p></div>`;
+  const tc=document.getElementById("taskCount"); if(tc){ tc.hidden=open.length===0; tc.textContent=open.length; }
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return; const link=document.getElementById("taskLink").value; const t=blankTask(); t.title=v; t.itemId=link; S.tasks.unshift(t); audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+function renderGates(){
+  const gates = pendingGates();
+  const decided = S.items.filter(c=>c.gateDecision && c.degree==="P");
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2><p class="sub">High-consequence Provisional work waits here for a recorded human decision. Approval is refused, with the reason stated, if scope is missing, evidence is empty, the confirming stage is not reached, the required evidence is missing, the Renovation checklist is incomplete (projects), or no decision-maker is named. That refusal is the product working as designed.</p>
+    ${gates.length? gates.map(c=>{ const missing=gateMissing(c); return `<div class="panel"><h3>${esc(c.title)}</h3>
+      <p class="psub">${esc(c.kind==="maintenance"?"Maintenance":"Project")} · ${esc(c.stage)} · ${money(c.cost)} · due ${c.due?fmtD(c.due):"—"}</p>
+      <p><strong>Scope:</strong> ${esc(c.scope||"— not stated —")}</p>
+      <p><strong>Evidence (${(c.evidence||[]).length}):</strong> ${esc((c.evidence||[]).join("; ")||"— none —")}</p>
+      ${missing.length?`<p class="bad">Not yet gate-ready: ${esc(missing.join("; "))}.</p>`:`<p class="ok">Gate-ready: all preconditions met.</p>`}
+      <div class="evrow"><input id="gateName_${c.id}" placeholder="Decision-maker name (e.g. ${esc(S.settings.agent||"Mohsen")})" value="${esc(S.settings.agent||"")}"><button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button><button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button><button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button></div>
+    </div>`; }).join("") : '<div class="panel"><p class="empty">No gates waiting. High + Provisional work will appear here.</p></div>'}
+    ${decided.length? `<div class="panel"><h3>Decided, still Provisional</h3>${decided.map(c=>`<div class="checkitem"><span class="ct"><strong>${esc(c.title)}</strong> — ${esc(c.gateDecision)}${c.gateAsked?` (${esc(c.gateAsked)})`:""}</span><button class="btn small" style="margin-left:auto" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}</div>`:""}`;
+  const gc=document.getElementById("gateCount"); if(gc){ gc.hidden=gates.length===0; gc.textContent=gates.length; }
+}
+function gateDecide(id, decision){
+  const c=itemById(id); if(!c) return;
+  const nameEl=document.getElementById("gateName_"+id);
+  const name=(nameEl?nameEl.value.trim():"") || (S.settings.agent||"").trim();
+  if(decision==="Approved"){
+    if(!name){ showAlert("Gate refused", "Approval refused: <strong>no gate name recorded</strong>. A human must be named for every Canon decision. Type the decision-maker's name and approve again."); return; }
+    const missing=gateMissing(c);
+    if(missing.length){ showAlert("Gate refused", "Approval refused: " + esc(missing.join("; ")) + ". Fix the gap and approve again."); return; }
+    c.degree="C"; c.gateDecision="Approved"; c.verifiedBy=name;
+    touch(c, `Gate approved by ${name} → Canon`); audit(`Gate approved: “${c.title}” → Canon by ${name}`); save(); renderAll(); toast("Canon granted — "+c.title); return;
+  }
+  if(decision==="More evidence requested"){
+    if(!name){ showAlert("Gate refused", "Ask for more refused: <strong>no gate name recorded</strong>. Name the decision-maker first."); return; }
+    c.gateDecision="More evidence requested"; c.gateAsked="More evidence requested by "+name;
+    touch(c, `Gate: more evidence requested by ${name}`); audit(`Gate: more evidence requested for “${c.title}” by ${name}`); save(); renderAll(); toast("Recorded — more evidence requested"); return;
+  }
+  if(decision==="Blocked"){
+    if(!name){ showAlert("Gate refused", "Block refused: <strong>no gate name recorded</strong>."); return; }
+    c.gateDecision="Blocked"; touch(c, `Gate blocked by ${name}`); audit(`Gate blocked: “${c.title}” by ${name}`); save(); renderAll(); toast("Held at the gate"); return;
+  }
+}
+
+/* ---- item editor (drawer) ---- */
+function openDrawer(id){
+  const c=itemById(id); if(!c) return; drawerCardId=id;
+  const ct = contactById(c.contractorId);
+  const cl = CHECKLISTS[c.checklistId];
+  const p = bundleProgress(c);
+  const rule = GATE_RULES[c.kind];
+  document.getElementById("drawer").innerHTML = `
+  <header><h3>${esc(c.title||"(untitled)")} </h3>${degreePill(c)}<button class="btn ghost" onclick="closeDrawer()">✕</button></header>
+  <div class="body">
+    <div class="kv">
+      <div class="field full"><label>Title — the claim in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+      <div class="field"><label>Type</label><select id="f_kind"><option value="maintenance" ${c.kind==="maintenance"?"selected":""}>Maintenance (repair)</option><option value="projects" ${c.kind==="projects"?"selected":""}>Project</option></select></div>
+      <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.kind].stages.map(s=>`<option ${c.stage===s?"selected":""}>${s}</option>`).join("")}</select></div>
+      <div class="field"><label>Degree</label><select id="f_degree"><option value="H" ${c.degree==="H"?"selected":""}>H · Hypothesis</option><option value="P" ${c.degree==="P"?"selected":""}>P · Provisional</option><option value="C" ${c.degree==="C"?"selected":""}>C · Canon (gate only)</option><option value="R" ${c.degree==="R"?"selected":""}>R · Retracted</option></select></div>
+      <div class="field"><label>Consequence tier</label><select id="f_tier">${["Low","Medium","High"].map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+      <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+      <div class="field"><label>Estimated cost ($)</label><input id="f_cost" type="number" min="0" step="1" value="${Number(c.cost)||0}"></div>
+      <div class="field"><label>Fixed date (repairs)</label><input id="f_fixed" type="date" value="${esc(c.fixedDate||"")}"></div>
+      <div class="field"><label>Contractor</label><select id="f_contractor"><option value="">— none —</option>${S.contacts.map(x=>`<option value="${x.id}" ${c.contractorId===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+      <div class="field full"><label>Scope — what, where, to what standard (required for Canon)</label><textarea id="f_scope">${esc(c.scope)}</textarea></div>
+      <div class="field full"><label>Origin — where the claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      <div class="field full"><label>Notes</label><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+    </div>
+    <h4>Warrant checklist — ${esc(cl.label)}</h4>
+    <p class="hint">${c.kind==="projects" ? "The Renovation checklist gates Canon for projects: all 10 items must be ticked." : "Attach the checklist that fits the work; tick items only as they are truly done."} ${p?`Progress ${p.done}/${p.total}.`:""}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.keys(CHECKLISTS).map(k=>`<button class="btn small ${c.checklistId===k?"primary":""}" onclick="setChecklist('${k}')">${esc(CHECKLISTS[k].label.split(" — ")[0])}</button>`).join("")}</div>
+    ${cl.items.map((it,i)=>`<label class="checkitem"><input type="checkbox" data-check="${i}" ${c.checks&&c.checks[i]?"checked":""} onchange="toggleCheck(${i})"><span class="ct">${esc(it)}</span></label>`).join("")}
+    <h4>Evidence / warrant (${(c.evidence||[]).length})</h4>
+    <p class="hint">Canon requires at least one item, and the ${c.kind==="maintenance"?"repair":"project"} rulebook requires ${c.kind==="maintenance"?"a photo of the repair or a receipt/invoice":"an inspection note or a before/after photo"}.</p>
+    ${(c.evidence||[]).map((e,i)=>`<div class="evrow"><input value="${esc(e)}" readonly><button class="btn small ghost" onclick="delEvidence(${i})">Remove</button></div>`).join("")}
+    <div class="evrow"><input id="evNew" placeholder="Describe the evidence (photo, receipt, inspection note…)"><button class="btn small" onclick="addEvidence()">Add evidence</button></div>
+    ${c.gateDecision && c.degree==="P" ? `<p style="margin-top:10px"><button class="btn" onclick="requeueGate()">Return to Gate Queue</button> <span class="hint">Decision on record: ${esc(c.gateDecision)}.</span></p>`:""}
+    <h4>Lineage</h4>
+    <div class="hist">${(c.history||[]).map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> ${esc(h.msg)}</div>`).join("")||'<p class="hint">No lineage yet.</p>'}</div>
+  </div>
+  <footer>
+    <button class="btn primary" onclick="saveDrawer()">Save</button>
+    <button class="btn" onclick="closeDrawer()">Close</button>
+    <span style="flex:1"></span>
+    <button class="btn" onclick="retractCard()">Retract</button>
+    <button class="btn danger" onclick="deleteCard()">Delete</button>
+  </footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+function setChecklist(k){ const c=collectDrawer(); if(!c) return; c.checklistId=k; save(); openDrawer(c.id); }
+function toggleCheck(i){ const c=itemById(drawerCardId); if(!c) return; c.checks=c.checks||{}; c.checks[i]=!c.checks[i]; save(); }
+function collectDrawer(){
+  const c=itemById(drawerCardId); if(!c) return null;
+  const g=id=>document.getElementById(id);
+  if(!g("f_title")) return c; // drawer not rendered (e.g. after re-render)
+  const prevDegree=c.degree; // capture BEFORE overwrite (Job Hunt OS lesson)
+  const kind=g("f_kind").value;
+  if(kind!==c.kind){ c.kind=kind; c.stage=PIPELINES[kind].stages[0]; }
+  c.title=g("f_title").value.trim();
+  c.stage=g("f_stage").value;
+  const wantDegree=g("f_degree").value;
+  if(wantDegree==="C" && prevDegree!=="C"){
+    showAlert("Canon is granted at the gate", "The editor refuses Canon. A repair becomes Canon only when it is fixed and verified; a project only when it is complete and inspected — and only at the Gate Queue, with scope stated, evidence attached and a human name recorded. Your degree has been left unchanged.");
+    g("f_degree").value=prevDegree;
+  } else c.degree=wantDegree;
+  c.tier=g("f_tier").value;
+  c.due=g("f_due").value;
+  c.cost=Number(g("f_cost").value)||0;
+  c.fixedDate=g("f_fixed").value;
+  c.contractorId=g("f_contractor").value;
+  c.scope=g("f_scope").value.trim();
+  c.origin=g("f_origin").value.trim();
+  c.notes=g("f_notes").value.trim();
+  if(c.stage==="Fixed" && !c.fixedDate) c.fixedDate=todayStr();
+  return c;
+}
+function closeDrawer(){
+  // Decide "touched" from the live DOM inputs (Teacher/Training OS lessons)
+  const dEl=document.getElementById("drawer");
+  let touched=false;
+  if(dEl && drawerCardId){
+    const t=document.getElementById("f_title"), s=document.getElementById("f_scope"), n=document.getElementById("f_notes");
+    touched = !!(t&&t.value.trim()) || !!(s&&s.value.trim()) || !!(n&&n.value.trim());
+  }
+  const id=drawerCardId;
+  drawerCardId=null;
+  document.getElementById("scrim").classList.remove("open");
+  document.getElementById("drawer").classList.remove("open");
+  if(id && drawerIsNew && !touched){
+    S.items=S.items.filter(x=>x.id!==id);
+    audit("Untouched new item discarded (draft).");
+  }
+  drawerIsNew=false;
+  save(); renderAll();
+}
+function saveDrawer(){
+  const c=collectDrawer(); if(!c) return;
+  delete c.isDraft; drawerIsNew=false;
+  touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`);
+  save(); closeDrawer(); renderAll(); toast("Saved");
+}
+function addEvidence(){
+  const c=collectDrawer(); if(!c) return;
+  const v=document.getElementById("evNew").value.trim(); if(!v) return;
+  c.evidence=c.evidence||[]; c.evidence.push(v);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateAsked=""; touch(c,"Evidence added — returned to Gate Queue"); audit(`Re-queued at gate: “${c.title}” (evidence added)`); }
+  else touch(c,"Evidence added: "+v);
+  save(); openDrawer(c.id); toast("Evidence added");
+}
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1); touch(c,"Evidence removed: "+gone); save(); openDrawer(c.id); }
+function requeueGate(){ const c=collectDrawer(); if(!c) return; c.gateDecision=""; c.gateAsked=""; touch(c,"Returned to Gate Queue"); audit(`Returned to Gate Queue: “${c.title}”`); save(); closeDrawer(); switchView("gates"); toast("Returned to Gate Queue"); }
+function retractCard(){
+  const c0=collectDrawer(); const c=c0||itemById(drawerCardId); if(!c) return;
+  confirmDialog("Retract this item?", `“${esc(c.title||"(untitled)")}” will be kept in the record and marked Retracted, with the reason written into its lineage. Retracting is the honest way to withdraw a claim that once mattered.`, "Retract", ()=>{
+    c.degree="R"; touch(c,"Retracted"); audit(`Retracted: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  });
+}
+function deleteCard(){
+  const c=itemById(drawerCardId); if(!c) return;
+  confirmDialog("Delete this item?", `“${esc(c.title||"(untitled)")}” will be erased. The audit will still note the deletion. For anything that ever mattered, retract instead of deleting.`, "Delete", ()=>{
+    S.items=S.items.filter(x=>x.id!==c.id); audit(`Deleted: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  });
+}
+
+/* ---- People (contractors) ---- */
+function renderContacts(){
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><h2>People — Contractors</h2><div class="sp"></div><button class="btn primary" onclick="editContact('')">+ New contractor</button></div>
+    <p class="sub">The tradespeople the house depends on: kind, contact, tags, last-touch date, and a live count of linked jobs. "Touched today" stamps the last-touch date in one click.</p>
+    <div class="grid2">${S.contacts.map(x=>{ const n=S.items.filter(c=>c.contractorId===x.id).length; return `<div class="panel"><h3>${esc(x.name)}</h3><p class="psub">${esc(x.kind)} · ${esc(x.tags||"")}</p>
+      <p>${esc(x.email||"")} ${x.phone?`· ${esc(x.phone)}`:""}<br>Last touch: ${x.lastTouch?fmtD(x.lastTouch):"never"} · ${n} linked job${n===1?"":"s"}</p>
+      <p>${esc(x.notes||"")}</p>
+      <div style="display:flex;gap:8px"><button class="btn small" onclick="touchContact('${x.id}')">Touched today</button><button class="btn small" onclick="jumpToItems('${esc(x.name.split(" — ")[0])}')">Jobs</button><button class="btn small" onclick="editContact('${x.id}')">Edit</button><button class="btn small danger" onclick="deleteContact('${x.id}')">Delete</button></div></div>`; }).join("")||'<p class="empty">No contractors yet.</p>'}</div>`;
+}
+function jumpToItems(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("maintenance"); }
+function editContact(id){
+  const x=id?contactById(id):blankContact();
+  if(!id){ S.contacts.unshift(x); save(); }
+  openModal(`<h3>${id?"Edit contractor":"New contractor"}</h3>
+    <div class="kv">
+      <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+      <div class="field"><label>Trade</label><select id="ct_kind">${["Plumber","Electrician","Roofer","Handyman","Builder","Gardener","Cleaner","Other"].map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+      <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+      <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+      <div class="field"><label>Tags</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+      <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal();renderAll()">Cancel</button><button class="btn primary" onclick="saveContact('${x.id}')">Save</button></div>`);
+}
+function saveContact(id){
+  const x=contactById(id); if(!x) return;
+  x.name=document.getElementById("ct_name").value.trim();
+  x.kind=document.getElementById("ct_kind").value;
+  x.phone=document.getElementById("ct_phone").value.trim();
+  x.email=document.getElementById("ct_email").value.trim();
+  x.tags=document.getElementById("ct_tags").value.trim();
+  x.notes=document.getElementById("ct_notes").value.trim();
+  if(!x.name){ S.contacts=S.contacts.filter(c=>c.id!==id); }
+  else audit(`Contractor saved: ${x.name}`);
+  save(); closeModal(); renderAll();
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return; confirmDialog("Delete contractor?", `“${esc(x.name)}” will be removed. Linked jobs keep their records but lose the link.`, "Delete", ()=>{ S.contacts=S.contacts.filter(c=>c.id!==id); S.items.forEach(c=>{ if(c.contractorId===id) c.contractorId=""; }); audit("Contractor deleted: "+x.name); save(); renderAll(); toast("Deleted"); }); }
+
+/* ---- Reports ---- */
+function renderReports(){
+  const g=guardSummary();
+  const mCost=maint().filter(c=>c.degree!=="R").reduce((a,c)=>a+(Number(c.cost)||0),0);
+  const pCost=projs().filter(c=>c.degree!=="R").reduce((a,c)=>a+(Number(c.cost)||0),0);
+  const byStage=(kind)=>PIPELINES[kind].stages.map(s=>{ const l=S.items.filter(c=>c.kind===kind&&c.stage===s); return `<tr><td>${esc(s)}</td><td>${l.length}</td><td>${money(l.reduce((a,c)=>a+(Number(c.cost)||0),0))}</td></tr>`; }).join("");
+  document.getElementById("view-reports").innerHTML = `
+    <h2>Reports</h2><p class="sub">The house counted the method's way: costs by pipeline and stage, per-item health, and the Guards. Print from your browser for a paper copy.</p>
+    <div class="tiles">
+      <div class="tile"><div class="v">${money(mCost)}</div><div class="k">Maintenance value</div><div class="d">${maint().length} items</div></div>
+      <div class="tile"><div class="v">${money(pCost)}</div><div class="k">Projects value</div><div class="d">${projs().length} items</div></div>
+      <div class="tile"><div class="v">${g.overdue.length}</div><div class="k">Overdue maintenance</div><div class="d">Deadline-Window Guard</div></div>
+      <div class="tile"><div class="v">${g.unverified.length}</div><div class="k">Unverified fixes</div><div class="d">Unverified-Fix Guard</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Maintenance by stage</h3><table><thead><tr><th>Stage</th><th>Items</th><th>Value</th></tr></thead><tbody>${byStage("maintenance")}</tbody></table></div>
+      <div class="panel"><h3>Projects by stage</h3><table><thead><tr><th>Stage</th><th>Items</th><th>Value</th></tr></thead><tbody>${byStage("projects")}</tbody></table></div>
+    </div>
+    <div class="panel"><h3>Per-item health</h3><table><thead><tr><th>Item</th><th>Stage</th><th>Degree</th><th>Checklist</th><th>Evidence</th><th>Gate</th></tr></thead><tbody>
+    ${S.items.filter(c=>c.degree!=="R").map(c=>{ const p=bundleProgress(c); const miss=gateMissing(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')"><td><strong>${esc(c.title)}</strong></td><td>${esc(c.stage)}</td><td>${degreePill(c)}</td><td>${p?p.done+"/"+p.total:"—"}</td><td>${(c.evidence||[]).length}</td><td>${c.degree==="C"?"Canon":(miss.length?esc(miss[0]):"Gate-ready")}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <div class="panel"><button class="btn" onclick="window.print()">Print weekly report</button></div>`;
+}
+
+/* ---- Checklists & Guard ---- */
+function renderChecklists(){
+  const g=guardSummary();
+  const totalItems=Object.values(CHECKLISTS).reduce((a,cl)=>a+cl.items.length,0);
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2><p class="sub">Four warrant checklists, ${Object.keys(CHECKLISTS).length} lists, ${totalItems} items, drawn from what a house actually needs. Attach them to repairs and projects in the editor; the Renovation list gates Canon for projects.</p>
+    <div class="guard"><h3>Overdue-Maintenance Guard — deadline window ${OVERDUE_WINDOW_DAYS} days</h3>
+      ${g.overdue.length? g.overdue.map(c=>{ const rem=daysBetween(todayStr(),c.due); return `<div><strong>${esc(c.title)}</strong> — due ${fmtD(c.due)}, ${rem<0?(-rem)+" days overdue":rem===0?"due today":"due in "+rem+" days"}. ${c.stage==="Reported"?"Not even scheduled yet.":""}</div>`; }).join("") : '<p class="hint">No maintenance inside the deadline window. Nothing overdue.</p>'}
+    </div>
+    <div class="guard"><h3>Unverified-Fix Guard — fixed more than ${UNVERIFIED_WINDOW_DAYS} days ago, never verified</h3>
+      ${g.unverified.length? g.unverified.map(c=>{ const ct=contactById(c.contractorId); return `<div><strong>${esc(c.title)}</strong> — fixed ${fmtD(c.fixedDate)} (${daysBetween(c.fixedDate,todayStr())} days ago) by ${ct?esc(ct.name.split(" — ")[0]):"unknown"}, never verified. A fix nobody checked is a claim, not a fact.</div>`; }).join("") : '<p class="hint">Every fix has been verified within its window.</p>'}
+    </div>
+    ${Object.keys(CHECKLISTS).map(k=>{ const cl=CHECKLISTS[k]; return `<div class="panel"><h3>${esc(cl.label)}</h3><p class="psub">${cl.items.length} items.</p>${cl.items.map(it=>`<div class="checkitem"><span class="ct">${esc(it)}</span></div>`).join("")}</div>`; }).join("")}`;
+}
+
+/* ---- Calculators (integer-cents arithmetic for money) ---- */
+function calcMaintCost(){
+  const partsC=Math.round((Number(document.getElementById("mcParts").value)||0)*100);
+  const hours=Number(document.getElementById("mcHours").value)||0;
+  const rateC=Math.round((Number(document.getElementById("mcRate").value)||0)*100);
+  const callC=Math.round((Number(document.getElementById("mcCall").value)||0)*100);
+  const labourC=Math.round(hours*rateC);
+  const totalC=partsC+labourC+callC;
+  document.getElementById("mcOut").innerHTML=`<div class="big">${money2(totalC/100)}</div><p>Parts ${money2(partsC/100)} + labour ${hours} h × ${money2(rateC/100)} = ${money2(labourC/100)} + call-out ${money2(callC/100)}.</p><p class="hint">Reference case: parts $180 + 2.5 h × $85 + $45 call-out = $437.50.</p>`;
+}
+function calcProjectBudget(){
+  const matC=Math.round((Number(document.getElementById("pbMat").value)||0)*100);
+  const labC=Math.round((Number(document.getElementById("pbLab").value)||0)*100);
+  const perC=Math.round((Number(document.getElementById("pbPer").value)||0)*100);
+  const pct=Number(document.getElementById("pbPct").value)||0;
+  const subC=matC+labC+perC;
+  const contC=Math.round(subC*pct/100);
+  document.getElementById("pbOut").innerHTML=`<div class="big">${money2((subC+contC)/100)}</div><p>Subtotal ${money2(subC/100)} + contingency ${pct}% (${money2(contC/100)}) = ${money2((subC+contC)/100)}.</p><p class="hint">Reference case: $4,200 + $3,800 + $650 = $8,650; 10% contingency $865; total $9,515.00.</p>`;
+}
+function calcHomeValue(){
+  const sqft=Number(document.getElementById("hvSqft").value)||0;
+  const ppsf=Math.round((Number(document.getElementById("hvPpsf").value)||0)*100);
+  const adjC=Math.round((Number(document.getElementById("hvAdj").value)||0)*100);
+  const baseC=sqft*ppsf;
+  document.getElementById("hvOut").innerHTML=`<div class="big">${money((baseC+adjC)/100)}</div><p>${sqft.toLocaleString()} sq ft × ${money2(ppsf/100)} = ${money(baseC/100)}; adjustments ${money2(adjC/100)}.</p><p class="hint">Reference case: 1,850 sq ft × $312 = $577,200; + $8,000 garage − $5,000 condition = $580,200. A sketch, not a valuation — a surveyor's figure is the Canon version.</p>`;
+}
+function calcEnergy(){
+  const kwh=Number(document.getElementById("enKwh").value)||0;
+  const days=Number(document.getElementById("enDays").value)||0;
+  const rateC=Math.round((Number(document.getElementById("enRate").value)||0)*100);
+  const fixedC=Math.round((Number(document.getElementById("enFixed").value)||0)*100);
+  const totalC=Math.round(kwh*days)*rateC+fixedC;
+  document.getElementById("enOut").innerHTML=`<div class="big">${money2(totalC/100)} / month</div><p>${kwh} kWh/day × ${days} days = ${Math.round(kwh*days)} kWh × ${money2(rateC/100)} = ${money2(Math.round(kwh*days)*rateC/100)} + fixed ${money2(fixedC/100)}.</p><p class="hint">Reference case: 28 kWh/day × 30 days = 840 kWh × $0.16 = $134.40 + $12.50 fixed = $146.90/month.</p>`;
+}
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2><p class="sub">The house's real numbers, computed live. Every calculator carries a hand-verified reference case so you can check it yourself.</p>
+    <div class="grid2">
+    <div class="panel"><h3>Maintenance cost</h3><p class="psub">Parts + labour + call-out.</p>
+      <div class="kv"><div class="field"><label>Parts ($)</label><input id="mcParts" type="number" value="180" oninput="calcMaintCost()"></div><div class="field"><label>Labour hours</label><input id="mcHours" type="number" value="2.5" step="0.5" oninput="calcMaintCost()"></div><div class="field"><label>Hourly rate ($)</label><input id="mcRate" type="number" value="85" oninput="calcMaintCost()"></div><div class="field"><label>Call-out fee ($)</label><input id="mcCall" type="number" value="45" oninput="calcMaintCost()"></div></div>
+      <div class="calc-out" id="mcOut"></div></div>
+    <div class="panel"><h3>Project budget</h3><p class="psub">Materials + labour + permits, plus contingency.</p>
+      <div class="kv"><div class="field"><label>Materials ($)</label><input id="pbMat" type="number" value="4200" oninput="calcProjectBudget()"></div><div class="field"><label>Labour ($)</label><input id="pbLab" type="number" value="3800" oninput="calcProjectBudget()"></div><div class="field"><label>Permits ($)</label><input id="pbPer" type="number" value="650" oninput="calcProjectBudget()"></div><div class="field"><label>Contingency (%)</label><input id="pbPct" type="number" value="10" oninput="calcProjectBudget()"></div></div>
+      <div class="calc-out" id="pbOut"></div></div>
+    <div class="panel"><h3>Home value sketch</h3><p class="psub">Area × $/sq ft, plus adjustments.</p>
+      <div class="kv"><div class="field"><label>Living area (sq ft)</label><input id="hvSqft" type="number" value="1850" oninput="calcHomeValue()"></div><div class="field"><label>$/sq ft</label><input id="hvPpsf" type="number" value="312" oninput="calcHomeValue()"></div><div class="field full"><label>Adjustments ($, + garage, − condition)</label><input id="hvAdj" type="number" value="3000" oninput="calcHomeValue()"></div></div>
+      <div class="calc-out" id="hvOut"></div></div>
+    <div class="panel"><h3>Energy use</h3><p class="psub">Daily use × days × rate, plus the fixed charge.</p>
+      <div class="kv"><div class="field"><label>kWh per day</label><input id="enKwh" type="number" value="28" oninput="calcEnergy()"></div><div class="field"><label>Days</label><input id="enDays" type="number" value="30" oninput="calcEnergy()"></div><div class="field"><label>Rate ($/kWh)</label><input id="enRate" type="number" value="0.16" step="0.01" oninput="calcEnergy()"></div><div class="field"><label>Fixed charge ($)</label><input id="enFixed" type="number" value="12.50" step="0.5" oninput="calcEnergy()"></div></div>
+      <div class="calc-out" id="enOut"></div></div>
+    </div>`;
+  calcMaintCost(); calcProjectBudget(); calcHomeValue(); calcEnergy();
+}
+
+/* ---- Audit & Unknowns ---- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2><p class="sub">The audit is append-only and timestamped. The Unknown Register holds open questions as first-class work items — a question on the register is diligence; discovered at the wrong moment, it's a crisis.</p>
+    <div class="grid2">
+    <div class="panel"><h3>Unknown Register (${S.unknowns.length})</h3>
+      <div class="evrow"><input id="unNew" placeholder="New unknown…"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+      ${S.unknowns.map(u=>`<div class="checkitem"><span class="ct"><strong>${esc(u.text)}</strong><br><span class="hint">Owner: ${esc(u.owner||"—")} · ${fmtD(localDay(u.createdAt))}</span></span><button class="btn small ghost" style="margin-left:auto" onclick="deleteUnknown('${u.id}')">Resolve</button></div>`).join("")||'<p class="empty">No open unknowns.</p>'}
+    </div>
+    <div class="panel"><h3>Audit (${S.audit.length})</h3><div class="log">${S.audit.slice(0,60).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("")||'<p class="empty">No audit entries yet.</p>'}</div></div>
+    </div>`;
+}
+function addUnknown(){ const v=document.getElementById("unNew").value.trim(); if(!v) return; S.unknowns.unshift({id:uid("un"), text:v, owner:S.settings.agent||"", createdAt:nowISO()}); audit("Unknown added: "+v); save(); renderAll(); }
+function deleteUnknown(id){ const u=S.unknowns.find(x=>x.id===id); S.unknowns=S.unknowns.filter(x=>x.id!==id); if(u) audit("Unknown resolved: "+u.text); save(); renderAll(); }
+
+/* ---- Checkpoints ---- */
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2><p class="sub">Named, lossless snapshots of everything ("before the bathroom quote", "end of autumn"). Compare shows what changed since; Restore asks first.</p>
+    <div class="panel"><div class="evrow"><input id="cpName" placeholder="Checkpoint name…"><button class="btn primary" onclick="saveCheckpoint()">Save checkpoint</button></div>
+    ${S.checkpoints.map((cp,i)=>`<div class="checkitem"><span class="ct"><strong>${esc(cp.name)}</strong> · ${fmtDT(cp.t)} · ${cp.items.length} items, ${cp.tasks.length} tasks</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn small" onclick="compareCheckpoint(${i})">Compare</button><button class="btn small" onclick="restoreCheckpoint(${i})">Restore</button><button class="btn small danger" onclick="deleteCheckpoint(${i})">Delete</button></span></div>`).join("")||'<p class="empty">No checkpoints yet.</p>'}
+    <div id="cpCompare"></div></div>`;
+}
+function saveCheckpoint(){
+  const name=document.getElementById("cpName").value.trim()||("Checkpoint "+fmtDT(nowISO()));
+  S.checkpoints.unshift({ name, t:nowISO(), data:JSON.stringify({items:S.items, tasks:S.tasks, contacts:S.contacts, unknowns:S.unknowns}), items:S.items, tasks:S.tasks });
+  audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+}
+function compareCheckpoint(i){
+  const cp=S.checkpoints[i]; if(!cp) return;
+  const oldTitles=JSON.parse(cp.data).items.map(x=>x.title);
+  const nowTitles=S.items.map(x=>x.title);
+  const added=nowTitles.filter(t=>!oldTitles.includes(t)), removed=oldTitles.filter(t=>!nowTitles.includes(t));
+  document.getElementById("cpCompare").innerHTML=`<div class="calc-out"><strong>Since “${esc(cp.name)}”:</strong> ${added.length} added (${esc(added.join(", ")||"none")}); ${removed.length} removed (${esc(removed.join(", ")||"none")}). Items then: ${oldTitles.length}; now: ${nowTitles.length}.</div>`;
+}
+function restoreCheckpoint(i){
+  const cp=S.checkpoints[i]; if(!cp) return;
+  confirmDialog("Restore checkpoint?", `Restore “${esc(cp.name)}” from ${fmtDT(cp.t)}? Your current work will be replaced by the snapshot. Export a backup first if you want to keep it.`, "Restore", ()=>{
+    const d=JSON.parse(cp.data); S.items=d.items; S.tasks=d.tasks; S.contacts=d.contacts; S.unknowns=d.unknowns;
+    audit("Checkpoint restored: "+cp.name); save(); renderAll(); toast("Checkpoint restored");
+  });
+}
+function deleteCheckpoint(i){ const cp=S.checkpoints[i]; S.checkpoints.splice(i,1); if(cp) audit("Checkpoint deleted: "+cp.name); save(); renderAll(); }
+
+/* ---- Settings & Data ---- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2><p class="sub">Your profile (the name recorded at gates), your theme, and your whole house as one file.</p>
+    <div class="grid2">
+    <div class="panel"><h3>Profile</h3>
+      <div class="field"><label>Your name — recorded at every gate decision</label><input id="setAgent" value="${esc(S.settings.agent||"")}"></div>
+      <div class="field" style="margin-top:10px"><label>House</label><input id="setAddr" value="${esc(S.house.address)}"></div>
+      <p style="margin-top:12px"><button class="btn primary" onclick="saveSettings()">Save profile</button></p>
+      <h4>Theme</h4><div class="seg"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button><button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+    </div>
+    <div class="panel"><h3>Data</h3>
+      <p class="psub">${S.items.length} items · ${S.contacts.length} contractors · ${S.tasks.length} tasks · ${S.unknowns.length} unknowns · ${S.checkpoints.length} checkpoints · ${S.audit.length} audit entries. Storage key: <code>keystoneHouse.v1</code>.</p>
+      <p><button class="btn" onclick="exportJSON()">Export backup (JSON)</button> <label class="btn" style="display:inline-block">Import backup<input type="file" accept="application/json" style="display:none" onchange="importJSON(event)"></label></p>
+      <p><button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button></p>
+      <p><button class="btn danger" onclick="resetAll()">Erase everything</button></p>
+      <p class="hint">Erase everything is a true factory reset: every collection cleared, the profile blanked, the welcome screen shown again, and nothing reseeded. Export a backup first if you want to keep the house.</p>
+    </div></div>`;
+}
+function saveSettings(){ S.settings.agent=document.getElementById("setAgent").value.trim(); S.house.address=document.getElementById("setAddr").value.trim()||S.house.address; audit("Profile updated"); save(); renderAll(); toast("Saved"); }
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-house-os-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000); audit("Backup exported"); save();
+}
+function importJSON(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d&&d.version===1&&Array.isArray(d.items)){ S=d; audit("Backup imported"); save(); renderAll(); toast("Backup imported"); } else showAlert("Import failed","That file is not a Keystone House OS backup."); }catch(e){ showAlert("Import failed","That file could not be read as JSON."); } };
+  r.readAsText(f);
+}
+function startFresh(){
+  confirmDialog("Clear samples & start fresh?", "Remove the sample house and start with an empty house? Your checkpoints and audit go with it. Export a backup first if you want to keep the samples.", "Start fresh", ()=>{
+    const theme=S.settings.theme, agent=S.settings.agent;
+    S=seedState(); S.items=[]; S.contacts=[]; S.tasks=[]; S.unknowns=[]; S.checkpoints=[]; S.audit=[]; S.settings.welcomed=true; S.settings.theme=theme; S.settings.agent=agent;
+    audit("Started fresh — samples cleared."); save(); renderAll(); toast("Fresh start");
+  });
+}
+function resetAll(){
+  confirmDialog("Erase everything?", "This erases the whole house: every repair, project, contractor, task, unknown, checkpoint and audit entry, and blanks your profile. The welcome screen will appear again and nothing will be reseeded. This cannot be undone.", "Erase everything", ()=>{
+    const theme=S.settings.theme;
+    S=seedState(); S.items=[]; S.contacts=[]; S.tasks=[]; S.unknowns=[]; S.checkpoints=[]; S.audit=[]; S.house={address:"",kind:"",built:0,sqft:0,notes:""}; S.settings={theme:theme, agent:"", welcomed:false};
+    save(); renderAll(); showWelcome(); toast("Erased — welcome back");
+  });
+}
+
+/* ---- How it works ---- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2><p class="sub">Keystone House OS in ten minutes.</p>
+    <div class="panel"><h3>The method in plain language</h3>
+    <p>House work fails in predictable ways: a repair nobody checked, a project that grew without a budget, a "done" that was never inspected. The Keystone discipline attacks all three with one rule: nothing counts as settled until its evidence has been seen and a human has said so — on the record.</p>
+    <p>Every repair and project is a <strong>claim packet</strong>: the claim (title), its scope, its origin, its evidence (the warrant), its degree — <strong>H</strong> Hypothesis, <strong>P</strong> Provisional, <strong>C</strong> Canon, <strong>R</strong> Retracted — and its lineage. Only Canon may govern money, signatures or a "done" claim.</p>
+    <h4>Gates</h4><p>A repair is Canon only when it is <strong>fixed and verified</strong>; a project only when it is <strong>complete and inspected</strong> (Renovation checklist 10/10). Canon is granted only at the Gate Queue, with scope stated, evidence attached, and a human name recorded. The editor refuses Canon — try it.</p>
+    <h4>Guards</h4><p>The <strong>Overdue-Maintenance Guard</strong> flags maintenance due within 7 days or already past. The <strong>Unverified-Fix Guard</strong> flags a repair fixed more than 7 days ago that nobody has verified. Both fire on the sample house the first time you open it.</p>
+    <h4>Daily routine</h4><p>Dashboard: decide every gate, clear the overdue list. Work one repair to Verified. Run Advance once a week. Checkpoint, then Export a backup every Friday.</p>
+    <h4>Keyboard</h4><p>Cmd-K / Ctrl-K opens the command palette. Arrow keys move, Enter runs. Escape closes dialogs and the palette.</p>
+    <h4>Calculators</h4><p>Maintenance cost, project budget, home value sketch, energy use — each with a hand-verified reference case printed under the result so you can check the arithmetic yourself.</p>
+    </div>`;
+}
+
+/* ---- Command palette + search ---- */
+function paletteCommands(){
+  const cmds=[
+    {label:"Go to Dashboard", k:"view", run:()=>switchView("dashboard")},
+    {label:"Go to Board", k:"view", run:()=>switchView("board")},
+    {label:"Go to Maintenance", k:"view", run:()=>switchView("maintenance")},
+    {label:"Go to Projects", k:"view", run:()=>switchView("projects")},
+    {label:"Go to Calendar", k:"view", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", k:"view", run:()=>switchView("tasks")},
+    {label:"Go to Gate Queue", k:"view", run:()=>switchView("gates")},
+    {label:"Go to People", k:"view", run:()=>switchView("contacts")},
+    {label:"Go to Reports", k:"view", run:()=>switchView("reports")},
+    {label:"Go to Checklists & Guard", k:"view", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", k:"view", run:()=>switchView("calculators")},
+    {label:"Go to Audit & Unknowns", k:"view", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", k:"view", run:()=>switchView("versions")},
+    {label:"Go to Settings & Data", k:"view", run:()=>switchView("settings")},
+    {label:"Go to How it works", k:"view", run:()=>switchView("help")},
+    {label:"New repair", k:"action", run:()=>addCard("maintenance","Reported")},
+    {label:"New project", k:"action", run:()=>addCard("projects","Idea")},
+    {label:"Run Advance", k:"action", run:()=>advanceFiles()},
+    {label:"Export backup", k:"action", run:()=>exportJSON()},
+    {label:"Toggle theme", k:"action", run:()=>setTheme(S.settings.theme==="silver"?"black":"silver")}
+  ];
+  S.items.filter(c=>c.degree!=="R").forEach(c=>cmds.push({label:(c.kind==="maintenance"?"Repair: ":"Project: ")+c.title+" · "+c.stage, k:"item", run:()=>openDrawer(c.id)}));
+  S.contacts.forEach(x=>cmds.push({label:"Contractor: "+x.name, k:"person", run:()=>switchView("contacts")}));
+  return cmds;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open"); const inp=document.getElementById("paletteInput"); inp.value=""; palSel=0; renderPalette(""); inp.focus(); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q){
+  const cmds=paletteCommands().filter(c=>!q || c.label.toLowerCase().includes(q.toLowerCase()));
+  palItems=cmds.slice(0,14);
+  if(palSel>=palItems.length) palSel=Math.max(0,palItems.length-1);
+  document.getElementById("paletteRes").innerHTML = palItems.map((c,i)=>`<button class="${i===palSel?"sel":""}" onclick="runPalette(${i})">${esc(c.label)}<span class="k">${esc(c.k)}</span></button>`).join("") || '<p class="empty" style="padding:10px">No matches.</p>';
+}
+function runPalette(i){ const c=palItems[i]; if(!c) return; closePalette(); c.run(); }
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.dataset.view===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));
+  const el=document.getElementById("view-"+v); if(el) el.classList.add("active");
+  renderAll();
+}
+function renderAll(){
+  renderDashboard(); renderBoard(); renderMaintenance(); renderProjects(); renderCalendar(); renderTasks(); renderGates(); renderContacts(); renderReports(); renderChecklists(); renderCalculators(); renderAudit(); renderVersions(); renderSettings(); renderHelp();
+  const gc=document.getElementById("gateCount"); const gates=pendingGates(); if(gc){ gc.hidden=gates.length===0; gc.textContent=gates.length; }
+  const tc=document.getElementById("taskCount"); const open=openTasks().length; if(tc){ tc.hidden=open===0; tc.textContent=open; }
+  document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));
+  const el=document.getElementById("view-"+currentView); if(el) el.classList.add("active");
+}
+
+/* ---- Welcome ---- */
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">H</div><h3 style="margin-top:12px">Welcome to Keystone House OS</h3>
+  <p>One file that runs your house: every repair and project as a proved claim — scope, evidence, a degree, and a human gate. Nothing is "done" until it is fixed and verified, or complete and inspected.</p>
+  <p class="hint">Your data stays in your browser, on your computer. No account, no subscription, no server.</p>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+    <button class="btn primary" onclick="loadSamples()">Start with the sample house</button>
+    <button class="btn" onclick="startEmpty()">Start empty</button>
+  </div></div>`);
+}
+function loadSamples(){
+  const theme=S.settings.theme;
+  S=seedState(); S.settings.theme=theme; S.settings.welcomed=true; save();
+  closeModal(); renderAll(); toast("Sample house loaded");
+}
+function startEmpty(){
+  const theme=S.settings.theme, agent=S.settings.agent;
+  S=seedState(); S.items=[]; S.contacts=[]; S.tasks=[]; S.unknowns=[]; S.checkpoints=[]; S.audit=[]; S.settings.welcomed=true; S.settings.theme=theme; S.settings.agent=agent;
+  audit("Started empty."); save(); closeModal(); renderAll(); toast("Empty house — add your first repair");
+}
+
+/* ---- wiring ---- */
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("scrim").addEventListener("click", ()=>closeDrawer());
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.querySelectorAll("nav.side button").forEach(b=>b.addEventListener("click", ()=>switchView(b.dataset.view)));
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value.trim(); renderAll(); });
+document.getElementById("paletteInput").addEventListener("input", e=>{ palSel=0; renderPalette(e.target.value); });
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palSel=Math.min(palSel+1, palItems.length-1); renderPalette(e.target.value); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); palSel=Math.max(palSel-1, 0); renderPalette(e.target.value); }
+  else if(e.key==="Enter"){ e.preventDefault(); runPalette(palSel); }
+});
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  else if(e.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")) closeAbout();
+    else if(document.getElementById("palette").classList.contains("open")) closePalette();
+    else if(document.getElementById("modal").classList.contains("open")) closeModal();
+    else if(document.getElementById("drawer").classList.contains("open")) closeDrawer();
+  }
+});
+
+/* ---- init ---- */
+load();
+document.documentElement.setAttribute("data-theme", S.settings.theme||"silver");
+if(S.settings.theme==="black"){ const b=document.getElementById("thBlack"); if(b) b.classList.add("on"); const a=document.getElementById("thSilver"); if(a) a.classList.remove("on"); }
+renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

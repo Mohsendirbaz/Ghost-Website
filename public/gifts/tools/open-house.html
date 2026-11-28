@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Open House OS — Open-House Operations for Real Estate Agents</title>
+<!--
+  KEYSTONE OPEN HOUSE OS · v1
+  The free open-house operations dashboard for real estate agents.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every open house is a claim packet with scope,
+  origin, evidence (warrant) and a degree (Hypothesis · Provisional · Canon ·
+  Retracted). Only Canon, admitted at a recorded human gate, may govern money,
+  signatures, closings or binding commitments. The No-Follow-up Guard flags any
+  open house whose follow-up cadence is incomplete past its due date, before a
+  visitor is lost. One clock, one memory, one audit.
+  Free to use, copy and give away. Companion manual: Keystone-Open-House-Instructions.pdf
+-->
+<style>
+:root{--radius:16px;--radius-s:11px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="silver"]{--bg:#f5f5f7;--bg2:#ececee;--panel:#ffffff;--panel2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--mut:#86868b;--faint:#aeaeb2;--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.16);--glass:rgba(250,250,252,.78);--side:rgba(238,238,240,.82);--hover:rgba(0,0,0,.045);--active:rgba(0,0,0,.075);--accent:#1d1d1f;--accent-ink:#ffffff;--ok:#248a3d;--ok-bg:rgba(36,138,61,.10);--warn:#b25e09;--warn-bg:rgba(178,94,9,.10);--bad:#d70015;--bad-bg:rgba(215,0,21,.08);--info:#2456c8;--info-bg:rgba(36,86,200,.09);--shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);--shadow-lg:0 24px 70px rgba(0,0,0,.22);--chip:#e8e8ec}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--panel:#17171a;--panel2:#1f1f23;--ink:#f5f5f7;--ink2:#d6d6da;--mut:#98989f;--faint:#636368;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.22);--glass:rgba(18,18,20,.72);--side:rgba(14,14,16,.85);--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--accent:#f5f5f7;--accent-ink:#000000;--ok:#30d158;--ok-bg:rgba(48,209,88,.13);--warn:#ff9f0a;--warn-bg:rgba(255,159,10,.13);--bad:#ff453a;--bad-bg:rgba(255,69,58,.13);--info:#409cff;--info-bg:rgba(64,156,255,.14);--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);--shadow-lg:0 24px 70px rgba(0,0,0,.7);--chip:#26262b}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88}.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.warnbar{display:none;background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:13px;padding:8px 18px;border-bottom:1px solid var(--line)}
+.warnbar.show{display:block}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--hover)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)}.pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)}.pill.R{background:var(--bad-bg);color:var(--bad)}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.tag.hot{background:var(--bad-bg);color:var(--bad)}.tag.warm{background:var(--warn-bg);color:var(--warn)}
+.tag.cold{background:var(--info-bg);color:var(--info)}
+.tag.overdue{background:var(--bad-bg);color:var(--bad)}.tag.due{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--ink)}
+.bar>i.ok{background:var(--ok)}.bar>i.warn{background:var(--warn)}
+.hint{font-size:12.5px;color:var(--mut)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.empty{color:var(--mut);padding:14px 2px}
+.field{margin-bottom:12px}.field label{display:block;font-size:12.5px;font-weight:650;color:var(--mut);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:9px;padding:8.5px 11px;background:var(--panel);outline:none}
+.field textarea{min-height:74px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checkitem{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.evrow{display:flex;gap:8px;margin-bottom:10px}.evrow input{flex:1;border:1px solid var(--line2);border-radius:9px;padding:8px 11px;background:var(--panel)}
+.board{display:flex;gap:13px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
+.col{flex:0 0 288px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:11px}
+.col h3{margin:2px 4px 2px;font-size:14px}.col .count{color:var(--mut);font-size:12px;margin:0 4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 13px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--line2)}.card .t{font-weight:650;line-height:1.3}
+.card .m{font-size:12.5px;color:var(--mut);margin-top:4px}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;text-align:center;padding:4px}
+.cal .day{min-height:96px;border:1px solid var(--line);border-radius:10px;padding:6px 7px;background:var(--panel);font-size:12.5px}
+.cal .day.other{opacity:.38}.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .n{font-weight:700}.cal .day .ev{margin-top:4px;background:var(--chip);border-radius:6px;padding:2px 6px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .day .ev.over{background:var(--bad-bg);color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:9vh 16px 16px}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:620px;width:100%;padding:26px 28px;max-height:82vh;overflow-y:auto}
+.modal .box h3{margin:0 0 6px;font-size:21px}.modal .box p{color:var(--ink2)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,96vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:90;transform:translateX(105%);transition:transform .2s ease;overflow-y:auto;padding:22px 24px 40px}
+.drawer.open{transform:none}
+.drawer h3{margin:0 0 2px;font-size:20px}
+.drawer .x{position:absolute;top:14px;right:16px}
+.palette{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:flex-start;justify-content:center;z-index:120;padding:12vh 16px 16px}
+.palette.open{display:flex}
+.palette .box{background:var(--panel);border-radius:16px;box-shadow:var(--shadow-lg);width:min(620px,94vw);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:15px 18px;font-size:16px;background:var(--panel)}
+.palette .list{max-height:340px;overflow-y:auto;border-top:1px solid var(--line)}
+.palette .item{padding:10px 18px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.palette .item.sel{background:var(--active)}
+.palette .item .k{margin-left:auto;font-size:12px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:all .25s;z-index:200;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.about-ov{position:fixed;inset:0;z-index:130;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.log .row{display:flex;gap:12px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .row .when{color:var(--mut);white-space:nowrap;font-size:12.5px;padding-top:1px}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-s);padding:13px 15px;margin-top:10px}
+.calc-out .big{font-size:24px;font-weight:750;letter-spacing:-.02em}
+.funnel{display:flex;align-items:stretch;gap:0;margin:14px 0}
+.funnel .step{flex:1;text-align:center;border:1px solid var(--line);padding:12px 6px;background:var(--panel2)}
+.funnel .step:first-child{border-radius:12px 0 0 12px}.funnel .step:last-child{border-radius:0 12px 12px 0}
+.funnel .step .v{font-size:24px;font-weight:750}.funnel .step .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+@media print{nav.side,header.top .topacts,.drawer,.modal,.palette,.toast{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><div class="mark">K</div><div><div class="name">Keystone Open House OS</div><div class="tag">Open-house operations · free</div></div><span class="free">FREE</span></div>
+  <div class="searchwrap"><span class="ic">⌕</span><input id="searchBox" placeholder="Search events, visitors, people…" oninput="onSearch(this.value)"><kbd>⌘K</kbd></div>
+  <div class="topacts">
+    <span class="saved" id="savedDot"><span class="dot"></span>Saved</span>
+    <div class="seg" role="group" aria-label="Theme"><button id="themeSilver" onclick="setTheme('silver')">Silver</button><button id="themeBlack" onclick="setTheme('black')">Black</button></div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="openPalette()">Command ⌘K</button>
+  </div>
+</header>
+<div class="warnbar" id="storeWarn">Could not save to this browser — export a backup now (Settings &amp; Data), then reopen in a normal window.</div>
+<div class="layout">
+  <nav class="side" id="sideNav"></nav>
+  <main>
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-houses"></section>
+    <section class="view" id="view-visitors"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-people"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-checkpoints"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="drawer" id="drawer"><div id="drawerBox"></div></div>
+<div class="palette" id="palette"><div class="box"><input id="paletteInput" placeholder="Type a command or search…" autocomplete="off"><div class="list" id="palList"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= state ================= */
+const LS_KEY = "keystoneOpenHouse.v1";
+const STAGES = ["Planned","Promoted","Day-of","Follow-up","Closed"];
+const DEGREES = {H:"Hypothesis",P:"Provisional",C:"Canon",R:"Retracted"};
+const CADENCE = [
+  {label:"Thank-you message to every visitor", offset:1},
+  {label:"Call every Hot lead", offset:2},
+  {label:"Send comparable sales to Warm leads", offset:3},
+  {label:"Log the outcome for every visitor", offset:5}
+];
+const CHECKLISTS = {
+  setup:{name:"Setup", items:["Signage route planned and signs loaded","Directional signs placed on main approaches","Lockbox checked and working","Lights on, curtains open, home staged to show","Refreshments and water set out","Sign-in station with pens and feature sheets","Feature sheets printed (price, beds, baths, highlights)","Comparable sales pack ready for questions","Safety check: valuables secured, exits clear","Host script reviewed: greeting, tour route, close"]},
+  promotion:{name:"Promotion", items:["MLS open-house flag set with correct hours","Portals updated (photos, hours, description)","Social posts scheduled (feed + stories)","Email sent to buyer list and past clients","Neighbour invitations delivered","Agent caravan / broker open invited","Yard sign and riders up","Day-before reminder sent to registered visitors"]},
+  dayof:{name:"Day-of", items:["Arrive 60 minutes early","Signs out and balloons/flags up","Music on, lights on, temperature comfortable","Every visitor signed in — no exceptions","Feature sheet offered to every visitor","Interest level noted for every visitor","Turnout photographed for the seller report","Feedback collected before visitors leave","Home locked up and signs collected","Same-day debrief note written for the seller"]},
+  followup:{name:"Follow-up", items:["Thank-you message to every visitor (day +1)","Call every Hot lead (day +2)","Send comparable sales to Warm leads (day +3)","Log the outcome for every visitor (day +5)"]}
+};
+function uid(p){ return p+"_"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); }
+function nowISO(){ return new Date().toISOString(); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDaysStr(base,n){ const d=new Date(base+"T12:00:00"); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function money2(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}); }
+function blankEvent(){ return { id:uid("ev"), title:"", address:"", price:0, date:todayStr(), hours:"12:00 – 2:00 PM", stage:"Planned", degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], checklistId:"setup", checks:{}, notes:"", cost:0, followUpDone:[false,false,false,false], gateDecision:"", gateName:"", held:false, gateReady:false, history:[], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankVisitor(){ return { id:uid("vs"), eventId:"", name:"", email:"", phone:"", interest:"Warm", feedback:null, feedbackNote:"", showingBooked:false, offerMade:false, outcome:"", source:"Walk-in", createdAt:nowISO() }; }
+function blankPerson(){ return { id:uid("pp"), name:"", kind:"Agent", email:"", phone:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", eventId:"", createdAt:nowISO() }; }
+
+function seedState(){
+  const t = todayStr();
+  const ev = (o)=>Object.assign(blankEvent(), o);
+  const events = [
+    ev({title:"Open house — 12 Maple Grove", address:"12 Maple Grove, Springfield", price:685000, date:addDaysStr(t,6), hours:"11:00 AM – 1:00 PM", stage:"Planned", degree:"H", tier:"Medium", scope:"Launch open house to test the $685,000 list price and build the buyer list.", origin:"Listing launch plan", evidence:["Listing photos and feature sheet"], checklistId:"setup", checks:{"Signage route planned and signs loaded":true,"Directional signs placed on main approaches":false}, notes:"First open house for this listing. Neighbour invitations go out Thursday.", cost:180}),
+    ev({title:"Open house — 47 Birchwood Terrace", address:"47 Birchwood Terrace, Springfield", price:529000, date:addDaysStr(t,2), hours:"12:00 – 2:00 PM", stage:"Promoted", degree:"P", tier:"Medium", scope:"Second weekend of promotion; convert pre-registrations into showings.", origin:"Seller marketing plan", evidence:["MLS open-house flag screenshot","Email to buyer list"], checklistId:"promotion", checks:{"MLS open-house flag set with correct hours":true,"Portals updated (photos, hours, description)":true,"Social posts scheduled (feed + stories)":true}, notes:"8 visitors pre-registered through the portal.", cost:220}),
+    ev({title:"Open house — 8 Cedar Court", address:"8 Cedar Court, Springfield", price:749000, date:t, hours:"1:00 – 3:00 PM", stage:"Day-of", degree:"P", tier:"High", scope:"Launch-day open house; price test at $749,000 with full feedback capture.", origin:"Listing launch plan", evidence:["Sign-in sheet (14 visitors)","Feedback forms","Turnout photos"], checklistId:"dayof", checks:{"Arrive 60 minutes early":true,"Signs out and balloons/flags up":true,"Every visitor signed in — no exceptions":true,"Feedback collected before visitors leave":true}, notes:"Strong turnout. Three Hot leads asked for second showings.", cost:260}),
+    ev({title:"Open house — 18 Willow Lane", address:"18 Willow Lane, Springfield", price:612000, date:addDaysStr(t,-6), hours:"12:00 – 2:00 PM", stage:"Follow-up", degree:"P", tier:"High", scope:"Relist open house after price adjustment to $612,000; prove the new price with visitor feedback.", origin:"Price-adjustment plan", evidence:["Sign-in sheet (8 visitors)","Feedback forms","Comparable sales pack"], checklistId:"followup", checks:{"Thank-you message to every visitor (day +1)":true}, followUpDone:[true,false,false,false], notes:"Thank-you messages sent. Hot-lead calls and comps not yet done — follow-up is overdue.", cost:240})
+  ];
+  const [e1,e2,e3,e4] = events;
+  const V = (eventId,name,email,phone,interest,feedback,showing,offer,outcome,source)=>Object.assign(blankVisitor(),{eventId,name,email,phone,interest,feedback,showingBooked:!!showing,offerMade:!!offer,outcome:outcome||"",source:source||"Walk-in"});
+  const visitors = [
+    // 8 pre-registered for Birchwood (visit not yet happened: no feedback)
+    V(e2.id,"Priya Raman","priya.raman@example.com","555-0101","Hot",null,false,false,"","Portal"),
+    V(e2.id,"Tom Okafor","tom.okafor@example.com","555-0102","Warm",null,false,false,"","Portal"),
+    V(e2.id,"Elena Marsh","elena.marsh@example.com","555-0103","Warm",null,false,false,"","Email list"),
+    V(e2.id,"David Chen","david.chen@example.com","555-0104","Cold",null,false,false,"","Portal"),
+    V(e2.id,"Sara Lindqvist","sara.lindqvist@example.com","555-0105","Hot",null,false,false,"","Neighbour invite"),
+    V(e2.id,"Marcus Webb","marcus.webb@example.com","555-0106","Warm",null,false,false,"","Portal"),
+    V(e2.id,"Aisha Bello","aisha.bello@example.com","555-0107","Cold",null,false,false,"","Social"),
+    V(e2.id,"Jonas Fischer","jonas.fischer@example.com","555-0108","Warm",null,false,false,"","Email list"),
+    // 14 at Cedar Court, feedback given
+    V(e3.id,"Hannah Brooks","hannah.brooks@example.com","555-0201","Hot",5,true,true,"Lead","Walk-in"),
+    V(e3.id,"Liam O'Connor","liam.oconnor@example.com","555-0202","Hot",5,true,false,"Lead","Walk-in"),
+    V(e3.id,"Grace Nakamura","grace.nakamura@example.com","555-0203","Hot",4,true,false,"Lead","Neighbour invite"),
+    V(e3.id,"Omar Haddad","omar.haddad@example.com","555-0204","Warm",4,false,false,"Lead","Portal"),
+    V(e3.id,"Julia Petrova","julia.petrova@example.com","555-0205","Warm",4,false,false,"Nurture","Walk-in"),
+    V(e3.id,"Ben Kowalski","ben.kowalski@example.com","555-0206","Warm",3,false,false,"Nurture","Social"),
+    V(e3.id,"Mia Tanaka","mia.tanaka@example.com","555-0207","Warm",5,false,false,"Lead","Email list"),
+    V(e3.id,"Noah Fitzgerald","noah.fitzgerald@example.com","555-0208","Cold",3,false,false,"Cold","Walk-in"),
+    V(e3.id,"Zoe Adler","zoe.adler@example.com","555-0209","Cold",2,false,false,"Cold","Walk-in"),
+    V(e3.id,"Ethan Roy","ethan.roy@example.com","555-0210","Warm",4,false,false,"Nurture","Portal"),
+    V(e3.id,"Lily Moreau","lily.moreau@example.com","555-0211","Cold",3,false,false,"Cold","Walk-in"),
+    V(e3.id,"Sam Whitfield","sam.whitfield@example.com","555-0212","Warm",4,false,false,"Lead","Neighbour invite"),
+    V(e3.id,"Ruby Calloway","ruby.calloway@example.com","555-0213","Hot",5,true,false,"Lead","Walk-in"),
+    V(e3.id,"Jack Moreno","jack.moreno@example.com","555-0214","Cold",2,false,false,"Cold","Social"),
+    // 8 at Willow Lane, feedback given, follow-up incomplete (Guard fires)
+    V(e4.id,"Clara Beaumont","clara.beaumont@example.com","555-0301","Hot",4,false,false,"","Walk-in"),
+    V(e4.id,"Felix Grant","felix.grant@example.com","555-0302","Hot",5,false,false,"","Portal"),
+    V(e4.id,"Nina Sorensen","nina.sorensen@example.com","555-0303","Warm",4,false,false,"","Walk-in"),
+    V(e4.id,"Victor Hale","victor.hale@example.com","555-0304","Warm",3,false,false,"","Email list"),
+    V(e4.id,"Tara Nguyen","tara.nguyen@example.com","555-0305","Warm",4,false,false,"","Social"),
+    V(e4.id,"Owen Barrett","owen.barrett@example.com","555-0306","Cold",3,false,false,"","Walk-in"),
+    V(e4.id,"Ivy Johansson","ivy.johansson@example.com","555-0307","Cold",2,false,false,"","Neighbour invite"),
+    V(e4.id,"Leo Fontaine","leo.fontaine@example.com","555-0308","Warm",5,false,false,"","Walk-in")
+  ];
+  events.forEach(e=>{ e.history=[{t:nowISO(), msg:"Open house created ("+e.stage+")"}]; });
+  return {
+    version:1,
+    settings:{agent:"", theme:"silver", welcomed:false},
+    events, visitors,
+    people:[
+      Object.assign(blankPerson(),{name:"Alex Morgan", kind:"Host agent", email:"alex.morgan@example.com", phone:"555-1000", notes:"Listing agent and open-house host.", lastTouch:t}),
+      Object.assign(blankPerson(),{name:"Dana Whitaker", kind:"Co-op agent", email:"dana.whitaker@example.com", phone:"555-1001", notes:"Buyer agent who brought two visitors to Cedar Court."}),
+      Object.assign(blankPerson(),{name:"Chris Delaney", kind:"Lender", email:"chris.delaney@example.com", phone:"555-1002", notes:"Pre-approval partner for Hot leads."}),
+      Object.assign(blankPerson(),{name:"Ruth Alvarez", kind:"Stager", email:"ruth.alvarez@example.com", phone:"555-1003", notes:"Staged Maple Grove and Cedar Court."})
+    ],
+    tasks:[
+      Object.assign(blankTask(),{title:"Print feature sheets for 12 Maple Grove", due:addDaysStr(t,5), priority:"Medium", eventId:e1.id}),
+      Object.assign(blankTask(),{title:"Send day-before reminder to Birchwood pre-registrations", due:addDaysStr(t,1), priority:"High", eventId:e2.id}),
+      Object.assign(blankTask(),{title:"Call the three Hot leads from 8 Cedar Court", due:addDaysStr(t,1), priority:"High", eventId:e3.id}),
+      Object.assign(blankTask(),{title:"Send comparable sales to Warm leads from 18 Willow Lane", due:addDaysStr(t,-1), priority:"High", eventId:e4.id})
+    ],
+    unknowns:[
+      {id:uid("unk"), text:"Does the seller at 18 Willow Lane approve a further price move if feedback stays soft?", status:"Open", createdAt:nowISO()},
+      {id:uid("unk"), text:"Which portal produced the most pre-registrations for Birchwood?", status:"Open", createdAt:nowISO()}
+    ],
+    checkpoints:[{id:uid("cp"), name:"Seed — first open", t:nowISO(), data:null, stats:{events:4, canon:0, gates:2}}],
+    audit:[{t:nowISO(), msg:"Sample business loaded: 4 open houses, 30 visitors, 4 people, 4 tasks."}]
+  };
+}
+function isGhostEvent(e){ return e && !String(e.title||"").trim() && !String(e.address||"").trim() && (!e.evidence||e.evidence.length===0) && !String(e.notes||"").trim(); }
+function dedupeGhosts(s){
+  const ghosts=s.events.filter(isGhostEvent);
+  if(ghosts.length>1){ s.events=s.events.filter(e=>!isGhostEvent(e)); s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+ghosts.length+" duplicate blank open houses on load."}); }
+  return s;
+}
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return null;
+}
+let S = load();
+let seededNow = false;
+if(!S){ S = seedState(); seededNow = true; }
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot"); if(d) d.innerHTML='<span class="dot"></span>Saved';
+    const w=document.getElementById("storeWarn"); if(w) w.classList.remove("show");
+  }catch(e){ const w=document.getElementById("storeWarn"); if(w) w.classList.add("show"); }
+}
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function eventById(id){ return S.events.find(e=>e.id===id); }
+function visitorsOf(eventId){ return S.visitors.filter(v=>v.eventId===eventId); }
+function touch(e,msg){ e.updatedAt=nowISO(); e.history.unshift({t:nowISO(), msg}); }
+function followUpDue(e){ return addDaysStr(e.date, CADENCE[CADENCE.length-1].offset); }
+function cadenceDone(e){ return (e.followUpDone||[]).filter(Boolean).length; }
+function cadenceComplete(e){ return cadenceDone(e)===CADENCE.length; }
+function guardFlags(){ return S.events.filter(e=> !cadenceComplete(e) && followUpDue(e)<todayStr() && ["Day-of","Follow-up","Closed"].includes(e.stage) && e.degree!=="R"); }
+function pendingGates(){ return S.events.filter(e=>e.degree==="P" && e.tier==="High" && !e.gateDecision && !e.held); }
+function gateBlockers(e){
+  const b=[];
+  if(!String(e.scope||"").trim()) b.push("scope is not stated");
+  if(!e.evidence || e.evidence.length===0) b.push("no evidence attached");
+  if(visitorsOf(e.id).length===0) b.push("visitor log is empty");
+  else if(visitorsOf(e.id).some(v=>v.feedback==null)) b.push("feedback is incomplete — every visitor needs a score");
+  if(!cadenceComplete(e)) b.push("follow-up cadence is incomplete ("+cadenceDone(e)+" of "+CADENCE.length+" steps done)");
+  return b;
+}
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(th){ S.settings.theme=th; document.documentElement.setAttribute("data-theme",th);
+  const a=document.getElementById("themeSilver"), b=document.getElementById("themeBlack");
+  if(a) a.classList.toggle("on", th==="silver"); if(b) b.classList.toggle("on", th==="black"); save(); }
+function checkProgress(e){ const cl=CHECKLISTS[e.checklistId]; if(!cl) return null; const done=cl.items.filter(i=>e.checks[i]).length; return {done, total:cl.items.length}; }
+function dueState(d){ if(!d) return ""; if(d<todayStr()) return "overdue"; if(d===todayStr()) return "duetoday"; return ""; }
+function dueLabel(d){ if(!d) return ""; if(d<todayStr()) return "Overdue · "+fmtD(d); if(d===todayStr()) return "Due today"; return "Due "+fmtD(d); }
+let searchTerm="";
+function onSearch(v){ searchTerm=v; if(currentView==="board") renderBoard(); else if(currentView==="houses") renderHouses(); else if(currentView==="visitors") renderVisitors(); }
+function matchesSearch(e){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  return (e.title+" "+e.address+" "+e.stage+" "+(e.notes||"")).toLowerCase().includes(q); }
+function degreePill(e){ return '<span class="pill '+e.degree+'">'+e.degree+' · '+DEGREES[e.degree]+'</span>'; }
+function funnelCounts(list){
+  const visitors=list.length;
+  const leads=list.filter(v=>v.interest==="Hot"||v.interest==="Warm").length;
+  const showings=list.filter(v=>v.showingBooked).length;
+  const offers=list.filter(v=>v.offerMade).length;
+  return {visitors, leads, showings, offers};
+}
+function feedbackStats(list){
+  const scored=list.filter(v=>v.feedback!=null);
+  const avg=scored.length? scored.reduce((a,v)=>a+Number(v.feedback),0)/scored.length : null;
+  return {scored:scored.length, total:list.length, avg};
+}
+</script>
+<script>
+/* ================= modal dialogs (in-app only; no native dialogs) ================= */
+let _dlgOk=null, _dlgPromptCb=null;
+function openModal(html){ const m=document.getElementById("modal"); document.getElementById("modalBox").innerHTML=html; m.classList.add("open"); }
+function closeModal(){ _dlgOk=null; _dlgPromptCb=null; document.getElementById("modal").classList.remove("open"); }
+function dlgConfirm(title, body, okLabel, cb, danger){
+  _dlgOk=cb||null;
+  openModal('<h3>'+esc(title)+'</h3><p>'+body+'</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn '+(danger?'danger':'primary')+'" onclick="dlgRun()">'+esc(okLabel||"Confirm")+'</button></div>');
+}
+function dlgPrompt(title, hint, defVal, okLabel, cb){
+  _dlgPromptCb=cb||null;
+  openModal('<h3>'+esc(title)+'</h3><p class="hint">'+esc(hint||"")+'</p><div class="field"><input id="dlgInput" value="'+esc(defVal||"")+'"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="dlgPromptRun()">'+esc(okLabel||"Save")+'</button></div>');
+  const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select(); }
+}
+function dlgRun(){ const cb=_dlgOk; _dlgOk=null; closeModal(); if(cb) cb(); }
+function dlgPromptRun(){ const cb=_dlgPromptCb; const v=document.getElementById("dlgInput")?document.getElementById("dlgInput").value:""; _dlgPromptCb=null; closeModal(); if(cb) cb(v); }
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+document.addEventListener("keydown", (ev)=>{
+  if(ev.key==="Escape"){
+    if(document.getElementById("aboutOv").classList.contains("open")){ closeAbout(); return; }
+    if(document.getElementById("palette").classList.contains("open")){ closePalette(); return; }
+    if(document.getElementById("drawer").classList.contains("open")){ closeDrawer(); return; }
+    if(document.getElementById("modal").classList.contains("open")){ closeModal(); return; }
+  }
+  if((ev.metaKey||ev.ctrlKey) && ev.key.toLowerCase()==="k"){ ev.preventDefault(); openPalette(); }
+});
+document.getElementById("modal").addEventListener("click", (ev)=>{ if(ev.target===document.getElementById("modal")) closeModal(); });
+document.getElementById("palette").addEventListener("click", (ev)=>{ if(ev.target===document.getElementById("palette")) closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+
+/* ================= command palette ================= */
+let palItems=[], palIdx=0;
+function paletteCommands(){
+  const cmds=[
+    {label:"Go to Dashboard", kind:"View", run:()=>switchView("dashboard")},
+    {label:"Go to Board", kind:"View", run:()=>switchView("board")},
+    {label:"Go to Open Houses", kind:"View", run:()=>switchView("houses")},
+    {label:"Go to Visitors", kind:"View", run:()=>switchView("visitors")},
+    {label:"Go to Calendar", kind:"View", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", kind:"View", run:()=>switchView("tasks")},
+    {label:"Go to Gate Queue", kind:"View", run:()=>switchView("gates")},
+    {label:"Go to People", kind:"View", run:()=>switchView("people")},
+    {label:"Go to Reports", kind:"View", run:()=>switchView("reports")},
+    {label:"Go to Checklists & Guard", kind:"View", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", kind:"View", run:()=>switchView("calculators")},
+    {label:"Go to Audit & Unknowns", kind:"View", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", kind:"View", run:()=>switchView("checkpoints")},
+    {label:"Go to Settings & Data", kind:"View", run:()=>switchView("settings")},
+    {label:"Go to How it works", kind:"View", run:()=>switchView("help")},
+    {label:"New open house", kind:"Action", run:()=>addEvent("Planned")},
+    {label:"Save checkpoint", kind:"Action", run:()=>makeCheckpoint()},
+    {label:"Export data (JSON)", kind:"Action", run:()=>exportData()},
+    {label:"Toggle theme", kind:"Action", run:()=>setTheme(S.settings.theme==="silver"?"black":"silver")}
+  ];
+  S.events.forEach(e=>cmds.push({label:e.title||"(untitled open house)", kind:"Open house", run:()=>openDrawer(e.id)}));
+  S.visitors.forEach(v=>cmds.push({label:v.name+" — visitor", kind:"Visitor", run:()=>{ switchView("visitors"); }}));
+  S.people.forEach(p=>cmds.push({label:p.name+" — "+p.kind, kind:"Person", run:()=>switchView("people")}));
+  return cmds;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open"); const i=document.getElementById("paletteInput"); i.value=""; renderPalette(""); i.focus(); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q){
+  const all=paletteCommands();
+  const query=(q||"").toLowerCase();
+  palItems=all.filter(c=>!query || c.label.toLowerCase().includes(query)).slice(0,30);
+  if(palIdx>=palItems.length) palIdx=Math.max(0,palItems.length-1);
+  document.getElementById("palList").innerHTML=palItems.map((c,i)=>'<div class="item'+(i===palIdx?" sel":"")+'" data-i="'+i+'" onclick="runPal('+i+')"><span>'+esc(c.label)+'</span><span class="k">'+esc(c.kind)+'</span></div>').join("") || '<div class="item">No matches</div>';
+}
+function runPal(i){ const c=palItems[i]; if(!c) return; closePalette(); c.run(); }
+document.getElementById("paletteInput").addEventListener("input", (ev)=>{ palIdx=0; renderPalette(ev.target.value); });
+document.getElementById("paletteInput").addEventListener("keydown", (ev)=>{
+  if(ev.key==="ArrowDown"){ ev.preventDefault(); if(palItems.length) palIdx=Math.min(palItems.length-1, palIdx+1); renderPalette(ev.target.value); }
+  else if(ev.key==="ArrowUp"){ ev.preventDefault(); if(palItems.length) palIdx=Math.max(0, palIdx-1); renderPalette(ev.target.value); }
+  else if(ev.key==="Enter"){ ev.preventDefault(); runPal(palIdx); }
+});
+
+/* ================= navigation & views ================= */
+const NAV=[["Work","dashboard","Dashboard","⌂"],["","board","Board","▦"],["","houses","Open Houses","▤"],["","visitors","Visitors","☰"],["","calendar","Calendar","▦"],["","tasks","Tasks","✓"],["Decide","gates","Gate Queue","⚑"],["People","people","People","◉"],["Analyse","reports","Reports","▧"],["","checklists","Checklists & Guard","☑"],["","calculators","Calculators","÷"],["Record","audit","Audit & Unknowns","≡"],["","checkpoints","Checkpoints","◐"],["","settings","Settings & Data","⚙"],["","help","How it works","?"]];
+let currentView="dashboard";
+function renderNav(){
+  let html="", lastGrp="";
+  NAV.forEach(([grp,id,label,ic])=>{
+    if(grp && grp!==lastGrp){ html+='<div class="grp">'+grp+'</div>'; lastGrp=grp; }
+    let badge="";
+    if(id==="gates" && pendingGates().length) badge='<span class="n">'+pendingGates().length+'</span>';
+    if(id==="tasks" && S.tasks.filter(t=>!t.done).length) badge='<span class="n grey">'+S.tasks.filter(t=>!t.done).length+'</span>';
+    if(id==="checklists" && guardFlags().length) badge='<span class="n">'+guardFlags().length+'</span>';
+    html+='<button data-view="'+id+'" class="'+(currentView===id?"active":"")+'" onclick="switchView(\''+id+'\')"><span class="ic">'+ic+'</span>'+label+badge+'</button>';
+  });
+  document.getElementById("sideNav").innerHTML=html;
+}
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  const el=document.getElementById("view-"+v); if(el) el.classList.add("active");
+  ({dashboard:renderDashboard, board:renderBoard, houses:renderHouses, visitors:renderVisitors, calendar:renderCalendar, tasks:renderTasks, gates:renderGates, people:renderPeople, reports:renderReports, checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, checkpoints:renderCheckpoints, settings:renderSettings, help:renderHelp}[v]||(()=>{}))();
+  renderNav();
+}
+function renderAll(){ ({dashboard:renderDashboard, board:renderBoard, houses:renderHouses, visitors:renderVisitors, calendar:renderCalendar, tasks:renderTasks, gates:renderGates, people:renderPeople, reports:renderReports, checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, checkpoints:renderCheckpoints, settings:renderSettings, help:renderHelp}[currentView]||(()=>{}))(); renderNav(); }
+
+/* ================= Dashboard ================= */
+function renderDashboard(){
+  const f=funnelCounts(S.visitors), fb=feedbackStats(S.visitors);
+  const guards=guardFlags(), gates=pendingGates();
+  const upcoming=S.events.filter(e=>e.stage!=="Closed" && e.degree!=="R").sort((a,b)=>a.date<b.date?-1:1);
+  const openTasks=S.tasks.filter(t=>!t.done && t.due && t.due<todayStr());
+  const byStage=STAGES.map(s=>({s, n:S.events.filter(e=>e.stage===s).length, v:S.events.filter(e=>e.stage===s).reduce((a,e)=>a+Number(e.price||0),0)}));
+  document.getElementById("view-dashboard").innerHTML=
+  '<h2>Dashboard</h2><p class="sub">Your open houses at a glance — visitors, follow-up, gates and what is due next.</p>'+
+  '<div class="tiles">'+
+  '<div class="tile"><div class="v">'+S.events.filter(e=>e.stage!=="Closed").length+'</div><div class="k">Open houses live</div><div class="d">'+S.events.filter(e=>e.degree==="C").length+' at Canon</div></div>'+
+  '<div class="tile"><div class="v">'+f.visitors+'</div><div class="k">Visitors logged</div><div class="d">'+f.leads+' leads (Hot + Warm)</div></div>'+
+  '<div class="tile"><div class="v">'+(fb.avg==null?"—":fb.avg.toFixed(1))+'</div><div class="k">Mean feedback score</div><div class="d">'+fb.scored+' of '+fb.total+' visitors scored</div></div>'+
+  '<div class="tile"><div class="v">'+gates.length+'</div><div class="k">Gates awaiting you</div><div class="d">Canon needs a human decision</div></div>'+
+  '<div class="tile"><div class="v" style="color:'+(guards.length?"var(--bad)":"inherit")+'">'+guards.length+'</div><div class="k">No-Follow-up Guard</div><div class="d">'+(guards.length?"Follow-up overdue — act now":"No overdue follow-up")+'</div></div>'+
+  '<div class="tile"><div class="v">'+openTasks.length+'</div><div class="k">Overdue tasks</div><div class="d">'+S.tasks.filter(t=>!t.done).length+' tasks open</div></div>'+
+  '</div>'+
+  '<div class="grid2"><div class="panel"><h3>Pipeline by stage</h3>'+
+  byStage.map(x=>'<div style="margin:9px 0"><div style="display:flex;justify-content:space-between"><span>'+x.s+'</span><span><strong>'+x.n+'</strong> · '+money(x.v)+'</span></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100, x.n/Math.max(1,S.events.length)*100))+'%"></i></div></div>').join("")+
+  '</div><div class="panel"><h3>Conversion funnel — all open houses</h3><div class="funnel">'+
+  '<div class="step"><div class="v">'+f.visitors+'</div><div class="k">Visitors</div></div>'+
+  '<div class="step"><div class="v">'+f.leads+'</div><div class="k">Leads</div></div>'+
+  '<div class="step"><div class="v">'+f.showings+'</div><div class="k">Showings</div></div>'+
+  '<div class="step"><div class="v">'+f.offers+'</div><div class="k">Offers</div></div></div>'+
+  '<p class="psub">Visitor-to-lead conversion: '+(f.visitors? (100*f.leads/f.visitors).toFixed(1)+"%":"—")+' · Cost per visitor: '+(f.visitors? money2(S.events.reduce((a,e)=>a+Number(e.cost||0),0)/f.visitors):"—")+'</p>'+
+  (guards.length? '<h4>Guard — needs action</h4>'+guards.map(e=>'<div class="checkitem"><span style="flex:1"><strong>'+esc(e.title)+'</strong><br><span class="hint">Follow-up due '+fmtD(followUpDue(e))+' · '+cadenceDone(e)+' of '+CADENCE.length+' cadence steps done</span></span><button class="btn small" onclick="openDrawer(\''+e.id+'\')">Open</button></div>').join("") : '<p class="hint">No open house is past its follow-up due date with work undone.</p>')+
+  '</div></div>'+
+  '<div class="panel"><h3>Coming up</h3>'+(upcoming.length? upcoming.map(e=>'<div class="checkitem"><span style="flex:1"><strong>'+esc(e.title)+'</strong> · '+esc(e.address)+'<br><span class="hint">'+fmtD(e.date)+' · '+esc(e.hours)+' · '+visitorsOf(e.id).length+' visitors · '+money(e.price)+'</span></span>'+degreePill(e)+'<button class="btn small" onclick="openDrawer(\''+e.id+'\')">Open</button></div>').join("") : '<p class="empty">No open houses scheduled.</p>')+'</div>';
+}
+
+/* ================= Board ================= */
+function cardHTML(e){
+  const vs=visitorsOf(e.id), cp=checkProgress(e);
+  return '<div class="card" draggable="true" data-id="'+e.id+'" ondragstart="dragStart(event)" ondragover="event.preventDefault()" ondrop="dropOn(event,\''+e.stage+'\')" onclick="openDrawer(\''+e.id+'\')">'+
+  '<div class="t">'+esc(e.title||"(untitled open house)")+'</div>'+
+  '<div class="m">'+esc(e.address)+'<br>'+fmtD(e.date)+' · '+esc(e.hours)+' · '+money(e.price)+'</div>'+
+  '<div class="meta">'+degreePill(e)+'<span class="tag">'+esc(e.tier)+'</span><span class="tag">'+vs.length+' visitors</span>'+(dueState(e.date)==="overdue"?'<span class="tag overdue">Overdue</span>':"")+'</div>'+
+  (cp? '<div class="bar"><i style="width:'+(100*cp.done/cp.total)+'%"></i></div><div class="m">Checklist '+cp.done+'/'+cp.total+'</div>':"")+
+  '</div>';
+}
+let dragId=null;
+function dragStart(ev){ dragId=ev.target.dataset.id; }
+function dropOn(ev, stage){ ev.preventDefault(); const e=eventById(dragId); if(!e) return; if(e.stage!==stage){ e.stage=stage; touch(e,"Moved to "+stage); audit("Open house moved: "+(e.title||"(untitled)")+" → "+stage); save(); renderAll(); } dragId=null; }
+function renderBoard(){
+  const list=S.events.filter(matchesSearch);
+  document.getElementById("view-board").innerHTML='<div class="rowhead"><div><h2>Board</h2><p class="sub">Open houses across the pipeline. Drag a card between stages, or click it to open the file.</p></div><div class="sp"></div><button class="btn primary" onclick="addEvent(\'Planned\')">+ New open house</button></div>'+
+  '<div class="board">'+STAGES.map(s=>{
+    const col=list.filter(e=>e.stage===s);
+    const val=col.reduce((a,e)=>a+Number(e.price||0),0);
+    return '<div class="col" ondragover="event.preventDefault()" ondrop="dropOn(event,\''+s+'\')"><h3>'+s+'</h3><p class="count">'+col.length+' · '+money(val)+'</p>'+(col.map(cardHTML).join("")||'<p class="empty">No open houses here.</p>')+'<button class="btn small ghost" onclick="addEvent(\''+s+'\')">+ Add here</button></div>';
+  }).join("")+'</div>';
+}
+function addEvent(stage){
+  const e=blankEvent(); e.isDraft=true; e.stage=stage||"Planned";
+  S.events.unshift(e); drawerEventId=e.id; openDrawer(e.id);
+}
+
+/* ================= Open Houses table ================= */
+let sortKey="date", sortDir=1;
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderHouses(); }
+function renderHouses(){
+  const rows=S.events.filter(matchesSearch).slice().sort((a,b)=>{
+    const av=a[sortKey], bv=b[sortKey];
+    if(av<bv) return -1*sortDir; if(av>bv) return 1*sortDir; return 0;
+  });
+  document.getElementById("view-houses").innerHTML='<div class="rowhead"><div><h2>Open Houses</h2><p class="sub">Every open house in one sortable table. Click a row to open the file.</p></div><div class="sp"></div><button class="btn primary" onclick="addEvent(\'Planned\')">+ New open house</button></div>'+
+  '<div class="panel"><table><thead><tr><th onclick="setSort(\'title\')">Open house</th><th onclick="setSort(\'stage\')">Stage</th><th>Degree</th><th onclick="setSort(\'date\')">Date</th><th onclick="setSort(\'price\')">List price</th><th>Visitors</th><th>Feedback</th><th>Follow-up</th></tr></thead><tbody>'+
+  (rows.map(e=>{ const vs=visitorsOf(e.id), fb=feedbackStats(vs);
+    return '<tr class="clickable" onclick="openDrawer(\''+e.id+'\')"><td><strong>'+esc(e.title||"(untitled)")+'</strong><br><span class="hint">'+esc(e.address)+'</span></td><td>'+e.stage+'</td><td>'+degreePill(e)+'</td><td>'+fmtD(e.date)+'</td><td>'+money(e.price)+'</td><td>'+vs.length+'</td><td>'+(fb.avg==null?"—":fb.avg.toFixed(1)+" ("+fb.scored+"/"+fb.total+")")+'</td><td>'+cadenceDone(e)+'/'+CADENCE.length+(cadenceComplete(e)?' <span class="ok">complete</span>':"")+'</td></tr>';
+  }).join("")||'<tr><td colspan="8" class="empty">No open houses match.</td></tr>')+'</tbody></table></div>';
+}
+
+/* ================= Visitors ================= */
+function renderVisitors(){
+  const q=searchTerm.toLowerCase();
+  const list=S.visitors.filter(v=>!q || (v.name+" "+v.email+" "+v.interest).toLowerCase().includes(q));
+  document.getElementById("view-visitors").innerHTML='<div class="rowhead"><div><h2>Visitors</h2><p class="sub">The visitor log — every person who walked in, their interest, their feedback, and what happened next. This log is the evidence Canon stands on.</p></div><div class="sp"></div><button class="btn primary" onclick="addVisitor()">+ Log a visitor</button></div>'+
+  '<div class="panel"><table><thead><tr><th>Visitor</th><th>Open house</th><th>Interest</th><th>Feedback</th><th>Showing</th><th>Offer</th><th>Outcome</th><th>Source</th></tr></thead><tbody>'+
+  (list.map(v=>{ const e=eventById(v.eventId);
+    return '<tr><td><strong>'+esc(v.name)+'</strong><br><span class="hint">'+esc(v.email||"")+(v.phone?" · "+esc(v.phone):"")+'</span></td><td>'+esc(e?e.title:"—")+'</td><td><span class="tag '+v.interest.toLowerCase()+'">'+v.interest+'</span></td><td>'+(v.feedback==null?'<span class="warn">No score yet</span>':v.feedback+' / 5')+'</td><td>'+(v.showingBooked?"Yes":"—")+'</td><td>'+(v.offerMade?"Yes":"—")+'</td><td>'+esc(v.outcome||"—")+'</td><td>'+esc(v.source||"")+'</td></tr>';
+  }).join("")||'<tr><td colspan="8" class="empty">No visitors match.</td></tr>')+'</tbody></table></div>';
+}
+function addVisitor(){
+  const evs=S.events.filter(e=>e.stage!=="Closed");
+  if(!evs.length){ toast("Add an open house first"); return; }
+  const v=blankVisitor(); v.eventId=evs[0].id;
+  S.visitors.unshift(v); audit("Visitor logged (unnamed — complete the row in the editor)"); save();
+  openModal('<h3>Log a visitor</h3><div class="field"><label>Open house</label><select id="nvEvent">'+evs.map(e=>'<option value="'+e.id+'">'+esc(e.title)+' — '+fmtD(e.date)+'</option>').join("")+'</select></div>'+
+  '<div class="field"><label>Name</label><input id="nvName" placeholder="Full name"></div><div class="frow"><div class="field"><label>Email</label><input id="nvEmail"></div><div class="field"><label>Phone</label><input id="nvPhone"></div></div>'+
+  '<div class="frow"><div class="field"><label>Interest</label><select id="nvInterest"><option>Hot</option><option selected>Warm</option><option>Cold</option></select></div><div class="field"><label>Feedback score (1–5)</label><input id="nvFeedback" type="number" min="1" max="5" placeholder="After the visit"></div></div>'+
+  '<div class="field"><label>Source</label><select id="nvSource"><option>Walk-in</option><option>Portal</option><option>Email list</option><option>Social</option><option>Neighbour invite</option></select></div>'+
+  '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveVisitor(\''+v.id+'\')">Save visitor</button></div>');
+}
+function saveVisitor(id){
+  const v=S.visitors.find(x=>x.id===id); if(!v) return;
+  v.eventId=document.getElementById("nvEvent").value;
+  v.name=document.getElementById("nvName").value.trim();
+  v.email=document.getElementById("nvEmail").value.trim();
+  v.phone=document.getElementById("nvPhone").value.trim();
+  v.interest=document.getElementById("nvInterest").value;
+  const fb=document.getElementById("nvFeedback").value;
+  v.feedback=fb===""?null:Math.max(1,Math.min(5,Number(fb)));
+  v.source=document.getElementById("nvSource").value;
+  if(!v.name){ toast("A visitor needs a name"); return; }
+  audit("Visitor logged: "+v.name+" at "+(eventById(v.eventId)||{}).title); save(); closeModal(); renderAll(); toast("Visitor logged");
+}
+
+/* ================= Calendar ================= */
+let calCursor=new Date(); calCursor.setDate(1);
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDow=first.getDay(), days=new Date(y,m+1,0).getDate();
+  const items=[];
+  S.events.forEach(e=>items.push({date:e.date, label:e.title||"(untitled)", id:e.id, kind:"event"}));
+  S.tasks.forEach(t=>{ if(t.due) items.push({date:t.due, label:"Task: "+t.title, id:"", kind:"task"}); });
+  let cells="";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>cells+='<div class="dow">'+d+'</div>');
+  const prevDays=new Date(y,m,0).getDate();
+  for(let i=0;i<startDow;i++){ cells+='<div class="day other"><div class="n">'+(prevDays-startDow+1+i)+'</div></div>'; }
+  for(let d=1;d<=days;d++){
+    const ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const dayItems=items.filter(i=>i.date===ds);
+    cells+='<div class="day'+(ds===todayStr()?" today":"")+'"><div class="n">'+d+'</div>'+dayItems.map(i=>'<div class="ev'+(ds<todayStr()?" over":"")+'" '+(i.id?('onclick="openDrawer(\''+i.id+'\')"'):"")+'>'+esc(i.label)+'</div>').join("")+'</div>';
+  }
+  document.getElementById("view-calendar").innerHTML='<div class="rowhead"><div><h2>Calendar</h2><p class="sub">Every open house and task deadline on one clock. Click an open house to open it.</p></div><div class="sp"></div><button class="btn" onclick="calMove(-1)">‹ Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next ›</button></div>'+
+  '<div class="panel"><h3>'+calCursor.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</h3><div class="cal">'+cells+'</div></div>';
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ================= Tasks ================= */
+function renderTasks(){
+  const open=S.tasks.filter(t=>!t.done), done=S.tasks.filter(t=>t.done);
+  const row=t=>{ const e=t.eventId?eventById(t.eventId):null;
+    return '<div class="checkitem"><input type="checkbox" '+(t.done?"checked":"")+' onchange="toggleTask(\''+t.id+'\')"><span style="flex:1"><strong>'+esc(t.title)+'</strong><br><span class="hint">'+(e?esc(e.title)+" · ":"")+(t.due?dueLabel(t.due)+" · ":"")+'Priority '+esc(t.priority)+'</span></span><button class="btn small ghost" onclick="deleteTask(\''+t.id+'\')">✕</button></div>';
+  };
+  document.getElementById("view-tasks").innerHTML='<h2>Tasks</h2><p class="sub">Standalone work next to the open houses it serves. The sidebar badge counts what is open.</p>'+
+  '<div class="panel"><h3>Open · '+open.length+'</h3><div class="evrow"><input id="taskNew" placeholder="Add a task…" onkeydown="if(event.key===\'Enter\')addTask()"><select id="taskPri" style="border:1px solid var(--line2);border-radius:9px;padding:8px"><option>High</option><option selected>Medium</option><option>Low</option></select><input id="taskDue" type="date" style="border:1px solid var(--line2);border-radius:9px;padding:8px"><button class="btn primary" onclick="addTask()">Add</button></div>'+
+  (open.map(row).join("")||'<p class="empty">Nothing open.</p>')+'</div>'+
+  '<div class="panel"><h3>Done · '+done.length+'</h3>'+(done.map(row).join("")||'<p class="empty">Nothing done yet.</p>')+'</div>';
+}
+function addTask(){
+  const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, priority:document.getElementById("taskPri").value, due:document.getElementById("taskDue").value||""}));
+  audit("Task added: "+v); save(); renderAll();
+}
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit("Task "+(t.done?"done":"reopened")+": "+t.title); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+</script>
+<script>
+/* ================= Gate Queue ================= */
+let gateRefusals={};
+function renderGates(){
+  const list=pendingGates();
+  document.getElementById("view-gates").innerHTML='<h2>Gate Queue</h2><p class="sub">Canon is granted here and nowhere else. An open house becomes Canon only when its scope is stated, evidence is attached, the visitor log and feedback are complete, the follow-up cadence is complete, and a named human decides.</p>'+
+  (list.length? list.map(e=>{
+    const vs=visitorsOf(e.id), fb=feedbackStats(vs), blockers=gateBlockers(e);
+    return '<div class="panel"><h3>'+esc(e.title||"(untitled)")+'</h3><p class="psub">'+esc(e.address)+' · '+fmtD(e.date)+' · '+money(e.price)+'</p>'+
+    '<div class="frow"><div><strong>Scope</strong><p class="hint">'+(esc(e.scope)||"Not stated")+'</p><strong>Origin</strong><p class="hint">'+(esc(e.origin)||"Not stated")+'</p></div>'+
+    '<div><strong>Evidence ('+e.evidence.length+')</strong><p class="hint">'+(e.evidence.length? e.evidence.map(esc).join("; ") : "None attached")+'</p><strong>Visitor log &amp; feedback</strong><p class="hint">'+vs.length+' visitors · '+fb.scored+' of '+fb.total+' scored · mean '+(fb.avg==null?"—":fb.avg.toFixed(1))+'</p><strong>Follow-up cadence</strong><p class="hint">'+cadenceDone(e)+' of '+CADENCE.length+' steps done · due '+fmtD(followUpDue(e))+'</p></div></div>'+
+    (blockers.length? '<p class="warn"><strong>Not yet gate-ready:</strong> '+esc(blockers.join("; "))+'.</p>' : '<p class="ok"><strong>Gate-ready.</strong> All preconditions are met.</p>')+
+    (gateRefusals[e.id]? '<p class="bad"><strong>Refused:</strong> '+esc(gateRefusals[e.id])+'</p>':"")+
+    '<div class="evrow"><input id="gateName_'+e.id+'" placeholder="Deciding agent — your name" value="'+esc(S.settings.agent||"")+'"><button class="btn primary" onclick="gateDecide(\''+e.id+'\',\'Approved\')">Approve → Canon</button><button class="btn" onclick="gateDecide(\''+e.id+'\',\'More evidence requested\')">Ask for more</button><button class="btn danger" onclick="gateDecide(\''+e.id+'\',\'Blocked\')">Block</button></div></div>';
+  }).join("") : '<div class="panel"><p class="empty">No High-tier Provisional open houses are waiting at the gate. A Provisional open house reaches this queue when its consequence tier is High.</p></div>')+
+  '<div class="panel"><h3>Decided at the gate</h3>'+(S.events.filter(e=>e.gateDecision).map(e=>'<div class="checkitem"><span style="flex:1"><strong>'+esc(e.title)+'</strong> · '+esc(e.gateDecision)+' by '+esc(e.gateName||"—")+'<br><span class="hint">'+degreePill(e)+' · held: '+(e.held?"yes":"no")+'</span></span></div>').join("")||'<p class="empty">Nothing decided yet.</p>')+'</div>';
+}
+function gateDecide(id, decision){
+  const e=eventById(id); if(!e) return;
+  const input=document.getElementById("gateName_"+id);
+  const name=(input?input.value.trim():"") || (S.settings.agent||"").trim();
+  if(decision==="Approved"){
+    const blockers=gateBlockers(e);
+    if(!name){ gateRefusals[id]="no decision-maker is named — Canon requires a recorded human name."; audit("Gate refused (no name): "+(e.title||"(untitled)")); save(); renderGates(); return; }
+    if(blockers.length){ gateRefusals[id]=blockers.join("; ")+"."; audit("Gate refused: "+(e.title||"(untitled)")+" — "+blockers.join("; ")); save(); renderGates(); return; }
+    delete gateRefusals[id];
+    e.degree="C"; e.gateDecision="Approved"; e.gateName=name; e.held=false; e.gateReady=true;
+    touch(e,"Approved at gate → Canon by "+name);
+    audit("Gate approved → Canon: "+(e.title||"(untitled)")+" by "+name);
+  } else if(decision==="More evidence requested"){
+    if(!name){ gateRefusals[id]="no decision-maker is named — even asking for more must be recorded under a human name."; save(); renderGates(); return; }
+    delete gateRefusals[id];
+    e.gateDecision="More evidence requested"; e.gateName=name; e.held=false;
+    touch(e,"Gate asked for more evidence ("+name+")");
+    audit("Gate asked for more: "+(e.title||"(untitled)")+" by "+name);
+  } else if(decision==="Blocked"){
+    if(!name){ gateRefusals[id]="no decision-maker is named — blocking must be recorded under a human name."; save(); renderGates(); return; }
+    delete gateRefusals[id];
+    e.gateDecision="Blocked"; e.gateName=name; e.held=true; e.gateReady=false;
+    touch(e,"Blocked at gate by "+name);
+    audit("Gate blocked: "+(e.title||"(untitled)")+" by "+name);
+  }
+  save(); renderAll(); toast("Gate decision recorded");
+}
+
+/* ================= Event editor (drawer) ================= */
+let drawerEventId=null, canonRefusedNote=false;
+function openDrawer(id){
+  const e=eventById(id); if(!e) return;
+  drawerEventId=id; canonRefusedNote=false;
+  const vs=visitorsOf(id), cp=checkProgress(e), cl=CHECKLISTS[e.checklistId];
+  document.getElementById("drawerBox").innerHTML=
+  '<button class="btn ghost x" onclick="closeDrawer()">✕ Close</button>'+
+  '<h3>'+esc(e.title||"New open house")+'</h3><p class="hint">'+degreePill(e)+' · '+esc(e.stage)+' · created '+fmtDT(e.createdAt)+'</p>'+
+  (canonRefusedNote? '<p class="warn"><strong>Canon refused here.</strong> Canon is granted only at the Gate Queue.</p>':"")+
+  '<div class="field"><label>Title</label><input id="f_title" value="'+esc(e.title)+'"></div>'+
+  '<div class="field"><label>Address</label><input id="f_address" value="'+esc(e.address)+'"></div>'+
+  '<div class="frow"><div class="field"><label>List price ($)</label><input id="f_price" type="number" value="'+(e.price||"")+'"></div><div class="field"><label>Open-house cost ($)</label><input id="f_cost" type="number" value="'+(e.cost||"")+'"></div></div>'+
+  '<div class="frow"><div class="field"><label>Date</label><input id="f_date" type="date" value="'+esc(e.date)+'"></div><div class="field"><label>Hours</label><input id="f_hours" value="'+esc(e.hours)+'"></div></div>'+
+  '<div class="frow"><div class="field"><label>Stage</label><select id="f_stage">'+STAGES.map(s=>'<option'+(e.stage===s?" selected":"")+'>'+s+'</option>').join("")+'</select></div>'+
+  '<div class="field"><label>Degree</label><select id="f_degree">'+Object.keys(DEGREES).map(d=>'<option value="'+d+'"'+(e.degree===d?" selected":"")+'>'+d+' · '+DEGREES[d]+'</option>').join("")+'</select></div></div>'+
+  '<div class="frow"><div class="field"><label>Consequence tier</label><select id="f_tier">'+["Low","Medium","High"].map(t=>'<option'+(e.tier===t?" selected":"")+'>'+t+'</option>').join("")+'</select></div>'+
+  '<div class="field"><label>Warrant checklist</label><select id="f_checklist">'+Object.keys(CHECKLISTS).map(k=>'<option value="'+k+'"'+(e.checklistId===k?" selected":"")+'>'+CHECKLISTS[k].name+'</option>').join("")+'</select></div></div>'+
+  '<div class="field"><label>Scope — what this open house must prove</label><textarea id="f_scope">'+esc(e.scope)+'</textarea></div>'+
+  '<div class="field"><label>Origin</label><input id="f_origin" value="'+esc(e.origin)+'"></div>'+
+  '<div class="field"><label>Notes</label><textarea id="f_notes">'+esc(e.notes)+'</textarea></div>'+
+  '<h4>Follow-up cadence — due '+fmtD(followUpDue(e))+'</h4>'+
+  CADENCE.map((s,i)=>'<div class="checkitem"><input type="checkbox" id="cad_'+i+'" '+(e.followUpDone[i]?"checked":"")+' onchange="toggleCadence('+i+')"><span style="flex:1">'+esc(s.label)+'<br><span class="hint">Due '+fmtD(addDaysStr(e.date, s.offset))+' (day +'+s.offset+')</span></span></div>').join("")+
+  (cl? '<h4>Warrant checklist — '+esc(cl.name)+' ('+(cp?cp.done+"/"+cp.total:"")+')</h4>'+cl.items.map(it=>'<div class="checkitem"><input type="checkbox" '+(e.checks[it]?"checked":"")+' onchange="toggleCheck(this,\''+esc(it).replace(/'/g,"\\'")+'\')"><span style="flex:1">'+esc(it)+'</span></div>').join("") : "")+
+  '<h4>Evidence / warrant ('+e.evidence.length+')</h4>'+e.evidence.map((ev,i)=>'<div class="checkitem"><span style="flex:1">'+esc(ev)+'</span><button class="btn small ghost" onclick="delEvidence('+i+')">✕</button></div>').join("")+
+  '<div class="evrow"><input id="evNew" placeholder="Add evidence — e.g. Sign-in sheet (14 visitors)"><button class="btn" onclick="addEvidence()">Add</button></div>'+
+  '<h4>Visitors ('+vs.length+')</h4>'+(vs.map(v=>'<div class="checkitem"><span style="flex:1"><strong>'+esc(v.name)+'</strong> · <span class="tag '+v.interest.toLowerCase()+'">'+v.interest+'</span> · feedback '+(v.feedback==null?"—":v.feedback+"/5")+'<br><span class="hint">'+esc(v.email||"")+'</span></span></div>').join("")||'<p class="empty">No visitors logged yet.</p>')+
+  '<h4>Lineage</h4><div class="log">'+e.history.slice(0,12).map(h=>'<div class="row"><span class="when">'+fmtDT(h.t)+'</span><span>'+esc(h.msg)+'</span></div>').join("")+'</div>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" onclick="saveDrawer()">Save</button>'+
+  (e.gateDecision && e.degree==="P"? '<button class="btn" onclick="requeueGate()">Return to Gate Queue</button>':"")+
+  '<button class="btn" onclick="retractCard()">Retract</button><button class="btn danger" onclick="deleteCard()">Delete</button></div>';
+  document.getElementById("drawer").classList.add("open");
+}
+function collectDrawer(){
+  const e=eventById(drawerEventId); if(!e) return null;
+  const prevDegree=e.degree;
+  e.title=document.getElementById("f_title").value.trim();
+  e.address=document.getElementById("f_address").value.trim();
+  e.price=Number(document.getElementById("f_price").value)||0;
+  e.cost=Number(document.getElementById("f_cost").value)||0;
+  e.date=document.getElementById("f_date").value||e.date;
+  e.hours=document.getElementById("f_hours").value.trim();
+  e.stage=document.getElementById("f_stage").value;
+  const wantDegree=document.getElementById("f_degree").value;
+  if(wantDegree==="C" && prevDegree!=="C"){ e.degree=prevDegree; canonRefusedNote=true; toast("Canon is granted only at the Gate Queue"); }
+  else e.degree=wantDegree;
+  e.tier=document.getElementById("f_tier").value;
+  e.checklistId=document.getElementById("f_checklist").value;
+  e.scope=document.getElementById("f_scope").value.trim();
+  e.origin=document.getElementById("f_origin").value.trim();
+  e.notes=document.getElementById("f_notes").value.trim();
+  return e;
+}
+function saveDrawer(){
+  const e=collectDrawer(); if(!e) return;
+  delete e.isDraft;
+  touch(e,"Edited"); audit("Open house saved: "+(e.title||"(untitled)"));
+  save(); closeDrawer(true); renderAll();
+}
+function closeDrawer(keep){
+  if(document.getElementById("drawer").classList.contains("open") && drawerEventId){
+    try{ collectDrawer(); }catch(e){}
+    canonRefusedNote=false;
+  }
+  const e=eventById(drawerEventId);
+  if(e && e.isDraft && !keep){
+    const touched = String(e.title||"").trim() || String(e.address||"").trim() || String(e.notes||"").trim() || (e.evidence&&e.evidence.length);
+    if(!touched){ S.events=S.events.filter(x=>x.id!==e.id); save(); }
+    else { delete e.isDraft; save(); }
+  }
+  drawerEventId=null;
+  document.getElementById("drawer").classList.remove("open");
+  renderAll();
+}
+function toggleCadence(i){
+  const e=eventById(drawerEventId); if(!e) return;
+  collectDrawer();
+  e.followUpDone[i]=!e.followUpDone[i];
+  touch(e,"Cadence step "+(i+1)+" "+(e.followUpDone[i]?"done":"reopened"));
+  audit("Cadence step "+(i+1)+" "+(e.followUpDone[i]?"completed":"reopened")+": "+(e.title||"(untitled)"));
+  save(); openDrawer(e.id); renderAll();
+}
+function toggleCheck(box, item){
+  const e=eventById(drawerEventId); if(!e) return;
+  collectDrawer(); e.checks[item]=box.checked; save(); openDrawer(e.id);
+}
+function addEvidence(){
+  const e=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!e) return;
+  e.evidence.push(v);
+  if(e.gateDecision==="More evidence requested"){ e.gateDecision=""; e.gateName=""; audit("Evidence added — returned to Gate Queue: "+(e.title||"(untitled)")); }
+  touch(e,"Evidence added: "+v); audit("Evidence added: "+v+" ("+(e.title||"(untitled)")+")");
+  save(); openDrawer(e.id); renderAll(); toast("Evidence added");
+}
+function delEvidence(i){
+  const e=collectDrawer(); if(!e) return;
+  const gone=e.evidence[i]; e.evidence.splice(i,1);
+  touch(e,"Evidence removed: "+gone); save(); openDrawer(e.id); renderAll();
+}
+function requeueGate(){
+  const e=collectDrawer(); if(!e) return;
+  e.gateDecision=""; e.gateName=""; e.held=false;
+  touch(e,"Returned to Gate Queue"); audit("Returned to Gate Queue: "+(e.title||"(untitled)"));
+  save(); closeDrawer(true); renderAll(); toast("Returned to Gate Queue");
+}
+function retractCard(){
+  const e0=collectDrawer(); const e=e0||eventById(drawerEventId); if(!e) return;
+  dlgPrompt("Retract this open house", "The reason is written into the record. Retraction keeps the file; deletion erases it.", "", "Retract", (reason)=>{
+    if(!reason || !reason.trim()) return;
+    e.degree="R"; delete e.isDraft; touch(e,"Retracted: "+reason.trim()); audit("Retracted: "+(e.title||"(untitled)")+" — "+reason.trim());
+    save(); closeDrawer(true); renderAll(); toast("Retracted");
+  });
+}
+function deleteCard(){
+  const e=eventById(drawerEventId); if(!e) return;
+  dlgConfirm("Delete this open house?", "“"+esc(e.title||"(untitled)")+"” and its visitor links will be removed. The audit still notes the deletion.", "Delete", ()=>{
+    S.events=S.events.filter(x=>x.id!==e.id);
+    S.visitors=S.visitors.filter(v=>v.eventId!==e.id);
+    audit("Open house deleted: "+(e.title||"(untitled)"));
+    save(); closeDrawer(true); renderAll(); toast("Deleted");
+  }, true);
+}
+
+/* ================= People ================= */
+function renderPeople(){
+  document.getElementById("view-people").innerHTML='<div class="rowhead"><div><h2>People</h2><p class="sub">Agents, co-op agents, lenders, stagers — the people an open house runs on. “Touched today” stamps the last-touch date in one click.</p></div><div class="sp"></div><button class="btn primary" onclick="addPerson()">+ Add person</button></div>'+
+  '<div class="panel"><table><thead><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Last touch</th><th>Notes</th><th></th></tr></thead><tbody>'+
+  (S.people.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.kind)+'</td><td>'+esc(p.email||"")+(p.phone?"<br><span class=\"hint\">"+esc(p.phone)+"</span>":"")+'</td><td>'+(p.lastTouch?fmtD(p.lastTouch):"—")+'</td><td>'+esc(p.notes||"")+'</td><td><button class="btn small" onclick="touchPerson(\''+p.id+'\')">Touched today</button> <button class="btn small ghost" onclick="deletePerson(\''+p.id+'\')">✕</button></td></tr>').join("")||'<tr><td colspan="6" class="empty">No people yet.</td></tr>')+'</tbody></table></div>';
+}
+function addPerson(){
+  const p=blankPerson(); S.people.unshift(p); save();
+  openModal('<h3>Add a person</h3><div class="field"><label>Name</label><input id="npName"></div><div class="frow"><div class="field"><label>Kind</label><select id="npKind"><option>Host agent</option><option>Co-op agent</option><option>Lender</option><option>Stager</option><option>Seller</option><option>Buyer</option><option>Vendor</option></select></div><div class="field"><label>Phone</label><input id="npPhone"></div></div><div class="field"><label>Email</label><input id="npEmail"></div><div class="field"><label>Notes</label><input id="npNotes"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="savePerson(\''+p.id+'\')">Save</button></div>');
+}
+function savePerson(id){
+  const p=S.people.find(x=>x.id===id); if(!p) return;
+  p.name=document.getElementById("npName").value.trim();
+  p.kind=document.getElementById("npKind").value;
+  p.phone=document.getElementById("npPhone").value.trim();
+  p.email=document.getElementById("npEmail").value.trim();
+  p.notes=document.getElementById("npNotes").value.trim();
+  if(!p.name){ toast("A person needs a name"); return; }
+  audit("Person added: "+p.name); save(); closeModal(); renderAll();
+}
+function touchPerson(id){ const p=S.people.find(x=>x.id===id); if(!p) return; p.lastTouch=todayStr(); audit("Touch recorded: "+p.name); save(); renderAll(); toast("Last touch updated"); }
+function deletePerson(id){ const p=S.people.find(x=>x.id===id); if(!p) return;
+  dlgConfirm("Delete this person?", "“"+esc(p.name)+"” will be removed.", "Delete", ()=>{ S.people=S.people.filter(x=>x.id!==id); audit("Person deleted: "+p.name); save(); renderAll(); }, true); }
+
+/* ================= Reports ================= */
+function renderReports(){
+  const f=funnelCounts(S.visitors), fb=feedbackStats(S.visitors);
+  const totalCost=S.events.reduce((a,e)=>a+Number(e.cost||0),0);
+  document.getElementById("view-reports").innerHTML='<div class="rowhead"><div><h2>Reports</h2><p class="sub">The open-house business counted the method\u2019s way: the funnel, the feedback, and the cost of each visitor.</p></div><div class="sp"></div><button class="btn" onclick="window.print()">Print weekly report</button></div>'+
+  '<div class="panel"><h3>Conversion funnel — all open houses</h3><div class="funnel">'+
+  '<div class="step"><div class="v">'+f.visitors+'</div><div class="k">Visitors</div></div>'+
+  '<div class="step"><div class="v">'+f.leads+'</div><div class="k">Leads</div></div>'+
+  '<div class="step"><div class="v">'+f.showings+'</div><div class="k">Showings</div></div>'+
+  '<div class="step"><div class="v">'+f.offers+'</div><div class="k">Offers</div></div></div>'+
+  '<p class="psub">Visitor-to-lead conversion '+(f.visitors?(100*f.leads/f.visitors).toFixed(1)+"%":"—")+' · lead-to-showing '+(f.leads?(100*f.showings/f.leads).toFixed(1)+"%":"—")+' · showing-to-offer '+(f.showings?(100*f.offers/f.showings).toFixed(1)+"%":"—")+' · total open-house cost '+money2(totalCost)+' · cost per visitor '+(f.visitors?money2(totalCost/f.visitors):"—")+' · cost per lead '+(f.leads?money2(totalCost/f.leads):"—")+'</p></div>'+
+  '<div class="panel"><h3>Feedback summary</h3><p class="psub">Overall mean feedback score: <strong>'+(fb.avg==null?"—":fb.avg.toFixed(2))+'</strong> from '+fb.scored+' scored visitors of '+fb.total+'.</p>'+
+  '<table><thead><tr><th>Open house</th><th>Visitors</th><th>Scored</th><th>Mean score</th><th>Hot</th><th>Warm</th><th>Cold</th><th>Showings</th><th>Offers</th></tr></thead><tbody>'+
+  S.events.map(e=>{ const vs=visitorsOf(e.id), s=feedbackStats(vs), fc=funnelCounts(vs);
+    return '<tr><td><strong>'+esc(e.title||"(untitled)")+'</strong></td><td>'+vs.length+'</td><td>'+s.scored+'</td><td>'+(s.avg==null?"—":s.avg.toFixed(2))+'</td><td>'+vs.filter(v=>v.interest==="Hot").length+'</td><td>'+vs.filter(v=>v.interest==="Warm").length+'</td><td>'+vs.filter(v=>v.interest==="Cold").length+'</td><td>'+fc.showings+'</td><td>'+fc.offers+'</td></tr>';
+  }).join("")+'</tbody></table></div>'+
+  '<div class="panel"><h3>Health per open house</h3>'+(S.events.map(e=>{ const vs=visitorsOf(e.id), s=feedbackStats(vs), blockers=gateBlockers(e);
+    return '<div class="checkitem"><span style="flex:1"><strong>'+esc(e.title)+'</strong> · '+degreePill(e)+'<br><span class="hint">Checklist '+(checkProgress(e)?checkProgress(e).done+"/"+checkProgress(e).total:"—")+' · evidence '+e.evidence.length+' · feedback '+s.scored+'/'+s.total+' · cadence '+cadenceDone(e)+'/'+CADENCE.length+(e.held?' · <span class="bad">HELD at gate</span>':"")+(blockers.length && e.degree!=="C" ? ' · <span class="warn">'+esc(blockers.join("; "))+'</span>':"")+'</span></span></div>';
+  }).join("")||'<p class="empty">No open houses.</p>')+'</div>';
+}
+
+/* ================= Checklists & Guard ================= */
+function renderChecklists(){
+  const guards=guardFlags();
+  document.getElementById("view-checklists").innerHTML='<h2>Checklists &amp; Guard</h2><p class="sub">Warrant checklists drawn from real open-house procedure — and the No-Follow-up Guard, which flags any open house whose follow-up cadence is incomplete past its due date, before a visitor is lost.</p>'+
+  '<div class="panel" style="'+(guards.length?"border-color:var(--bad);":"")+'"><h3>No-Follow-up Guard · '+guards.length+' flagged</h3>'+
+  (guards.length? guards.map(e=>'<div class="checkitem"><span style="flex:1"><strong>'+esc(e.title)+'</strong> — follow-up was due '+fmtD(followUpDue(e))+' and is '+cadenceDone(e)+' of '+CADENCE.length+' steps done.<br><span class="hint">'+visitorsOf(e.id).filter(v=>v.interest==="Hot").length+' Hot leads are waiting for a call. Open the file and finish the cadence.</span></span><button class="btn primary small" onclick="openDrawer(\''+e.id+'\')">Open</button></div>').join("") : '<p class="ok">No open house is past its follow-up due date with work undone. The Guard is watching.</p>')+'</div>'+
+  '<div class="grid2">'+Object.keys(CHECKLISTS).map(k=>{ const cl=CHECKLISTS[k];
+    const attached=S.events.filter(e=>e.checklistId===k).length;
+    return '<div class="panel"><h3>'+esc(cl.name)+' checklist</h3><p class="psub">'+cl.items.length+' items · attached to '+attached+' open house'+(attached===1?"":"s")+'</p>'+cl.items.map(it=>'<div class="checkitem"><span style="flex:1">'+esc(it)+'</span></div>').join("")+'</div>';
+  }).join("")+'</div>';
+}
+
+/* ================= Calculators ================= */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML='<h2>Calculators</h2><p class="sub">The numbers an open house actually runs on. Reference cases are printed under each calculator so you can check the arithmetic yourself.</p>'+
+  '<div class="grid2">'+
+  '<div class="panel"><h3>Visitor-to-lead conversion</h3><p class="psub">Leads ÷ visitors × 100. A lead is a Hot or Warm visitor.</p><div class="frow"><div class="field"><label>Visitors</label><input id="convVisitors" type="number" value="30"></div><div class="field"><label>Leads</label><input id="convLeads" type="number" value="9"></div></div><button class="btn primary" onclick="calcConv()">Calculate</button><div id="convOut"></div><p class="hint">Reference: 9 leads ÷ 30 visitors = 30.0%.</p></div>'+
+  '<div class="panel"><h3>Cost per visitor</h3><p class="psub">Total open-house cost ÷ visitors — plus cost per lead beside it.</p><div class="frow"><div class="field"><label>Total cost ($)</label><input id="cpvCost" type="number" value="450"></div><div class="field"><label>Visitors</label><input id="cpvVisitors" type="number" value="30"></div></div><div class="field"><label>Leads (for cost per lead)</label><input id="cpvLeads" type="number" value="9"></div><button class="btn primary" onclick="calcCPV()">Calculate</button><div id="cpvOut"></div><p class="hint">Reference: $450.00 ÷ 30 visitors = $15.00 per visitor; $450 ÷ 9 leads = $50.00 per lead.</p></div>'+
+  '<div class="panel"><h3>Feedback score</h3><p class="psub">Mean of visitor feedback scores (1–5), comma-separated.</p><div class="field"><label>Scores</label><input id="fbScores" value="5, 4, 5, 3, 4"></div><button class="btn primary" onclick="calcFB()">Calculate</button><div id="fbOut"></div><p class="hint">Reference: (5 + 4 + 5 + 3 + 4) ÷ 5 = 21 ÷ 5 = 4.2.</p></div>'+
+  '<div class="panel"><h3>Open-house budget check</h3><p class="psub">Planned spend vs. actual spend across all open houses in this file.</p><div class="field"><label>Budget for this period ($)</label><input id="budBudget" type="number" value="1000"></div><button class="btn primary" onclick="calcBudget()">Calculate</button><div id="budOut"></div><p class="hint">Actual spend is the sum of the cost recorded on each open house.</p></div>'+
+  '</div>';
+}
+function calcConv(){
+  const v=num("convVisitors"), l=num("convLeads");
+  const pct=v? (100*l/v):0;
+  document.getElementById("convOut").innerHTML='<div class="calc-out"><div class="big">'+pct.toFixed(1)+'%</div><div>'+l+' leads ÷ '+v+' visitors × 100 = '+pct.toFixed(1)+'% conversion</div></div>';
+}
+function calcCPV(){
+  const cost=num("cpvCost"), v=num("cpvVisitors"), l=num("cpvLeads");
+  const cpv=v? cost/v:0, cpl=l? cost/l:0;
+  document.getElementById("cpvOut").innerHTML='<div class="calc-out"><div class="big">'+money2(cpv)+' per visitor</div><div>'+money2(cost)+' ÷ '+v+' visitors = '+money2(cpv)+' per visitor · '+money2(cost)+' ÷ '+l+' leads = '+money2(cpl)+' per lead</div></div>';
+}
+function calcFB(){
+  const raw=document.getElementById("fbScores").value.split(",").map(s=>parseFloat(s.trim())).filter(n=>!isNaN(n));
+  if(!raw.length){ document.getElementById("fbOut").innerHTML='<div class="calc-out"><span class="warn">Enter at least one score.</span></div>'; return; }
+  const avg=raw.reduce((a,b)=>a+b,0)/raw.length;
+  document.getElementById("fbOut").innerHTML='<div class="calc-out"><div class="big">'+avg.toFixed(1)+' / 5</div><div>('+raw.join(" + ")+') ÷ '+raw.length+' = '+avg.toFixed(2)+' mean feedback score</div></div>';
+}
+function calcBudget(){
+  const b=num("budBudget"), actual=S.events.reduce((a,e)=>a+Number(e.cost||0),0);
+  const rem=b-actual;
+  document.getElementById("budOut").innerHTML='<div class="calc-out"><div class="big">'+money2(actual)+' spent</div><div>Budget '+money2(b)+' − actual '+money2(actual)+' = '+money2(rem)+' remaining ('+(b? (100*actual/b).toFixed(0):"0")+'% of budget used)</div></div>';
+}
+</script>
+<script>
+/* ================= Audit & Unknowns ================= */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML=
+  '<h2>Audit &amp; Unknowns</h2><p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>'+
+  '<div class="grid2"><div class="panel"><h3>Unknown Register · '+S.unknowns.filter(u=>u.status==="Open").length+' open</h3>'+
+  '<div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Seller approval for a further price move?" onkeydown="if(event.key===\'Enter\')addUnknown()"><button class="btn primary" onclick="addUnknown()">Add</button></div>'+
+  (S.unknowns.map(u=>'<div class="checkitem"><span style="flex:1">'+esc(u.text)+'<br><span class="hint">'+esc(u.status)+' · '+fmtDT(u.createdAt)+'</span></span>'+(u.status==="Open"?'<button class="btn small" onclick="resolveUnknown(\''+u.id+'\')">Resolve</button>':"")+'</div>').join("")||'<p class="empty">No unknowns recorded.</p>')+'</div>'+
+  '<div class="panel"><h3>Audit ledger</h3><div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()"><button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div><div class="log" id="auditList"></div></div></div>';
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>'<div class="row"><span class="when">'+fmtDT(a.t)+'</span><span>'+esc(a.msg)+'</span></div>').join("") : '<p class="empty">No entries match.</p>';
+}
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>fmtDT(a.t)+" — "+a.msg).join("\n");
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(()=>openModal('<h3>Audit ledger</h3><div class="field"><textarea readonly style="min-height:220px">'+esc(txt)+'</textarea></div><div style="text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>'));
+  else openModal('<h3>Audit ledger</h3><div class="field"><textarea readonly style="min-height:220px">'+esc(txt)+'</textarea></div><div style="text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>');
+}
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ================= Checkpoints ================= */
+function statsOfEvents(evs){ return { events:evs.length, canon:evs.filter(e=>e.degree==="C").length, gates:evs.filter(e=>e.degree==="P"&&e.tier==="High"&&!e.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole practice", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({events:S.events, visitors:S.visitors, people:S.people, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOfEvents(data.events)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  });
+}
+function renderCheckpoints(){
+  document.getElementById("view-checkpoints").innerHTML='<h2>Checkpoints</h2><p class="sub">Named, lossless snapshots of the whole practice — “before the price change”, “as reported to the seller”. Restoring asks first.</p>'+
+  '<div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · '+S.checkpoints.length+'</h3><button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>'+
+  (S.checkpoints.map(cp=>'<div class="checkitem"><span style="flex:1"><strong>'+esc(cp.name)+'</strong><br><span class="hint">'+fmtDT(cp.t)+' · '+cp.stats.events+' open houses · '+cp.stats.canon+' at Canon · '+cp.stats.gates+' gates pending</span></span>'+
+  '<button class="btn small" onclick="compareCheckpoint(\''+cp.id+'\')">Compare</button><button class="btn small" onclick="restoreCheckpoint(\''+cp.id+'\')">Restore</button><button class="btn small ghost" onclick="deleteCheckpoint(\''+cp.id+'\')">✕</button></div>').join("")||'<p class="empty">No checkpoints yet.</p>')+
+  '<div id="compareOut"></div></div>';
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const out=document.getElementById("compareOut");
+  if(!cp.data){ out.innerHTML='<div class="calc-out">“'+esc(cp.name)+'” is a marker checkpoint from first open and carries no snapshot data to compare.</div>'; return; }
+  const then=cp.stats, nowS=statsOfEvents(S.events);
+  const thenIds=new Set(cp.data.events.map(e=>e.id)), nowIds=new Set(S.events.map(e=>e.id));
+  const added=S.events.filter(e=>!thenIds.has(e.id)).length, removed=cp.data.events.filter(e=>!nowIds.has(e.id)).length;
+  const promoted=S.events.filter(e=>{ const o=cp.data.events.find(x=>x.id===e.id); return o && o.degree!=="C" && e.degree==="C"; }).length;
+  out.innerHTML='<div class="calc-out"><strong>'+esc(cp.name)+'</strong> → now · open houses '+then.events+' → '+nowS.events+' ('+added+' added, '+removed+' removed) · Canon '+then.canon+' → '+nowS.canon+' ('+promoted+' promoted since) · gates '+then.gates+' → '+nowS.gates+'</div>';
+}
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  if(!cp.data){ toast("That checkpoint carries no snapshot data"); return; }
+  dlgConfirm("Restore this checkpoint?", "“"+esc(cp.name)+"” will replace the current practice. (Checkpoint the present first if unsure.)", "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.events=d.events; S.visitors=d.visitors||[]; S.people=d.people||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns||[]; S.audit=d.audit||S.audit;
+    S.events=S.events.map(e=>Object.assign(blankEvent(), e));
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  });
+}
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", "“"+esc(cp.name)+"” will be removed.", "Delete", ()=>{ S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted"); }, true); }
+
+/* ================= Settings & Data ================= */
+function emptyState(){
+  return { version:1, settings:{agent:"", theme:S?S.settings.theme:"silver", welcomed:false},
+    events:[], visitors:[], people:[], tasks:[], unknowns:[], checkpoints:[], audit:[{t:nowISO(), msg:"Factory reset — empty state."}] };
+}
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML='<h2>Settings &amp; Data</h2><p class="sub">Your profile, your data, your backups. Everything lives in this browser, under one key: <code>keystoneOpenHouse.v1</code>.</p>'+
+  '<div class="grid2"><div class="panel"><h3>Profile</h3><p class="psub">This name is recorded whenever you decide a gate.</p><div class="field"><label>Your name</label><input id="setAgent" value="'+esc(S.settings.agent||"")+'"></div><button class="btn primary" onclick="saveProfile()">Save profile</button></div>'+
+  '<div class="panel"><h3>Backup</h3><p class="psub">One JSON file is your whole business. Export every Friday; keep it with your business records.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="exportData()">Export data (JSON)</button><label class="btn" for="importFile" style="display:inline-block">Import data…</label><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></div></div>'+
+  '<div class="panel"><h3>Start over</h3><p class="psub">“Clear samples &amp; start fresh” empties the sample business but keeps you inside the product. “Erase everything” is a true factory reset: every collection cleared, the profile blanked, the welcome screen shown again — and nothing is reseeded.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button><button class="btn danger" onclick="resetAll()">Erase everything</button></div></div>';
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim(); audit("Profile saved: "+(S.settings.agent||"(blank)")); save(); renderAll(); toast("Profile saved"); }
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-open-house-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  audit("Data exported"); save(); toast("Exported");
+}
+function importData(ev){
+  const f=ev.target.files && ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1) throw new Error("bad file");
+    S=dedupeGhosts(s); audit("Data imported"); save(); renderAll(); toast("Imported"); }
+    catch(e){ toast("That file could not be imported"); } };
+  r.readAsText(f);
+}
+function startFresh(){
+  dlgConfirm("Clear samples & start fresh?", "All current open houses, visitors, people, tasks and audit entries will be removed. Export a backup first if you want to keep them.", "Start fresh", ()=>{
+    const theme=S.settings.theme; S=emptyState(); S.settings.theme=theme; S.settings.welcomed=true;
+    audit("Started fresh (samples cleared)"); save(); renderAll(); toast("Fresh start — empty practice");
+  }, true);
+}
+function resetAll(){
+  dlgConfirm("Erase everything?", "Every open house, visitor, person, task, unknown, checkpoint and audit entry will be erased, the profile blanked, and the welcome screen shown again. Nothing will be reseeded.", "Erase everything", ()=>{
+    const theme=S.settings.theme; S=emptyState(); S.settings.theme=theme; S.settings.welcomed=false;
+    save(); renderAll(); showWelcome();
+  }, true);
+}
+function loadSamples(){
+  const theme=S.settings.theme;
+  S=seedState(); S.settings.theme=theme; S.settings.welcomed=true;
+  save(); closeModal(); renderAll(); toast("Sample business loaded");
+}
+function startEmpty(){
+  const theme=S.settings.theme;
+  S=emptyState(); S.settings.theme=theme; S.settings.welcomed=true;
+  save(); closeModal(); renderAll(); toast("Empty practice — add your first open house");
+}
+function showWelcome(){
+  openModal('<h3>Welcome to Keystone Open House OS</h3><p>Open-house operations for real estate agents — one file, no account, no server. Every open house is a claim packet: scope, evidence, visitors, feedback and a follow-up cadence. Only Canon, admitted at a human gate, may govern money, signatures or closings — and the No-Follow-up Guard makes sure no visitor is ever left uncontacted.</p><p class="hint">Your data stays in this browser, on this computer. Export a backup from Settings &amp; Data.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" onclick="loadSamples()">Start with the sample business</button><button class="btn" onclick="startEmpty()">Start empty</button></div>');
+}
+
+/* ================= How it works ================= */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML='<h2>How it works</h2><p class="sub">The method in plain language, and the routine that makes it pay.</p>'+
+  '<div class="panel"><h3>The method</h3><p>Open-house work fails in one predictable way: a visitor comes, likes the house, and nobody ever calls them. This tool is built around preventing exactly that. Every open house carries a degree — <strong>H</strong> Hypothesis, <strong>P</strong> Provisional, <strong>C</strong> Canon, <strong>R</strong> Retracted. Only Canon may govern money, signatures or closings, and Canon is granted only at the Gate Queue, by a named human, when scope is stated, evidence is attached, the visitor log is complete, every visitor has a feedback score, and the follow-up cadence is complete.</p>'+
+  '<h4>The follow-up cadence</h4><p>Four steps with fixed offsets from the open-house date: thank-you message (+1 day), call every Hot lead (+2), send comparable sales to Warm leads (+3), log the outcome for every visitor (+5). The <strong>No-Follow-up Guard</strong> flags any open house past its cadence due date with steps undone.</p>'+
+  '<h4>Degrees</h4><p><strong>H — Hypothesis.</strong> An idea or a plan, unverified. <strong>P — Provisional.</strong> Evidence arriving; fine for preparation and scheduling. <strong>C — Canon.</strong> Admitted at a gate. <strong>R — Retracted.</strong> Withdrawn, with the reason in the record.</p></div>'+
+  '<div class="panel"><h3>The daily routine (10 minutes)</h3><p>1. Dashboard: decide every gate, or consciously defer it. 2. Clear the Guard — finish any overdue cadence before new work. 3. Work new visitors inside the cadence windows. 4. Save a checkpoint on Friday, then Export a backup.</p>'+
+  '<h3>Keyboard</h3><p>Cmd-K / Ctrl-K opens the command palette. Arrow keys move, Enter runs. Escape closes dialogs, the palette and the editor — and clears any armed confirmation, so a stale “yes” can never fire later.</p>'+
+  '<h3>Limits, honestly</h3><p>One agent, one browser at a time. No sync between devices (Export/Import is the bridge), no sending, no MLS or CRM connections. What it does — completely, and for free — is run your open houses on proved claims: every visitor logged, every follow-up chased, every Canon decision on the record.</p></div>';
+}
+
+/* ================= boot ================= */
+document.documentElement.setAttribute("data-theme", S.settings.theme||"silver");
+renderNav();
+switchView("dashboard");
+setTheme(S.settings.theme||"silver");
+if(!S.settings.welcomed) showWelcome();
+save();
+</script>
+</body>
+</html>

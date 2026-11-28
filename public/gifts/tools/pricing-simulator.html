@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Pricing Simulator — Price with evidence, not hope</title>
+<style>
+:root{--bg:#f5f5f7;--panel:#ffffff;--panel2:#fafafa;--ink:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--line2:#e5e5ea;--accent:#0071e3;--accent2:#2997ff;--good:#1e7e34;--warn:#b25e09;--bad:#c81e1e;--chip:#f2f2f4;--shadow:0 8px 30px rgba(0,0,0,.12)}
+html[data-theme="black"]{--bg:#000000;--panel:#1c1c1e;--panel2:#2c2c2e;--ink:#f5f5f7;--muted:#a1a1a6;--line:#38383a;--line2:#2c2c2e;--accent:#2997ff;--accent2:#64b5ff;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;--chip:#2c2c2e;--shadow:0 8px 30px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:12px 20px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line2)}
+header h1{font-size:17px;margin:0;letter-spacing:-.02em}
+header .sub{color:var(--muted);font-size:12px}
+header input[type=search]{max-width:340px}
+.spacer{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 12px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.warnbar{display:none;background:#fff3cd;color:#664d03;padding:8px 20px;font-size:13px;border-bottom:1px solid #ffe69c}
+.warnbar.show{display:block}
+.layout{display:flex;min-height:calc(100vh - 57px)}
+nav.side{width:210px;flex:0 0 210px;padding:14px 10px;border-right:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
+nav.side button{display:flex;gap:9px;align-items:center;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:9px;width:100%}
+nav.side button.on{background:var(--chip)}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:20px;font-size:11px;padding:1px 7px}
+nav.side button .n.grey{background:var(--muted)}
+main{flex:1;padding:20px 26px;max-width:1080px}
+.view{display:none}
+.view.active{display:block}
+h2{font-size:22px;letter-spacing:-.02em;margin:2px 0 4px}
+h3{font-size:15px;margin:18px 0 6px}
+.lede{color:var(--muted);margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px}
+.card .big{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.card .lbl{color:var(--muted);font-size:12px}
+.pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:11.5px;font-weight:600;background:var(--chip)}
+.pill.H{background:#e8e8ed;color:#48484a}.pill.P{background:#fff4d6;color:#7a5b00}.pill.C{background:#d9f2e2;color:#14532d}.pill.R{background:#fbdcdc;color:#7f1d1d}
+html[data-theme="black"] .pill.H{background:#38383a;color:#e5e5ea}html[data-theme="black"] .pill.P{background:#4a3a00;color:#fde68a}html[data-theme="black"] .pill.C{background:#14532d;color:#bbf7d0}html[data-theme="black"] .pill.R{background:#7f1d1d;color:#fecaca}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line2);font-size:13.5px;vertical-align:top}
+th{color:var(--muted);font-size:12px;cursor:pointer}
+tr:hover td{background:var(--panel2)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.col{background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px;min-height:200px}
+.col h4{margin:2px 0 8px;font-size:13px}
+.col .tot{color:var(--muted);font-weight:400}
+.bcard{background:var(--panel);border:1px solid var(--line2);border-radius:11px;padding:10px;margin-bottom:8px;cursor:pointer}
+.bcard .t{font-weight:600;font-size:13.5px}
+.bcard .m{color:var(--muted);font-size:12px;margin-top:3px}
+.guard{background:#fdf0ec;border:1px solid #f3c1b5;border-radius:12px;padding:13px 15px;margin:12px 0}
+html[data-theme="black"] .guard{background:#3a1d18;border-color:#7f2d20}
+.guard.ok{background:#eef7f0;border-color:#bfe3c9}
+html[data-theme="black"] .guard.ok{background:#12291a;border-color:#1e5c33}
+.guard b{color:var(--bad)}
+.guard.ok b{color:var(--good)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>div{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px}
+.field{margin-bottom:12px}
+.field.full{grid-column:1/-1}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.evrow{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.evrow input{flex:1}
+.kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:12px;background:var(--panel)}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);align-items:center;justify-content:center}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:16px;max-width:560px;width:92%;max-height:88vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60}
+.scrim.show{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);background:var(--panel);z-index:70;box-shadow:var(--shadow);transform:translateX(105%);transition:transform .18s ease;overflow:auto;padding:20px 22px}
+.drawer.open{transform:none}
+.palette{display:none;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.4);justify-content:center;padding-top:12vh}
+.palette.open{display:flex}
+.palette .box{background:var(--panel);border-radius:14px;width:min(560px,92vw);height:fit-content;max-height:60vh;overflow:auto;box-shadow:var(--shadow);padding:10px}
+.palette input{border:0;font-size:16px;padding:10px}
+.palette .res div{padding:9px 10px;border-radius:8px;cursor:pointer}
+.palette .res div.sel{background:var(--chip)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;display:none;z-index:130;font-size:13px}
+.toast.show{display:block}
+.about-ov{position:fixed;inset:0;z-index:115;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--muted);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--chip);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{color:var(--muted);font-size:11px;text-align:center;padding:4px}
+.cal .day{border:1px solid var(--line2);border-radius:9px;min-height:74px;padding:5px;font-size:12px;background:var(--panel)}
+.cal .day .n{font-weight:700}
+.cal .day.today{border-color:var(--accent)}
+.cal .ev{font-size:11px;background:var(--chip);border-radius:5px;padding:1px 4px;margin-top:2px;cursor:pointer}
+.bar{height:8px;background:var(--line2);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.note{background:var(--chip);border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+@media(max-width:820px){.board{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}nav.side{width:64px;flex-basis:64px}nav.side .lbl,nav.side .n{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Keystone Pricing Simulator</h1><div class="sub">Price with evidence, not hope — ranges, uncertainty, and a gate before any price governs.</div></div>
+  <div class="spacer"></div>
+  <input id="searchBox" type="search" placeholder="Search scenarios, people, properties…" aria-label="Search" oninput="searchTerm=this.value;renderAll()">
+  <span class="saved"><span id="savedDot">Saved locally</span></span>
+  <div class="seg"><button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button><button id="thBlack" onclick="setTheme('black')">Black</button></div>
+  <button id="aboutBtn" onclick="openAbout()">About us</button>
+  <button onclick="openPalette()" title="Command palette">Cmd-K</button>
+</header>
+<div class="warnbar" id="warnBar">Could not save to this browser — export a backup now (Settings &amp; Data), then reopen in a normal window.</div>
+<div class="layout">
+<nav class="side" id="sideNav">
+  <button data-view="dashboard" class="on" onclick="switchView('dashboard')"><span class="lbl">Dashboard</span></button>
+  <button data-view="board" onclick="switchView('board')"><span class="lbl">Board</span></button>
+  <button data-view="scenarios" onclick="switchView('scenarios')"><span class="lbl">Scenarios</span></button>
+  <button data-view="properties" onclick="switchView('properties')"><span class="lbl">Properties</span></button>
+  <button data-view="calendar" onclick="switchView('calendar')"><span class="lbl">Calendar</span></button>
+  <button data-view="tasks" onclick="switchView('tasks')"><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+  <button data-view="gates" onclick="switchView('gates')"><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+  <button data-view="people" onclick="switchView('people')"><span class="lbl">People</span></button>
+  <button data-view="reports" onclick="switchView('reports')"><span class="lbl">Reports</span></button>
+  <button data-view="checklists" onclick="switchView('checklists')"><span class="lbl">Checklists &amp; Guard</span></button>
+  <button data-view="calculators" onclick="switchView('calculators')"><span class="lbl">Calculators</span></button>
+  <button data-view="audit" onclick="switchView('audit')"><span class="lbl">Audit &amp; Unknowns</span></button>
+  <button data-view="checkpoints" onclick="switchView('checkpoints')"><span class="lbl">Checkpoints</span></button>
+  <button data-view="settings" onclick="switchView('settings')"><span class="lbl">Settings &amp; Data</span></button>
+  <button data-view="help" onclick="switchView('help')"><span class="lbl">How it works</span></button>
+</nav>
+<main id="main">
+  <section class="view active" id="view-dashboard"></section>
+  <section class="view" id="view-board"></section>
+  <section class="view" id="view-scenarios"></section>
+  <section class="view" id="view-properties"></section>
+  <section class="view" id="view-calendar"></section>
+  <section class="view" id="view-tasks"></section>
+  <section class="view" id="view-gates"></section>
+  <section class="view" id="view-people"></section>
+  <section class="view" id="view-reports"></section>
+  <section class="view" id="view-checklists"></section>
+  <section class="view" id="view-calculators"></section>
+  <section class="view" id="view-audit"></section>
+  <section class="view" id="view-checkpoints"></section>
+  <section class="view" id="view-settings"></section>
+  <section class="view" id="view-help"></section>
+</main>
+</div>
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search scenarios, people, properties…" autocomplete="off" oninput="renderPalette(this.value)">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--muted)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const LS_KEY = "keystonePricing.v1";
+const STAGES = ["Draft","Simulated","Presented","Accepted"];
+const DEGREES = {H:"Hypothesis",P:"Provisional",C:"Canon",R:"Retracted"};
+const PCTS = [-10,-5,0,5,10];
+const SALE_FACTORS = {"-10":0.99,"-5":0.985,"0":0.98,"5":0.965,"10":0.94};
+const PROBS = {"-10":[85,95,99],"-5":[70,88,96],"0":[55,80,92],"5":[35,62,82],"10":[18,40,65]};
+const OVERPRICE_THRESHOLD = 0.05;
+const CHECKLISTS = {
+  cma:{name:"CMA inputs",items:["At least 3 comparables collected","Adjustments documented per comp","Property condition verified in person","Local market trend checked (last 90 days)","Uncertainty band computed from adjusted range","DOM curve attached to the scenario"]},
+  pres:{name:"Presentation",items:["Price shown as a range, not a single number","Uncertainty band explained to the seller","DOM trade-off shown at three price points","Seller questions and objections recorded","Seller decision recorded with date"]}
+};
+let searchTerm = "";
+let currentView = "dashboard";
+let sortKey = "updatedAt", sortDir = -1;
+let calCursor = new Date(); calCursor.setDate(1);
+let drawerScId = null, drawerIsDraft = false;
+let _dlgOk = null, _dlgCb = null;
+let palItems = [], palIdx = 0;
+function uid(p){ return p+"_"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); }
+function nowISO(){ return new Date().toISOString(); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function money2(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function domForPct(pct){ return Math.round(28*Math.pow(1.5, pct/5)); }
+function saleFactorForPct(pct){ return SALE_FACTORS[String(pct)]; }
+function probForPct(pct){ return PROBS[String(pct)]; }
+function curveRows(mid, listPrice){
+  return PCTS.map(pct=>{
+    const price = Math.round(mid*(1+pct/100)/1000)*1000;
+    return {pct, price, dom: domForPct(pct), sale: Math.round(price*saleFactorForPct(pct)), prob: probForPct(pct)};
+  });
+}
+function compStats(prop){
+  if(!prop || !prop.comps || !prop.comps.length) return null;
+  const vals = prop.comps.map(c=>Number(c.adjusted)||0).filter(v=>v>0);
+  if(!vals.length) return null;
+  const low = Math.min.apply(null,vals), high = Math.max.apply(null,vals);
+  const mean = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  return {low, high, mean, n: vals.length};
+}
+function guardCheck(sc){
+  const prop = propertyById(sc.propertyId);
+  const st = compStats(prop);
+  if(!st || !sc.listPrice) return {fired:false};
+  const limit = st.high*(1+OVERPRICE_THRESHOLD);
+  if(sc.listPrice > limit){
+    const excess = sc.listPrice - st.high;
+    return {fired:true, excess, pct: (sc.listPrice/st.high-1)*100, top: st.high, limit};
+  }
+  return {fired:false, top: st.high, limit};
+}
+function gateCanonReady(sc){
+  const missing = [];
+  if(!String(sc.scope||"").trim()) missing.push("scope");
+  if(!sc.evidence || !sc.evidence.length) missing.push("evidence");
+  const prop = propertyById(sc.propertyId);
+  const st = compStats(prop);
+  if(!st || st.n < 3) missing.push("at least 3 comparables");
+  if(!sc.bandLow || !sc.bandHigh) missing.push("uncertainty band");
+  if(!sc.curve) missing.push("DOM curve");
+  return missing;
+}
+
+function blankScenario(){ return {id:uid("sc"), title:"", propertyId:"", listPrice:0, bandLow:0, bandHigh:0, stage:"Draft", degree:"H", tier:"Medium", due:"", scope:"", origin:"", evidence:[], checklistId:"cma", checks:{}, notes:"", curve:false, gateDecision:"", gateName:"", held:false, gateReady:false, createdAt:nowISO(), updatedAt:nowISO(), history:[{t:nowISO(),msg:"Scenario created"}]}; }
+function blankProperty(){ return {id:uid("pr"), address:"", kind:"House", status:"Prospect", beds:0, baths:0, sqft:0, comps:[], notes:"", createdAt:nowISO()}; }
+function blankPerson(){ return {id:uid("pe"), name:"", kind:"Seller", email:"", phone:"", notes:"", lastTouch:"", createdAt:nowISO()}; }
+function blankTask(){ return {id:uid("tk"), title:"", due:"", done:false, priority:"Medium", scId:"", createdAt:nowISO()}; }
+function blankState(){ return {version:1, scenarios:[], properties:[], people:[], tasks:[], unknowns:[], audit:[], checkpoints:[], settings:{agent:"", theme:"silver", welcomed:false}}; }
+function seedState(){
+  const s = blankState();
+  const p1={id:"pr_meadow",address:"24 Meadowbrook Lane",kind:"House",status:"Active",beds:4,baths:3,sqft:2150,notes:"Updated kitchen, large garden, quiet cul-de-sac.",createdAt:nowISO(),comps:[
+    {address:"19 Meadowbrook Lane",salePrice:478000,adjusted:485000},{address:"31 Birchwood Ave",salePrice:499000,adjusted:495000},{address:"7 Meadowbrook Lane",salePrice:512000,adjusted:505000},{address:"44 Willow Ct",salePrice:505000,adjusted:510000},{address:"12 Birchwood Ave",salePrice:486000,adjusted:490000}]};
+  const p2={id:"pr_harbor",address:"8 Harbor View Court",kind:"House",status:"Active",beds:3,baths:2,sqft:1780,notes:"Water glimpses, new roof 2024, needs cosmetic updates.",createdAt:nowISO(),comps:[
+    {address:"5 Harbor View Court",salePrice:715000,adjusted:720000},{address:"11 Harbor View Court",salePrice:742000,adjusted:735000},{address:"2 Marina Walk",salePrice:750000,adjusted:745000},{address:"9 Harbor View Court",salePrice:728000,adjusted:730000}]};
+  const p3={id:"pr_crest",address:"17 Crestwood Drive",kind:"House",status:"Coming soon",beds:5,baths:4,sqft:2900,notes:"Seller anchored on 2022 peak value; needs a range conversation.",createdAt:nowISO(),comps:[
+    {address:"21 Crestwood Drive",salePrice:605000,adjusted:610000},{address:"9 Crestwood Drive",salePrice:630000,adjusted:625000},{address:"14 Summit Rd",salePrice:612000,adjusted:618000},{address:"3 Crestwood Drive",salePrice:638000,adjusted:630000}]};
+  s.properties=[p1,p2,p3];
+  s.people=[
+    {id:"pe_dana",name:"Dana Whitfield",kind:"Agent",email:"dana@keystone.example",phone:"555-0100",notes:"Listing agent on all three sample properties.",lastTouch:todayStr(),createdAt:nowISO()},
+    {id:"pe_meadow",name:"Ruth and Tom Alvarez",kind:"Seller",email:"alvarez@example.com",phone:"555-0101",notes:"Sellers at 24 Meadowbrook Lane; relocating for work.",lastTouch:todayStr(),createdAt:nowISO()},
+    {id:"pe_harbor",name:"Priya Nair",kind:"Seller",email:"priya@example.com",phone:"555-0102",notes:"Seller at 8 Harbor View Court.",lastTouch:"",createdAt:nowISO()},
+    {id:"pe_crest",name:"Marcus Bell",kind:"Seller",email:"marcus@example.com",phone:"555-0103",notes:"Seller at 17 Crestwood Drive; expects $675,000.",lastTouch:"",createdAt:nowISO()},
+    {id:"pe_buyer",name:"Sam Okafor",kind:"Buyer",email:"sam@example.com",phone:"555-0104",notes:"Pre-approved buyer watching Meadowbrook.",lastTouch:"",createdAt:nowISO()}];
+  function mk(id,title,prop,list,band,stage,degree,scope,ev,checks,curve,gateName){
+    return {id,title,propertyId:prop,listPrice:list,bandLow:band[0],bandHigh:band[1],stage,degree,tier:degree==="C"?"High":"Medium",due:"2026-12-04",scope,origin:"CMA workbook, November 2026",evidence:ev,checklistId:"cma",checks,notes:"",curve,gateDecision:"",gateName:gateName||"",held:false,gateReady:false,createdAt:nowISO(),updatedAt:nowISO(),history:[{t:nowISO(),msg:"Scenario created"}]};
+  }
+  const allCma = {}; CHECKLISTS.cma.items.forEach(i=>allCma[i]=true);
+  const someCma = {}; CHECKLISTS.cma.items.forEach((i,x)=>someCma[i]=x<4);
+  s.scenarios=[
+    mk("sc_meadow","List 24 Meadowbrook Lane at $495,000","pr_meadow",495000,[485000,510000],"Simulated","P","List the Alvarez home within the comp-adjusted range for a sale inside 30 days.",["5 adjusted comparables, $485,000–$510,000","90-day market trend: median DOM 28 days"],someCma,true,""),
+    mk("sc_harbor","List 8 Harbor View Court at $735,000","pr_harbor",735000,[720000,745000],"Presented","P","List the Nair home at the comp midpoint; present the range and the DOM trade-off to the seller.",["4 adjusted comparables, $720,000–$745,000","Seller presentation notes, Nov 22"],allCma,true,""),
+    mk("sc_crest","List 17 Crestwood Drive at $675,000","pr_crest",675000,[610000,630000],"Draft","H","Seller's asking price of $675,000, to be tested against comparables before any presentation.",["Seller's stated expectation: $675,000"],{},"",false,""),
+    mk("sc_meadow2","Meadowbrook price-reduction plan — hold $495,000","pr_meadow",495000,[485000,510000],"Accepted","C","Hold the $495,000 list price through the first 14 days; reduce to $485,000 only if showings fall below two per week.",["5 adjusted comparables, $485,000–$510,000","DOM curve attached at five price points","Seller signed the pricing agreement"],allCma,true,"Dana Whitfield")
+  ];
+  s.tasks=[
+    {id:"tk_1",title:"Call the Alvarez sellers — confirm $495,000 list",due:todayStr(),done:false,priority:"High",scId:"sc_meadow",createdAt:nowISO()},
+    {id:"tk_2",title:"Prepare Harbor View seller presentation (range + DOM trade-off)",due:"2026-11-26",done:false,priority:"High",scId:"sc_harbor",createdAt:nowISO()},
+    {id:"tk_3",title:"Re-run Crestwood comps with the seller present",due:"2026-11-28",done:false,priority:"Medium",scId:"sc_crest",createdAt:nowISO()},
+    {id:"tk_4",title:"Check Meadowbrook showing count (target: 2 per week)",due:"2026-12-02",done:false,priority:"Medium",scId:"sc_meadow2",createdAt:nowISO()}];
+  s.unknowns=[
+    {id:"un_1",text:"Will the Crestwood seller accept a price inside the comp range?",owner:"Dana Whitfield",done:false},
+    {id:"un_2",text:"Harbor View appraisal gap coverage if the sale comes in under $735,000?",owner:"",done:false}];
+  s.audit=[{t:nowISO(),msg:"Sample business loaded: 4 scenarios, 3 properties, 5 people, 4 tasks"}];
+  return s;
+}
+function isGhostSc(c){ return c && !String(c.title||"").trim() && (!c.evidence||c.evidence.length===0) && !String(c.notes||"").trim() && !c.propertyId; }
+function dedupeGhosts(s){
+  const ghosts = s.scenarios.filter(isGhostSc);
+  if(ghosts.length>1){ s.scenarios = s.scenarios.filter((c,i)=>!isGhostSc(c)||i===s.scenarios.findIndex(x=>isGhostSc(x))); s.audit.unshift({t:nowISO(),msg:"Collapsed "+(ghosts.length-1)+" duplicate blank scenario(s) on load"}); }
+  return s;
+}
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let S = load();
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot"); if(d) d.textContent="Saved locally"; document.getElementById("warnBar").classList.remove("show"); }catch(e){ document.getElementById("warnBar").classList.add("show"); } }
+function audit(msg){ S.audit.unshift({t:nowISO(),msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
+function scenarioById(id){ return S.scenarios.find(c=>c.id===id); }
+function propertyById(id){ return S.properties.find(p=>p.id===id); }
+function personById(id){ return S.people.find(p=>p.id===id); }
+function pendingGates(){ return S.scenarios.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision && !c.held); }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function matchesSearch(sc){ if(!searchTerm) return true; const q=searchTerm.toLowerCase(); const prop=propertyById(sc.propertyId); return (sc.title+" "+(prop?prop.address:"")+" "+sc.scope).toLowerCase().includes(q); }
+function degreePill(c){ return '<span class="pill '+c.degree+'">'+c.degree+' · '+DEGREES[c.degree]+'</span>'; }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t); document.getElementById("thSilver").classList.toggle("on",t==="silver"); document.getElementById("thBlack").classList.toggle("on",t==="black"); save(); }
+function switchView(v){ currentView=v; document.querySelectorAll(".view").forEach(e=>e.classList.remove("active")); const el=document.getElementById("view-"+v); if(el) el.classList.add("active"); document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("on",b.dataset.view===v)); renderAll(); }
+function renderAll(){ renderDashboard(); renderBoard(); renderScenarios(); renderProperties(); renderCalendar(); renderTasks(); renderGates(); renderPeople(); renderReports(); renderChecklists(); renderCalculators(); renderAudit(); renderCheckpoints(); renderSettings(); renderHelp(); const g=pendingGates().length, gc=document.getElementById("gateCount"); gc.hidden=g===0; gc.textContent=g; const t=openTasks().length, tc=document.getElementById("taskCount"); tc.hidden=t===0; tc.textContent=t; }
+/* ---------- dialogs (in-app only; Escape/backdrop clears armed callbacks) ---------- */
+function openModal(html){ const m=document.getElementById("modal"); document.getElementById("modalBox").innerHTML=html; m.classList.add("open"); }
+function closeModal(){ _dlgOk=null; _dlgCb=null; document.getElementById("modal").classList.remove("open"); }
+function dlgConfirm(title, body, okLabel, cb, danger){
+  _dlgOk=cb;
+  openModal('<h2 style="font-size:18px">'+esc(title)+'</h2><p>'+body+'</p><div class="evrow" style="justify-content:flex-end"><button onclick="closeModal()">Cancel</button><button class="'+(danger?'danger':'primary')+'" onclick="dlgRun()">'+esc(okLabel)+'</button></div>');
+}
+function dlgRun(){ const cb=_dlgOk; _dlgOk=null; _dlgCb=null; document.getElementById("modal").classList.remove("open"); if(cb) cb(); }
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ if(document.getElementById("aboutOv").classList.contains("open")){ closeAbout(); return; } if(document.getElementById("palette").classList.contains("open")){ closePalette(); return; } if(document.getElementById("modal").classList.contains("open")){ closeModal(); return; } if(document.getElementById("drawer").classList.contains("open")){ closeDrawer(); return; } }
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+});
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- welcome ---------- */
+function showWelcome(){
+  openModal('<h2 style="font-size:20px">Welcome to Keystone Pricing Simulator</h2><p>Price with evidence, not hope. Every scenario is a claim packet: a list price, its comparables, its uncertainty band, and its days-on-market curve. Only a price admitted at a human gate — Canon — may govern a listing.</p><p>The Overpricing Guard watches every list price against its comp-adjusted range and flags anything more than 5% above the top.</p><div class="evrow"><button class="primary" onclick="loadSamples()">Start with the sample business</button><button onclick="startEmpty()">Start empty</button></div><p style="color:var(--muted);font-size:12.5px">Sample business: 3 properties, 4 scenarios (one overpriced, so the Guard fires), 5 people, 4 tasks. Your data stays in this browser.</p>');
+}
+function loadSamples(){ S=seedState(); S.settings.welcomed=true; S.settings.theme=document.documentElement.getAttribute("data-theme")||"silver"; save(); closeModal(); renderAll(); toast("Sample business loaded"); }
+function startEmpty(){ S=blankState(); S.settings.welcomed=true; S.settings.theme=document.documentElement.getAttribute("data-theme")||"silver"; save(); closeModal(); renderAll(); toast("Started empty"); }
+function resetAll(){ dlgConfirm("Erase everything?", "This permanently deletes every scenario, property, person, task, checkpoint and audit entry, blanks your profile, and shows the welcome screen again. Nothing is reseeded. Export a backup first if you want to keep anything.", "Erase everything", ()=>{ const theme=S.settings.theme; S=blankState(); S.settings.theme=theme; save(); renderAll(); showWelcome(); }, true); }
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  const el=document.getElementById("view-dashboard"); if(!el) return;
+  const canon=S.scenarios.filter(c=>c.degree==="C").length;
+  const over=S.scenarios.filter(c=>guardCheck(c).fired).length;
+  const overdue=S.scenarios.filter(c=>c.due&&c.due<todayStr()&&c.degree!=="R"&&c.stage!=="Accepted").length;
+  const openUnk=S.unknowns.filter(u=>!u.done).length;
+  const stageRows=STAGES.map(st=>{ const list=S.scenarios.filter(c=>c.stage===st); const val=list.reduce((a,c)=>a+(Number(c.listPrice)||0),0); return '<div class="card"><div class="big">'+list.length+'</div><div class="lbl">'+st+' · '+money(val)+' listed value</div></div>'; }).join("");
+  const gates=pendingGates().slice(0,4).map(c=>'<div class="evrow"><span>'+esc(c.title||"(untitled)")+'</span><button onclick="switchView(\'gates\')">Review gate</button></div>').join("")||'<p style="color:var(--muted)">No gates awaiting you.</p>';
+  const dueSoon=S.scenarios.filter(c=>c.due&&c.due>=todayStr()&&c.due<="2026-12-31").slice(0,5).map(c=>'<div class="evrow"><span>'+esc(c.title||"(untitled)")+'</span><span style="color:var(--muted)">'+dueLabel(c.due)+'</span></div>').join("")||'<p style="color:var(--muted)">Nothing due.</p>';
+  const guardHtml=S.scenarios.filter(c=>guardCheck(c).fired).map(c=>{ const g=guardCheck(c); return '<div class="guard"><b>Overpricing Guard:</b> '+esc(c.title||"(untitled)")+' lists at '+money(c.listPrice)+', '+g.pct.toFixed(1)+'% above the comp range top ('+money(g.top)+') — '+money(g.excess)+' over. Expect longer time on market and a lower expected sale.</div>'; }).join("");
+  el.innerHTML='<h2>Dashboard</h2><p class="lede">Your pricing practice at a glance. Ranges and uncertainty first; a single confident number never appears here.</p>'
+    +guardHtml
+    +'<div class="cards"><div class="card"><div class="big">'+S.scenarios.length+'</div><div class="lbl">Scenarios</div></div><div class="card"><div class="big">'+canon+'</div><div class="lbl">At Canon (gated prices)</div></div><div class="card"><div class="big">'+pendingGates().length+'</div><div class="lbl">Gates awaiting you</div></div><div class="card"><div class="big">'+over+'</div><div class="lbl">Overpricing Guard flags</div></div><div class="card"><div class="big">'+overdue+'</div><div class="lbl">Overdue scenarios</div></div><div class="card"><div class="big">'+openUnk+'</div><div class="lbl">Open unknowns</div></div></div>'
+    +'<div class="cards">'+stageRows+'</div>'
+    +'<div class="grid2"><div><h3>Today\'s gates</h3>'+gates+'</div><div><h3>Due soon</h3>'+dueSoon+'</div></div>'
+    +'<h3>Recent audit</h3>'+(S.audit.slice(0,6).map(a=>'<div class="evrow"><span style="color:var(--muted)">'+fmtDT(a.t)+'</span><span>'+esc(a.msg)+'</span></div>').join("")||'<p style="color:var(--muted)">No audit entries yet.</p>');
+}
+/* ---------- Board ---------- */
+function scCardHTML(c){
+  const prop=propertyById(c.propertyId); const g=guardCheck(c);
+  const cl=CHECKLISTS[c.checklistId]; const done=cl?cl.items.filter(i=>c.checks[i]).length:0;
+  return '<div class="bcard" onclick="openDrawer(\''+c.id+'\')"><div class="t">'+esc(c.title||"(untitled)")+'</div><div class="m">'+esc(prop?prop.address:"No property")+' · '+money(c.listPrice)+'</div><div class="m">'+degreePill(c)+' '+(g.fired?'<span class="pill R">Guard: +'+g.pct.toFixed(1)+'% over</span>':'')+'</div><div class="m">'+(cl?('Checklist '+done+'/'+cl.items.length):'')+' · Evidence '+(c.evidence?c.evidence.length:0)+' · '+dueLabel(c.due)+'</div></div>';
+}
+function renderBoard(){
+  const el=document.getElementById("view-board"); if(!el) return;
+  el.innerHTML='<h2>Board</h2><p class="lede">Pricing scenarios, Draft to Accepted. Click a card to open it. Drag is not needed — move a scenario from its editor.</p><div class="board">'
+    +STAGES.map(st=>{ const list=S.scenarios.filter(c=>c.stage===st&&matchesSearch(c)); const val=list.reduce((a,c)=>a+(Number(c.listPrice)||0),0);
+      return '<div class="col"><h4>'+st+' <span class="tot">· '+list.length+' · '+money(val)+'</span></h4>'+list.map(scCardHTML).join("")+'<button onclick="addScenario(\''+st+'\')">+ New scenario</button></div>'; }).join("")+'</div>';
+}
+function addScenario(stage){
+  const c=blankScenario(); c.stage=stage||"Draft"; c.isDraft=true; S.scenarios.unshift(c); drawerIsDraft=true; openDrawer(c.id, true);
+}
+function setStage(id, stage){ const c=scenarioById(id); if(!c) return; c.stage=stage; c.updatedAt=nowISO(); c.history.unshift({t:nowISO(),msg:"Moved to "+stage}); audit("Scenario moved to "+stage+": "+(c.title||"(untitled)")); save(); renderAll(); }
+/* ---------- Scenarios table ---------- */
+function renderScenarios(){
+  const el=document.getElementById("view-scenarios"); if(!el) return;
+  const rows=S.scenarios.filter(matchesSearch).slice().sort((a,b)=>{ const k=sortKey; const av=a[k]||"", bv=b[k]||""; return (av<bv?-1:av>bv?1:0)*sortDir; });
+  el.innerHTML='<h2>Scenarios</h2><p class="lede">Every price claim in one sortable table. Click a column header to sort; click a row to open the file.</p><button class="primary" onclick="addScenario()">+ New scenario</button><div style="height:12px"></div><table><thead><tr><th onclick="setSort(\'title\')">Scenario</th><th onclick="setSort(\'stage\')">Stage</th><th>Degree</th><th onclick="setSort(\'listPrice\')">List price</th><th>Band</th><th>Guard</th><th onclick="setSort(\'due\')">Due</th><th onclick="setSort(\'updatedAt\')">Updated</th></tr></thead><tbody>'
+    +rows.map(c=>{ const prop=propertyById(c.propertyId); const g=guardCheck(c);
+      return '<tr onclick="openDrawer(\''+c.id+'\')" style="cursor:pointer"><td>'+esc(c.title||"(untitled)")+'<br><span style="color:var(--muted)">'+esc(prop?prop.address:"")+'</span></td><td>'+c.stage+'</td><td>'+degreePill(c)+'</td><td>'+money(c.listPrice)+'</td><td>'+(c.bandLow?money(c.bandLow)+"–"+money(c.bandHigh):"—")+'</td><td>'+(g.fired?'<span style="color:var(--bad)">Over by '+g.pct.toFixed(1)+'%</span>':"Clear")+'</td><td>'+dueLabel(c.due)+'</td><td>'+fmtDT(c.updatedAt)+'</td></tr>'; }).join("")+'</tbody></table>';
+}
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderScenarios(); }
+/* ---------- Properties ---------- */
+function renderProperties(){
+  const el=document.getElementById("view-properties"); if(!el) return;
+  el.innerHTML='<h2>Properties</h2><p class="lede">The inventory behind every price. Each property carries its comparables — the evidence a price stands on.</p><button class="primary" onclick="addProperty()">+ New property</button><div style="height:12px"></div>'
+    +S.properties.map(p=>{ const st=compStats(p); const linked=S.scenarios.filter(c=>c.propertyId===p.id);
+      return '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+esc(p.address)+'</b> · '+esc(p.kind)+' · '+esc(p.status)+'<br><span style="color:var(--muted)">'+p.beds+' bd · '+p.baths+' ba · '+p.sqft.toLocaleString()+' sq ft</span><br><span style="color:var(--muted)">'+esc(p.notes||"")+'</span></div><div style="text-align:right"><button onclick="openProperty(\''+p.id+'\')">Edit</button> <button onclick="deleteProperty(\''+p.id+'\')">Delete</button></div></div>'
+      +(st?'<p>Comparables: '+st.n+' · adjusted range '+money(st.low)+'–'+money(st.high)+' · mean '+money(st.mean)+'</p>':'<p style="color:var(--muted)">No comparables yet — a price on this property cannot reach Canon.</p>')
+      +'<p>Scenarios: '+linked.length+' — '+linked.map(c=>'<a href="#" onclick="openDrawer(\''+c.id+'\');return false">'+esc(c.title||"(untitled)")+'</a>').join(", ")+'</p></div>'; }).join("");
+}
+function addProperty(){ const p=blankProperty(); S.properties.unshift(p); save(); renderAll(); openProperty(p.id); }
+function openProperty(id){
+  const p=propertyById(id); if(!p) return;
+  openModal('<h2 style="font-size:18px">Property</h2><div class="formgrid">'
+    +'<div class="field"><label>Address</label><input id="pr_address" value="'+esc(p.address)+'"></div>'
+    +'<div class="field"><label>Kind</label><select id="pr_kind">'+["House","Condo","Townhouse","Land","Multi-family"].map(k=>'<option '+(p.kind===k?"selected":"")+'>'+k+'</option>').join("")+'</select></div>'
+    +'<div class="field"><label>Status</label><select id="pr_status">'+["Prospect","Coming soon","Active","Under contract","Sold","Watching"].map(k=>'<option '+(p.status===k?"selected":"")+'>'+k+'</option>').join("")+'</select></div>'
+    +'<div class="field"><label>Beds</label><input id="pr_beds" type="number" value="'+p.beds+'"></div>'
+    +'<div class="field"><label>Baths</label><input id="pr_baths" type="number" value="'+p.baths+'"></div>'
+    +'<div class="field"><label>Size (sq ft)</label><input id="pr_sqft" type="number" value="'+p.sqft+'"></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="pr_notes" rows="2">'+esc(p.notes)+'</textarea></div></div>'
+    +'<h3>Comparables (sale price → adjusted value)</h3><div id="compList">'
+    +p.comps.map((c,i)=>'<div class="evrow"><input value="'+esc(c.address)+'" data-ci="'+i+'" data-cf="address"><input type="number" value="'+c.salePrice+'" data-ci="'+i+'" data-cf="salePrice"><input type="number" value="'+c.adjusted+'" data-ci="'+i+'" data-cf="adjusted"><button onclick="removeComp(\''+p.id+'\','+i+')">Remove</button></div>').join("")+'</div>'
+    +'<div class="evrow"><input id="compAddr" placeholder="Comp address"><input id="compSale" type="number" placeholder="Sale price"><input id="compAdj" type="number" placeholder="Adjusted value"><button onclick="addComp(\''+p.id+'\')">+ Add comp</button></div>'
+    +'<div class="evrow" style="justify-content:flex-end"><button onclick="closeModal()">Cancel</button><button class="primary" onclick="saveProperty(\''+p.id+'\')">Save property</button></div>');
+}
+function addComp(pid){ const p=propertyById(pid); const a=document.getElementById("compAddr").value.trim(), s=Number(document.getElementById("compSale").value), ad=Number(document.getElementById("compAdj").value); if(!a||!ad){ toast("A comp needs an address and an adjusted value"); return; } collectComps(p); p.comps.push({address:a,salePrice:s||ad,adjusted:ad}); save(); openProperty(pid); }
+function removeComp(pid,i){ const p=propertyById(pid); collectComps(p); p.comps.splice(i,1); save(); openProperty(pid); }
+function collectComps(p){ document.querySelectorAll("#compList input").forEach(inp=>{ const i=Number(inp.dataset.ci), f=inp.dataset.cf; if(p.comps[i]) p.comps[i][f]= f==="address"? inp.value : Number(inp.value); }); }
+function saveProperty(pid){ const p=propertyById(pid); collectComps(p); p.address=document.getElementById("pr_address").value.trim(); p.kind=document.getElementById("pr_kind").value; p.status=document.getElementById("pr_status").value; p.beds=Number(document.getElementById("pr_beds").value); p.baths=Number(document.getElementById("pr_baths").value); p.sqft=Number(document.getElementById("pr_sqft").value); p.notes=document.getElementById("pr_notes").value; save(); audit("Property saved: "+p.address); closeModal(); renderAll(); }
+function deleteProperty(pid){ const p=propertyById(pid); dlgConfirm("Delete property?", "Delete <b>"+esc(p.address)+"</b>? Scenarios linked to it keep their list price but lose their comparables — they can no longer reach Canon until re-linked.", "Delete", ()=>{ S.properties=S.properties.filter(x=>x.id!==pid); S.scenarios.forEach(c=>{ if(c.propertyId===pid) c.propertyId=""; }); audit("Property deleted: "+p.address); save(); renderAll(); }, true); }
+/* ---------- Calendar ---------- */
+function renderCalendar(){
+  const el=document.getElementById("view-calendar"); if(!el) return;
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), days=new Date(y,m+1,0).getDate();
+  const items=[];
+  S.scenarios.forEach(c=>{ if(c.due) items.push({d:c.due,label:(c.title||"(untitled)")+" — due",sc:c.id}); });
+  S.tasks.forEach(t=>{ if(t.due&&!t.done) items.push({d:t.due,label:"Task: "+t.title,sc:t.scId}); });
+  let cells="";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>cells+='<div class="dow">'+d+'</div>');
+  for(let i=0;i<startDay;i++) cells+='<div></div>';
+  for(let d=1;d<=days;d++){ const ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); const dayItems=items.filter(i=>i.d===ds);
+    cells+='<div class="day'+(ds===todayStr()?" today":"")+'"><div class="n">'+d+'</div>'+dayItems.map(i=>'<div class="ev" onclick="'+(i.sc?"openDrawer(\'"+i.sc+"\')":"")+'">'+esc(i.label)+'</div>').join("")+'</div>'; }
+  el.innerHTML='<h2>Calendar</h2><p class="lede">Scenario due dates and open tasks on one clock.</p><div class="evrow"><button onclick="calMove(-1)">‹ Prev</button><b>'+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</b><button onclick="calMove(1)">Next ›</button><button onclick="calToday()">Today</button></div><div class="cal">'+cells+'</div>';
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+/* ---------- Tasks ---------- */
+function renderTasks(){
+  const el=document.getElementById("view-tasks"); if(!el) return;
+  el.innerHTML='<h2>Tasks</h2><p class="lede">Standalone work next to the scenarios it serves.</p><div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Call the seller about the range"><select id="taskSc" style="flex:0 0 220px"><option value="">Link to scenario… (optional)</option>'+S.scenarios.map(c=>'<option value="'+c.id+'">'+esc(c.title||"(untitled) · "+c.stage)+'</option>').join("")+'</select><input id="taskDue" type="date" style="flex:0 0 160px"><select id="taskPri" style="flex:0 0 120px"><option>High</option><option selected>Medium</option><option>Low</option></select><button class="primary" onclick="addTask()">Add</button></div>'
+    +S.tasks.map(t=>{ const sc=scenarioById(t.scId); return '<div class="evrow" style="background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:9px 11px"><input type="checkbox" style="width:auto" '+(t.done?"checked":"")+' onchange="toggleTask(\''+t.id+'\')"><span style="'+(t.done?"text-decoration:line-through;color:var(--muted)":"")+'">'+esc(t.title)+'</span><span style="color:var(--muted)">'+t.priority+' · '+dueLabel(t.due)+'</span>'+(sc?'<a href="#" onclick="openDrawer(\''+sc.id+'\');return false">'+esc(sc.title||"(untitled)")+'</a>':"")+'<button onclick="deleteTask(\''+t.id+'\')">Delete</button></div>'; }).join("");
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return; const t=blankTask(); t.title=v; t.scId=document.getElementById("taskSc").value; t.due=document.getElementById("taskDue").value; t.priority=document.getElementById("taskPri").value; S.tasks.unshift(t); audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit("Task "+(t.done?"done":"reopened")+": "+t.title); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+/* ---------- Scenario editor (drawer) ---------- */
+function openDrawer(id, isNew){
+  const c=scenarioById(id); if(!c) return;
+  drawerScId=id; drawerIsDraft=!!isNew;
+  const prop=propertyById(c.propertyId); const st=compStats(prop); const g=guardCheck(c);
+  const cl=CHECKLISTS[c.checklistId]||CHECKLISTS.cma;
+  const curveRowsHtml = (st&&c.listPrice)? '<table><thead><tr><th>Price vs midpoint</th><th>List price</th><th>Expected DOM</th><th>Expected sale</th><th>Sale in 30 / 60 / 90 days</th></tr></thead><tbody>'
+    + curveRows(st.mean, c.listPrice).map(r=>'<tr><td>'+(r.pct>0?"+":"")+r.pct+'%</td><td>'+money(r.price)+'</td><td>'+r.dom+' days</td><td>'+money(r.sale)+'</td><td>'+r.prob.join(" / ")+'%</td></tr>').join("")+'</tbody></table>' : '<p style="color:var(--muted)">Link a property with comparables and set a list price to see the curve.</p>';
+  document.getElementById("drawer").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:18px">Scenario</h2><button onclick="closeDrawer()">Close</button></div>'
+    +(g.fired?'<div class="guard"><b>Overpricing Guard:</b> list price '+money(c.listPrice)+' is '+g.pct.toFixed(1)+'% above the comp range top ('+money(g.top)+') — '+money(g.excess)+' over the top. At +5% the model expects 42 days on market; at +10%, 63 days and a lower expected sale.</div>':'')
+    +'<div class="formgrid"><div class="field full"><label>Title — the price claim, in plain language</label><input id="f_title" value="'+esc(c.title)+'"></div>'
+    +'<div class="field"><label>Property</label><select id="f_property"><option value="">— none —</option>'+S.properties.map(p=>'<option value="'+p.id+'" '+(c.propertyId===p.id?"selected":"")+'>'+esc(p.address)+'</option>').join("")+'</select></div>'
+    +'<div class="field"><label>List price ($)</label><input id="f_listPrice" type="number" min="0" step="1000" value="'+(c.listPrice||"")+'"></div>'
+    +'<div class="field"><label>Uncertainty band — low ($)</label><input id="f_bandLow" type="number" min="0" step="1000" value="'+(c.bandLow||"")+'"></div>'
+    +'<div class="field"><label>Uncertainty band — high ($)</label><input id="f_bandHigh" type="number" min="0" step="1000" value="'+(c.bandHigh||"")+'"></div>'
+    +'<div class="field"><label>Pipeline stage</label><select id="f_stage">'+STAGES.map(s=>'<option '+(c.stage===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>'
+    +'<div class="field"><label>Degree</label><select id="f_degree">'+Object.entries(DEGREES).map(([k,v])=>'<option value="'+k+'" '+(c.degree===k?"selected":"")+'>'+k+' — '+v+'</option>').join("")+'</select><span style="font-size:12px;color:var(--muted)">Canon is granted only at the Gate Queue — the editor will refuse it.</span></div>'
+    +'<div class="field"><label>Consequence tier</label><select id="f_tier">'+["Low","Medium","High"].map(t=>'<option '+(c.tier===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div>'
+    +'<div class="field"><label>Due date</label><input id="f_due" type="date" value="'+esc(c.due)+'"></div>'
+    +'<div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><textarea id="f_scope" rows="2">'+esc(c.scope)+'</textarea></div>'
+    +'<div class="field full"><label>Origin</label><input id="f_origin" value="'+esc(c.origin)+'"></div></div>'
+    +'<h3>Evidence / warrant</h3>'+c.evidence.map((e,i)=>'<div class="evrow"><span style="flex:1">'+esc(e)+'</span><button onclick="removeEvidence('+i+')">Remove</button></div>').join("")
+    +'<div class="evrow"><input id="evNew" placeholder="Add evidence — e.g. Comp set, 5 adjusted sales"><button onclick="addEvidence()">Add evidence</button></div>'
+    +'<h3>Warrant checklist — '+esc(cl.name)+'</h3><div class="evrow"><select id="f_checklist" onchange="changeChecklist()">'+Object.entries(CHECKLISTS).map(([k,v])=>'<option value="'+k+'" '+(c.checklistId===k?"selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></div>'
+    +cl.items.map(it=>'<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink);margin:6px 0"><input type="checkbox" style="width:auto" data-check="'+esc(it)+'" '+(c.checks[it]?"checked":"")+' onchange="toggleCheck(this)"> '+esc(it)+'</label>').join("")
+    +'<h3>Days-on-market curve for this scenario</h3>'+curveRowsHtml
+    +'<div class="evrow"><button onclick="attachCurve()">Attach DOM curve to this scenario</button><span style="color:var(--muted)">'+(c.curve?"Curve attached.":"Curve not attached — Canon requires it.")+'</span></div>'
+    +'<div class="field"><label>Notes</label><textarea id="f_notes" rows="3">'+esc(c.notes)+'</textarea></div>'
+    +(c.gateDecision?'<div class="note">Gate decision on record: <b>'+esc(c.gateDecision)+'</b>'+(c.gateName?' by '+esc(c.gateName):"")+'. <button onclick="returnToGate()">Return to Gate Queue</button></div>':"")
+    +'<div class="evrow" style="justify-content:flex-end;flex-wrap:wrap"><button class="danger" onclick="deleteScenario()">Delete</button><button onclick="retractScenario()">Retract</button><button class="primary" onclick="saveDrawer()">Save scenario</button></div>'
+    +'<h3>Lineage</h3>'+c.history.slice(0,8).map(h=>'<div class="evrow"><span style="color:var(--muted)">'+fmtDT(h.t)+'</span><span>'+esc(h.msg)+'</span></div>').join("");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("scrim").classList.add("show");
+}
+function drawerUntouched(c){ return !String(c.title||"").trim() && !c.propertyId && !Number(c.listPrice) && (!c.evidence||c.evidence.length===0) && !String(c.notes||"").trim() && !String(c.scope||"").trim(); }
+function closeDrawer(){
+  const c=drawerScId?scenarioById(drawerScId):null;
+  if(c && drawerIsDraft){
+    const titleEl=document.getElementById("f_title");
+    const touched = titleEl ? (titleEl.value.trim() || document.getElementById("f_listPrice").value || document.getElementById("f_scope").value.trim() || c.evidence.length>0) : !drawerUntouched(c);
+    if(!touched){ S.scenarios=S.scenarios.filter(x=>x.id!==c.id); audit("Untouched draft scenario discarded"); }
+  }
+  drawerScId=null; drawerIsDraft=false;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("scrim").classList.remove("show");
+  renderAll();
+}
+function saveDrawer(){
+  const c=scenarioById(drawerScId); if(!c) return;
+  const wantDegree=document.getElementById("f_degree").value;
+  if(wantDegree==="C" && c.degree!=="C"){ toast("Canon is granted only at the Gate Queue — degree unchanged"); }
+  else { c.degree=wantDegree; }
+  c.title=document.getElementById("f_title").value.trim();
+  c.propertyId=document.getElementById("f_property").value;
+  c.listPrice=Number(document.getElementById("f_listPrice").value)||0;
+  c.bandLow=Number(document.getElementById("f_bandLow").value)||0;
+  c.bandHigh=Number(document.getElementById("f_bandHigh").value)||0;
+  c.stage=document.getElementById("f_stage").value;
+  c.tier=document.getElementById("f_tier").value;
+  c.due=document.getElementById("f_due").value;
+  c.scope=document.getElementById("f_scope").value.trim();
+  c.origin=document.getElementById("f_origin").value.trim();
+  c.notes=document.getElementById("f_notes").value;
+  c.updatedAt=nowISO(); c.isDraft=false;
+  c.history.unshift({t:nowISO(),msg:"Scenario saved"});
+  audit("Scenario saved: "+(c.title||"(untitled)"));
+  save(); closeDrawer();
+}
+function changeChecklist(){ const c=scenarioById(drawerScId); c.checklistId=document.getElementById("f_checklist").value; openDrawer(c.id); }
+function toggleCheck(box){ const c=scenarioById(drawerScId); if(!c) return; c.checks[box.dataset.check]=box.checked; save(); }
+function addEvidence(){
+  const c=scenarioById(drawerScId); if(!c) return;
+  const v=document.getElementById("evNew").value.trim(); if(!v) return;
+  c.evidence.push(v);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; audit("Evidence added — scenario re-queued at gate: "+(c.title||"(untitled)")); toast("Evidence added — returned to the Gate Queue"); }
+  c.updatedAt=nowISO(); save(); openDrawer(c.id);
+}
+function removeEvidence(i){ const c=scenarioById(drawerScId); if(!c) return; c.evidence.splice(i,1); save(); openDrawer(c.id); }
+function attachCurve(){ const c=scenarioById(drawerScId); if(!c) return; c.curve=true; c.updatedAt=nowISO(); audit("DOM curve attached: "+(c.title||"(untitled)")); save(); openDrawer(c.id); }
+function returnToGate(){ const c=scenarioById(drawerScId); if(!c) return; c.gateDecision=""; c.held=false; audit("Scenario returned to Gate Queue: "+(c.title||"(untitled)")); save(); openDrawer(c.id); }
+function deleteScenario(){ const c=scenarioById(drawerScId); if(!c) return; dlgConfirm("Delete scenario?", "Delete <b>"+esc(c.title||"(untitled)")+"</b>? The audit still notes the deletion.", "Delete", ()=>{ S.scenarios=S.scenarios.filter(x=>x.id!==c.id); audit("Scenario deleted: "+(c.title||"(untitled)")); save(); closeDrawer(); renderAll(); }, true); }
+function retractScenario(){ const c=scenarioById(drawerScId); if(!c) return; dlgConfirm("Retract scenario?", "Retract <b>"+esc(c.title||"(untitled)")+"</b>? The claim is withdrawn with its record kept — it never silently disappears.", "Retract", ()=>{ c.degree="R"; c.updatedAt=nowISO(); c.history.unshift({t:nowISO(),msg:"Retracted"}); audit("Scenario retracted: "+(c.title||"(untitled)")); save(); closeDrawer(); renderAll(); }); }
+/* ---------- Gate Queue ---------- */
+function renderGates(){
+  const el=document.getElementById("view-gates"); if(!el) return;
+  const list=S.scenarios.filter(c=>c.degree==="P" && c.tier==="High");
+  const decided=S.scenarios.filter(c=>c.gateDecision && c.degree==="P");
+  el.innerHTML='<h2>Gate Queue</h2><p class="lede">High-consequence Provisional prices wait here for a recorded human decision. Canon requires scope, at least one evidence item, at least 3 comparables, an uncertainty band, an attached DOM curve, and a named decision-maker.</p>'
+    +(list.length? list.map(c=>{
+      const missing=gateCanonReady(c); const prop=propertyById(c.propertyId); const st=compStats(prop);
+      return '<div class="card" style="margin-bottom:12px"><b>'+esc(c.title||"(untitled)")+'</b> '+degreePill(c)+'<br><span style="color:var(--muted)">'+esc(prop?prop.address:"No property")+' · List '+money(c.listPrice)+' · Band '+(c.bandLow?money(c.bandLow)+"–"+money(c.bandHigh):"not set")+' · Comps '+(st?st.n:0)+' · Curve '+(c.curve?"attached":"not attached")+'</span><p><b>Scope:</b> '+esc(c.scope||"— missing —")+'</p><p><b>Evidence:</b> '+(c.evidence.length?c.evidence.map(esc).join("; "):"— none —")+'</p>'
+      +(missing.length?'<p style="color:var(--bad)">Not gate-ready: missing '+missing.join(", ")+'.</p>':'<p style="color:var(--good)">Gate-ready: all preconditions met.</p>')
+      +(c.held?'<p style="color:var(--bad)">Held at gate — blocked.</p>':"")
+      +'<div class="evrow"><input id="gateName_'+c.id+'" placeholder="Your name — recorded as the gate" value="'+esc(S.settings.agent)+'"><button class="primary" onclick="gateDecide(\''+c.id+'\',\'Approved\')">Approve → Canon</button><button onclick="gateDecide(\''+c.id+'\',\'More evidence requested\')">Ask for more</button><button class="danger" onclick="gateDecide(\''+c.id+'\',\'Blocked\')">Block</button></div></div>'; }).join("")
+    : '<p style="color:var(--muted)">No High-tier Provisional scenarios awaiting a gate. Set a scenario\'s tier to High in its editor to queue it.</p>')
+    +(decided.length?'<h3>Decided, awaiting re-queue</h3>'+decided.map(c=>'<div class="evrow"><span>'+esc(c.title||"(untitled)")+'</span><span>'+esc(c.gateDecision)+'</span><button onclick="openDrawer(\''+c.id+'\')">Open</button></div>').join(""):"");
+}
+function gateDecide(id, decision){
+  const c=scenarioById(id); if(!c) return;
+  const nameEl=document.getElementById("gateName_"+id);
+  const name=nameEl?nameEl.value.trim():"";
+  if(decision==="Blocked"){ c.held=true; c.gateDecision="Blocked"; c.gateName=name||S.settings.agent; c.history.unshift({t:nowISO(),msg:"Blocked at gate by "+(c.gateName||"unnamed")}); audit("Gate blocked: "+(c.title||"(untitled)")); save(); renderAll(); return; }
+  if(decision==="More evidence requested"){ c.gateDecision="More evidence requested"; c.gateName=name||S.settings.agent; c.history.unshift({t:nowISO(),msg:"Gate asked for more evidence"}); audit("Gate asked for more: "+(c.title||"(untitled)")); save(); renderAll(); return; }
+  if(decision==="Approved"){
+    if(!name){ toast("Gate refused: no decision-maker named"); audit("Gate approval refused (no name): "+(c.title||"(untitled)")); save(); renderAll(); return; }
+    const missing=gateCanonReady(c);
+    if(missing.length){ toast("Gate refused: missing "+missing.join(", ")); audit("Gate approval refused (missing "+missing.join(", ")+"): "+(c.title||"(untitled)")); save(); renderAll(); return; }
+    c.degree="C"; c.gateDecision="Approved"; c.gateName=name; c.held=false; c.stage="Accepted"; c.updatedAt=nowISO();
+    c.history.unshift({t:nowISO(),msg:"Admitted to Canon at gate by "+name});
+    audit("Canon admitted at gate by "+name+": "+(c.title||"(untitled)")); save(); renderAll(); toast("Admitted to Canon by "+name);
+  }
+}
+function advanceFiles(){
+  const ready=[], blocked=[], held=[], refused=[];
+  S.scenarios.forEach(c=>{
+    if(c.degree==="R"||c.stage==="Accepted") { if(c.degree==="C"&&gateCanonReady(c).length) refused.push(c); return; }
+    if(c.held){ held.push(c); return; }
+    const cl=CHECKLISTS[c.checklistId]; const missingChecks=cl?cl.items.filter(i=>!c.checks[i]):[];
+    const missing=gateCanonReady(c).concat(missingChecks.length?["checklist: "+missingChecks.join("; ")] : []);
+    if(c.degree==="P"&&c.tier==="High"){ if(missing.length) blocked.push({c,missing}); else ready.push(c); }
+    else if(missing.length) blocked.push({c,missing});
+    else ready.push(c);
+  });
+  openModal('<h2 style="font-size:18px">Advance — verification run</h2>'
+    +'<p><b>Gate-ready:</b> '+ready.length+' · <b>Blocked:</b> '+blocked.length+' · <b>Held at gate:</b> '+held.length+' · <b>Refused:</b> '+refused.length+'</p>'
+    +(blocked.length?'<h3>Blocked</h3>'+blocked.map(b=>'<p>'+esc(b.c.title||"(untitled)")+' — missing '+esc(b.missing.join(", "))+'</p>').join(""):"")
+    +(held.length?'<h3>Held at gate</h3>'+held.map(c=>'<p>'+esc(c.title||"(untitled)")+' — blocked at the gate'+(c.gateName?' by '+esc(c.gateName):"")+'</p>').join(""):"")
+    +(refused.length?'<h3>Refused</h3>'+refused.map(c=>'<p>'+esc(c.title||"(untitled)")+' — Canon with missing warrant</p>').join(""):"")
+    +'<div class="evrow" style="justify-content:flex-end"><button class="primary" onclick="closeModal()">Done</button></div>');
+  audit("Advance run: "+ready.length+" ready, "+blocked.length+" blocked, "+held.length+" held, "+refused.length+" refused");
+  save();
+}
+/* ---------- People ---------- */
+function renderPeople(){
+  const el=document.getElementById("view-people"); if(!el) return;
+  el.innerHTML='<h2>People</h2><p class="lede">Sellers, buyers, and you. Last-touch is your nurture conscience.</p><button class="primary" onclick="addPerson()">+ New person</button><div style="height:12px"></div>'
+    +S.people.map(p=>{ const linked=S.scenarios.filter(c=>{ const prop=propertyById(c.propertyId); return false; }); return '<div class="card" style="margin-bottom:12px"><b>'+esc(p.name)+'</b> · '+esc(p.kind)+'<br><span style="color:var(--muted)">'+esc(p.email)+' · '+esc(p.phone)+'</span><br><span style="color:var(--muted)">'+esc(p.notes||"")+'</span><br><span style="color:var(--muted)">Last touch: '+(p.lastTouch?fmtD(p.lastTouch):"never")+'</span><div class="evrow"><button onclick="touchPerson(\''+p.id+'\')">Touched today</button><button onclick="editPerson(\''+p.id+'\')">Edit</button><button onclick="deletePerson(\''+p.id+'\')">Delete</button></div></div>'; }).join("");
+}
+function addPerson(){ const p=blankPerson(); S.people.unshift(p); save(); renderAll(); editPerson(p.id); }
+function editPerson(id){
+  const p=personById(id); if(!p) return;
+  openModal('<h2 style="font-size:18px">Person</h2><div class="formgrid">'
+    +'<div class="field"><label>Name</label><input id="pe_name" value="'+esc(p.name)+'"></div>'
+    +'<div class="field"><label>Kind</label><select id="pe_kind">'+["Seller","Buyer","Agent","Past client","Referral partner","Lender","Inspector","Attorney"].map(k=>'<option '+(p.kind===k?"selected":"")+'>'+k+'</option>').join("")+'</select></div>'
+    +'<div class="field"><label>Email</label><input id="pe_email" value="'+esc(p.email)+'"></div>'
+    +'<div class="field"><label>Phone</label><input id="pe_phone" value="'+esc(p.phone)+'"></div>'
+    +'<div class="field full"><label>Notes</label><textarea id="pe_notes" rows="2">'+esc(p.notes)+'</textarea></div></div>'
+    +'<div class="evrow" style="justify-content:flex-end"><button onclick="closeModal()">Cancel</button><button class="primary" onclick="savePerson(\''+p.id+'\')">Save person</button></div>');
+}
+function savePerson(id){ const p=personById(id); p.name=document.getElementById("pe_name").value.trim(); p.kind=document.getElementById("pe_kind").value; p.email=document.getElementById("pe_email").value.trim(); p.phone=document.getElementById("pe_phone").value.trim(); p.notes=document.getElementById("pe_notes").value; save(); closeModal(); renderAll(); }
+function touchPerson(id){ const p=personById(id); p.lastTouch=todayStr(); audit("Touched today: "+p.name); save(); renderAll(); }
+function deletePerson(id){ const p=personById(id); dlgConfirm("Delete person?", "Delete <b>"+esc(p.name)+"</b>?", "Delete", ()=>{ S.people=S.people.filter(x=>x.id!==id); audit("Person deleted: "+p.name); save(); renderAll(); }, true); }
+/* ---------- Reports ---------- */
+function renderReports(){
+  const el=document.getElementById("view-reports"); if(!el) return;
+  const rows=S.scenarios.map(c=>{ const prop=propertyById(c.propertyId); const st=compStats(prop); const g=guardCheck(c);
+    const domAtList = st? domForPct(Math.round((c.listPrice/st.mean-1)*100)) : null;
+    return '<tr><td>'+esc(c.title||"(untitled)")+'<br><span style="color:var(--muted)">'+esc(prop?prop.address:"")+'</span></td><td>'+c.stage+'</td><td>'+degreePill(c)+'</td><td>'+(st?money(st.mean):"—")+'</td><td>'+money(c.listPrice)+'</td><td>'+(c.bandLow?money(c.bandLow)+"–"+money(c.bandHigh):"—")+'</td><td>'+(domAtList!=null?domAtList+" days":"—")+'</td><td>'+(g.fired?'<span style="color:var(--bad)">Over by '+g.pct.toFixed(1)+'%</span>':"Clear")+'</td></tr>'; }).join("");
+  const canon=S.scenarios.filter(c=>c.degree==="C").length;
+  el.innerHTML='<h2>Reports — scenario comparison</h2><p class="lede">Every price side by side against its comparables. A price is a range with a trade-off, never a single confident number.</p>'
+    +'<div class="cards"><div class="card"><div class="big">'+S.scenarios.length+'</div><div class="lbl">Scenarios</div></div><div class="card"><div class="big">'+canon+'</div><div class="lbl">At Canon</div></div><div class="card"><div class="big">'+S.scenarios.filter(c=>guardCheck(c).fired).length+'</div><div class="lbl">Guard flags</div></div></div>'
+    +'<table><thead><tr><th>Scenario</th><th>Stage</th><th>Degree</th><th>Comp midpoint</th><th>List price</th><th>Uncertainty band</th><th>Expected DOM at list</th><th>Guard</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<div style="height:12px"></div><button onclick="window.print()">Print weekly report</button>';
+}
+
+/* ---------- Checklists & Guard ---------- */
+function renderChecklists(){
+  const el=document.getElementById("view-checklists"); if(!el) return;
+  const flags=S.scenarios.filter(c=>guardCheck(c).fired);
+  el.innerHTML='<h2>Checklists &amp; Guard</h2><p class="lede">Warrant checklists drawn from real pricing procedure, and the Overpricing Guard that flags the profession\'s characteristic risk before it reaches a seller.</p>'
+    +'<h3>Overpricing Guard — threshold: list price more than 5% above the comp-adjusted range top</h3>'
+    +(flags.length? flags.map(c=>{ const g=guardCheck(c); return '<div class="guard"><b>Flagged:</b> '+esc(c.title||"(untitled)")+' — list '+money(c.listPrice)+' vs range top '+money(g.top)+': <b>'+g.pct.toFixed(1)+'% over</b> ('+money(g.excess)+'). At this premium the curve expects 42–63 days on market and a lower expected sale. <button onclick="openDrawer(\''+c.id+'\')">Open scenario</button></div>'; }).join("")
+      : '<div class="guard ok"><b>Guard clear:</b> no scenario is priced more than 5% above its comp-adjusted range top.</div>')
+    +'<p>All scenarios, guard status:</p>'+S.scenarios.map(c=>{ const g=guardCheck(c); return '<div class="evrow"><span>'+esc(c.title||"(untitled)")+'</span><span>'+(g.fired?'<span style="color:var(--bad)">Over by '+g.pct.toFixed(1)+'%</span>':'<span style="color:var(--good)">Clear</span>')+'</span></div>'; }).join("")
+    +'<h3>Warrant checklists</h3>'+Object.entries(CHECKLISTS).map(([k,v])=>'<div class="card" style="margin-bottom:12px"><b>'+esc(v.name)+'</b><ol>'+v.items.map(i=>'<li>'+esc(i)+'</li>').join("")+'</ol><p style="color:var(--muted)">Attach in a scenario\'s editor; Advance verifies completion.</p></div>').join("");
+}
+/* ---------- Calculators ---------- */
+function renderCalculators(){
+  const el=document.getElementById("view-calculators"); if(!el) return;
+  el.innerHTML='<h2>Calculators</h2><p class="lede">Live numbers, always shown as ranges with their uncertainty. Reference cases are hand-verified: midpoint $500,000, list $525,000 (+5%) → 42 days, expected sale $506,625.00; net proceeds on that sale → $173,293.75.</p><div class="grid2">'
+    +'<div><h3>Price vs days-on-market curve</h3><div class="field"><label>Comp midpoint ($)</label><input id="cvMid" type="number" value="500000"></div><div class="field"><label>List price ($)</label><input id="cvList" type="number" value="525000"></div><button class="primary" onclick="calcCurve()">Calculate curve</button><div id="cvOut" style="margin-top:10px"></div></div>'
+    +'<div><h3>Net proceeds at price points</h3><div class="field"><label>Expected sale price ($)</label><input id="npSale" type="number" value="506625"></div><div class="field"><label>Mortgage payoff ($)</label><input id="npPayoff" type="number" value="300000"></div><div class="field"><label>Commission (%)</label><input id="npComm" type="number" value="5" step="0.1"></div><div class="field"><label>Other costs ($)</label><input id="npOther" type="number" value="8000"></div><button class="primary" onclick="calcNet()">Calculate net proceeds</button><div id="npOut" style="margin-top:10px"></div></div>'
+    +'<div><h3>Probability-of-sale ranges</h3><div class="field"><label>Comp midpoint ($)</label><input id="pbMid" type="number" value="500000"></div><div class="field"><label>List price ($)</label><input id="pbList" type="number" value="500000"></div><button class="primary" onclick="calcProb()">Calculate probabilities</button><div id="pbOut" style="margin-top:10px"></div></div>'
+    +'<div><h3>How the curve is built</h3><p>Expected days on market = round(28 × 1.5^(pct/5)), where pct is the list price\'s percent above or below the comp midpoint. At the midpoint the model expects 28 days. Each 5% premium multiplies expected time on market by 1.5 — and the expected sale falls as a share of list: 99.0% at −10%, 98.5% at −5%, 98.0% at the midpoint, 96.5% at +5%, 94.0% at +10%.</p><p>These are planning ranges from a simple model, not appraisals. The settlement statement and the appraiser govern.</p></div>'
+    +'</div>';
+}
+function calcCurve(){
+  const mid=Number(document.getElementById("cvMid").value)||0, list=Number(document.getElementById("cvList").value)||0;
+  if(!mid||!list){ document.getElementById("cvOut").textContent="Enter a midpoint and a list price."; return; }
+  const rows=curveRows(mid,list);
+  const atList=rows.reduce((best,r)=>Math.abs(r.price-list)<Math.abs(best.price-list)?r:best, rows[2]);
+  document.getElementById("cvOut").innerHTML='<table><thead><tr><th>vs midpoint</th><th>Price</th><th>Expected DOM</th><th>Expected sale</th><th>Sale in 30 / 60 / 90 d</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+(r.pct>0?"+":"")+r.pct+'%</td><td>'+money(r.price)+'</td><td>'+r.dom+' days</td><td>'+money2(r.sale)+'</td><td>'+r.prob.join(" / ")+'%</td></tr>').join("")+'</tbody></table><p>At your list price ('+money(list)+'): expected <b>'+atList.dom+' days</b> on market, expected sale <b>'+money2(atList.sale)+'</b>.</p>';
+}
+function calcNet(){
+  const sale=Number(document.getElementById("npSale").value)||0, payoff=Number(document.getElementById("npPayoff").value)||0, pct=Number(document.getElementById("npComm").value)||0, other=Number(document.getElementById("npOther").value)||0;
+  const comm=sale*pct/100, net=sale-payoff-comm-other;
+  document.getElementById("npOut").innerHTML='<p>Sale price: '+money2(sale)+'<br>Commission ('+pct+'%): −'+money2(comm)+'<br>Mortgage payoff: −'+money2(payoff)+'<br>Other costs: −'+money2(other)+'<br><b>Net proceeds: '+money2(net)+'</b></p>';
+}
+function calcProb(){
+  const mid=Number(document.getElementById("pbMid").value)||0, list=Number(document.getElementById("pbList").value)||0;
+  if(!mid||!list){ document.getElementById("pbOut").textContent="Enter a midpoint and a list price."; return; }
+  const pct=Math.round((list/mid-1)*100);
+  const nearest=PCTS.reduce((a,b)=>Math.abs(b-pct)<Math.abs(a-pct)?b:a);
+  const p=probForPct(nearest);
+  document.getElementById("pbOut").innerHTML='<p>List is '+(pct>0?"+":"")+pct+'% vs the midpoint (nearest modelled point: '+(nearest>0?"+":"")+nearest+'%).</p><p>Probability of sale within <b>30 days: '+p[0]+'%</b><br>within <b>60 days: '+p[1]+'%</b><br>within <b>90 days: '+p[2]+'%</b></p><p style="color:var(--muted)">Ranges, not promises: a price 10% above the midpoint still sells — it just takes longer, and usually for less.</p>';
+}
+/* ---------- Audit & Unknowns ---------- */
+function renderAudit(){
+  const el=document.getElementById("view-audit"); if(!el) return;
+  el.innerHTML='<h2>Audit &amp; Unknowns</h2><p class="lede">Append-only audit, and the open questions register. An unknown on the register is diligence; discovered at the closing table, it\'s a crisis.</p>'
+    +'<h3>Unknown Register</h3><div class="evrow"><input id="unkNew" placeholder="Add an open question — e.g. Appraisal gap coverage unknown"><input id="unkOwner" placeholder="Owner (optional)" style="flex:0 0 180px"><button class="primary" onclick="addUnknown()">Add</button></div>'
+    +S.unknowns.map(u=>'<div class="evrow"><input type="checkbox" style="width:auto" '+(u.done?"checked":"")+' onchange="toggleUnknown(\''+u.id+'\')"><span style="'+(u.done?"text-decoration:line-through;color:var(--muted)":"")+'">'+esc(u.text)+'</span><span style="color:var(--muted)">'+esc(u.owner||"unassigned")+'</span></div>').join("")
+    +'<h3>Audit (append-only)</h3><div class="evrow"><input id="auditNew" placeholder="Add an audit note (cannot be edited later)"><button onclick="addAuditNote()">Add note</button><button onclick="copyAudit()">Copy audit</button></div>'
+    +S.audit.slice(0,80).map(a=>'<div class="evrow"><span style="color:var(--muted)">'+fmtDT(a.t)+'</span><span>'+esc(a.msg)+'</span></div>').join("");
+}
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return; S.unknowns.unshift({id:uid("un"),text:v,owner:document.getElementById("unkOwner").value.trim(),done:false}); audit("Unknown added: "+v); save(); renderAll(); }
+function toggleUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.done=!u.done; audit("Unknown "+(u.done?"resolved":"reopened")+": "+u.text); save(); renderAll(); }
+function addAuditNote(){ const v=document.getElementById("auditNew").value.trim(); if(!v) return; audit(v); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>a.t+" — "+a.msg).join("\n"); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")); } else { toast("Clipboard unavailable"); } }
+/* ---------- Checkpoints ---------- */
+function renderCheckpoints(){
+  const el=document.getElementById("view-checkpoints"); if(!el) return;
+  el.innerHTML='<h2>Checkpoints</h2><p class="lede">Named, lossless snapshots of everything. Compare shows what changed since; Restore asks first.</p><div class="evrow"><input id="cpName" placeholder="Checkpoint name — e.g. Before the Crestwood conversation"><button class="primary" onclick="saveCheckpoint()">Save checkpoint</button></div>'
+    +S.checkpoints.map(cp=>'<div class="card" style="margin-bottom:12px"><b>'+esc(cp.name)+'</b> · '+fmtDT(cp.t)+' · '+cp.counts+'<div class="evrow"><button onclick="compareCheckpoint(\''+cp.id+'\')">Compare</button><button onclick="restoreCheckpoint(\''+cp.id+'\')">Restore</button><button onclick="deleteCheckpoint(\''+cp.id+'\')">Delete</button></div><div id="cp_'+cp.id+'"></div></div>').join("");
+}
+function saveCheckpoint(){ const name=document.getElementById("cpName").value.trim()||("Checkpoint "+fmtDT(nowISO())); const snap=JSON.stringify(S); S.checkpoints.unshift({id:uid("cp"),name,t:snap?nowISO():nowISO(),data:snap,counts:S.scenarios.length+" scenarios, "+S.properties.length+" properties, "+S.people.length+" people"}); audit("Checkpoint saved: "+name); save(); renderAll(); }
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return; const old=JSON.parse(cp.data); const el=document.getElementById("cp_"+id); el.innerHTML='<p class="note">Since "'+esc(cp.name)+'": scenarios '+old.scenarios.length+' → '+S.scenarios.length+', properties '+old.properties.length+' → '+S.properties.length+', people '+old.people.length+' → '+S.people.length+', tasks '+old.tasks.length+' → '+S.tasks.length+', Canon '+old.scenarios.filter(c=>c.degree==="C").length+' → '+S.scenarios.filter(c=>c.degree==="C").length+'.</p>'; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return; dlgConfirm("Restore checkpoint?", 'Restore <b>'+esc(cp.name)+'</b> ('+fmtDT(cp.t)+')? Current work since then will be replaced by the snapshot.', "Restore", ()=>{ const theme=S.settings.theme; S=JSON.parse(cp.data); S.settings.theme=theme; audit("Checkpoint restored: "+cp.name); save(); renderAll(); }); }
+function deleteCheckpoint(id){ S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); }
+/* ---------- Settings & Data ---------- */
+function renderSettings(){
+  const el=document.getElementById("view-settings"); if(!el) return;
+  el.innerHTML='<h2>Settings &amp; Data</h2><p class="lede">Profile, theme, backups, and the honest reset.</p>'
+    +'<div class="field"><label>Your name — recorded when you decide gates</label><input id="setAgent" value="'+esc(S.settings.agent)+'" onchange="saveAgent()"></div>'
+    +'<p>Theme: '+(S.settings.theme==="black"?"Black":"Silver")+' (toggle top right). Data key: <span class="mono">keystonePricing.v1</span> in this browser\'s localStorage.</p>'
+    +'<h3>Backup</h3><div class="evrow"><button onclick="exportData()">Export backup (JSON)</button><label style="margin:0"><input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"> <button onclick="document.getElementById(\'importFile\').click()">Import backup</button></label></div>'
+    +'<h3>Fresh start</h3><div class="evrow"><button onclick="startFresh()">Clear samples &amp; start fresh</button><button class="danger" onclick="resetAll()">Erase everything</button></div>'
+    +'<p style="color:var(--muted)">Erase everything is a true factory reset: every scenario, property, person, task, checkpoint and audit entry is deleted, your profile is blanked, and the welcome screen appears again. Nothing is reseeded.</p>'
+    +'<div class="evrow"><button onclick="advanceFiles()">Run Advance verification</button></div>';
+}
+function saveAgent(){ S.settings.agent=document.getElementById("setAgent").value.trim(); save(); toast("Profile saved"); }
+function exportData(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-pricing-backup.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); audit("Backup exported"); save(); }
+function importData(ev){ const f=ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const s=JSON.parse(r.result); if(s&&s.version===1){ S=dedupeGhosts(s); audit("Backup imported"); save(); renderAll(); toast("Backup imported"); } else toast("That file is not a Pricing Simulator backup"); }catch(e){ toast("Import failed: not valid JSON"); } }; r.readAsText(f); }
+function startFresh(){ dlgConfirm("Start fresh?", "Clear the sample business and start empty? Export a backup first if you want to keep the samples.", "Start fresh", ()=>{ const theme=S.settings.theme, agent=S.settings.agent; S=blankState(); S.settings.theme=theme; S.settings.agent=agent; S.settings.welcomed=true; save(); renderAll(); }); }
+/* ---------- How it works ---------- */
+function renderHelp(){
+  const el=document.getElementById("view-help"); if(!el) return;
+  el.innerHTML='<h2>How it works</h2><p class="lede">The method in plain language.</p>'
+    +'<h3>Claim packets and degrees</h3><p>Every scenario is a claim packet: the price claim, its scope, its origin, its evidence, its checklist, and its degree. <b>H — Hypothesis:</b> an idea or an unverified ask. <b>P — Provisional:</b> evidence is arriving; fine for drafts and preparation. <b>C — Canon:</b> admitted at a gate with scope stated, evidence attached, comparables, uncertainty band and DOM curve in place, and a named human deciding. Only Canon may govern a listing price or a seller presentation. <b>R — Retracted:</b> withdrawn, with the reason kept in the record.</p>'
+    +'<h3>The Gate Queue</h3><p>High-consequence Provisional prices wait in the Gate Queue. Approval is refused, with the reason stated, if scope is missing, evidence is empty, fewer than 3 comparables exist, no uncertainty band is set, no DOM curve is attached, or no decision-maker is named. "Ask for more" is a loop: add the requested evidence and the scenario returns to the queue automatically. A Blocked scenario stays held.</p>'
+    +'<h3>The Overpricing Guard</h3><p>Any list price more than 5% above the top of its comp-adjusted range is flagged, with the excess in dollars and percent and the expected cost in days on market. The seeded Crestwood scenario ($675,000 vs a $630,000 range top, 7.1% over) exists so you can see it fire.</p>'
+    +'<h3>Ranges, not single numbers</h3><p>A valuation is a range with its uncertainty shown. The curve shows five price points, each with expected days on market, expected sale price, and probability of sale within 30, 60 and 90 days. If the range is wide, the honest answer is more comparables, not more precision.</p>'
+    +'<h3>Keyboard</h3><p><span class="kbd">Cmd-K</span> / <span class="kbd">Ctrl-K</span> opens the command palette. Arrow keys move, Enter runs, <span class="kbd">Esc</span> closes. Global search (top) filters scenarios as you type.</p>'
+    +'<h3>Limits, honestly</h3><p>One agent, one browser at a time. No sync between devices (Export/Import is the bridge), no MLS connection. What it does — completely, and for free — is keep every price evidenced, gated, calendared and auditable. Calculator figures are planning estimates; settlement documents and appraisals govern.</p>';
+}
+/* ---------- Command palette ---------- */
+function paletteCommands(){
+  const cmds=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")},
+    {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Scenarios", run:()=>switchView("scenarios")},
+    {label:"Go to Properties", run:()=>switchView("properties")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")},
+    {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("people")},
+    {label:"Go to Reports", run:()=>switchView("reports")},
+    {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")},
+    {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("checkpoints")},
+    {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"Go to How it works", run:()=>switchView("help")},
+    {label:"New scenario", run:()=>addScenario()},
+    {label:"Run Advance verification", run:()=>advanceFiles()},
+    {label:"Export backup", run:()=>exportData()},
+    {label:"Toggle theme", run:()=>setTheme(S.settings.theme==="black"?"silver":"black")}
+  ];
+  S.scenarios.forEach(c=>cmds.push({label:"Open scenario: "+(c.title||"(untitled)"), run:()=>openDrawer(c.id)}));
+  S.people.forEach(p=>cmds.push({label:"Open person: "+p.name, run:()=>{ switchView("people"); editPerson(p.id); }}));
+  S.properties.forEach(p=>cmds.push({label:"Open property: "+p.address, run:()=>openProperty(p.id)}));
+  return cmds;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open"); palIdx=0; renderPalette(""); const inp=document.getElementById("paletteInput"); inp.value=""; setTimeout(()=>inp.focus(),0); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q){
+  const all=paletteCommands();
+  palItems=all.filter(c=>!q||c.label.toLowerCase().includes(q.toLowerCase())).slice(0,12);
+  if(palIdx>=palItems.length) palIdx=Math.max(0,palItems.length-1);
+  document.getElementById("paletteRes").innerHTML=palItems.map((c,i)=>'<div class="'+(i===palIdx?"sel":"")+'" onclick="palRun('+i+')">'+esc(c.label)+'</div>').join("")||'<div>No matches.</div>';
+}
+function palRun(i){ const c=palItems[i]; if(!c) return; closePalette(); c.run(); }
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); if(palIdx<palItems.length-1) palIdx++; renderPalette(document.getElementById("paletteInput").value); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); if(palIdx>0) palIdx--; renderPalette(document.getElementById("paletteInput").value); }
+  else if(e.key==="Enter"){ e.preventDefault(); palRun(palIdx); }
+});
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+/* ---------- init ---------- */
+document.documentElement.setAttribute("data-theme", S.settings.theme||"silver");
+document.getElementById("thSilver").classList.toggle("on",(S.settings.theme||"silver")==="silver");
+document.getElementById("thBlack").classList.toggle("on",S.settings.theme==="black");
+renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

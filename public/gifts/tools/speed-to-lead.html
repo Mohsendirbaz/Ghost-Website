@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Speed-to-Lead — The 5-Minute Discipline for Real Estate Agents</title>
+<style>
+:root{--bg:#f5f5f7;--surface:#ffffff;--surface2:#f2f2f4;--text:#1d1d1f;--muted:#6e6e73;--border:#d2d2d7;--accent:#0071e3;--red:#d70015;--green:#1d7a3a;--amber:#9a6a00;--shadow:0 8px 30px rgba(0,0,0,.12)}
+html[data-theme="black"]{--bg:#000000;--surface:#1c1c1e;--surface2:#2c2c2e;--text:#f5f5f7;--muted:#a1a1a6;--border:#38383a;--accent:#0a84ff;--red:#ff453a;--green:#30d158;--amber:#ffd60a;--shadow:0 8px 30px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px 18px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+header h1{font-size:15px;margin:0;letter-spacing:.02em;white-space:nowrap}
+header h1 span{color:var(--muted);font-weight:400}
+#searchBox{flex:1;max-width:420px;padding:7px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-size:14px}
+#savedDot{font-size:12px;color:var(--muted)}
+#storeWarn{display:none;background:var(--red);color:#fff;padding:6px 18px;font-size:13px}
+.seg{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--text);padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--text);color:var(--bg)}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:7px 13px;border-radius:9px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.layout{display:flex;min-height:calc(100vh - 53px)}
+nav{width:196px;flex-shrink:0;padding:14px 10px;border-right:1px solid var(--border)}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
+nav button:hover{background:var(--surface2)}
+nav button.on{background:var(--surface2);font-weight:600}
+nav button .bdg{float:right;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11px}
+main{flex:1;padding:20px 24px;max-width:1080px}
+.view{display:none}
+.view.active{display:block}
+h2{font-size:21px;margin:2px 0 4px}
+h3{font-size:15px;margin:18px 0 6px}
+.sub{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.card .big{font-size:28px;font-weight:700}
+.card .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.card .hint{color:var(--muted);font-size:12px}
+.pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:11.5px;font-weight:600;border:1px solid var(--border)}
+.pill.H{background:#f2f2f4;color:#555}
+.pill.P{background:#fff4d6;color:#7a5b00}
+.pill.C{background:#dff2e3;color:#14532d}
+.pill.R{background:#fde8e8;color:#8f1d1d}
+html[data-theme="black"] .pill.H{background:#2c2c2e;color:#d1d1d6}
+html[data-theme="black"] .pill.P{background:#3a2f00;color:#ffd60a}
+html[data-theme="black"] .pill.C{background:#0d2b16;color:#30d158}
+html[data-theme="black"] .pill.R{background:#3a0d0d;color:#ff6961}
+.stale{color:var(--red);font-weight:700}
+.ok{color:var(--green);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+th{color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+tr{cursor:pointer}
+tr:hover td{background:var(--surface2)}
+input,select,textarea{padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13.5px;font-family:inherit;width:100%}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+.boardrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{flex:1;min-width:190px;background:var(--surface2);border-radius:12px;padding:8px}
+.col h4{margin:4px 4px 8px;font-size:13px}
+.col h4 span{color:var(--muted);font-weight:400}
+.bcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;cursor:grab}
+.bcard .t{font-weight:600}
+.bcard .m{color:var(--muted);font-size:12px;margin-top:3px}
+.liveclock{font-variant-numeric:tabular-nums;font-weight:700}
+.liveclock.over{color:var(--red)}
+.checkitem{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border)}
+.checkitem input{width:auto;margin-top:2px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:8vh 16px 16px}
+.modal.open{display:flex}
+.modalbox{background:var(--surface);border-radius:16px;padding:22px;max-width:560px;width:100%;box-shadow:var(--shadow);max-height:82vh;overflow:auto}
+.modalbox h2{margin-top:0}
+.modalbox .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,94vw);background:var(--surface);border-left:1px solid var(--border);z-index:90;padding:20px;overflow:auto;display:none;box-shadow:var(--shadow)}
+.drawer.open{display:block}
+.palette{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:110;padding:12vh 16px 16px;justify-content:center;align-items:flex-start}
+.palette.open{display:flex}
+.palbox{background:var(--surface);border-radius:14px;width:min(560px,100%);box-shadow:var(--shadow);overflow:hidden}
+.palbox input{border:0;border-radius:0;padding:14px 16px;font-size:16px}
+.palitem{padding:10px 16px;cursor:pointer;font-size:14px}
+.palitem.sel{background:var(--surface2);font-weight:600}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200;font-size:13px}
+#toast.show{opacity:1}
+.about-ov{position:fixed;inset:0;z-index:115;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--muted);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--surface2);color:var(--text)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.about-card p.motto{font-weight:700;color:var(--text)}
+.about-card a{color:var(--text);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .d{background:var(--surface);border:1px solid var(--border);border-radius:9px;min-height:74px;padding:6px;font-size:12px}
+.cal .d.today{outline:2px solid var(--accent)}
+.cal .ev{background:var(--surface2);border-radius:5px;padding:2px 4px;margin-top:3px;cursor:pointer}
+.cal .ev.over{color:var(--red)}
+.kbd{border:1px solid var(--border);border-radius:5px;padding:0 5px;font-size:12px;background:var(--surface2)}
+@media print{nav,header .seg,header .btn{display:none}}
+</style>
+</head>
+<body>
+<div id="storeWarn">Could not save to browser storage. Export a backup from Settings &amp; Data now.</div>
+<header>
+  <h1>KEYSTONE <span>Speed-to-Lead</span></h1>
+  <input id="searchBox" type="search" placeholder="Search leads, people, tasks…  (Cmd-K for commands)" oninput="onSearch(this.value)">
+  <span id="savedDot"></span>
+  <div class="seg" role="group" aria-label="Theme">
+    <button id="thSilver" onclick="setTheme('silver')">Silver</button>
+    <button id="thBlack" onclick="setTheme('black')">Black</button>
+  </div>
+  <button class="btn" id="aboutBtn" onclick="openAbout()">About us</button>
+  <button class="btn" onclick="advanceFiles()">Advance</button>
+  <button class="btn" onclick="openPalette()">Cmd-K</button>
+</header>
+<div class="layout">
+<nav id="nav"></nav>
+<main>
+  <section class="view" id="view-dashboard"></section>
+  <section class="view" id="view-board"></section>
+  <section class="view" id="view-leads"></section>
+  <section class="view" id="view-calendar"></section>
+  <section class="view" id="view-tasks"></section>
+  <section class="view" id="view-gates"></section>
+  <section class="view" id="view-people"></section>
+  <section class="view" id="view-reports"></section>
+  <section class="view" id="view-checklists"></section>
+  <section class="view" id="view-calculators"></section>
+  <section class="view" id="view-audit"></section>
+  <section class="view" id="view-checkpoints"></section>
+  <section class="view" id="view-settings"></section>
+  <section class="view" id="view-help"></section>
+</main>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this){closeModal()}"><div class="modalbox" id="modalBox"></div></div>
+
+<div class="drawer" id="drawer"></div>
+
+<div class="palette" id="palette" onclick="if(event.target===this){closePalette()}">
+  <div class="palbox">
+    <input id="paletteInput" placeholder="Type a command or search…" oninput="renderPalette(this.value)" autocomplete="off">
+    <div id="palList"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--text)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--muted)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const LS_KEY = "keystoneSpeed.v1";
+const STAGES = ["New","Contacted","Qualified","Converted","Lost"];
+const DEGREES = {H:"Hypothesis",P:"Provisional",C:"Canon",R:"Retracted"};
+const DISPOSITIONS = ["","Appointment booked","Nurture","Not interested","Chose another agent","Unreachable","Converted — client signed"];
+const CHECKLISTS = {
+  speed:{name:"Speed-to-Lead", items:["Answer within 5 minutes of arrival","Call before texting — voice first","Log the exact first-contact time","Confirm the best number to reach them on","Ask one qualifying question before hanging up","Book the appointment before ending the call","Send a confirmation text immediately","Set the next follow-up slot before moving on"]},
+  lpmama:{name:"LPMAMA Qualification", items:["Location — where do they want to live?","Price — budget confirmed in writing","Motivation — why now, and by when?","Agent — are they working with another agent?","Mortgage — pre-approval or proof of funds seen","Appointment — date and time booked"]},
+  disposition:{name:"Disposition", items:["Outcome recorded on the lead","Reason written in plain language","Next step set with a date","Nurture or close-out chosen","Lead moved to its terminal stage if done"]}
+};
+const uid = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)?iso:d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(ds){ if(!ds) return ""; const d=new Date(ds+"T12:00:00"); return isNaN(d)?ds:d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+
+/* ---------- state ---------- */
+function blankLead(){ return { id:uid("ld"), title:"", name:"", phone:"", email:"", source:"Website", pipeline:"leads", stage:"New", degree:"H", tier:"Medium", value:0, arrivedAt:"", firstContactAt:"", disposition:"", scope:"", origin:"", evidence:[], checklistId:"speed", checks:{}, notes:"", due:todayStr(), nextFollowUp:"", held:false, gateDecision:"", gateName:"", gateNote:"", createdAt:nowISO(), updatedAt:nowISO(), history:[{t:nowISO(),msg:"Created"}] }; }
+function blankPerson(){ return { id:uid("pp"), name:"", kind:"Lead", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:todayStr(), done:false, priority:"Medium", leadId:"", createdAt:nowISO() }; }
+function seedState(){
+  const L = (o)=>Object.assign(blankLead(), o);
+  const leads = [
+    L({name:"Maya Chen", title:"Maya Chen — Zillow buyer, $485,000", phone:"(555) 014-2201", email:"maya.chen@example.com", source:"Zillow", stage:"Converted", degree:"C", tier:"High", value:485000, arrivedAt:"2026-11-24T09:00", firstContactAt:"2026-11-24T09:03", disposition:"Converted — client signed", scope:"Buyer, $450–500k, 3-bed, Northside, close within 60 days", origin:"Zillow inquiry", evidence:["Pre-approval letter seen","Signed buyer agreement"], checklistId:"lpmama", checks:{0:true,1:true,2:true,3:true,4:true,5:true}, notes:"Closed on the first showing round.", due:"2026-11-24", gateName:"Mohsen", gateDecision:"Approved"}),
+    L({name:"Omar Haddad", title:"Omar Haddad — referral buyer, $620,000", phone:"(555) 014-2202", email:"omar.h@example.com", source:"Referral", stage:"Qualified", degree:"P", tier:"Medium", value:620000, arrivedAt:"2026-11-24T09:12", firstContactAt:"2026-11-24T09:16", disposition:"Appointment booked", scope:"Buyer, $600–650k, 4-bed, West End", origin:"Referral from past client", evidence:["Referral note"], checklistId:"lpmama", checks:{0:true,1:true,2:false,3:true,4:false,5:true}, notes:"Wants schools nearby.", due:"2026-11-25"}),
+    L({name:"Sofia Reyes", title:"Sofia Reyes — website inquiry, $390,000", phone:"(555) 014-2203", email:"sofia.r@example.com", source:"Website", stage:"Contacted", degree:"P", tier:"Medium", value:390000, arrivedAt:"2026-11-24T09:20", firstContactAt:"2026-11-24T09:41", disposition:"Nurture", scope:"Buyer, $350–400k, condo or townhouse", origin:"Website form", evidence:["Inquiry form"], checklistId:"speed", checks:{0:true,1:true,2:true}, notes:"Answered late — 21 minutes. Apologised and booked a call.", due:"2026-11-25"}),
+    L({name:"James Park", title:"James Park — open-house visitor, $710,000", phone:"(555) 014-2204", email:"james.p@example.com", source:"Open house", stage:"Contacted", degree:"H", tier:"Medium", value:710000, arrivedAt:"2026-11-24T10:05", firstContactAt:"2026-11-24T10:52", disposition:"Nurture", scope:"Buyer, $650–750k, detached", origin:"Open house sign-in sheet", evidence:[], checklistId:"speed", checks:{0:true}, notes:"47 minutes to first contact — the cost of a busy open house.", due:"2026-11-26"}),
+    L({name:"Lena Fischer", title:"Lena Fischer — Instagram inquiry, $540,000", phone:"(555) 014-2205", email:"lena.f@example.com", source:"Instagram", stage:"New", degree:"H", tier:"High", value:540000, arrivedAt:"2026-11-23T16:40", firstContactAt:"", disposition:"", scope:"", origin:"Instagram DM", evidence:[], checklistId:"speed", checks:{}, notes:"Never contacted. The Guard's example of what not to do.", due:"2026-11-24"}),
+    L({name:"David Okafor", title:"David Okafor — Zillow buyer, $455,000", phone:"(555) 014-2206", email:"david.o@example.com", source:"Zillow", stage:"Qualified", degree:"P", tier:"High", value:455000, arrivedAt:"2026-11-24T11:00", firstContactAt:"2026-11-24T11:04", disposition:"Appointment booked", scope:"Buyer, $430–470k, 3-bed, near transit, close within 45 days", origin:"Zillow inquiry", evidence:["Pre-approval letter seen","Proof of funds"], checklistId:"lpmama", checks:{0:true,1:true,2:true,3:true,4:true,5:true}, notes:"Fully LPMAMA-qualified in 4 minutes. Ready for the gate.", due:"2026-11-25"}),
+    L({name:"Priya Nair", title:"Priya Nair — referral buyer, $580,000", phone:"(555) 014-2207", email:"priya.n@example.com", source:"Referral", stage:"Lost", degree:"R", tier:"Medium", value:580000, arrivedAt:"2026-11-24T11:15", firstContactAt:"2026-11-24T11:19", disposition:"Chose another agent", scope:"Buyer, $550–600k", origin:"Referral from past client", evidence:["Referral note"], checklistId:"disposition", checks:{0:true,1:true,2:true,3:true,4:true}, notes:"Chose her cousin's brokerage. Disposition recorded, file closed cleanly.", due:"2026-11-24"}),
+    L({name:"Tom Becker", title:"Tom Becker — website inquiry, $425,000", phone:"(555) 014-2208", email:"tom.b@example.com", source:"Website", stage:"Contacted", degree:"P", tier:"Medium", value:425000, arrivedAt:"2026-11-24T11:40", firstContactAt:"2026-11-24T11:44", disposition:"Appointment booked", scope:"Buyer, $400–450k, starter home", origin:"Website form", evidence:["Inquiry form"], checklistId:"speed", checks:{0:true,1:true,2:true,3:true}, notes:"", due:"2026-11-26"})
+  ];
+  return { version:1, leads,
+    people:[
+      Object.assign(blankPerson(),{name:"Maya Chen",kind:"Buyer",email:"maya.chen@example.com",phone:"(555) 014-2201",tags:"Zillow, converted",notes:"Converted client.",lastTouch:"2026-11-24"}),
+      Object.assign(blankPerson(),{name:"Omar Haddad",kind:"Buyer",email:"omar.h@example.com",phone:"(555) 014-2202",tags:"Referral",notes:"",lastTouch:"2026-11-24"}),
+      Object.assign(blankPerson(),{name:"David Okafor",kind:"Buyer",email:"david.o@example.com",phone:"(555) 014-2206",tags:"Zillow, qualified",notes:"",lastTouch:"2026-11-24"}),
+      Object.assign(blankPerson(),{name:"Priya Nair",kind:"Past client",email:"priya.n@example.com",phone:"(555) 014-2207",tags:"Referral, lost",notes:"Chose another agent.",lastTouch:"2026-11-24"})
+    ],
+    tasks:[
+      Object.assign(blankTask(),{title:"Call Lena Fischer — stale lead, 5-minute rule breached", due:"2026-11-24", priority:"High", leadId:leads[4].id}),
+      Object.assign(blankTask(),{title:"Send David Okafor the showing shortlist", due:"2026-11-25", priority:"High", leadId:leads[5].id}),
+      Object.assign(blankTask(),{title:"Follow up Sofia Reyes — nurture call", due:"2026-11-25", priority:"Medium", leadId:leads[2].id}),
+      Object.assign(blankTask(),{title:"Weekly response-time review (Friday)", due:"2026-11-27", priority:"Low"})
+    ],
+    unknowns:[
+      {id:uid("uk"), text:"Does Lena Fischer still want to buy, or is the lead dead?", status:"Open", createdAt:nowISO()},
+      {id:uid("uk"), text:"James Park's pre-approval status is unknown.", status:"Open", createdAt:nowISO()}
+    ],
+    audit:[{t:nowISO(),msg:"Sample business loaded: 8 leads, 4 people, 4 tasks."}],
+    checkpoints:[],
+    settings:{agent:"", theme:"silver", welcomed:false}
+  };
+}
+function emptyState(){ return { version:1, leads:[], people:[], tasks:[], unknowns:[], audit:[{t:nowISO(),msg:"Started empty."}], checkpoints:[], settings:{agent:"", theme:"silver", welcomed:false} }; }
+function isGhostLead(l){ return l && !String(l.title||"").trim() && !String(l.name||"").trim() && (!l.evidence||l.evidence.length===0) && !String(l.notes||"").trim(); }
+function dedupeGhosts(s){ const ghosts=s.leads.filter(isGhostLead); if(ghosts.length>1){ s.leads=s.leads.filter((l,i)=>!(isGhostLead(l)&&s.leads.findIndex(x=>isGhostLead(x))!==i)); s.audit.unshift({t:nowISO(),msg:"Collapsed "+(ghosts.length-1)+" duplicate blank lead(s) on load."}); } return s; }
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.version===1) return dedupeGhosts(s); } }catch(e){}
+  return seedState();
+}
+let S = load();
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot"); if(d) d.textContent="Saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}); document.getElementById("storeWarn").style.display="none"; }catch(e){ document.getElementById("storeWarn").style.display="block"; } }
+function audit(msg){ S.audit.unshift({t:nowISO(),msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function leadById(id){ return S.leads.find(l=>l.id===id); }
+function personById(id){ return S.people.find(p=>p.id===id); }
+function responseMin(l){ if(!l.arrivedAt||!l.firstContactAt) return null; const m=(new Date(l.firstContactAt)-new Date(l.arrivedAt))/60000; return isNaN(m)?null:Math.round(m*10)/10; }
+function isStale(l){ if(!l.arrivedAt) return false; if(l.firstContactAt) return false; if(l.stage==="Converted"||l.stage==="Lost") return false; return (Date.now()-new Date(l.arrivedAt).getTime()) > 5*60000; }
+function staleLeads(){ return S.leads.filter(isStale); }
+function minutesOverdue(l){ return Math.max(0, Math.floor((Date.now()-new Date(l.arrivedAt).getTime())/60000)-5); }
+function lpmamaComplete(l){ const cl=CHECKLISTS.lpmama; return cl.items.every((_,i)=>l.checklistId==="lpmama" ? !!l.checks[i] : false) || (l.checklistId==="lpmama" && cl.items.every((_,i)=>!!l.checks[i])); }
+function canonBlockers(l){
+  const b=[];
+  const r=responseMin(l);
+  if(r===null) b.push("no first contact recorded");
+  else if(r>5) b.push("first contact took "+r+" min (limit 5 min)");
+  if(!String(l.disposition||"").trim()) b.push("no disposition recorded");
+  if(!lpmamaComplete(l)) b.push("LPMAMA qualification incomplete");
+  if(!String(l.scope||"").trim()) b.push("scope not stated");
+  if(!l.evidence||!l.evidence.length) b.push("no evidence attached");
+  return b;
+}
+function pendingGates(){ return S.leads.filter(l=>l.degree==="P" && (l.stage==="Qualified"||l.stage==="Converted") && !l.gateDecision && !l.held); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t); const a=document.getElementById("thSilver"),b=document.getElementById("thBlack"); if(a) a.classList.toggle("on",t==="silver"); if(b) b.classList.toggle("on",t==="black"); save(); }
+
+/* ---------- navigation / search ---------- */
+const VIEWS = [["dashboard","Dashboard"],["board","Board"],["leads","Leads"],["calendar","Calendar"],["tasks","Tasks"],["gates","Gate Queue"],["people","People"],["reports","Reports"],["checklists","Checklists & Guard"],["calculators","Calculators"],["audit","Audit & Unknowns"],["checkpoints","Checkpoints"],["settings","Settings & Data"],["help","How it works"]];
+let currentView = "dashboard", searchTerm = "", sortKey = "arrivedAt", sortDir = -1, calCursor = new Date();
+function renderNav(){
+  const gates = pendingGates().length, stale = staleLeads().length, open = S.tasks.filter(t=>!t.done).length;
+  document.getElementById("nav").innerHTML = VIEWS.map(([k,label])=>{
+    let bdg = "";
+    if(k==="gates"&&gates) bdg = `<span class="bdg">${gates}</span>`;
+    if(k==="checklists"&&stale) bdg = `<span class="bdg">${stale}</span>`;
+    if(k==="tasks"&&open) bdg = `<span class="bdg">${open}</span>`;
+    return `<button class="${currentView===k?"on":""}" onclick="switchView('${k}')">${label}${bdg}</button>`;
+  }).join("");
+}
+function onSearch(v){ searchTerm = v; if(currentView==="board") renderBoard(); else if(currentView==="leads") renderLeads(); else renderAll(); }
+function matchesSearch(l){ if(!searchTerm) return true; const q=searchTerm.toLowerCase(); return [l.name,l.title,l.source,l.email,l.phone,l.stage,l.disposition].join(" ").toLowerCase().includes(q); }
+function switchView(v){ currentView=v; document.querySelectorAll(".view").forEach(el=>el.classList.remove("active")); const el=document.getElementById("view-"+v); if(el) el.classList.add("active"); renderNav(); renderView(v); }
+function renderView(v){
+  ({dashboard:renderDashboard,board:renderBoard,leads:renderLeads,calendar:renderCalendar,tasks:renderTasks,gates:renderGates,people:renderPeople,reports:renderReports,checklists:renderChecklists,calculators:renderCalculators,audit:renderAudit,checkpoints:renderCheckpoints,settings:renderSettings,help:renderHelp}[v]||(()=>{}))();
+}
+function renderAll(){ renderNav(); renderView(currentView); }
+function degreePill(l){ return `<span class="pill ${l.degree}">${l.degree} · ${DEGREES[l.degree]}</span>`; }
+function respCell(l){ const r=responseMin(l); if(r===null) return `<span class="stale">no contact</span>`; return r<=5 ? `<span class="ok">${r} min</span>` : `<span class="stale">${r} min</span>`; }
+function liveClockHTML(l){
+  if(l.firstContactAt){ const r=responseMin(l); return `<span class="liveclock ${r>5?"over":""}">${r} min</span>`; }
+  if(!l.arrivedAt) return "—";
+  return `<span class="liveclock" data-arrived="${esc(l.arrivedAt)}">—</span>`;
+}
+function tickClocks(){
+  document.querySelectorAll(".liveclock[data-arrived]").forEach(el=>{
+    const mins=(Date.now()-new Date(el.getAttribute("data-arrived")).getTime())/60000;
+    const m=Math.floor(mins), s=Math.floor((mins-m)*60);
+    el.textContent = m+":"+String(s).padStart(2,"0");
+    el.classList.toggle("over", mins>5);
+  });
+  const fu=document.getElementById("fuLive");
+  if(fu && window._fuEnd){ const left=Math.max(0, Math.round((window._fuEnd-Date.now())/1000)); const mm=Math.floor(left/60), ss=left%60; fu.textContent = "Next follow-up in "+mm+":"+String(ss).padStart(2,"0")+" — slot "+new Date(window._fuEnd).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}); if(left===0) window._fuEnd=null; }
+}
+setInterval(tickClocks, 1000);
+
+/* ---------- Dashboard ---------- */
+function todayStats(){
+  const today = todayStr();
+  const todays = S.leads.filter(l=>l.arrivedAt && l.arrivedAt.slice(0,10)===today);
+  const rs = todays.map(responseMin).filter(r=>r!==null);
+  const under = rs.filter(r=>r<=5).length;
+  const conv = S.leads.filter(l=>l.stage==="Converted").length;
+  const med = rs.length ? [...rs].sort((a,b)=>a-b)[Math.floor(rs.length/2)] : null;
+  return {todays:todays.length, under, over:rs.filter(r=>r>5).length, none:todays.length-rs.length, conv, med, rate:S.leads.length?Math.round(conv/S.leads.length*1000)/10:0};
+}
+function renderDashboard(){
+  const st=todayStats(), stale=staleLeads(), gates=pendingGates();
+  const open=S.leads.filter(l=>l.stage!=="Converted"&&l.stage!=="Lost");
+  document.getElementById("view-dashboard").innerHTML = `
+  <h2>Dashboard</h2><p class="sub">The 5-minute discipline, live. Every open lead shows its running response clock — red after 5:00 without contact.</p>
+  <div class="grid">
+    <div class="card"><div class="lbl">Leads today</div><div class="big">${st.todays}</div><div class="hint">${st.under} answered in 5 min · ${st.over} late · ${st.none} unanswered</div></div>
+    <div class="card"><div class="lbl">Median response</div><div class="big">${st.med===null?"—":st.med+" min"}</div><div class="hint">today, first contact</div></div>
+    <div class="card"><div class="lbl">Conversion rate</div><div class="big">${st.rate}%</div><div class="hint">${st.conv} converted of ${S.leads.length} leads</div></div>
+    <div class="card"><div class="lbl">Stale leads</div><div class="big" style="color:${stale.length?"var(--red)":"inherit"}">${stale.length}</div><div class="hint">no contact within 5 minutes</div></div>
+    <div class="card"><div class="lbl">Gate Queue</div><div class="big">${gates.length}</div><div class="hint">awaiting a Canon decision</div></div>
+    <div class="card"><div class="lbl">Open leads</div><div class="big">${open.length}</div><div class="hint">not Converted or Lost</div></div>
+  </div>
+  <h3>Live response clocks — open leads</h3>
+  <div class="card">${open.length?open.map(l=>`<div class="checkitem"><span style="flex:1"><strong>${esc(l.name||"(untitled)")}</strong> · ${esc(l.stage)} · arrived ${fmtDT(l.arrivedAt)}<br><span class="hint">${esc(l.source)} · ${esc(l.disposition||"no disposition yet")}</span></span>${liveClockHTML(l)}<button class="btn small" onclick="openDrawer('${l.id}')">Open</button>${isStale(l)?`<button class="btn small" onclick="contactNow('${l.id}')">Contact now</button>`:""}</div>`).join(""):"<p class='hint'>No open leads.</p>"}</div>
+  ${stale.length?`<h3>Stale-Lead Guard — action needed</h3><div class="card">${stale.map(l=>`<div class="checkitem"><span style="flex:1"><strong>${esc(l.name)}</strong> — ${minutesOverdue(l)} minutes overdue, no first contact since ${fmtDT(l.arrivedAt)}</span><button class="btn small primary" onclick="contactNow('${l.id}')">Contact now</button></div>`).join("")}</div>`:""}
+  <h3>Due in the next 72 hours</h3>
+  <div class="card">${S.leads.filter(l=>l.due&&l.due<=todayStr()&&l.stage!=="Converted"&&l.stage!=="Lost").map(l=>`<div class="checkitem"><span style="flex:1">${esc(l.name)} — due ${fmtD(l.due)}</span><button class="btn small" onclick="openDrawer('${l.id}')">Open</button></div>`).join("")||"<p class='hint'>Nothing due.</p>"}</div>`;
+  tickClocks();
+}
+function contactNow(id){ const l=leadById(id); if(!l) return; l.firstContactAt=new Date().toISOString(); l.stage = l.stage==="New"?"Contacted":l.stage; l.history.unshift({t:nowISO(),msg:"First contact stamped (Guard action)"}); audit("First contact stamped for "+(l.name||"(untitled)")+" — Guard cleared"); save(); renderAll(); toast("First contact stamped at "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})); }
+
+/* ---------- Board / Leads ---------- */
+function cardHTML(l){ return `<div class="bcard" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${l.id}')" onclick="openDrawer('${l.id}')"><div class="t">${esc(l.name||l.title||"(untitled)")}</div><div class="m">${degreePill(l)} · ${esc(l.source)}</div><div class="m">Response: ${respCell(l)} · ${esc(l.disposition||"no disposition")}</div><div class="m">${money(l.value)} · due ${fmtD(l.due)}</div></div>`; }
+function renderBoard(){
+  document.getElementById("view-board").innerHTML = `<h2>Board — Leads</h2><p class="sub">New → Contacted → Qualified → Converted / Lost. Drag cards between stages, or click to open. Search filters the board.</p>
+  <div style="margin-bottom:12px"><button class="btn primary" onclick="addLead('New')">+ New lead</button></div>
+  <div class="boardrow">${STAGES.map(st=>{ const cards=S.leads.filter(l=>l.stage===st&&matchesSearch(l)); return `<div class="col" ondragover="event.preventDefault()" ondrop="dropLead(event,'${st}')"><h4>${st} <span>(${cards.length})</span></h4>${cards.map(cardHTML).join("")||"<p class='hint'>—</p>"}</div>`; }).join("")}</div>`;
+}
+function dropLead(ev, stage){ const id=ev.dataTransfer.getData("text/plain"); const l=leadById(id); if(!l) return; l.stage=stage; l.history.unshift({t:nowISO(),msg:"Moved to "+stage}); audit("Lead moved to "+stage+": "+(l.name||"(untitled)")); save(); renderAll(); }
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderLeads(); }
+function renderLeads(){
+  const rows=[...S.leads].filter(matchesSearch).sort((a,b)=>{ const av=a[sortKey]||"", bv=b[sortKey]||""; return String(av).localeCompare(String(bv))*sortDir; });
+  document.getElementById("view-leads").innerHTML = `<h2>Leads</h2><p class="sub">Every lead in one sortable table. Click a row to open the file. Click a column header to sort.</p>
+  <div style="margin-bottom:12px"><button class="btn primary" onclick="addLead('New')">+ New lead</button></div>
+  <table><thead><tr><th onclick="setSort('name')">Lead</th><th onclick="setSort('stage')">Stage</th><th>Degree</th><th onclick="setSort('arrivedAt')">Arrived</th><th>Response</th><th>Disposition</th><th onclick="setSort('value')">Value</th><th>Clock</th></tr></thead>
+  <tbody>${rows.map(l=>`<tr onclick="openDrawer('${l.id}')"><td><strong>${esc(l.name||"(untitled)")}</strong><br><span class="hint">${esc(l.source)} · ${esc(l.email||"")}</span></td><td>${esc(l.stage)}</td><td>${degreePill(l)}</td><td>${fmtDT(l.arrivedAt)}</td><td>${respCell(l)}</td><td>${esc(l.disposition||"—")}</td><td>${money(l.value)}</td><td>${liveClockHTML(l)}</td></tr>`).join("")||"<tr><td colspan='8'>No leads yet.</td></tr>"}</tbody></table>`;
+  tickClocks();
+}
+
+/* ---------- Calendar / Tasks ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), days=new Date(y,m+1,0).getDate();
+  let cells="";
+  for(let i=0;i<startDay;i++) cells+="<div class='d'></div>";
+  for(let d=1;d<=days;d++){
+    const ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const items=S.leads.filter(l=>l.due===ds).map(l=>`<div class="ev" onclick="openDrawer('${l.id}')" title="${esc(l.name)}">${esc(l.name)} · due</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds&&!t.done).map(t=>`<div class="ev" onclick="switchView('tasks')">Task: ${esc(t.title)}</div>`).join("");
+    cells+=`<div class="d ${ds===todayStr()?"today":""}"><strong>${d}</strong>${items}</div>`;
+  }
+  document.getElementById("view-calendar").innerHTML = `<h2>Calendar</h2><p class="sub">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})} — lead due dates and tasks, drawn from the same single clock.</p>
+  <div style="margin-bottom:10px"><button class="btn small" onclick="calMove(-1)">← Prev</button> <button class="btn small" onclick="calToday()">Today</button> <button class="btn small" onclick="calMove(1)">Next →</button></div>
+  <div class="cal">${cells}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+function renderTasks(){
+  document.getElementById("view-tasks").innerHTML = `<h2>Tasks</h2><p class="sub">Standalone work next to the leads it serves.</p>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><input id="taskNew" placeholder="New task…" onkeydown="if(event.key==='Enter')addTask()"><button class="btn primary" onclick="addTask()">Add</button></div>
+  ${S.tasks.map(t=>{ const l=t.leadId?leadById(t.leadId):null; return `<div class="checkitem"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')"><span style="flex:1;${t.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(t.title)}<br><span class="hint">${esc(t.priority)} · due ${fmtD(t.due)}${l?" · lead: "+esc(l.name):""}</span></span><button class="btn small danger" onclick="deleteTask('${t.id}')">Delete</button></div>`; }).join("")||"<p class='hint'>No tasks.</p>"}`;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return; S.tasks.unshift(Object.assign(blankTask(),{title:v})); audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit("Task "+(t.done?"done":"reopened")+": "+t.title); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+/* ---------- Gate Queue ---------- */
+function renderGates(){
+  const gates=pendingGates();
+  document.getElementById("view-gates").innerHTML = `<h2>Gate Queue</h2><p class="sub">Canon is granted here and nowhere else. Approval requires: contacted within 5 minutes, disposition recorded, LPMAMA complete — plus scope stated, at least one evidence item, and a named human deciding. A refusal names the gap.</p>
+  ${gates.length?gates.map(l=>{ const r=responseMin(l); return `<div class="card" style="margin-bottom:12px"><strong>${esc(l.name)}</strong> ${degreePill(l)} · ${esc(l.stage)} · response ${r===null?"no contact":r+" min"} · disposition: ${esc(l.disposition||"none")}<br>
+  <span class="hint">Scope: ${esc(l.scope||"— not stated")}</span><br><span class="hint">Evidence (${(l.evidence||[]).length}): ${esc((l.evidence||[]).join("; ")||"none")}</span><br><span class="hint">LPMAMA: ${lpmamaComplete(l)?"complete":"incomplete"}</span>
+  <div id="gateMsg_${l.id}" style="margin-top:6px"></div>
+  <label>Decision-maker (your name)</label><input id="gateName_${l.id}" value="${esc(S.settings.agent||"")}" placeholder="Your full name">
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" onclick="gateDecide('${l.id}','Approved')">Approve → Canon</button><button class="btn" onclick="gateDecide('${l.id}','More evidence requested')">Ask for more</button><button class="btn danger" onclick="gateDecide('${l.id}','Blocked')">Block</button><button class="btn" onclick="openDrawer('${l.id}')">Open lead</button></div></div>`; }).join(""):"<div class='card'><p>No leads waiting at the gate. Qualified Provisional leads appear here.</p></div>"}
+  <h3>Held / decided</h3><div class="card">${S.leads.filter(l=>l.gateDecision||l.held).map(l=>`<div class="checkitem"><span style="flex:1"><strong>${esc(l.name)}</strong> — ${esc(l.gateDecision||"")} ${l.held?"(held)":""} ${l.gateName? "· decided by "+esc(l.gateName):""}</span>${l.gateDecision==="More evidence requested"?`<button class="btn small" onclick="requeueGate('${l.id}')">Return to Gate Queue</button>`:""}</div>`).join("")||"<p class='hint'>None.</p>"}</div>`;
+}
+function gateDecide(id, decision){
+  const l=leadById(id); if(!l) return;
+  const nameEl=document.getElementById("gateName_"+id);
+  const name=(nameEl?nameEl.value.trim():"")||S.settings.agent||"";
+  const msgEl=document.getElementById("gateMsg_"+id);
+  const refuse=(why)=>{ if(msgEl) msgEl.innerHTML=`<span class="stale">Refused: ${esc(why)}.</span>`; audit("Gate refused for "+(l.name||"")+" — "+why); save(); };
+  if(decision==="Blocked"){ l.gateDecision="Blocked"; l.held=true; l.gateName=name||l.gateName; audit("Lead blocked at gate: "+(l.name||"")); save(); renderAll(); toast("Lead held at gate"); return; }
+  if(decision==="More evidence requested"){ l.gateDecision="More evidence requested"; l.gateName=name||l.gateName; audit("Gate asked for more evidence: "+(l.name||"")); save(); renderAll(); toast("Recorded — add the evidence and it re-queues"); return; }
+  if(decision==="Approved"){
+    if(!name) return refuse("no decision-maker named — enter your name");
+    const blockers=canonBlockers(l);
+    if(blockers.length) return refuse("Canon preconditions not met: "+blockers.join("; "));
+    l.degree="C"; l.gateDecision="Approved"; l.gateName=name; l.held=false;
+    l.history.unshift({t:nowISO(),msg:"Admitted to Canon at the gate by "+name});
+    audit("Canon granted at gate: "+(l.name||"")+" by "+name); save(); renderAll(); toast("Canon granted — "+l.name);
+  }
+}
+function requeueGate(id){ const l=leadById(id); if(!l) return; l.gateDecision=""; l.held=false; audit("Returned to Gate Queue: "+(l.name||"")); save(); renderAll(); }
+
+/* ---------- Lead editor (drawer) ---------- */
+let drawerLeadId = null;
+function addLead(stage){ const l=blankLead(); l.isDraft=true; l.stage=stage||"New"; l.arrivedAt=new Date().toISOString().slice(0,16); S.leads.unshift(l); openDrawer(l.id); }
+function openDrawer(id){ drawerLeadId=id; const l=leadById(id); if(!l) return; renderDrawer(); document.getElementById("drawer").classList.add("open"); }
+function renderDrawer(){
+  const l=leadById(drawerLeadId); if(!l) return;
+  const cl=CHECKLISTS[l.checklistId]||CHECKLISTS.speed;
+  document.getElementById("drawer").innerHTML = `
+  <h2 style="margin-top:0">${l.isDraft?"New lead":esc(l.name||"(untitled)")}</h2>
+  <p class="sub">${degreePill(l)} · response ${respCell(l)} · ${esc(l.stage)}</p>
+  <div id="drawerMsg"></div>
+  <label>Name</label><input id="f_name" value="${esc(l.name)}" placeholder="Lead's full name">
+  <label>Title / claim</label><input id="f_title" value="${esc(l.title)}" placeholder="e.g. Maya Chen — Zillow buyer, $485,000">
+  <div style="display:flex;gap:10px"><div style="flex:1"><label>Source</label><select id="f_source">${["Website","Zillow","Referral","Open house","Instagram","Other"].map(s=>`<option ${l.source===s?"selected":""}>${s}</option>`).join("")}</select></div>
+  <div style="flex:1"><label>Stage</label><select id="f_stage">${STAGES.map(s=>`<option ${l.stage===s?"selected":""}>${s}</option>`).join("")}</select></div></div>
+  <div style="display:flex;gap:10px"><div style="flex:1"><label>Degree</label><select id="f_degree">${Object.keys(DEGREES).map(d=>`<option value="${d}" ${l.degree===d?"selected":""}>${d} · ${DEGREES[d]}</option>`).join("")}</select><span class="hint">Canon is granted only at the Gate Queue.</span></div>
+  <div style="flex:1"><label>Tier</label><select id="f_tier">${["Low","Medium","High"].map(s=>`<option ${l.tier===s?"selected":""}>${s}</option>`).join("")}</select></div></div>
+  <label>Phone</label><input id="f_phone" value="${esc(l.phone)}">
+  <label>Email</label><input id="f_email" value="${esc(l.email)}">
+  <label>Arrived at</label><input id="f_arrived" type="datetime-local" value="${esc((l.arrivedAt||"").slice(0,16))}">
+  <label>First contact at</label><input id="f_contact" type="datetime-local" value="${esc((l.firstContactAt||"").slice(0,16))}">
+  <label>Disposition</label><select id="f_disp">${DISPOSITIONS.map(s=>`<option value="${esc(s)}" ${l.disposition===s?"selected":""}>${s||"— none —"}</option>`).join("")}</select>
+  <label>Value (USD)</label><input id="f_value" type="number" value="${l.value||0}">
+  <label>Due date</label><input id="f_due" type="date" value="${esc(l.due||"")}">
+  <label>Scope — domain, time, intended use (required for Canon)</label><textarea id="f_scope" rows="2">${esc(l.scope)}</textarea>
+  <label>Origin</label><input id="f_origin" value="${esc(l.origin)}">
+  <label>Evidence / warrant</label>
+  <div>${(l.evidence||[]).map((e,i)=>`<div class="checkitem"><span style="flex:1">${esc(e)}</span><button class="btn small" onclick="delEvidence(${i})">Remove</button></div>`).join("")||"<p class='hint'>No evidence yet. Canon requires at least one item.</p>"}</div>
+  <div style="display:flex;gap:8px"><input id="evNew" placeholder="Add evidence…" onkeydown="if(event.key==='Enter')addEvidence()"><button class="btn" onclick="addEvidence()">Add</button></div>
+  <label>Warrant checklist</label><select id="f_checklist" onchange="changeChecklist()">${Object.keys(CHECKLISTS).map(k=>`<option value="${k}" ${l.checklistId===k?"selected":""}>${CHECKLISTS[k].name}</option>`).join("")}</select>
+  <div id="checkList">${cl.items.map((it,i)=>`<div class="checkitem"><input type="checkbox" id="chk_${i}" ${l.checks[i]?"checked":""}><span>${esc(it)}</span></div>`).join("")}</div>
+  <label>Notes</label><textarea id="f_notes" rows="3">${esc(l.notes)}</textarea>
+  <h3>Lineage</h3><div class="card">${(l.history||[]).slice(0,8).map(h=>`<div class="hint">${fmtDT(h.t)} — ${esc(h.msg)}</div>`).join("")||"<p class='hint'>—</p>"}</div>
+  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+    <button class="btn primary" onclick="saveDrawer()">Save</button>
+    <button class="btn" onclick="closeDrawer()">Close</button>
+    ${l.gateDecision?`<button class="btn" onclick="requeueGate('${l.id}');closeDrawer()">Return to Gate Queue</button>`:""}
+    <button class="btn" onclick="retractLead()">Retract</button>
+    <button class="btn danger" onclick="deleteLead()">Delete</button>
+  </div>`;
+}
+function changeChecklist(){ const l=collectDrawer(true); if(l) renderDrawer(); }
+function collectDrawer(keepOpen){
+  const l=leadById(drawerLeadId); if(!l) return null;
+  const g=id=>document.getElementById(id);
+  if(!g("f_name")) return l;
+  l.name=g("f_name").value.trim(); l.title=g("f_title").value.trim()||(l.name?l.name+" — lead":"");
+  l.source=g("f_source").value; l.stage=g("f_stage").value;
+  const wantDegree=g("f_degree").value;
+  if(wantDegree==="C" && l.degree!=="C"){ const m=document.getElementById("drawerMsg"); if(m) m.innerHTML=`<p class="stale">Canon cannot be set in the editor. Use the Gate Queue.</p>`; audit("Editor refused Canon for "+(l.name||"(untitled)")); }
+  else l.degree=wantDegree;
+  l.tier=g("f_tier").value; l.phone=g("f_phone").value.trim(); l.email=g("f_email").value.trim();
+  l.arrivedAt=g("f_arrived").value||l.arrivedAt; l.firstContactAt=g("f_contact").value||"";
+  l.disposition=g("f_disp").value; l.value=Number(g("f_value").value)||0; l.due=g("f_due").value;
+  l.scope=g("f_scope").value.trim(); l.origin=g("f_origin").value.trim(); l.notes=g("f_notes").value.trim();
+  l.checklistId=g("f_checklist").value;
+  const cl=CHECKLISTS[l.checklistId];
+  cl.items.forEach((_,i)=>{ const cb=document.getElementById("chk_"+i); if(cb) l.checks[i]=cb.checked; });
+  if(l.gateDecision==="More evidence requested" && l.evidence.length){ /* re-queue handled in addEvidence */ }
+  return l;
+}
+function saveDrawer(){ const l=collectDrawer(); if(!l) return; delete l.isDraft; l.updatedAt=nowISO(); l.history.unshift({t:nowISO(),msg:"Edited"}); audit("Edited lead: "+(l.name||"(untitled)")); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function closeDrawer(){
+  const l=leadById(drawerLeadId);
+  if(l && l.isDraft){
+    const touched = String(l.name||"").trim()||String(l.title||"").trim()||String(l.notes||"").trim()||(l.evidence&&l.evidence.length);
+    if(!touched){ S.leads=S.leads.filter(x=>x.id!==l.id); save(); }
+    else { delete l.isDraft; save(); }
+  }
+  drawerLeadId=null; document.getElementById("drawer").classList.remove("open"); renderAll();
+}
+function addEvidence(){ const l=collectDrawer(true); if(!l) return; const v=document.getElementById("evNew").value.trim(); if(!v) return; l.evidence.push(v);
+  if(l.gateDecision==="More evidence requested"){ l.gateDecision=""; audit("Evidence added — lead re-queued at gate: "+(l.name||"")); toast("Evidence added — lead re-queued at the gate"); }
+  else audit("Evidence added: "+(l.name||""));
+  save(); renderDrawer(); }
+function delEvidence(i){ const l=collectDrawer(true); if(!l) return; const gone=l.evidence[i]; l.evidence.splice(i,1); audit("Evidence removed: "+gone); save(); renderDrawer(); }
+function retractLead(){ const l=collectDrawer(true)||leadById(drawerLeadId); if(!l) return; dlgConfirm("Retract this lead?", "The record is kept and marked Retracted, with the reason in the lineage. Deleting erases it.", "Retract", ()=>{ l.degree="R"; l.stage="Lost"; if(!l.disposition) l.disposition="Not interested"; l.history.unshift({t:nowISO(),msg:"Retracted"}); audit("Lead retracted: "+(l.name||"")); save(); closeDrawer(); renderAll(); }); }
+function deleteLead(){ const l=leadById(drawerLeadId); if(!l) return; dlgConfirm("Delete this lead?", "“"+(l.name||"(untitled)")+"” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)", "Delete", ()=>{ S.leads=S.leads.filter(x=>x.id!==l.id); audit("Lead deleted: "+(l.name||"(untitled)")); save(); closeDrawer(); renderAll(); toast("Deleted"); }, true); }
+
+/* ---------- People ---------- */
+function renderPeople(){
+  document.getElementById("view-people").innerHTML = `<h2>People</h2><p class="sub">Leads, buyers, past clients and partners — with a live count of linked leads.</p>
+  <div style="margin-bottom:12px"><button class="btn primary" onclick="addPerson()">+ New person</button></div>
+  ${S.people.map(p=>{ const n=S.leads.filter(l=>l.name===p.name||l.email===p.email).length; return `<div class="card" style="margin-bottom:10px"><strong>${esc(p.name||"(untitled)")}</strong> · ${esc(p.kind)} · ${esc(p.email||"")} · ${esc(p.phone||"")}<br><span class="hint">${esc(p.tags||"")} · last touch ${p.lastTouch?fmtD(p.lastTouch):"never"} · linked leads: ${n}</span><br><span class="hint">${esc(p.notes||"")}</span><div style="margin-top:8px;display:flex;gap:8px"><button class="btn small" onclick="touchPerson('${p.id}')">Touched today</button><button class="btn small" onclick="jumpToLeads('${esc(p.name)}')">Show leads</button><button class="btn small" onclick="editPerson('${p.id}')">Edit</button><button class="btn small danger" onclick="deletePerson('${p.id}')">Delete</button></div></div>`; }).join("")||"<p class='hint'>No people yet.</p>"}`;
+}
+function jumpToLeads(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("leads"); }
+function addPerson(){ const p=blankPerson(); S.people.unshift(p); save(); editPerson(p.id); }
+function editPerson(id){
+  const p=personById(id); if(!p) return;
+  openModal(`<h2>${p.name?"Edit person":"New person"}</h2>
+  <label>Name</label><input id="pp_name" value="${esc(p.name)}">
+  <label>Kind</label><select id="pp_kind">${["Lead","Buyer","Seller","Past client","Referral partner","Lender","Inspector","Attorney"].map(k=>`<option ${p.kind===k?"selected":""}>${k}</option>`).join("")}</select>
+  <label>Email</label><input id="pp_email" value="${esc(p.email)}"><label>Phone</label><input id="pp_phone" value="${esc(p.phone)}">
+  <label>Tags</label><input id="pp_tags" value="${esc(p.tags)}"><label>Notes</label><textarea id="pp_notes" rows="3">${esc(p.notes)}</textarea>
+  <div class="row"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="savePerson('${p.id}')">Save</button></div>`);
+}
+function savePerson(id){ const p=personById(id); if(!p) return; const g=x=>document.getElementById(x).value.trim(); p.name=g("pp_name"); p.kind=document.getElementById("pp_kind").value; p.email=g("pp_email"); p.phone=g("pp_phone"); p.tags=g("pp_tags"); p.notes=g("pp_notes"); audit("Person saved: "+(p.name||"(untitled)")); save(); closeModal(); renderAll(); }
+function touchPerson(id){ const p=personById(id); if(!p) return; p.lastTouch=todayStr(); audit("Touch recorded: "+p.name); save(); renderAll(); toast("Last touch updated"); }
+function deletePerson(id){ const p=personById(id); if(!p) return; dlgConfirm("Delete this person?", "“"+p.name+"” will be removed. Linked leads keep their history but lose the link.", "Delete", ()=>{ S.people=S.people.filter(x=>x.id!==id); audit("Person deleted: "+p.name); save(); renderAll(); }, true); }
+
+/* ---------- Reports ---------- */
+function renderReports(){
+  const buckets={"Under 5 min":0,"5–15 min":0,"15–30 min":0,"Over 30 min":0,"No contact":0};
+  S.leads.forEach(l=>{ const r=responseMin(l); if(r===null) buckets["No contact"]++; else if(r<=5) buckets["Under 5 min"]++; else if(r<=15) buckets["5–15 min"]++; else if(r<=30) buckets["15–30 min"]++; else buckets["Over 30 min"]++; });
+  const funnel=STAGES.map(s=>({s, n:S.leads.filter(l=>l.stage===s).length, v:S.leads.filter(l=>l.stage===s).reduce((a,l)=>a+(l.value||0),0)}));
+  const conv=S.leads.filter(l=>l.stage==="Converted").length;
+  const rate=S.leads.length?Math.round(conv/S.leads.length*1000)/10:0;
+  const maxF=Math.max(1,...funnel.map(f=>f.n));
+  document.getElementById("view-reports").innerHTML = `<h2>Reports</h2><p class="sub">Response-time distribution and the conversion funnel — the numbers the 5-minute discipline is judged by.</p>
+  <div class="grid"><div class="card"><div class="lbl">Conversion rate</div><div class="big">${rate}%</div><div class="hint">${conv} converted of ${S.leads.length} leads</div></div>
+  <div class="card"><div class="lbl">Pipeline value</div><div class="big">${money(S.leads.reduce((a,l)=>a+(l.value||0),0))}</div><div class="hint">all leads</div></div>
+  <div class="card"><div class="lbl">Stale leads</div><div class="big">${staleLeads().length}</div><div class="hint">Guard is firing</div></div></div>
+  <h3>Response-time distribution</h3><div class="card">${Object.entries(buckets).map(([k,v])=>`<div class="checkitem"><span style="flex:1">${k}</span><strong>${v}</strong></div>`).join("")}</div>
+  <h3>Conversion funnel</h3><div class="card">${funnel.map(f=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${f.s}</span><span><strong>${f.n}</strong> · ${money(f.v)}</span></div><div style="background:var(--surface2);border-radius:6px;height:12px"><div style="background:var(--accent);height:12px;border-radius:6px;width:${Math.round(f.n/maxF*100)}%"></div></div></div>`).join("")}</div>
+  <h3>Per-lead health</h3><div class="card">${S.leads.map(l=>`<div class="checkitem"><span style="flex:1"><strong>${esc(l.name||"(untitled)")}</strong> — ${esc(l.stage)} · response ${respCell(l)} · evidence ${(l.evidence||[]).length} · LPMAMA ${lpmamaComplete(l)?"complete":"incomplete"}</span>${degreePill(l)}</div>`).join("")||"<p class='hint'>No leads.</p>"}</div>
+  <div style="margin-top:12px"><button class="btn" onclick="window.print()">Print weekly report</button></div>`;
+}
+
+/* ---------- Checklists & Guard ---------- */
+function renderChecklists(){
+  const stale=staleLeads();
+  document.getElementById("view-checklists").innerHTML = `<h2>Checklists &amp; Guard</h2><p class="sub">Warrant checklists drawn from the speed-to-lead procedure, plus the Stale-Lead Guard.</p>
+  <h3>Stale-Lead Guard</h3><div class="card">${stale.length?stale.map(l=>`<div class="checkitem"><span style="flex:1"><strong>${esc(l.name)}</strong> — arrived ${fmtDT(l.arrivedAt)}, <span class="stale">${minutesOverdue(l)} minutes overdue</span>, no first contact.</span><button class="btn small primary" onclick="contactNow('${l.id}')">Contact now</button></div>`).join(""):"<p class='ok'>Guard clear — no lead is stale right now.</p>"}<p class="hint">The Guard flags any lead with no first contact within 5 minutes of arrival (Converted and Lost leads excluded). It is a heuristic aid, not a guarantee — your brokerage's rules govern.</p></div>
+  ${Object.entries(CHECKLISTS).map(([k,cl])=>`<h3>${cl.name}</h3><div class="card">${cl.items.map((it,i)=>`<div class="checkitem"><span>${i+1}. ${esc(it)}</span></div>`).join("")}<p class="hint">Attach a checklist to a lead in its editor; Advance verifies it.</p></div>`).join("")}`;
+}
+
+/* ---------- Calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `<h2>Calculators</h2><p class="sub">Live results. Reference cases are hand-verified in the domain brief.</p>
+  <div class="card" style="margin-bottom:12px"><h3>Response time</h3><p class="hint">Minutes from lead arrival to first contact. Reference: 09:00 → 09:03 = 3 minutes.</p>
+    <label>Lead arrived</label><input id="rtArr" type="datetime-local" value="2026-11-24T09:00">
+    <label>First contact</label><input id="rtCon" type="datetime-local" value="2026-11-24T09:03">
+    <div style="margin-top:8px"><button class="btn primary" onclick="calcRT()">Calculate</button></div><div id="rtOut" style="margin-top:8px;font-weight:600"></div></div>
+  <div class="card" style="margin-bottom:12px"><h3>Conversion rate</h3><p class="hint">Converted ÷ all leads × 100. Reference: 2 of 8 = 25.0%.</p>
+    <label>Converted leads</label><input id="crConv" type="number" value="2">
+    <label>All leads</label><input id="crTotal" type="number" value="8">
+    <div style="margin-top:8px"><button class="btn primary" onclick="calcCR()">Calculate</button></div><div id="crOut" style="margin-top:8px;font-weight:600"></div></div>
+  <div class="card"><h3>Follow-up cadence timer</h3><p class="hint">Live countdown to the next follow-up slot. Reference: 90 minutes from 10:00 → slot 11:30, countdown starts at 5400 seconds.</p>
+    <label>From time</label><input id="fuFrom" type="time" value="10:00">
+    <label>Minutes until next follow-up</label><input id="fuMin" type="number" value="90">
+    <div style="margin-top:8px"><button class="btn primary" onclick="calcFU()">Start countdown</button></div><div id="fuOut" style="margin-top:8px;font-weight:600"></div><div id="fuLive" style="margin-top:4px" class="liveclock"></div></div>`;
+}
+function calcRT(){ const a=document.getElementById("rtArr").value, c=document.getElementById("rtCon").value; const out=document.getElementById("rtOut"); if(!a||!c){ out.textContent="Enter both times."; return; } const m=Math.round(((new Date(c)-new Date(a))/60000)*10)/10; out.textContent = m<0 ? "First contact is before arrival — check the times." : "Response time: "+m+" minutes"+(m<=5?" — inside the 5-minute standard.":" — outside the 5-minute standard."); }
+function calcCR(){ const conv=num("crConv"), total=num("crTotal"); const out=document.getElementById("crOut"); if(!total){ out.textContent="Total leads must be more than zero."; return; } const r=Math.round(conv/total*1000)/10; out.textContent="Conversion rate: "+r.toFixed(1)+"% ("+conv+" of "+total+")"; }
+function calcFU(){ const from=document.getElementById("fuFrom").value||"10:00"; const mins=num("fuMin"); const [h,mi]=from.split(":").map(Number); const base=new Date(); base.setHours(h,mi,0,0); const slot=new Date(base.getTime()+mins*60000); const secs=Math.round(mins*60); window._fuEnd=Date.now()+secs*1000; document.getElementById("fuOut").textContent="Next follow-up slot: "+slot.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" — countdown starts at "+secs+" seconds ("+mins+" minutes)."; tickClocks(); }
+
+/* ---------- Audit & Unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `<h2>Audit &amp; Unknowns</h2><p class="sub">Append-only audit, and the open questions register.</p>
+  <h3>Unknown Register</h3>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><input id="unkNew" placeholder="New unknown…" onkeydown="if(event.key==='Enter')addUnknown()"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+  <div class="card" style="margin-bottom:14px">${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)}</span></span>${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("")||"<p class='hint'>No unknowns.</p>"}</div>
+  <h3>Audit trail</h3>
+  <div style="margin-bottom:10px;display:flex;gap:8px"><button class="btn small" onclick="addAuditNote()">Add note</button><button class="btn small" onclick="copyAudit()">Copy audit</button></div>
+  <div class="card" id="auditList">${S.audit.slice(0,120).map(a=>`<div class="hint" style="padding:3px 0">${fmtDT(a.t)} — ${esc(a.msg)}</div>`).join("")||"<p class='hint'>No audit entries.</p>"}</div>`;
+}
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return; S.unknowns.unshift({id:uid("uk"),text:v,status:"Open",createdAt:nowISO()}); audit("Unknown added: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>fmtDT(a.t)+" — "+a.msg).join("\n"); if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")); else toast("Copy not available in this browser"); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit","Timestamped and never editable","","Add note",(v)=>{ if(v&&v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- Checkpoints ---------- */
+function statsOf(d){ return { leads:d.leads.length, canon:d.leads.filter(l=>l.degree==="C").length, converted:d.leads.filter(l=>l.stage==="Converted").length, stale:d.leads.filter(l=>!l.firstContactAt&&l.arrivedAt&&(Date.now()-new Date(l.arrivedAt).getTime())>5*60000).length }; }
+function makeCheckpoint(){ const name=document.getElementById("cpName").value.trim()||("Checkpoint "+new Date().toLocaleString()); const snap=JSON.parse(JSON.stringify(S)); delete snap.checkpoints; S.checkpoints.unshift({id:uid("cp"),name,t:nowISO(),data:snap,stats:statsOf(S)}); audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved"); }
+function renderCheckpoints(){
+  document.getElementById("view-checkpoints").innerHTML = `<h2>Checkpoints</h2><p class="sub">Named, lossless snapshots of everything. Compare shows what changed since; Restore asks first.</p>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><input id="cpName" placeholder="Checkpoint name, e.g. Week of Nov 24"><button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+  ${S.checkpoints.map(cp=>`<div class="card" style="margin-bottom:10px"><strong>${esc(cp.name)}</strong> · ${fmtDT(cp.t)}<br><span class="hint">${cp.stats.leads} leads · ${cp.stats.canon} Canon · ${cp.stats.converted} converted</span><div style="margin-top:8px;display:flex;gap:8px"><button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button><button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button><button class="btn small danger" onclick="deleteCheckpoint('${cp.id}')">Delete</button></div></div>`).join("")||"<p class='hint'>No checkpoints yet.</p>"}`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return; const now=statsOf(S); openModal(`<h2>Compare — ${esc(cp.name)}</h2><p>Checkpoint (${fmtDT(cp.t)}) vs now:</p><p>Leads: ${cp.stats.leads} → ${now.leads}<br>Canon: ${cp.stats.canon} → ${now.canon}<br>Converted: ${cp.stats.converted} → ${now.converted}<br>Stale (no contact): ${cp.stats.stale} → ${now.stale}</p><div class="row"><button class="btn primary" onclick="closeModal()">Done</button></div>`); }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return; dlgConfirm("Restore this checkpoint?", "“"+cp.name+"” will replace the current workspace. (Save a checkpoint of the present first if unsure.)", "Restore", ()=>{ const cps=S.checkpoints; S=JSON.parse(JSON.stringify(cp.data)); S.checkpoints=cps; audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Checkpoint restored"); }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return; dlgConfirm("Delete this checkpoint?", "“"+cp.name+"” will be removed.", "Delete", ()=>{ S.checkpoints=S.checkpoints.filter(x=>x.id!==id); audit("Checkpoint deleted: "+cp.name); save(); renderAll(); }); }
+
+/* ---------- Settings & Data ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `<h2>Settings &amp; Data</h2><p class="sub">Profile, theme, backups, and the honest erase.</p>
+  <div class="card" style="margin-bottom:12px"><h3>Profile</h3><p class="hint">Your name is recorded when you decide gates.</p><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent||"")}"><div style="margin-top:8px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+  <div class="card" style="margin-bottom:12px"><h3>Backup</h3><p class="hint">One JSON file is your whole business. Export every Friday.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="exportJSON()">Export backup</button><label class="btn" style="display:inline-block;cursor:pointer">Import backup<input type="file" accept="application/json" style="display:none" onchange="importJSON(event)"></label></div></div>
+  <div class="card"><h3>Start fresh / Erase</h3><p class="hint">Start fresh clears the work but keeps checkpoints. Erase everything is a true factory reset: every lead, person, task, unknown, checkpoint and your profile are removed, the welcome screen returns, and nothing is reseeded.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button><button class="btn danger" onclick="resetAll()">Erase everything</button></div></div>`;
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim(); audit("Profile saved"); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-speed-to-lead-backup.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); audit("Exported backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||d.version!==1) throw new Error("bad"); dlgConfirm("Import this backup?","It replaces the current workspace.","Import",()=>{ S=d; audit("Imported backup"); save(); renderAll(); toast("Backup imported"); }); }catch(err){ toast("That file is not a valid backup"); } }; r.readAsText(f); }
+function startFresh(){ dlgConfirm("Start fresh?","All leads, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.","Start fresh",()=>{ const cps=S.checkpoints; S=emptyState(); S.checkpoints=cps; S.settings.welcomed=true; audit("Started fresh"); save(); renderAll(); toast("Started fresh"); }); }
+function resetAll(){ dlgConfirm("Erase everything?","Every lead, person, task, unknown, checkpoint and your profile will be permanently removed. The workspace returns to a blank first-run state — no samples, nothing. This cannot be undone.","Erase everything",()=>{ try{ localStorage.removeItem(LS_KEY); }catch(e){} S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased"); }, true); }
+
+/* ---------- Advance (verification pass) ---------- */
+function advanceFiles(){
+  const ready=[], blocked=[], held=[], refused=[];
+  S.leads.forEach(l=>{
+    if(l.held||l.gateDecision==="Blocked"){ held.push(l); return; }
+    if(l.degree==="C" && (!l.evidence||!l.evidence.length)) refused.push(l);
+    const cl=CHECKLISTS[l.checklistId];
+    const missing = cl ? cl.items.filter((_,i)=>!l.checks[i]) : [];
+    if(l.stage==="Converted"||l.stage==="Lost"||l.degree==="C"){ if(!missing.length && l.evidence.length) ready.push(l); return; }
+    if(!missing.length && l.evidence.length && l.scope) ready.push(l);
+    else blocked.push({l, missing});
+  });
+  audit("Advance run: "+ready.length+" gate-ready, "+blocked.length+" blocked, "+held.length+" held, "+refused.length+" refused");
+  save();
+  openModal(`<h2>Advance — Run Report</h2>
+  <p><strong>Gate-ready (${ready.length}):</strong> ${ready.map(l=>esc(l.name)).join(", ")||"—"}</p>
+  <p><strong>Blocked (${blocked.length}):</strong> ${blocked.map(b=>esc(b.l.name)+" — missing: "+(b.missing.join("; ")||"evidence/scope")).join("<br>")||"—"}</p>
+  <p><strong>Held at gate (${held.length}):</strong> ${held.map(l=>esc(l.name)).join(", ")||"—"}</p>
+  <p><strong>Refused (${refused.length}):</strong> ${refused.map(l=>esc(l.name)+" — Canon with no evidence").join(", ")||"—"}</p>
+  <div class="row"><button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+}
+
+/* ---------- How it works ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `<h2>How it works</h2><p class="sub">One file. No account, no subscription, no server. Open it in any modern browser and work.</p>
+  <div class="card"><h3>The 5-minute rule</h3><p>Speed-to-lead is the discipline of answering a new lead within five minutes. Studies of lead response consistently find contact rates collapse after the first few minutes — so this tool treats the first five minutes as the whole game: a live clock on every open lead, a Guard that flags anything unanswered, and a gate that refuses Canon to any lead answered late.</p>
+  <h3>Degrees — H · P · C · R</h3><p><strong>H Hypothesis</strong> — an unverified lead. <strong>P Provisional</strong> — evidence arriving. <strong>C Canon</strong> — admitted at the gate: contacted within 5 minutes, disposition recorded, LPMAMA complete, scope stated, evidence attached, a named human decided. Only Canon may govern money, signatures or closings. <strong>R Retracted</strong> — withdrawn, reason on the record.</p>
+  <h3>The daily routine</h3><p>Dashboard first: clear the Guard, decide every gate, work new leads inside five minutes. Run Advance once a day and clear one blocked lead completely rather than five partially. Checkpoint every Friday, then Export a backup.</p>
+  <h3>Keyboard</h3><p><span class="kbd">Cmd-K</span> / <span class="kbd">Ctrl-K</span> opens the command palette. Arrow keys move, Enter runs, Escape closes. Global search (top) filters the Board and Leads table.</p>
+  <h3>Your data</h3><p>Everything lives in your browser under the key <code>keystoneSpeed.v1</code>. Export/Import moves a business between copies. Erase everything is a true factory reset — nothing is reseeded.</p></div>`;
+}
+
+/* ---------- Modal dialogs (in-app only) ---------- */
+let _dlgOk = null, _dlgPromptCb = null;
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ _dlgOk=null; _dlgPromptCb=null; document.getElementById("modal").classList.remove("open"); }
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk=onOk||null;
+  openModal(`<h2>${esc(title)}</h2><p>${body}</p><div class="row"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; _dlgPromptCb=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgPromptCb=onOk||null;
+  openModal(`<h2>${esc(title)}</h2><label>${esc(label)}</label><input id="dlgInput" value="${esc(def||"")}"><div class="row"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="dlgPromptRun()">${esc(okLabel)}</button></div>`);
+  const el=document.getElementById("dlgInput"); if(el) el.focus();
+}
+function dlgPromptRun(){ const f=_dlgPromptCb; const v=document.getElementById("dlgInput")?document.getElementById("dlgInput").value:""; _dlgOk=null; _dlgPromptCb=null; closeModal(); if(f) f(v); }
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ if(document.getElementById("aboutOv").classList.contains("open")){ closeAbout(); return; } if(document.getElementById("palette").classList.contains("open")){ closePalette(); return; } if(document.getElementById("modal").classList.contains("open")){ closeModal(); return; } if(document.getElementById("drawer").classList.contains("open")){ closeDrawer(); return; } }
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+});
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+
+/* ---------- Command palette ---------- */
+let palItems = [], palIdx = 0;
+function paletteCommands(){
+  const cmds=VIEWS.map(([k,label])=>({label:"Go to "+label, run:()=>{ closePalette(); switchView(k); }}));
+  cmds.push({label:"New lead", run:()=>{ closePalette(); addLead("New"); }});
+  cmds.push({label:"Advance — run verification", run:()=>{ closePalette(); advanceFiles(); }});
+  cmds.push({label:"Export backup", run:()=>{ closePalette(); exportJSON(); }});
+  S.leads.forEach(l=>cmds.push({label:"Lead: "+(l.name||"(untitled)"), run:()=>{ closePalette(); openDrawer(l.id); }}));
+  S.people.forEach(p=>cmds.push({label:"Person: "+p.name, run:()=>{ closePalette(); switchView("people"); editPerson(p.id); }}));
+  return cmds;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open"); const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),0); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q){
+  const all=paletteCommands();
+  palItems = q ? all.filter(c=>c.label.toLowerCase().includes(q.toLowerCase())) : all;
+  if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("palList").innerHTML = palItems.map((c,i)=>`<div class="palitem ${i===palIdx?"sel":""}" onclick="palRun(${i})">${esc(c.label)}</div>`).join("")||"<div class='palitem'>No matches</div>";
+}
+function palRun(i){ const c=palItems[i]; if(c) c.run(); }
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); if(palItems.length) palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); if(palItems.length) palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value); }
+  else if(e.key==="Enter"){ e.preventDefault(); palRun(palIdx); }
+});
+
+/* ---------- Welcome ---------- */
+function showWelcome(){
+  openModal(`<h2>Welcome to Keystone Speed-to-Lead</h2>
+  <p>The 5-minute discipline for real estate agents: answer every lead within five minutes, qualify with LPMAMA, and let nothing govern money or signatures until a human gate admits it to Canon.</p>
+  <p class="hint">A sample business with 8 leads is ready to explore — including one stale lead the Guard will flag, one converted Canon lead, and one lost lead with its disposition recorded.</p>
+  <div class="row"><button class="btn" onclick="startEmpty()">Start empty</button><button class="btn primary" onclick="loadSamples()">Start with the sample business</button></div>`);
+}
+function loadSamples(){ S=seedState(); S.settings.welcomed=true; audit("Sample business loaded"); save(); closeModal(); switchView("dashboard"); renderAll(); }
+function startEmpty(){ S=emptyState(); S.settings.welcomed=true; save(); closeModal(); switchView("dashboard"); renderAll(); }
+
+/* ---------- boot ---------- */
+document.documentElement.setAttribute("data-theme", S.settings.theme||"silver");
+if(S.settings.theme==="black"){ document.getElementById("thBlack").classList.add("on"); } else { document.getElementById("thSilver").classList.add("on"); }
+switchView("dashboard");
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>

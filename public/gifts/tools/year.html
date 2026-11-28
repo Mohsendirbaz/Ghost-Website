@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Year OS — The Student-Year Canvas</title>
+<!--
+  KEYSTONE YEAR OS · v1
+  The free student-year canvas for planning one academic year.
+  One self-contained file. No account, no server, no subscription, works offline.
+  Method: the Keystone discipline — every course and assignment is a claim packet
+  with scope, origin, evidence (warrant) and a degree (Hypothesis · Provisional ·
+  Canon · Retracted). Only Canon, admitted at a recorded human gate, may govern
+  grades, submissions or binding commitments. An assignment is Canon only when
+  submitted and receipt is confirmed; an exam week is ready only when the notes
+  checklist is complete. The Unconfirmed-Submission Guard flags any submitted
+  assignment past its due date with no confirmed receipt. One clock, one memory,
+  one audit. Free to use, copy and give away.
+  Companion manual: Keystone-Year-OS-Instructions.pdf
+-->
+<style>
+/* ============ Apple-minimal design system: Silver / Black ============ */
+:root{
+  --radius:16px; --radius-s:11px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html[data-theme="silver"]{
+  --bg:#f5f5f7; --bg2:#ececee; --panel:#ffffff; --panel2:#f5f5f7;
+  --ink:#1d1d1f; --ink2:#424245; --mut:#86868b; --faint:#aeaeb2;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --glass:rgba(250,250,252,.78); --side:rgba(238,238,240,.82);
+  --hover:rgba(0,0,0,.045); --active:rgba(0,0,0,.075);
+  --accent:#1d1d1f; --accent-ink:#ffffff;
+  --ok:#248a3d; --ok-bg:rgba(36,138,61,.10);
+  --warn:#b25e09; --warn-bg:rgba(178,94,9,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.08);
+  --info:#2456c8; --info-bg:rgba(36,86,200,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 34px rgba(0,0,0,.06);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.22);
+  --chip:#e8e8ec;
+}
+html[data-theme="black"]{
+  --bg:#000000; --bg2:#0a0a0c; --panel:#17171a; --panel2:#1f1f23;
+  --ink:#f5f5f7; --ink2:#d6d6da; --mut:#98989f; --faint:#636368;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --glass:rgba(18,18,20,.72); --side:rgba(14,14,16,.85);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.11);
+  --accent:#f5f5f7; --accent-ink:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.13);
+  --warn:#ff9f0a; --warn-bg:rgba(255,159,10,.13);
+  --bad:#ff453a; --bad-bg:rgba(255,69,58,.13);
+  --info:#409cff; --info-bg:rgba(64,156,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.7);
+  --chip:#26262b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:11px;margin-right:4px}
+.wordmark .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wordmark .name{font-size:17px;font-weight:700;line-height:1.05}
+.wordmark .tag{font-size:11.5px;color:var(--mut);line-height:1.1}
+.free{font-size:11px;font-weight:800;letter-spacing:.09em;border:1.5px solid var(--ink);border-radius:999px;padding:2.5px 9px}
+.searchwrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+.searchwrap input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px 8px 36px;outline:none}
+.searchwrap input:focus{border-color:var(--line2);background:var(--panel)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.searchwrap kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+.topacts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.88;background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.small{padding:4.5px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.saved{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{flex:0 0 224px;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:16px 10px 30px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--line)}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 10px 5px}
+nav.side .grp:first-child{margin-top:0}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;border-radius:9px;padding:7.5px 10px;font-weight:500;color:var(--ink2);font-size:14px;text-align:left}
+nav.side button:hover{background:var(--hover)}
+nav.side button.active{background:var(--active);color:var(--ink);font-weight:650}
+nav.side button .ic{width:19px;text-align:center;opacity:.85}
+nav.side button .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0.5px 7px}
+nav.side button .n.grey{background:var(--chip);color:var(--ink2)}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view h2{font-size:27px;font-weight:750;margin:0 0 3px}
+.view .sub{color:var(--mut);margin:0 0 20px;max-width:82ch;font-size:14.5px}
+.rowhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rowhead .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:13px;margin-bottom:15px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.tile .v{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:650;margin-top:2px}
+.tile .d{font-size:12.5px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px 21px;margin-bottom:15px}
+.panel h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel .psub{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+@media(max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--hover)}
+.empty{color:var(--mut);font-style:italic;padding:12px 4px}
+.hint{font-size:12.5px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:650}.warn{color:var(--warn);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1.5px 9px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pill.H{background:var(--chip);color:var(--ink2)} .pill.P{background:var(--info-bg);color:var(--info)}
+.pill.C{background:var(--ok-bg);color:var(--ok)} .pill.R{background:var(--bad-bg);color:var(--bad)}
+.pill.tH{background:var(--bad-bg);color:var(--bad)} .pill.tM{background:var(--warn-bg);color:var(--warn)} .pill.tL{background:var(--ok-bg);color:var(--ok)}
+.pill.soft{background:var(--chip);color:var(--ink2);font-weight:600}
+.pill.ready{background:var(--ok-bg);color:var(--ok)} .pill.held{background:var(--warn-bg);color:var(--warn)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.guard{background:var(--bad-bg);border:1px solid var(--bad);border-radius:var(--radius);padding:15px 18px;margin-bottom:15px}
+.guard h3{color:var(--bad);margin:0 0 4px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 276px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);min-height:200px;display:flex;flex-direction:column}
+html[data-theme="black"] .col{background:#101012}
+.col.over{outline:2px dashed var(--faint);outline-offset:-5px}
+.col header{padding:12px 14px 2px;display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.col header .cnt{font-size:12px;color:var(--mut)}
+.col header .val{margin-left:auto;font-size:12px;color:var(--mut)}
+.col .cards{padding:9px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.card:active{cursor:grabbing}
+.card .t{font-weight:650;margin:0 0 5px;font-size:14px;line-height:1.35}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.card .amt{font-weight:700;color:var(--ink);font-size:13.5px}
+.overdue{color:var(--bad);font-weight:700}.duetoday{color:var(--warn);font-weight:700}
+.addcard{margin:0 9px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:2px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:8px}
+.cal .day.dim{opacity:.42}
+.cal .day.today{border-color:var(--ink);border-width:1.5px}
+.cal .day .dn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cal .ev{font-size:11.5px;border-radius:6px;padding:2.5px 6px;margin-top:4px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.task{background:transparent;border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,97vw);background:var(--panel);z-index:61;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .24s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer header h3{margin:0;font-size:16.5px;flex:1}
+.drawer .body{padding:18px 20px;overflow-y:auto}
+.drawer footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:780px;width:100%;max-height:88vh;overflow-y:auto;padding:26px 28px}
+.modal .box h3{margin:0 0 6px;font-size:21px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kv .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3.5px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:62px;resize:vertical}
+.evrow{display:flex;gap:8px;margin-bottom:6px}.evrow input{flex:1;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.checkitem{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--ink)}
+.checkitem.done .ct{color:var(--mut);text-decoration:line-through}
+.log .row{display:flex;gap:11px;padding:6.5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log .when{color:var(--mut);white-space:nowrap;font-size:12px;padding-top:1.5px}
+.hist{font-size:13px}.hist .row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.calc-out{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px}
+.calc-out .big{font-size:23px;font-weight:750;letter-spacing:-.02em}
+.palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.palette.open{display:block}
+.palette .box{max-width:620px;margin:11vh auto 0;background:var(--panel);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.palette input{width:100%;border:none;outline:none;padding:17px 20px;font-size:17px;background:transparent;border-bottom:1px solid var(--line)}
+.palette .res{max-height:46vh;overflow-y:auto;padding:7px}
+.palette .res button{display:flex;width:100%;gap:11px;align-items:center;border:none;background:none;padding:9px 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.palette .res button.sel,.palette .res button:hover{background:var(--hover)}
+.palette .res .k{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;z-index:95;opacity:0;pointer-events:none;transition:.22s;font-weight:600;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about-ov{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 14px;background:rgba(0,0,0,.32);backdrop-filter:blur(3px)}
+.about-ov.open{display:flex}
+.about-ov .about-card{position:relative;background:var(--panel);border-radius:20px;box-shadow:var(--shadow-lg);max-width:480px;width:100%;padding:26px 28px}
+.about-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:19px;line-height:1;color:var(--mut);cursor:pointer;padding:6px 10px;border-radius:9px}
+.about-x:hover{background:var(--hover);color:var(--ink)}
+.about-mark{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-mark svg{width:34px;height:34px;flex:none}
+.about-mark .t{font-size:19px;font-weight:750;letter-spacing:.01em}
+.about-card p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.about-card p.motto{font-weight:700;color:var(--ink)}
+.about-card a{color:var(--ink);font-weight:600}
+.welcome-hero{text-align:center;padding:8px 6px 2px}
+.welcome-hero .mark{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+footer.legal{padding:20px 30px 34px;color:var(--mut);font-size:12.5px;max-width:110ch;margin:0 auto}
+@media(max-width:900px){nav.side{flex-basis:60px}nav.side button .lbl,nav.side .grp{display:none}main{padding:20px 16px 50px}.kv{grid-template-columns:1fr}}
+@media(pointer:coarse){ .field input,.field select,.field textarea,.evrow input{font-size:16px} }
+@media print{header.top,nav.side,.noprint{display:none!important}main{padding:0}.view{display:none}.view.active{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wordmark">
+    <div class="mark">Y</div>
+    <div><div class="name">Keystone Year OS</div><div class="tag">The student-year canvas — one academic year, proved</div></div>
+  </div>
+  <span class="free">FREE</span>
+  <div class="searchwrap">
+    <span class="ic">⌕</span>
+    <input id="searchBox" type="search" placeholder="Search courses, assignments, instructors…" aria-label="Search">
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topacts">
+    <span class="saved"><span class="dot"></span><span id="savedDot">Saved locally</span></span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button id="thSilver" class="on" onclick="setTheme('silver')">Silver</button>
+      <button id="thBlack" onclick="setTheme('black')">Black</button>
+    </div>
+    <button class="btn ghost" id="aboutBtn" onclick="openAbout()">About us</button>
+    <button class="btn" onclick="exportJSON()">Export</button>
+    <button class="btn primary" onclick="advanceFiles()">Advance</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="grp">Work</div>
+    <button data-view="dashboard" class="active"><span class="ic">&#9635;</span><span class="lbl">Dashboard</span></button>
+    <button data-view="board"><span class="ic">&#9638;</span><span class="lbl">Board</span></button>
+    <button data-view="courses"><span class="ic">&#9776;</span><span class="lbl">Courses</span></button>
+    <button data-view="assignments"><span class="ic">&#9998;</span><span class="lbl">Assignments</span></button>
+    <button data-view="calendar"><span class="ic">&#9646;</span><span class="lbl">Calendar</span></button>
+    <button data-view="tasks"><span class="ic">&#10003;</span><span class="lbl">Tasks</span><span class="n grey" id="taskCount" hidden>0</span></button>
+    <button data-view="gates"><span class="ic">&#9878;</span><span class="lbl">Gate Queue</span><span class="n" id="gateCount" hidden>0</span></button>
+    <div class="grp">Year</div>
+    <button data-view="contacts"><span class="ic">&#9673;</span><span class="lbl">People</span></button>
+    <button data-view="reports"><span class="ic">&#8767;</span><span class="lbl">Reports</span></button>
+    <div class="grp">Method</div>
+    <button data-view="checklists"><span class="ic">&#9745;</span><span class="lbl">Checklists &amp; Guard</span></button>
+    <button data-view="calculators"><span class="ic">&#65309;</span><span class="lbl">Calculators</span></button>
+    <button data-view="audit"><span class="ic">&#8801;</span><span class="lbl">Audit &amp; Unknowns</span></button>
+    <button data-view="versions"><span class="ic">&#8635;</span><span class="lbl">Checkpoints</span></button>
+    <div class="grp">System</div>
+    <button data-view="settings"><span class="ic">&#9881;</span><span class="lbl">Settings &amp; Data</span></button>
+    <button data-view="help"><span class="ic">?</span><span class="lbl">How it works</span></button>
+  </nav>
+
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-board"></section>
+    <section class="view" id="view-courses"></section>
+    <section class="view" id="view-assignments"></section>
+    <section class="view" id="view-calendar"></section>
+    <section class="view" id="view-tasks"></section>
+    <section class="view" id="view-gates"></section>
+    <section class="view" id="view-contacts"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-checklists"></section>
+    <section class="view" id="view-calculators"></section>
+    <section class="view" id="view-audit"></section>
+    <section class="view" id="view-versions"></section>
+    <section class="view" id="view-settings"></section>
+    <section class="view" id="view-help"></section>
+  </main>
+</div>
+
+<footer class="legal">
+  <strong>Keystone Year OS</strong> is free software for students — use it, copy it, give it away.
+  It runs entirely in your browser; nothing you type leaves your computer unless you export it.
+  A planning tool, not an academic authority: your institution's syllabus, deadlines and
+  submission rules govern. Nothing here is academic, legal or financial advice.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Editor"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette"><div class="box">
+  <input id="paletteInput" placeholder="Type a command, or search courses, assignments, instructors…" autocomplete="off">
+  <div class="res" id="paletteRes"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="about-ov" id="aboutOv" role="dialog" aria-modal="true" aria-label="About Keystone by Ghost">
+  <div class="about-card">
+    <button class="about-x" id="aboutX" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-mark">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 26 L90 26 L81 94 L39 94 Z" style="fill:var(--ink)"/><rect x="30" y="26" width="60" height="7" style="fill:var(--mut)"/></svg>
+      <span class="t">Keystone by Ghost</span>
+    </div>
+    <p>A free productivity tool from the Keystone collection, made by Ghost.</p>
+    <p>Ghost Autonomy builds computing architecture that enforces physical laws at the hardware level — safer by construction, not by configuration. Founded by Dr. Mohsen Dirbaz.</p>
+    <p>1% more productive work in America is worth about $309 billion a year — roughly $900 for every American.</p>
+    <p class="motto">One percent better, every day.</p>
+    <p><a href="https://ghost-website-tau.vercel.app/en" target="_blank" rel="noopener">ghost-website-tau.vercel.app/en</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data definitions ================= */
+const LS_KEY = "keystoneYear.v1";
+const PIPELINES = {
+  courses: { label:"Courses", stages:["Enrolled","In Progress","Exam","Graded"] },
+  assignments: { label:"Assignments", stages:["Assigned","Draft","Submitted","Confirmed","Graded"] }
+};
+const DIVISIONS = { CHEM:"Chemistry", MATH:"Mathematics", BIO:"Biology", HIST:"History", CS:"Computer Science" };
+const DEGREES = { H:"Hypothesis", P:"Provisional", C:"Canon", R:"Retracted" };
+const TIERS = ["Low","Medium","High"];
+const TYPES = ["Course","Assignment","Exam","Lab","Essay","Problem set","Quiz","Project","Reading","Other"];
+const CONTACT_KINDS = ["Instructor","Teaching assistant","Tutor","Advisor","Classmate","Other"];
+
+const CHECKLISTS = {
+  courseSetup:{label:"Course Setup", items:["Syllabus filed","Instructor contact recorded","Grading scheme noted","Textbook / resources obtained","Deadlines entered in calendar","Study schedule set","Course materials folder created","Add/drop deadline noted"]},
+  assignment:{label:"Assignment", items:["Brief read and requirements listed","Sources gathered","Outline drafted","Draft written","Draft proofread","References formatted","Submitted through the required channel","Receipt confirmed and saved"]},
+  examPrep:{label:"Exam Prep", items:["Exam date and location confirmed","Notes complete and organised","Practice problems completed","Weak topics identified","Revision timetable set","Past papers attempted","Summary sheet written","Sleep plan for exam week set","Materials packed","Arrival plan set"]},
+  termReview:{label:"Term Review", items:["Grades checked against the syllabus","Missing marks chased","Feedback read and noted","Workload vs plan compared","Next term courses shortlisted","Budget reviewed","Files archived","Term summary written"]}
+};
+/* Confirmation-Stage Gate: Canon requires the item to sit in a stage that only
+   an external party can move it to ("Confirmed" = receipt confirmed by the
+   institution; "Graded" = grade posted by the instructor), plus the pipeline's
+   own checklist complete. The stage itself is the evidence of a third-party
+   acknowledgement. A general capability — any product can declare its own
+   confirming stages and bundle keys per pipeline. */
+function bundleKeys(c){ return c.pipeline==="courses" ? ["courseSetup"] : ["assignment"]; }
+function confirmingStage(c){ return c.pipeline==="courses" ? "Graded" : "Confirmed"; }
+
+
+/* ================= state ================= */
+let uidC = 1;
+const uid = p => p + "_" + (uidC++) + "_" + Date.now().toString(36) + Math.floor(Math.random()*999);
+const nowISO = () => new Date().toISOString();
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const plusDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function blankCard(){ return { id:uid("card"), title:"", type:"Course", pipeline:"courses", stage:"Enrolled", division:"CHEM",
+  degree:"H", tier:"Medium", scope:"", origin:"", evidence:[], gateName:"", gateDecision:"", gateAt:"",
+  due:"", value:0, contactId:"", courseId:"", grade:"", checklistId:"", checks:{}, notes:"", gateReady:false, held:false,
+  history:[{t:nowISO(), msg:"Created"}], createdAt:nowISO(), updatedAt:nowISO() }; }
+function blankContact(){ return { id:uid("ct"), name:"", kind:"Instructor", email:"", phone:"", tags:"", notes:"", lastTouch:"", createdAt:nowISO() }; }
+function blankTask(){ return { id:uid("tk"), title:"", due:"", done:false, priority:"Medium", cardId:"", createdAt:nowISO() }; }
+
+/* ---- Gate Bundle helpers ---- */
+function bundleProgress(c){
+  let done=0, total=0;
+  bundleKeys(c).forEach(k=>{ CHECKLISTS[k].items.forEach(i=>{ total++; if(c.checks[i]) done++; }); });
+  return { done, total, pct: total? Math.round(100*done/total) : 0 };
+}
+function bundleComplete(c){ const p=bundleProgress(c); return p.total>0 && p.done===p.total; }
+function bundleMissing(c){
+  const out=[];
+  bundleKeys(c).forEach(k=>{ const miss=CHECKLISTS[k].items.filter(i=>!c.checks[i]);
+    if(miss.length) out.push({ list:CHECKLISTS[k].label, missing:miss }); });
+  return out;
+}
+function listProgress(c, key){ const items=CHECKLISTS[key].items;
+  const done=items.filter(i=>c.checks[i]).length; return { done, total:items.length, pct:Math.round(100*done/items.length) }; }
+function unconfirmedGuardHits(){
+  return S.cards.filter(c=> c.pipeline==="assignments" && c.stage==="Submitted" && c.degree!=="R" && c.due && c.due<todayStr());
+}
+function overdueGuardHits(){
+  return S.cards.filter(c=> c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Graded");
+}
+function examProgress(e){ const items=CHECKLISTS.examPrep.items;
+  const done=items.filter(i=>e.checks[i]).length; return { done, total:items.length, pct:Math.round(100*done/items.length) }; }
+const GRADE_POINTS = { "A":4.0, "A-":3.7, "B+":3.3, "B":3.0, "B-":2.7, "C+":2.3, "C":2.0, "D":1.0, "F":0.0 };
+/* Grade points in tenths (integers) so GPA rounds exactly: 42.3/12 = 3.525 → 3.53,
+   never 3.52 from binary floating point. */
+const GRADE_TENTHS = { "A":40, "A-":37, "B+":33, "B":30, "B-":27, "C+":23, "C":20, "D":10, "F":0 };
+function gpaOf(){
+  const graded=S.cards.filter(c=>c.pipeline==="courses" && c.stage==="Graded" && GRADE_TENTHS[c.grade]!=null && (Number(c.value)||0)>0);
+  let ptsT=0, cr=0; graded.forEach(c=>{ ptsT+=GRADE_TENTHS[c.grade]*(Number(c.value)||0); cr+=(Number(c.value)||0); });
+  if(!graded.length) return null;
+  return { gpa: Math.round(ptsT*10/cr)/100, credits: cr, n: graded.length };
+}
+
+function seedState(){
+  const s = { version:1, cards:[], contacts:[], exams:[], tasks:[], unknowns:[], audit:[], checkpoints:[],
+              settings:{ agent:"", institution:"", theme:"silver", welcomed:false } };
+  const C = (o)=>{ const c=Object.assign(blankContact(),o); s.contacts.push(c); return c; };
+  const okafor = C({name:"Dr. Amara Okafor", kind:"Instructor", email:"a.okafor@example.edu", phone:"555-0142", tags:"chemistry", lastTouch:plusDays(-3), notes:"Physical Chemistry. Office hours Tue/Thu 2–3pm. Receipts come from the department portal."});
+  const reyes = C({name:"Prof. Daniel Reyes", kind:"Instructor", email:"d.reyes@example.edu", phone:"555-0188", tags:"mathematics", lastTouch:plusDays(-2), notes:"Linear Algebra. Posts grades within a week; confirmations arrive by email."});
+  const marsh = C({name:"Dr. Lena Marsh", kind:"Instructor", email:"l.marsh@example.edu", phone:"555-0116", tags:"biology", lastTouch:plusDays(-1), notes:"Cell Biology. Midterm week is week 7; lab marks post on Fridays."});
+  const almeida = C({name:"Dr. Sofia Almeida", kind:"Instructor", email:"s.almeida@example.edu", phone:"555-0127", tags:"history", lastTouch:plusDays(-5), notes:"Modern Europe. Essays through the portal; keep the receipt email."});
+  const bauer = C({name:"Prof. Ingrid Bauer", kind:"Instructor", email:"i.bauer@example.edu", phone:"555-0193", tags:"computer science", lastTouch:plusDays(-6), notes:"Data Structures. Completed last term; grade A- posted."});
+  const mk=(o)=>{ const c=Object.assign(blankCard(),o); c.history=[{t:nowISO(),msg:"Created (sample data)"}]; s.cards.push(c); return c; };
+  const chk=(items)=>{ const m={}; items.forEach(i=>{ m[i]=true; }); return m; };
+  const allChecks=chk(Object.values(CHECKLISTS).flatMap(v=>v.items));
+  const chem = mk({title:"CHEM 301 — Physical Chemistry", type:"Course", pipeline:"courses", stage:"In Progress", division:"CHEM", degree:"P", tier:"High",
+      contactId:okafor.id, value:3, due:plusDays(18),
+      checks:chk(CHECKLISTS.courseSetup.items),
+      evidence:["Syllabus — CHEM 301","Grading scheme — 40% exams, 40% labs, 20% problem sets"], origin:"Enrolment",
+      scope:"Complete CHEM 301 with a B+ or better; final exam in week 14", notes:"Sample. Midterm essay submitted — receipt still unconfirmed."});
+  const math = mk({title:"MATH 240 — Linear Algebra", type:"Course", pipeline:"courses", stage:"In Progress", division:"MATH", degree:"P", tier:"Medium",
+      contactId:reyes.id, value:3, due:plusDays(25),
+      checks:chk(CHECKLISTS.courseSetup.items.slice(0,6)),
+      evidence:["Syllabus — MATH 240"], origin:"Enrolment",
+      scope:"Complete MATH 240; final exam in week 15", notes:"Sample."});
+  const bio = mk({title:"BIO 210 — Cell Biology", type:"Course", pipeline:"courses", stage:"Exam", division:"BIO", degree:"P", tier:"High",
+      contactId:marsh.id, value:4, due:plusDays(4),
+      checks:Object.assign(chk(CHECKLISTS.courseSetup.items), chk(CHECKLISTS.examPrep.items.slice(0,6))),
+      evidence:["Syllabus — BIO 210","Midterm study guide"], origin:"Enrolment",
+      scope:"Midterm exam week — Cell Biology, week 7", notes:"Sample. Exam in 4 days; notes checklist 6/10 — not ready yet."});
+  const hist = mk({title:"HIST 150 — Modern Europe", type:"Course", pipeline:"courses", stage:"Enrolled", division:"HIST", degree:"H", tier:"Low",
+      contactId:almeida.id, value:3, due:plusDays(40),
+      checks:chk(CHECKLISTS.courseSetup.items.slice(0,2)),
+      evidence:[], origin:"Enrolment",
+      scope:"Enrolled; readings begin week 1", notes:"Sample."});
+  const cs = mk({title:"CS 201 — Data Structures", type:"Course", pipeline:"courses", stage:"Graded", division:"CS", degree:"C", tier:"Medium",
+      contactId:bauer.id, value:4, grade:"A-", due:plusDays(-30),
+      checks:allChecks,
+      evidence:["Final grade posted — A-","Course completion record"], gateName:"Prof. Ingrid Bauer", gateDecision:"Approved", gateAt:nowISO(),
+      origin:"Enrolment", scope:"Complete CS 201 with a B or better"});
+  const asg=(o)=>mk(Object.assign({type:"Assignment", pipeline:"assignments", degree:"P", tier:"Medium", value:0}, o));
+  asg({title:"Problem Set 7 — Eigenvalues", stage:"Assigned", degree:"H", tier:"Low", division:"MATH", contactId:reyes.id, courseId:math.id, due:plusDays(6),
+      checks:{}, evidence:[], origin:"Coursework", scope:"Problem set 7 — eigenvalues and eigenvectors"});
+  asg({title:"Lab Report 4 — Enzyme Kinetics", stage:"Assigned", degree:"H", tier:"Medium", division:"BIO", contactId:marsh.id, courseId:bio.id, due:plusDays(9),
+      checks:{}, evidence:[], origin:"Coursework", scope:"Lab report 4 — enzyme kinetics write-up"});
+  asg({title:"Essay Draft — The Congress of Vienna", stage:"Draft", division:"HIST", contactId:almeida.id, courseId:hist.id, due:plusDays(8),
+      checks:chk(CHECKLISTS.assignment.items.slice(0,3)), evidence:["Essay brief"], origin:"Coursework",
+      scope:"Essay draft — the Congress of Vienna, 2,000 words"});
+  asg({title:"Problem Set 8 — Thermodynamics", stage:"Draft", division:"CHEM", contactId:okafor.id, courseId:chem.id, due:plusDays(5),
+      checks:chk(CHECKLISTS.assignment.items.slice(0,2)), evidence:[], origin:"Coursework",
+      scope:"Problem set 8 — thermodynamics"});
+  asg({title:"Midterm Essay — Reaction Kinetics", stage:"Submitted", tier:"High", division:"CHEM", contactId:okafor.id, courseId:chem.id, due:plusDays(-2),
+      checks:chk(CHECKLISTS.assignment.items.slice(0,7)),
+      evidence:["Submitted essay PDF","Portal submission screenshot"], origin:"Coursework",
+      scope:"Midterm essay — 2,500 words on reaction kinetics",
+      notes:"Sample. Submitted 2 days ago and STILL no receipt confirmation — the Unconfirmed-Submission Guard fires on this assignment."});
+  asg({title:"Lab Report 3 — Microscopy", stage:"Submitted", division:"BIO", contactId:marsh.id, courseId:bio.id, due:plusDays(1),
+      checks:chk(CHECKLISTS.assignment.items.slice(0,7)), evidence:["Submitted lab report PDF"], origin:"Coursework",
+      scope:"Lab report 3 — microscopy"});
+  asg({title:"Problem Set 6 — Matrix Methods", stage:"Confirmed", division:"MATH", contactId:reyes.id, courseId:math.id, due:plusDays(-5),
+      checks:chk(CHECKLISTS.assignment.items),
+      evidence:["Submission receipt — portal confirmation #4821"], origin:"Coursework",
+      scope:"Problem set 6 — matrix methods"});
+  asg({title:"Reading Response 5", stage:"Confirmed", tier:"Low", division:"HIST", contactId:almeida.id, courseId:hist.id, due:plusDays(-3),
+      checks:chk(CHECKLISTS.assignment.items),
+      evidence:["Receipt email from Dr. Almeida"], origin:"Coursework",
+      scope:"Reading response 5 — 500 words"});
+  asg({title:"Problem Set 5 — Vector Spaces", stage:"Graded", degree:"C", division:"MATH", contactId:reyes.id, courseId:math.id, due:plusDays(-12), grade:"A",
+      checks:chk(CHECKLISTS.assignment.items),
+      evidence:["Graded problem set — A","Receipt confirmation"], gateName:"Prof. Daniel Reyes", gateDecision:"Approved", gateAt:nowISO(),
+      origin:"Coursework", scope:"Problem set 5 — vector spaces"});
+  asg({title:"Quiz 3 — Cell Structure", stage:"Graded", degree:"C", division:"BIO", contactId:marsh.id, courseId:bio.id, due:plusDays(-10), grade:"B+",
+      checks:chk(CHECKLISTS.assignment.items),
+      evidence:["Quiz result — B+"], gateName:"Dr. Lena Marsh", gateDecision:"Approved", gateAt:nowISO(),
+      origin:"Coursework", scope:"Quiz 3 — cell structure"});
+  asg({title:"Lab Report 2 — Titration", stage:"Graded", degree:"C", tier:"High", division:"CHEM", contactId:okafor.id, courseId:chem.id, due:plusDays(-14), grade:"A-",
+      checks:chk(CHECKLISTS.assignment.items),
+      evidence:["Graded lab report — A-"], gateName:"Dr. Amara Okafor", gateDecision:"Approved", gateAt:nowISO(),
+      origin:"Coursework", scope:"Lab report 2 — titration"});
+  asg({title:"Essay 1 — The French Revolution", stage:"Graded", degree:"C", division:"HIST", contactId:almeida.id, courseId:hist.id, due:plusDays(-20), grade:"B",
+      checks:chk(CHECKLISTS.assignment.items),
+      evidence:["Graded essay — B"], gateName:"Dr. Sofia Almeida", gateDecision:"Approved", gateAt:nowISO(),
+      origin:"Coursework", scope:"Essay 1 — the French Revolution"});
+  const ex=(o)=>{ const e=Object.assign({id:uid("ex"), title:"", courseId:"", date:"", location:"", checks:{}}, o); s.exams.push(e); return e; };
+  ex({title:"BIO 210 — Midterm Exam", courseId:bio.id, date:plusDays(4), location:"Science Hall 2",
+      checks:chk(CHECKLISTS.examPrep.items.slice(0,6))});
+  ex({title:"CHEM 301 — Final Exam", courseId:chem.id, date:plusDays(18), location:"Chemistry Building, Room 101",
+      checks:chk(CHECKLISTS.examPrep.items.slice(0,4))});
+  ex({title:"MATH 240 — Final Exam", courseId:math.id, date:plusDays(25), location:"Mathematics Building, Room 204",
+      checks:chk(CHECKLISTS.examPrep.items)});
+  s.tasks.push(Object.assign(blankTask(),{title:"Chase CHEM 301 midterm receipt — email Dr. Okafor", due:todayStr(), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Finish BIO 210 midterm summary sheet", due:plusDays(2), priority:"High"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Review MATH 240 practice problems", due:plusDays(1), priority:"Medium"}));
+  s.tasks.push(Object.assign(blankTask(),{title:"Book a library study room for exam week", due:plusDays(3), priority:"Medium"}));
+  s.unknowns.push({id:uid("unk"), text:"CHEM 301 midterm essay — is the submission in the portal? No receipt after 2 days.", linked:"", status:"Open", createdAt:nowISO()});
+  s.unknowns.push({id:uid("unk"), text:"BIO 210 — Lab Report 3 marks not yet posted; check with Dr. Marsh.", linked:"", status:"Open", createdAt:nowISO()});
+  s.audit.push({t:nowISO(), msg:"Year OS initialized with sample data — five courses, twelve assignments and three exams across the year. Replace it with your own year whenever ready (Settings & Data → Start fresh)."});
+  return s;
+}
+
+function isGhostCard(c){ return c && !String(c.title||"").trim() && (!c.evidence || c.evidence.length===0) && !String(c.notes||"").trim()
+  && !c.value && !c.contactId && !c.propertyId && !c.checklistId && c.degree==="H" && !c.gateDecision; }
+function dedupeGhosts(s){ const ghosts=s.cards.filter(isGhostCard);
+  if(ghosts.length>1){ const keep=ghosts[0].id; const removed=ghosts.length-1;
+    s.cards=s.cards.filter(c=>!isGhostCard(c) || c.id===keep);
+    s.audit.unshift({t:nowISO(), msg:"Cleanup: removed "+removed+" duplicate blank item(s) left by untouched “New item” clicks."}); }
+  return s; }
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const s=JSON.parse(raw); if(s && s.version===1){ if(!Array.isArray(s.exams)) s.exams=[]; return dedupeGhosts(s); } } }catch(e){}
+  return seedState();
+}
+let _saveWarned=false;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); const d=document.getElementById("savedDot");
+  if(d) d.textContent="Saved locally · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ const d=document.getElementById("savedDot"); if(d) d.textContent="Could not save — export a backup now";
+    if(!_saveWarned){ _saveWarned=true; toast("Browser storage unavailable — Export a backup (Settings & Data)"); } } }
+function audit(msg){ S.audit.unshift({t:nowISO(), msg}); if(S.audit.length>1200) S.audit.length=1200; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? iso : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)? iso : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ n=Number(n)||0; return n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function cardById(id){ return S.cards.find(c=>c.id===id); }
+function contactById(id){ return S.contacts.find(c=>c.id===id); }
+function touch(c,msg){ c.updatedAt=nowISO(); c.history.unshift({t:nowISO(), msg}); }
+function dueState(due){ if(!due) return ""; if(due<todayStr()) return "overdue"; if(due===todayStr()) return "duetoday"; return ""; }
+function dueLabel(due){ if(!due) return ""; if(due<todayStr()) return "Overdue · "+fmtD(due); if(due===todayStr()) return "Due today"; return "Due "+fmtD(due); }
+function checkProgress(c){ return bundleProgress(c); }
+function pendingGates(){ return S.cards.filter(c=>c.degree==="P" && c.tier==="High" && !c.gateDecision); }
+function overdueCards(){ return S.cards.filter(c=>c.due && c.due<todayStr() && c.degree!=="R" && c.stage!=="Graded"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function setTheme(t){ S.settings.theme=t; document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("thSilver").classList.toggle("on", t==="silver");
+  document.getElementById("thBlack").classList.toggle("on", t==="black"); save(); }
+
+
+
+/* ================= views ================= */
+let currentView = "dashboard";
+let currentPipeline = "courses";
+let searchTerm = "";
+let sortKey = "due", sortDir = 1;
+let calCursor = new Date(); calCursor.setDate(1);
+
+function matchesSearch(c){ if(!searchTerm) return true; const q=searchTerm.toLowerCase();
+  const ct=contactById(c.contactId), co=cardById(c.courseId);
+  return [c.title,c.type,c.scope,c.origin,c.notes,c.division,c.grade, ct?ct.name:"", co?co.title:""].join(" ").toLowerCase().includes(q); }
+function degreePill(c){ return `<span class="pill ${c.degree}">${c.degree} · ${DEGREES[c.degree]}</span>`; }
+function openTasks(){ return S.tasks.filter(t=>!t.done); }
+
+/* ---------- dashboard ---------- */
+function funnelSVG(){
+  return Object.entries(PIPELINES).map(([k,p])=>{
+    const rows = p.stages.map(st=>{
+      const cards=S.cards.filter(c=>c.pipeline===k && c.stage===st && c.degree!=="R");
+      return {label:st, n:cards.length};
+    });
+    const max=Math.max(1,...rows.map(r=>r.n));
+    return `<h4>${esc(p.label)}</h4>` + rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+    <span style="flex:0 0 108px;font-weight:600">${r.label}</span>
+    <div class="bar" style="flex:1"><i style="width:${Math.round(100*r.n/max)}%"></i></div>
+    <span style="flex:0 0 60px;text-align:right" class="hint">${r.n} item${r.n===1?"":"s"}</span></div>`).join("");
+  }).join("");
+}
+function localDay(iso){ const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function activitySVG(){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); }
+  const counts=days.map(ds=> S.audit.filter(a=>localDay(a.t)===ds).length);
+  const max=Math.max(1,...counts); const W=520,H=110,BW=W/days.length;
+  const bars=counts.map((n,i)=>{ const h=Math.max(2,Math.round(H*n/max));
+    return `<rect x="${(i*BW+3).toFixed(1)}" y="${H-h}" width="${(BW-6).toFixed(1)}" height="${h}" rx="3" fill="var(--ink)" opacity="${n?0.85:0.14}"><title>${days[i]}: ${n} events</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Activity, last 14 days">${bars}</svg>
+    <div class="hint">Recorded actions per day, last 14 days — your audit is your activity chart.</div>`;
+}
+function guardBanner(){
+  const hits=unconfirmedGuardHits(), over=overdueGuardHits();
+  if(!hits.length && !over.length) return "";
+  let h="";
+  if(hits.length) h+=`<h3>Unconfirmed-Submission Guard — ${hits.length} submitted assignment${hits.length===1?"":"s"} with no confirmed receipt, past due</h3>` +
+    hits.map(c=>{ const days=Math.round((new Date(todayStr()+"T12:00:00")-new Date(c.due+"T12:00:00"))/86400000);
+      const co=cardById(c.courseId);
+      return `<div><strong>${esc(c.title)}</strong>${co? " · "+esc(co.title):""} — submitted, due ${fmtD(c.due)} (${days} day${days===1?"":"s"} overdue), receipt <strong>not confirmed</strong>.</div>
+      <div style="margin-top:6px"><button class="btn small" onclick="openDrawer('${c.id}')">Open assignment</button>
+      <button class="btn small" onclick="switchView('checklists')">Guard details</button></div>`; }).join("");
+  if(over.length) h+=`<h3 style="margin-top:10px">Overdue Guard — ${over.length} item${over.length===1?"":"s"} past due</h3>` +
+    over.map(c=>`<div>${esc(c.title)} — due ${fmtD(c.due)} · ${esc(PIPELINES[c.pipeline].label)} → ${esc(c.stage)}</div>`).join("");
+  return `<div class="guard">${h}
+    <p class="hint" style="margin:8px 0 0">A submission without a confirmed receipt is not a submission yet — chase the receipt before the deadline passes for good.</p></div>`;
+}
+function renderDashboard(){
+  const gates=pendingGates(), over=overdueGuardHits(), unconf=unconfirmedGuardHits();
+  const gpa=gpaOf();
+  const creditsNow=S.cards.filter(c=>c.pipeline==="courses" && c.degree!=="R" && c.stage!=="Graded").reduce((a,c)=>a+(Number(c.value)||0),0);
+  const examsNotReady=S.exams.filter(e=>examProgress(e).done<examProgress(e).total).length;
+  const dueSoon=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(3) && c.degree!=="R").sort((a,b)=>a.due<b.due?-1:1);
+  const dueExams=S.exams.filter(e=>e.date && e.date>=todayStr() && e.date<=plusDays(3)).sort((a,b)=>a.date<b.date?-1:1);
+  const dueTasks=openTasks().filter(t=>t.due && t.due<=plusDays(3)).sort((a,b)=>a.due<b.due?-1:1);
+  document.getElementById("view-dashboard").innerHTML = `
+    <div class="rowhead"><div><h2>${greeting()}, ${esc(S.settings.agent? S.settings.agent.split(" ")[0] : "student")}.</h2>
+    <p class="sub" style="margin-bottom:0">${new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"})} · One clock, one memory, one audit.</p></div>
+    <span class="sp"></span>
+    <button class="btn" onclick="switchView('gates')">Gate Queue ${gates.length?`(${gates.length})`:""}</button>
+    <button class="btn primary" onclick="advanceFiles()">Advance Files</button></div>
+    <div style="height:18px"></div>
+    ${guardBanner()}
+    <div class="tiles">
+      <div class="tile"><div class="v">${gpa? gpa.gpa.toFixed(2) : "—"}</div><div class="k">Weighted GPA</div><div class="d hint">${gpa? gpa.n+" graded course"+(gpa.n===1?"":"s")+" · "+gpa.credits+" credits":"no graded courses yet"}</div></div>
+      <div class="tile"><div class="v">${creditsNow}</div><div class="k">Credits in progress</div><div class="d hint">${S.cards.filter(c=>c.pipeline==="courses" && c.degree!=="R").length} courses this year</div></div>
+      <div class="tile"><div class="v">${gates.length}</div><div class="k">Gates awaiting you</div><div class="d ${gates.length?"warn":"hint"}">${gates.length?"decisions needed":"all decided"}</div></div>
+      <div class="tile"><div class="v">${over.length + openTasks().filter(t=>t.due && t.due<todayStr()).length}</div><div class="k">Overdue</div><div class="d ${over.length?"bad":"hint"}">courses, assignments &amp; tasks</div></div>
+      <div class="tile"><div class="v">${S.exams.length - examsNotReady}/${S.exams.length}</div><div class="k">Exams ready</div><div class="d ${examsNotReady?"warn":"ok"}">${examsNotReady? examsNotReady+" exam week"+(examsNotReady===1?"":"s")+" not ready":"all exam weeks ready"}</div></div>
+      <div class="tile"><div class="v">${S.unknowns.filter(u=>u.status==="Open").length}</div><div class="k">Open unknowns</div><div class="d hint">named, not lurking</div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="panel"><h3>Pipelines</h3><p class="psub">Courses and assignments by stage.</p>${funnelSVG()}
+        <h4>Activity</h4>${activitySVG()}</div>
+      <div>
+        <div class="panel"><h3>Today's gates</h3>
+          ${gates.length? gates.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(DIVISIONS[c.division])} · evidence: ${c.evidence.length} · checklist ${bundleProgress(c).done}/${bundleProgress(c).total} · needs stage “${confirmingStage(c)}”</span></span>
+            <button class="btn small primary" onclick="openDrawer('${c.id}')">Decide</button></div>`).join("") : `<p class="empty">Nothing is waiting for a decision.</p>`}</div>
+        <div class="panel"><h3>Next 72 hours</h3>
+          ${unconf.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">submitted, receipt unconfirmed — due ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${over.map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong> <span class="bad">overdue ${fmtD(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueSoon.map(c=>`<div class="checkitem"><span style="flex:1">${esc(c.title)}<br><span class="hint">${dueLabel(c.due)}</span></span><button class="btn small" onclick="openDrawer('${c.id}')">Open</button></div>`).join("")}
+          ${dueExams.map(e=>`<div class="checkitem"><span style="flex:1">Exam: ${esc(e.title)}<br><span class="hint">${fmtD(e.date)} · ${esc(e.location)} · notes ${examProgress(e).done}/${examProgress(e).total}</span></span><button class="btn small" onclick="switchView('courses')">Exams</button></div>`).join("")}
+          ${dueTasks.map(t=>`<div class="checkitem"><span style="flex:1">✓ ${esc(t.title)}<br><span class="hint">task · ${dueLabel(t.due)}</span></span><button class="btn small" onclick="switchView('tasks')">Tasks</button></div>`).join("")}
+          ${!over.length && !unconf.length && !dueSoon.length && !dueExams.length && !dueTasks.length? `<p class="empty">Clear runway for three days.</p>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3><div class="log">
+      ${S.audit.slice(0,7).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") || `<p class="empty">No activity yet.</p>`}
+    </div></div>`;
+}
+function greeting(){ const h=new Date().getHours(); return h<12? "Good morning" : h<18? "Good afternoon" : "Good evening"; }
+
+/* ---------- board ---------- */
+function cardHTML(c){
+  const p=checkProgress(c); const ct=contactById(c.contactId), co=cardById(c.courseId);
+  return `<article class="card" draggable="true" data-drag="${c.id}" onclick="openDrawer('${c.id}')">
+    <p class="t">${esc(c.title)||"(untitled)"}</p>
+    <div class="meta">${degreePill(c)}<span class="pill t${c.tier[0]}">${c.tier}</span><span class="pill soft">${esc(c.division)}</span>
+    ${c.gateReady?'<span class="pill ready">gate-ready</span>':""}${c.held?'<span class="pill held">at gate</span>':""}</div>
+    <div class="meta" style="margin-top:5px">
+      ${c.pipeline==="courses" && c.value?`<span class="amt">${c.value} credit${c.value===1?"":"s"}</span>`:""}
+      ${c.grade?`<span class="amt">Grade ${esc(c.grade)}</span>`:""}
+      ${ct?`<span>◉ ${esc(ct.name)}</span>`:""}${co?`<span>· ${esc(co.title)}</span>`:""}
+    </div>
+    <div class="meta" style="margin-top:3px">
+      ${c.due?`<span class="${dueState(c.due)}">${dueLabel(c.due)}</span>`:""}
+      <span>evidence ${c.evidence.length}</span><span>checklist ${p.done}/${p.total}</span>
+    </div>
+    <div class="bar" style="margin-top:7px"><i style="width:${p.pct}%"></i></div>
+  </article>`;
+}
+function renderBoard(){
+  document.getElementById("view-board").innerHTML = `
+    <div class="rowhead"><div><h2>Board</h2><p class="sub" style="margin-bottom:0">Drag courses and assignments along their pipelines. Only Canon may govern grades, submissions or binding commitments. The bar under each card is the checklist that gates Canon for that pipeline — Course Setup for courses, Assignment for assignments.</p></div>
+    <span class="sp"></span>
+    <button class="btn primary" onclick="addCard('assignments','Assigned')">+ New assignment</button>
+    <button class="btn" onclick="addCard('courses','Enrolled')">+ New course</button></div>
+    <div style="height:16px"></div>
+    ${Object.entries(PIPELINES).map(([k,p])=>`
+    <h3 style="margin:4px 0 10px">${esc(p.label)}</h3>
+    <div class="board">${p.stages.map(st=>{ const cards=S.cards.filter(c=>c.pipeline===k && c.stage===st && matchesSearch(c));
+      return `<div class="col" data-pipe="${k}" data-stage="${esc(st)}"><header><h3>${esc(st)}</h3><span class="cnt">${cards.length}</span></header>
+      <div class="cards">${cards.map(cardHTML).join("") || `<p class="empty" style="padding:2px 6px">—</p>`}</div>
+      <button class="btn small ghost addcard" onclick="addCard('${k}','${esc(st)}')">+ Add here</button></div>`; }).join("")}
+    </div>`).join("")}`;
+  bindDrag();
+}
+function setPipeline(k){ currentPipeline=k; renderBoard(); }
+function bindDrag(){
+  document.querySelectorAll("[data-drag]").forEach(el=> el.addEventListener("dragstart", e=> e.dataTransfer.setData("text/plain", el.getAttribute("data-drag"))));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover", e=>{ e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", ()=>col.classList.remove("over"));
+    col.addEventListener("drop", e=>{ e.preventDefault(); col.classList.remove("over");
+      const c=cardById(e.dataTransfer.getData("text/plain")); if(!c) return;
+      const pipe=col.getAttribute("data-pipe"); if(c.pipeline!==pipe) return;
+      const st=col.getAttribute("data-stage");
+      if(c.stage!==st){ c.stage=st; touch(c,"Moved to stage: "+st); audit(`Stage: “${c.title}” → ${st}`); save(); renderAll(); } });
+  });
+}
+function addCard(pipeline, stage){ const c=blankCard(); c.isDraft=true; c.pipeline=pipeline; c.stage=stage;
+  c.type = pipeline==="courses" ? "Course" : "Assignment";
+  S.cards.unshift(c); audit("Created "+c.type.toLowerCase()+" in "+PIPELINES[pipeline].label+" → "+stage); save(); renderAll(); openDrawer(c.id); }
+/* ---------- courses & assignments tables ---------- */
+function renderCourses(){
+  let rows=S.cards.filter(c=>c.pipeline==="courses" && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-courses").innerHTML = `
+    <div class="rowhead"><div><h2>Courses</h2><p class="sub" style="margin-bottom:0">Every course in the year, in one table. Click a row to open it. Exams live below the table.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('courses','Enrolled')">+ New course</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Course")}<th>Stage</th>${th("degree","Degree")}<th>Tier</th>${th("value","Credits")}${th("due","Due")}<th>Grade</th><th>Evidence</th><th>Checklist</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division])}</span></td>
+      <td>${esc(c.stage)}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td>${c.value||"—"}</td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.grade? esc(c.grade):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p.done}/${p.total}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">No courses match.</td></tr>`}
+    </table></div>
+    ${renderExamsSection()}`;
+}
+function renderExamsSection(){
+  const rows=S.exams.slice().sort((a,b)=>(a.date||"9999")<(b.date||"9999")?-1:1);
+  return `<div class="panel"><h3>Exams · ${S.exams.length}</h3><p class="psub">An exam week is ready only when the Exam Prep (notes) checklist is complete. Tick the notes checklist in Checklists &amp; Guard.</p>
+    ${rows.map(e=>{ const p=examProgress(e); const co=cardById(e.courseId);
+      return `<div class="checkitem"><span style="flex:1"><strong>${esc(e.title)}</strong><br><span class="hint">${e.date? fmtD(e.date):"no date"}${e.location? " · "+esc(e.location):""}${co? " · "+esc(co.title):""} · notes ${p.done}/${p.total}</span></span>
+      ${p.done===p.total? '<span class="pill ready">ready</span>' : '<span class="pill held">not ready</span>'}
+      <button class="btn small" onclick="switchView('checklists')">Notes checklist</button>
+      <button class="btn small ghost" onclick="deleteExam('${e.id}')">✕</button></div>`; }).join("") || `<p class="empty">No exams yet.</p>`}
+    <h4>Add an exam</h4>
+    <div class="evrow"><input id="exTitle" placeholder="Exam title — e.g. BIO 210 — Final Exam">
+    <select id="exCourse" style="flex:0 0 200px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Course…</option>${S.cards.filter(c=>c.pipeline==="courses").map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>
+    <input id="exDate" type="date" style="flex:0 0 160px">
+    <input id="exLoc" placeholder="Location" style="flex:0 0 170px">
+    <button class="btn primary" onclick="addExam()">Add exam</button></div></div>`;
+}
+function addExam(){ const t=document.getElementById("exTitle").value.trim(); if(!t) return;
+  S.exams.push({id:uid("ex"), title:t, courseId:document.getElementById("exCourse").value, date:document.getElementById("exDate").value, location:document.getElementById("exLoc").value.trim(), checks:{}});
+  audit("Exam added: "+t); save(); renderAll(); }
+function deleteExam(id){ const e=S.exams.find(x=>x.id===id); if(!e) return;
+  dlgConfirm("Delete this exam?", `“${esc(e.title)}” will be removed, with its notes checklist.`, "Delete", ()=>{
+    S.exams=S.exams.filter(x=>x.id!==id); audit("Deleted exam: "+e.title); save(); renderAll(); toast("Deleted");
+  }, true); }
+function toggleExamCheck(id, item){ const e=S.exams.find(x=>x.id===id); if(!e) return;
+  e.checks[item]=!e.checks[item]; audit(`Exam notes: “${e.title}” — ${item} ${e.checks[item]?"done":"reopened"}`); save(); renderAll(); }
+function renderAssignments(){
+  let rows=S.cards.filter(c=>c.pipeline==="assignments" && matchesSearch(c)).slice();
+  const kf={due:(a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1, value:(a,b)=>(a.value||0)-(b.value||0),
+    title:(a,b)=>a.title<b.title?-1:1, degree:(a,b)=>a.degree<b.degree?-1:1, updated:(a,b)=>a.updatedAt<b.updatedAt?-1:1};
+  rows.sort((a,b)=> kf[sortKey]? kf[sortKey](a,b)*sortDir : 0);
+  const th=(k,l)=>`<th onclick="setSort('${k}')">${l}${sortKey===k?(sortDir>0?" ↑":" ↓"):""}</th>`;
+  document.getElementById("view-assignments").innerHTML = `
+    <div class="rowhead"><div><h2>Assignments</h2><p class="sub" style="margin-bottom:0">Every assignment in the year, in one table. Canon requires submission <em>and</em> a confirmed receipt — the “Confirmed” stage is the proof. Click a row to open it.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="addCard('assignments','Assigned')">+ New assignment</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr>${th("title","Assignment")}<th>Course</th><th>Stage</th>${th("degree","Degree")}<th>Tier</th>${th("due","Due")}<th>Grade</th><th>Evidence</th><th>Checklist</th>${th("updated","Updated")}</tr>
+    ${rows.map(c=>{ const p=checkProgress(c); const co=cardById(c.courseId); return `<tr class="clickable" onclick="openDrawer('${c.id}')">
+      <td><strong>${esc(c.title)||"(untitled)"}</strong><br><span class="hint">${esc(c.type)} · ${esc(DIVISIONS[c.division])}</span></td>
+      <td>${co? esc(co.title):"—"}</td>
+      <td>${esc(c.stage)}${c.stage==="Submitted" && c.due && c.due<todayStr()? ' <span class="bad">· receipt unconfirmed</span>':""}</td>
+      <td>${degreePill(c)}</td><td><span class="pill t${c.tier[0]}">${c.tier}</span></td>
+      <td class="${dueState(c.due)}">${c.due?fmtD(c.due):"—"}</td>
+      <td>${c.grade? esc(c.grade):"—"}</td>
+      <td>${c.evidence.length}</td><td>${p.done}/${p.total}</td><td class="hint">${fmtDT(c.updatedAt)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">No assignments match.</td></tr>`}
+    </table></div>`;
+}
+function setSort(k){ if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderAll(); }
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const first=new Date(y,m,1), startDay=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const totalCells=Math.ceil((startDay+daysIn)/7)*7;
+  const cells=[];
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1; let d, dim=false;
+    if(dayNum<1){ d=new Date(y,m-1,prevDays+dayNum); dim=true; }
+    else if(dayNum>daysIn){ d=new Date(y,m+1,dayNum-daysIn); dim=true; }
+    else d=new Date(y,m,dayNum);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const evs=S.cards.filter(c=>c.due===ds && c.degree!=="R").map(c=>`<div class="ev" onclick="openDrawer('${c.id}')" title="${esc(c.title)}">${degreePill(c)} ${esc(c.title)}</div>`).join("")
+      + S.exams.filter(e=>e.date===ds).map(e=>`<div class="ev" onclick="switchView('courses')" title="${esc(e.title)}">Exam · ${esc(e.title)}</div>`).join("")
+      + S.tasks.filter(t=>t.due===ds && !t.done).map(t=>`<div class="ev task" onclick="switchView('tasks')" title="${esc(t.title)}">✓ ${esc(t.title)}</div>`).join("");
+    cells.push(`<div class="day ${dim?"dim":""} ${ds===todayStr()?"today":""}"><div class="dn">${d.getDate()}</div>${evs}</div>`);
+  }
+  document.getElementById("view-calendar").innerHTML = `
+    <div class="rowhead"><div><h2>${first.toLocaleDateString(undefined,{month:"long", year:"numeric"})}</h2>
+    <p class="sub" style="margin-bottom:0">Deadlines from courses, assignments, exams and tasks. One clock.</p></div><span class="sp"></span>
+    <button class="btn" onclick="calMove(-1)">← Prev</button><button class="btn" onclick="calToday()">Today</button><button class="btn" onclick="calMove(1)">Next →</button></div>
+    <div style="height:16px"></div>
+    <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function calMove(n){ calCursor.setMonth(calCursor.getMonth()+n); renderCalendar(); }
+function calToday(){ calCursor=new Date(); calCursor.setDate(1); renderCalendar(); }
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const list=S.tasks.slice().sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:1));
+  document.getElementById("view-tasks").innerHTML = `
+    <div class="rowhead"><div><h2>Tasks</h2><p class="sub" style="margin-bottom:0">Standalone work, next to the courses and assignments it serves. Checklist items live inside each course or assignment.</p></div>
+    <span class="sp"></span></div>
+    <div style="height:14px"></div>
+    <div class="panel">
+      <div class="evrow"><input id="taskNew" placeholder="Add a task — e.g. Email Dr. Okafor about the midterm receipt">
+      <select id="taskCard" style="flex:0 0 190px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option value="">Link to course / assignment… (optional)</option>${S.cards.filter(c=>c.degree!=="R").map(c=>`<option value="${c.id}">${c.title? esc(c.title) : "(untitled) · "+esc(c.type)+" · "+esc(c.stage)+" · "+fmtDT(c.createdAt)}</option>`).join("")}</select>
+      <input id="taskDue" type="date" style="flex:0 0 160px">
+      <select id="taskPri" style="flex:0 0 120px;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <button class="btn primary" onclick="addTask()">Add</button></div>
+      ${list.map(t=>`<div class="checkitem ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+        <span class="ct" style="flex:1">${esc(t.title)}<br><span class="hint">${t.due? dueLabel(t.due)+" · ":""}${esc(t.priority)} priority${t.cardId && cardById(t.cardId)? " · "+esc(cardById(t.cardId).title):""}</span></span>
+        <button class="btn small ghost" onclick="deleteTask('${t.id}')">✕</button></div>`).join("") || `<p class="empty">No tasks. Add your first above.</p>`}
+    </div>`;
+  const tc=document.getElementById("taskCount"); const n=openTasks().length; tc.hidden=n===0; tc.textContent=n;
+}
+function addTask(){ const v=document.getElementById("taskNew").value.trim(); if(!v) return;
+  S.tasks.unshift(Object.assign(blankTask(),{title:v, due:document.getElementById("taskDue").value, priority:document.getElementById("taskPri").value, cardId:(document.getElementById("taskCard")||{}).value||""}));
+  audit("Task added: "+v); save(); renderAll(); }
+function toggleTask(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.done=!t.done; audit(`Task ${t.done?"done":"reopened"}: ${t.title}`); save(); renderAll(); }
+function deleteTask(id){ const t=S.tasks.find(x=>x.id===id); S.tasks=S.tasks.filter(x=>x.id!==id); if(t) audit("Task deleted: "+t.title); save(); renderAll(); }
+
+
+/* ---------- gates & advance ---------- */
+function renderGates(){
+  const g=pendingGates();
+  document.getElementById("view-gates").innerHTML = `
+    <h2>Gate Queue</h2>
+    <p class="sub">High-consequence Provisional courses and assignments wait here for a recorded human decision. Approval promotes an item to
+    <strong>Canon</strong> — only with scope stated, evidence attached, its checklist complete, the confirming stage reached (<strong>“Confirmed”</strong> for assignments — receipt confirmed by the institution; <strong>“Graded”</strong> for courses — grade posted by the instructor), and your name on the decision. Only Canon governs grades, submissions and binding commitments.</p>
+    ${g.length? g.map(c=>{ const bp=bundleProgress(c); const miss=bundleMissing(c);
+      const needStage=confirmingStage(c);
+      return `<div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+      <h3 style="margin:0">${esc(c.title)}</h3>${degreePill(c)}<span class="pill tH">High</span><span class="pill soft">${esc(DIVISIONS[c.division])}</span>
+      <span class="hint">${esc(c.type)} · ${esc(PIPELINES[c.pipeline].label)} → ${esc(c.stage)}${c.value? " · "+c.value+" credits":""}${c.grade? " · grade "+esc(c.grade):""}</span></div>
+      <p style="margin:4px 0"><strong>Scope:</strong> ${c.scope? esc(c.scope) : '<span class="bad">not stated — required for Canon</span>'}<br>
+      <strong>Evidence (${c.evidence.length}):</strong> ${c.evidence.length? esc(c.evidence.join(" · ")) : '<span class="bad">none attached — required for Canon</span>'}<br>
+      <strong>Checklist (${bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")}):</strong> ${bp.done}/${bp.total} complete${miss.length? ' — <span class="bad">incomplete: '+esc(miss.map(m=>m.list+" ("+m.missing.length+" left)").join("; "))+'</span>' : ' — <span class="ok">complete</span>'}<br>
+      <strong>Confirming stage:</strong> ${c.stage===needStage? '<span class="ok">'+esc(needStage)+' — reached</span>' : '<span class="bad">needs stage “'+esc(needStage)+'” — currently “'+esc(c.stage)+'”</span>'}<br>
+      <strong>Origin:</strong> ${esc(c.origin)||"—"}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+        <input id="gateName_${c.id}" placeholder="Your name — recorded as the gate" value="${esc(S.settings.agent)}" style="flex:1;min-width:210px;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)">
+        <button class="btn primary" onclick="gateDecide('${c.id}','Approved')">Approve → Canon</button>
+        <button class="btn" onclick="gateDecide('${c.id}','More evidence requested')">Ask for more</button>
+        <button class="btn danger" onclick="gateDecide('${c.id}','Blocked')">Block</button>
+        <button class="btn ghost" onclick="openDrawer('${c.id}')">Open item</button>
+      </div></div>`; }).join("") : `<div class="panel"><p class="empty">The gate queue is empty. High-consequence Provisional items will appear here automatically.</p></div>`}`;
+}
+function gateDecide(id, decision){
+  const c=cardById(id); if(!c) return;
+  const el=document.getElementById("gateName_"+id);
+  const name=((el && el.value.trim()) || S.settings.agent || "").trim();
+  if(decision==="Approved"){
+    const problems=[]; if(!c.scope.trim()) problems.push("scope is not stated");
+    if(c.evidence.length===0) problems.push("no evidence attached");
+    bundleMissing(c).forEach(m=> problems.push(m.list+" checklist incomplete ("+m.missing.length+" item"+(m.missing.length===1?"":"s")+" left)"));
+    if(c.stage!==confirmingStage(c)) problems.push("confirming stage not reached — needs stage “"+confirmingStage(c)+"” (currently “"+c.stage+"”)");
+    if(!name) problems.push("no gate name recorded");
+    if(problems.length){ dlgAlert("Cannot promote to Canon", "This gate cannot be approved yet: <strong>"+esc(problems.join("; "))+"</strong>. Open the item and complete the warrant first."); return; }
+    c.degree="C"; c.gateName=name; c.gateDecision="Approved"; c.gateAt=nowISO(); c.held=false; c.gateReady=false;
+    touch(c,"Promoted to Canon at gate by "+name); audit(`Gate APPROVED → Canon: “${c.title}” (by ${name})`); toast("Promoted to Canon");
+  } else {
+    c.gateName=name||c.gateName; c.gateDecision=decision; c.gateAt=nowISO(); c.held=(decision==="Blocked");
+    touch(c,"Gate decision: "+decision+(name?" by "+name:"")); audit(`Gate ${decision.toUpperCase()}: “${c.title}”`); toast("Decision recorded");
+  }
+  save(); renderAll();
+}
+function advanceFiles(){
+  const fired=[], blocked=[], refused=[], held=[];
+  S.cards.forEach(c=>{
+    if(c.degree==="R") return;
+    const missing=[];
+    if(c.evidence.length===0) missing.push("no evidence attached");
+    bundleMissing(c).forEach(m=> missing.push(m.list+" checklist "+(CHECKLISTS[bundleKeys(c).find(k=>CHECKLISTS[k].label===m.list)].items.length - m.missing.length)+"/"+CHECKLISTS[bundleKeys(c).find(k=>CHECKLISTS[k].label===m.list)].items.length+" — next: "+m.missing[0]));
+    if(c.pipeline==="assignments" && c.stage==="Submitted" && c.due && c.due<todayStr())
+      missing.push("Unconfirmed-Submission Guard: submitted past due with no confirmed receipt");
+    if(c.degree==="C" && !bundleComplete(c)){ refused.push({c, reason:"Canon without a complete checklist — demote or complete the checklist"}); c.gateReady=false; return; }
+    if(c.degree==="C" && c.evidence.length===0){ refused.push({c, reason:"Canon without warrant — demote or attach evidence"}); c.gateReady=false; return; }
+    if(c.degree==="C" || c.stage==="Graded"){ c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && c.gateDecision==="Blocked"){ held.push({c, why:"blocked at gate by "+(c.gateName||"the gate")}); c.held=true; c.gateReady=false; return; }
+    if(c.tier==="High" && c.degree==="P" && !c.gateDecision){ held.push({c, why:"awaiting your decision in the Gate Queue"}); c.held=true; c.gateReady=false; return; }
+    c.held=false;
+    if(missing.length===0){ if(!c.gateReady) fired.push({c}); c.gateReady=true; }
+    else { c.gateReady=false; blocked.push({c, missing}); }
+  });
+  const examsNotReady=S.exams.filter(e=>examProgress(e).done<examProgress(e).total);
+  audit(`Advance Files — gate-ready ${fired.length} new · blocked ${blocked.length} · held ${held.length} · refused ${refused.length} · exams not ready ${examsNotReady.length}`);
+  save(); renderAll();
+  const li=(arr,f)=> arr.length? `<ul style="margin:6px 0 0;padding-left:19px">${arr.map(f).join("")}</ul>` : `<p class="empty">None.</p>`;
+  openModal(`<h3>Run Report</h3><p class="hint">Verification ledger — realization and verification counted separately. This run is written to the audit.</p>
+    <h4 style="color:var(--ok)">Gate-ready · ${fired.length} newly</h4>${li(fired,x=>`<li>${esc(x.c.title)}</li>`)}
+    <h4 style="color:var(--warn)">Blocked — missing inputs · ${blocked.length}</h4>${li(blocked,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.missing.join("; "))}</li>`)}
+    <h4 style="color:var(--warn)">Held at gate · ${held.length}</h4>${li(held,x=>`<li>${esc(x.c.title)} — ${esc(x.why||"awaiting your decision in the Gate Queue")}</li>`)}
+    <h4 style="color:var(--bad)">Refused · ${refused.length}</h4>${li(refused,x=>`<li><strong>${esc(x.c.title)}</strong> — ${esc(x.reason)}</li>`)}
+    <h4 style="color:var(--warn)">Exam weeks not ready · ${examsNotReady.length}</h4>${li(examsNotReady,e=>`<li><strong>${esc(e.title)}</strong> — notes ${examProgress(e).done}/${examProgress(e).total}${e.date? " · "+fmtD(e.date):""}</li>`)}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" onclick="closeModal()">Done</button>
+    <button class="btn" onclick="closeModal();switchView('gates')">Open Gate Queue</button></div>`);
+}
+
+/* ---------- drawer: item editor ---------- */
+let drawerCardId=null;
+function checklistSection(c, key){
+  const cl=CHECKLISTS[key]; const p=listProgress(c,key);
+  const inBundle=bundleKeys(c).includes(key);
+  return `<h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">${esc(cl.label)} · ${p.done}/${p.total}${inBundle?' · Gates Canon':''}</h4>
+  ${cl.items.map(i=>`<label class="checkitem ${c.checks[i]?"done":""}"><input type="checkbox" data-check="${esc(i)}" ${c.checks[i]?"checked":""}><span class="ct">${esc(i)}</span></label>`).join("")}`;
+}
+function openDrawer(id){
+  const c=cardById(id); if(!c) return; drawerCardId=id;
+  const bp=bundleProgress(c);
+  const isCourse=c.pipeline==="courses";
+  document.getElementById("drawer").innerHTML = `
+    <header>${degreePill(c)}<h3>${esc(c.title)||"New item"}</h3><button class="btn small ghost" onclick="closeDrawer()">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <div class="field full"><label>Title — the claim, in plain language</label><input id="f_title" value="${esc(c.title)}"></div>
+        <div class="field"><label>Type</label><select id="f_type">${TYPES.map(t=>`<option ${c.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Subject</label><select id="f_division">${Object.entries(DIVISIONS).map(([k,v])=>`<option value="${k}" ${c.division===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Pipeline</label><select id="f_pipeline">${Object.entries(PIPELINES).map(([k,v])=>`<option value="${k}" ${c.pipeline===k?"selected":""}>${v.label}</option>`).join("")}</select></div>
+        <div class="field"><label>Stage</label><select id="f_stage">${PIPELINES[c.pipeline].stages.map(s=>`<option ${c.stage===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>Degree</label><select id="f_degree">${Object.entries(DEGREES).map(([k,v])=>`<option value="${k}" ${c.degree===k?"selected":""}>${k} — ${v}</option>`).join("")}</select>
+          <p class="hint">Canon is granted at a gate, not here. Retract lives below.</p></div>
+        <div class="field"><label>Consequence tier</label><select id="f_tier">${TIERS.map(t=>`<option ${c.tier===t?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label>Due date</label><input id="f_due" type="date" value="${esc(c.due)}"></div>
+        <div class="field"><label>Credits (courses)</label><input id="f_value" type="number" min="0" step="1" value="${c.value||""}"></div>
+        <div class="field"><label>Grade (e.g. A, B+, A-)</label><input id="f_grade" value="${esc(c.grade)}" placeholder="A, B+, A- …"></div>
+        <div class="field"><label>Instructor</label><select id="f_contact"><option value="">— none —</option>${S.contacts.map(x=>`<option value="${x.id}" ${c.contactId===x.id?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></div>
+        ${isCourse?"":`<div class="field"><label>Course</label><select id="f_course"><option value="">— none —</option>${S.cards.filter(x=>x.pipeline==="courses").map(x=>`<option value="${x.id}" ${c.courseId===x.id?"selected":""}>${esc(x.title)}</option>`).join("")}</select></div>`}
+        <div class="field full"><label>Scope — domain, time, intended use (required for Canon)</label><input id="f_scope" value="${esc(c.scope)}" placeholder="e.g. Complete CHEM 301 with a B+ or better"></div>
+        <div class="field full"><label>Origin — where this claim came from</label><input id="f_origin" value="${esc(c.origin)}"></div>
+      </div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Evidence · warrant</h4>
+      <div id="evList">${c.evidence.map((e,i)=>`<div class="evrow"><input value="${esc(e)}" data-ev="${i}"><button class="btn small danger" onclick="delEvidence(${i})">Remove</button></div>`).join("")}</div>
+      <div class="evrow"><input id="evNew" placeholder="Add evidence — syllabus, receipt, graded work, confirmation…"><button class="btn small" onclick="addEvidence()">Add</button></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Human gate</h4>
+      <p class="hint" style="margin:0">Decision: <strong>${esc(c.gateDecision||"none recorded")}</strong>${c.gateName?` · by ${esc(c.gateName)}`:""}${c.gateAt?` · ${fmtDT(c.gateAt)}`:""}. High-consequence Provisional items wait in the Gate Queue.</p>
+      <p class="hint" style="margin:6px 0 0">Gating checklist (${bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")}): <strong>${bp.done}/${bp.total}</strong>${bundleComplete(c)?' — <span class="ok">complete</span>':' — incomplete'} · Confirming stage: <strong>“${confirmingStage(c)}”</strong>${c.stage===confirmingStage(c)?' — <span class="ok">reached</span>':' — not reached'}</p>
+      ${c.gateDecision && c.degree==="P"? `<div style="margin-top:8px"><button class="btn small" onclick="requeueGate()">↩ Return to Gate Queue</button> <span class="hint">Clears the recorded decision so the item can be decided again.</span></div>`:""}
+      ${checklistSection(c,"courseSetup")}
+      ${checklistSection(c,"assignment")}
+      ${checklistSection(c,"examPrep")}
+      ${checklistSection(c,"termReview")}
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Notes</h4>
+      <div class="field"><textarea id="f_notes">${esc(c.notes)}</textarea></div>
+      <h4 style="margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Lineage · append-only</h4>
+      <div class="hist">${c.history.map(h=>`<div class="row"><span class="when">${fmtDT(h.t)}</span> — ${esc(h.msg)}</div>`).join("")}</div>
+    </div>
+    <footer><button class="btn primary" onclick="saveDrawer()">Save</button>
+      <button class="btn" onclick="retractCard()">Retract → Repair</button>
+      <button class="btn danger" onclick="deleteCard()">Delete</button>
+      <span class="hint">Corrections are new versions. History is never edited.</span></footer>`;
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("f_pipeline").addEventListener("change", e=>{
+    document.getElementById("f_stage").innerHTML = PIPELINES[e.target.value].stages.map(s=>`<option>${esc(s)}</option>`).join(""); });
+}
+function closeDrawer(){
+  const id=drawerCardId;
+  if(id){ const c=cardById(id);
+    if(c && c.isDraft){
+      collectDrawer();
+      if(isGhostCard(c)){ S.cards=S.cards.filter(x=>x.id!==id); }
+      else { delete c.isDraft; touch(c,"Created"); }
+      save();
+    }
+  }
+  drawerCardId=null; document.getElementById("scrim").classList.remove("open"); document.getElementById("drawer").classList.remove("open");
+  if(id) renderAll();
+}
+function collectDrawer(){
+  const c=cardById(drawerCardId); if(!c) return null; const g=id=>document.getElementById(id);
+  c.title=g("f_title").value.trim(); c.type=g("f_type").value; c.division=g("f_division").value;
+  c.pipeline=g("f_pipeline").value; c.stage=g("f_stage").value; c.tier=g("f_tier").value;
+  c.due=g("f_due").value; c.value=Math.max(0, Number(g("f_value").value)||0);
+  c.grade=g("f_grade").value.trim();
+  c.contactId=g("f_contact").value;
+  const fc=g("f_course"); if(fc) c.courseId=fc.value;
+  c.scope=g("f_scope").value.trim(); c.origin=g("f_origin").value.trim(); c.notes=g("f_notes").value;
+  const nd=g("f_degree").value;
+  if(nd!==c.degree){
+    if(nd==="C"){ dlgAlert("Canon is granted at the gate", "Canon requires scope stated, evidence attached, the "+bundleKeys(c).map(k=>CHECKLISTS[k].label).join(" + ")+" checklist complete, the confirming stage (“"+confirmingStage(c)+"”) reached, and a recorded human decision. This item stays at <strong>"+DEGREES[c.degree]+"</strong>. Use the Gate Queue."); }
+    else if(nd==="R"){ c.degree="R"; touch(c,"Retracted (via editor)"); audit(`Retracted: “${c.title}”`); }
+    else { const f=c.degree; c.degree=nd; touch(c,`Degree ${f} → ${nd}`); audit(`Degree: “${c.title}” ${f} → ${nd}`); }
+  }
+  document.querySelectorAll("[data-ev]").forEach(inp=>{ c.evidence[Number(inp.getAttribute("data-ev"))]=inp.value; });
+  c.evidence=c.evidence.filter(e=>e.trim());
+  document.querySelectorAll("[data-check]").forEach(cb=>{ c.checks[cb.getAttribute("data-check")]=cb.checked; });
+  return c;
+}
+function requeueGate(){ const c=collectDrawer(); if(!c) return;
+  c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+  touch(c,"Returned to Gate Queue (decision cleared)"); audit(`Re-queued at gate: “${c.title}”`);
+  save(); openDrawer(c.id); renderAll(); toast("Back in the Gate Queue"); }
+function saveDrawer(){ const c=collectDrawer(); if(!c) return; delete c.isDraft; touch(c,"Edited"); audit(`Edited: “${c.title||"(untitled)"}”`); save(); closeDrawer(); renderAll(); toast("Saved"); }
+function addEvidence(){ const c=collectDrawer(); const v=document.getElementById("evNew").value.trim(); if(!v||!c) return;
+  c.evidence.push(v); touch(c,"Evidence added: "+v); audit(`Evidence added to “${c.title}”: ${v}`);
+  if(c.gateDecision==="More evidence requested"){ c.gateDecision=""; c.gateName=""; c.gateAt=""; c.held=false;
+    touch(c,"Returned to Gate Queue — new evidence supplied"); audit(`Re-queued at gate: “${c.title}” (new evidence supplied)`); }
+  save(); openDrawer(c.id); renderAll(); }
+function delEvidence(i){ const c=collectDrawer(); if(!c) return; const gone=c.evidence[i]; c.evidence.splice(i,1);
+  touch(c,"Evidence removed: "+gone); audit(`Evidence removed from “${c.title}”: ${gone}`); save(); openDrawer(c.id); renderAll(); }
+function retractCard(){ const c0=collectDrawer(); const c=c0||cardById(drawerCardId); if(!c) return;
+  dlgPrompt("Retract this claim?", "Reason — written to the lineage and the audit. The claim moves to Retracted → Repair.", "", "Retract", (why)=>{
+    why=(why||"").trim() || "no reason stated";
+    c.degree="R"; c.gateReady=false; touch(c,"Retracted: "+why); audit(`RETRACTED: “${c.title}” — ${why}`); save(); closeDrawer(); renderAll(); toast("Retracted");
+  }); }
+function deleteCard(){ const c=cardById(drawerCardId); if(!c) return;
+  dlgConfirm("Delete this item?", `“${esc(c.title||"(untitled)")}” will be deleted permanently, with its lineage. (Retracting keeps the record; deleting does not.)`, "Delete", ()=>{
+    S.cards=S.cards.filter(x=>x.id!==c.id); audit(`Deleted item: “${c.title}”`); save(); closeDrawer(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- people ---------- */
+function renderContacts(){
+  const rows=S.contacts.filter(x=>!searchTerm || [x.name,x.kind,x.email,x.tags].join(" ").toLowerCase().includes(searchTerm.toLowerCase()));
+  document.getElementById("view-contacts").innerHTML = `
+    <div class="rowhead"><div><h2>People</h2><p class="sub" style="margin-bottom:0">Instructors and the people who carry your year — linked to their courses and assignments.</p></div>
+    <span class="sp"></span><button class="btn primary" onclick="editContact('')">+ New person</button></div>
+    <div style="height:16px"></div>
+    <div class="panel" style="padding:6px 14px"><table><tr><th>Name</th><th>Kind</th><th>Contact</th><th>Tags</th><th>Last touch</th><th>Items</th><th></th></tr>
+    ${rows.map(x=>{ const n=S.cards.filter(c=>c.contactId===x.id).length; return `<tr>
+      <td><strong>${esc(x.name)||"(unnamed)"}</strong>${x.notes?`<br><span class="hint">${esc(x.notes)}</span>`:""}</td>
+      <td><span class="pill soft">${esc(x.kind)}</span></td>
+      <td>${esc(x.email)}${x.phone?`<br><span class="hint">${esc(x.phone)}</span>`:""}</td>
+      <td class="hint">${esc(x.tags)}</td><td>${x.lastTouch? fmtD(x.lastTouch):"—"}</td><td>${n? `<a href="#" onclick="jumpToAssignments('${esc(x.name).replace(/'/g,"\\'")}');return false">${n} →</a>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="touchContact('${x.id}')" title="Set last touch to today">Touched today</button>
+      <button class="btn small" onclick="editContact('${x.id}')">Edit</button>
+      <button class="btn small ghost" onclick="deleteContact('${x.id}')">✕</button></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">No people yet.</td></tr>`}
+    </table></div>`;
+}
+function editContact(id){
+  const x=id? contactById(id) : blankContact(); if(!x) return; const isNew=!id;
+  openModal(`<h3>${isNew?"New person":"Edit person"}</h3><div class="kv">
+    <div class="field full"><label>Name</label><input id="ct_name" value="${esc(x.name)}"></div>
+    <div class="field"><label>Kind</label><select id="ct_kind">${CONTACT_KINDS.map(k=>`<option ${x.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>Last touch</label><input id="ct_touch" type="date" value="${esc(x.lastTouch)}"></div>
+    <div class="field"><label>Email</label><input id="ct_email" value="${esc(x.email)}"></div>
+    <div class="field"><label>Phone</label><input id="ct_phone" value="${esc(x.phone)}"></div>
+    <div class="field full"><label>Tags (comma-separated)</label><input id="ct_tags" value="${esc(x.tags)}"></div>
+    <div class="field full"><label>Notes</label><textarea id="ct_notes">${esc(x.notes)}</textarea></div></div>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" onclick="saveContact('${x.id}', ${isNew})">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveContact(id, isNew){
+  const x=isNew? blankContact() : contactById(id); if(!x) return; const g=i=>document.getElementById(i).value;
+  x.name=g("ct_name").trim(); x.kind=g("ct_kind"); x.lastTouch=g("ct_touch"); x.email=g("ct_email").trim();
+  x.phone=g("ct_phone").trim(); x.tags=g("ct_tags"); x.notes=g("ct_notes");
+  if(isNew) S.contacts.unshift(x);
+  audit(`${isNew?"Added person":"Edited person"}: ${x.name||"(unnamed)"}`); save(); closeModal(); renderAll(); toast("Saved");
+}
+function touchContact(id){ const x=contactById(id); if(!x) return; x.lastTouch=todayStr(); audit("Touch recorded: "+x.name); save(); renderAll(); toast("Last touch updated"); }
+function jumpToAssignments(term){ searchTerm=term; const sb=document.getElementById("searchBox"); if(sb) sb.value=term; switchView("assignments"); }
+function deleteContact(id){ const x=contactById(id); if(!x) return;
+  dlgConfirm("Delete this person?", `“${esc(x.name)}” will be removed. Linked courses and assignments keep their history but lose the link.`, "Delete", ()=>{
+    S.contacts=S.contacts.filter(c=>c.id!==id); S.cards.forEach(c=>{ if(c.contactId===id) c.contactId=""; });
+    audit("Deleted person: "+x.name); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- reports ---------- */
+function renderReports(){
+  const deg=Object.keys(DEGREES).map(d=>({d, n:S.cards.filter(c=>c.degree===d).length}));
+  const gpa=gpaOf();
+  const gradedAsg=S.cards.filter(c=>c.pipeline==="assignments" && c.stage==="Graded");
+  const due14=S.cards.filter(c=>c.due && c.due>=todayStr() && c.due<=plusDays(14) && c.degree!=="R").length;
+  const examsReady=S.exams.filter(e=>examProgress(e).done===examProgress(e).total).length;
+  document.getElementById("view-reports").innerHTML = `
+    <div class="rowhead"><div><h2>Reports</h2><p class="sub" style="margin-bottom:0">Grades and workload, counted the way the method counts: realization and verification separately.</p></div>
+    <span class="sp"></span><button class="btn noprint" onclick="printReport()">Print weekly report</button></div>
+    <div style="height:16px"></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${gpa? gpa.gpa.toFixed(2) : "—"}</div><div class="k">Weighted GPA</div><div class="d">${gpa? gpa.credits+" graded credits":"no graded courses yet"}</div></div>
+      <div class="tile"><div class="v">${gradedAsg.length}</div><div class="k">Assignments graded</div><div class="d">${gradedAsg.filter(c=>c.degree==="C").length} at Canon</div></div>
+      <div class="tile"><div class="v">${deg.find(x=>x.d==="C").n}</div><div class="k">Canon</div><div class="d ok">proved items</div></div>
+      <div class="tile"><div class="v">${examsReady}/${S.exams.length}</div><div class="k">Exams ready</div><div class="d ${examsReady===S.exams.length?"ok":"warn"}">notes checklist complete</div></div>
+      <div class="tile"><div class="v">${due14}</div><div class="k">Due in 14 days</div><div class="d hint">courses &amp; assignments</div></div>
+      <div class="tile"><div class="v">${S.audit.length}</div><div class="k">Audit entries</div><div class="d hint">append-only</div></div>
+    </div>
+    <div class="panel"><h3>Pipelines by stage</h3>
+    ${Object.entries(PIPELINES).map(([k,p])=>`<h4>${esc(p.label)}</h4><div style="overflow-x:auto"><table>
+      <tr>${p.stages.map(s=>`<th>${esc(s)}</th>`).join("")}</tr>
+      <tr>${p.stages.map(st=>{ const n=S.cards.filter(c=>c.pipeline===k && c.stage===st && c.degree!=="R").length; return `<td>${n? `<strong>${n}</strong>`:"·"}</td>`; }).join("")}</tr>
+    </table></div>`).join("")}
+    <p class="hint">Year targets from the method: every assignment Canon-gated only after a confirmed receipt · no submitted assignment past due without a receipt · every exam week ready (notes complete) before the exam · GPA tracked only from graded, evidenced courses. Track them here as your counts grow.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Grades</h3>
+        ${S.cards.filter(c=>c.grade && c.degree!=="R").map(c=>`<div class="checkitem"><span style="flex:1"><strong>${esc(c.title)}</strong><br><span class="hint">${esc(PIPELINES[c.pipeline].label)} · ${esc(c.stage)} · ${c.grade? "grade "+esc(c.grade):""} · evidence ${c.evidence.length}</span></span>${degreePill(c)}</div>`).join("") || `<p class="empty">No grades recorded yet.</p>`}
+      </div>
+      <div class="panel"><h3>Workload &amp; degree distribution</h3>
+        <p class="hint">${S.cards.filter(c=>c.pipeline==="courses" && c.degree!=="R").length} courses · ${S.cards.filter(c=>c.pipeline==="assignments" && c.degree!=="R").length} assignments · ${S.exams.length} exams · ${openTasks().length} open tasks · ${S.checkpoints.length} checkpoints</p>
+        <p class="hint">${unconfirmedGuardHits().length? `<span class="bad">${unconfirmedGuardHits().length} unconfirmed submission(s) past due — chase the receipt.</span>` : `<span class="ok">No unconfirmed submissions past due.</span>`}</p>
+        ${deg.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 110px"><span class="pill ${x.d}">${x.d} · ${DEGREES[x.d]}</span></span>
+          <div class="bar" style="flex:1"><i style="width:${S.cards.length? Math.round(100*x.n/S.cards.length):0}%"></i></div><span class="hint">${x.n}</span></div>`).join("")}
+        <h4>Exam readiness</h4>
+        ${S.exams.map(e=>{ const p=examProgress(e); return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:1">${esc(e.title)}${e.date? " · "+fmtD(e.date):""}</span><div class="bar" style="flex:0 0 120px"><i style="width:${p.pct}%"></i></div><span class="hint">${p.done}/${p.total}${p.done===p.total?' · <span class="ok">ready</span>':''}</span></div>`; }).join("") || `<p class="empty">No exams.</p>`}
+      </div>
+    </div>`;
+}
+function printReport(){ switchView("reports"); setTimeout(()=>window.print(), 60); }
+
+/* ---------- checklists & guard ---------- */
+function renderChecklists(){
+  const hits=unconfirmedGuardHits(), over=overdueGuardHits();
+  document.getElementById("view-checklists").innerHTML = `
+    <h2>Checklists &amp; Guard</h2>
+    <p class="sub">The year's standard procedures as warrant checklists — tick them in each course or assignment's editor; Advance Files verifies the gating checklist. The Guards run here and on the Dashboard.</p>
+    ${hits.length? `<div class="guard"><h3>Unconfirmed-Submission Guard — ${hits.length} submitted assignment${hits.length===1?"":"s"} with no confirmed receipt, past due</h3>
+      ${hits.map(c=>{ const days=Math.round((new Date(todayStr()+"T12:00:00")-new Date(c.due+"T12:00:00"))/86400000);
+        const co=cardById(c.courseId);
+        return `<div style="margin-bottom:10px"><strong>${esc(c.title)}</strong>${co? " · "+esc(co.title):""} — submitted, due ${fmtD(c.due)} (${days} day${days===1?"":"s"} overdue), receipt <strong>not confirmed</strong>.<br>
+        <span class="hint">Next step: check the portal, then email the instructor with the submission screenshot attached.</span><br>
+        <button class="btn small" style="margin-top:6px" onclick="openDrawer('${c.id}')">Open assignment</button></div>`; }).join("")}
+      <p class="hint" style="margin:4px 0 0">A submission without a confirmed receipt is not a submission yet.</p></div>`
+    : `<div class="panel"><p><strong class="ok">Unconfirmed-Submission Guard: clear.</strong> <span class="hint">No submitted assignment is past due without a confirmed receipt.</span></p></div>`}
+    ${over.length? `<div class="guard"><h3>Overdue Guard — ${over.length} item${over.length===1?"":"s"} past due</h3>
+      ${over.map(c=>`<div>${esc(c.title)} — due ${fmtD(c.due)} · ${esc(PIPELINES[c.pipeline].label)} → ${esc(c.stage)}</div>`).join("")}</div>`
+    : `<div class="panel"><p><strong class="ok">Overdue Guard: clear.</strong> <span class="hint">Nothing is past due.</span></p></div>`}
+    <div class="panel"><h3>Exam readiness — notes checklist</h3><p class="psub">An exam week is ready only when the Exam Prep (notes) checklist is complete. Tick it here; Advance Files reports it.</p>
+      ${S.exams.map(e=>{ const p=examProgress(e); const miss=CHECKLISTS.examPrep.items.filter(i=>!e.checks[i]);
+        return `<h4>${esc(e.title)}${e.date? " · "+fmtD(e.date):""} — ${p.done}/${p.total}${p.done===p.total?' · <span class="ok">ready</span>':' · <span class="warn">not ready</span>'}</h4>
+        ${CHECKLISTS.examPrep.items.map(i=>`<label class="checkitem ${e.checks[i]?"done":""}"><input type="checkbox" ${e.checks[i]?"checked":""} onchange="toggleExamCheck('${e.id}','${esc(i).replace(/'/g,"\\'")}')"><span class="ct">${esc(i)}</span></label>`).join("")}
+        ${miss.length? `<p class="hint">Still missing: ${esc(miss.join("; "))}</p>`:""}`; }).join("") || `<p class="empty">No exams yet — add one from Courses.</p>`}
+    </div>
+    <div class="panel"><h3>Checklist library · ${Object.keys(CHECKLISTS).length} lists · ${Object.values(CHECKLISTS).reduce((a,v)=>a+v.items.length,0)} items</h3>
+      ${Object.entries(CHECKLISTS).map(([k,v])=>`<h4>${esc(v.label)} — ${v.items.length} items${k==="courseSetup"||k==="assignment"?" · Gates Canon":""}</h4><div class="hint">${esc(v.items.slice(0,4).join(" · "))} …</div>`).join("")}
+    </div>`;
+}
+
+/* ---------- calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function renderCalculators(){
+  document.getElementById("view-calculators").innerHTML = `
+    <h2>Calculators</h2>
+    <p class="sub">The four numbers a student year is judged by: the grade you have, the hours you have, the days you have, and the score you still need.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Weighted GPA</h3><p class="psub">Credits × grade points, summed, divided by total credits. Reference: 3 cr A + 4 cr B+ + 3 cr A- + 2 cr B = 42.3 points over 12 credits = 3.53.</p><div class="kv">
+        ${[1,2,3,4].map(i=>`<div class="field"><label>Course ${i} — credits</label><input type="number" id="gpaCr${i}" min="0" step="1"></div>
+        <div class="field"><label>Course ${i} — grade</label><select id="gpaGr${i}">${["","A","A-","B+","B","B-","C+","C","D","F"].map(g=>`<option value="${g}">${g||"—"}</option>`).join("")}</select></div>`).join("")}</div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcGPA()">Compute GPA</button><div id="gpaOut"></div></div>
+      <div class="panel"><h3>Study-hours budget</h3><p class="psub">Hours available per week minus class, work and other commitments. Reference: 40 − 12 − 8 − 6 = 14 study hours per week.</p><div class="kv">
+        <div class="field"><label>Hours available per week</label><input type="number" id="shAvail"></div>
+        <div class="field"><label>Class hours per week</label><input type="number" id="shClass"></div>
+        <div class="field"><label>Work hours per week</label><input type="number" id="shWork"></div>
+        <div class="field"><label>Other commitments per week</label><input type="number" id="shOther"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcStudy()">Compute budget</button><div id="shOut"></div>
+        <p class="hint">If the budget goes negative, something has to give — a course, a shift, or a commitment — before the term does it for you.</p></div>
+      <div class="panel"><h3>Deadline countdown</h3><p class="psub">Days from one date to another. Reference: 2026-11-24 → 2026-12-15 = 21 days.</p><div class="kv">
+        <div class="field"><label>From date</label><input type="date" id="dcFrom"></div>
+        <div class="field"><label>To date (deadline)</label><input type="date" id="dcTo"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcCountdown()">Compute days</button><div id="dcOut"></div></div>
+      <div class="panel"><h3>Grade needed</h3><p class="psub">What score is needed on the remaining work to reach a target grade. Reference: 82% so far on 60% of the grade, target 85% — 89.5% needed on the rest.</p><div class="kv">
+        <div class="field"><label>Current grade so far (%)</label><input type="number" id="gnCurrent" min="0" max="100" step="0.1"></div>
+        <div class="field"><label>Weight already done (%)</label><input type="number" id="gnDone" min="0" max="100" step="1"></div>
+        <div class="field"><label>Target final grade (%)</label><input type="number" id="gnTarget" min="0" max="100" step="0.1"></div></div>
+        <button class="btn primary" style="margin-top:10px" onclick="calcNeeded()">Compute needed score</button><div id="gnOut"></div>
+        <p class="hint">If the answer is above 100%, the target is out of reach on the remaining work — renegotiate the target, not the arithmetic.</p></div>
+    </div>`;
+}
+function calcGPA(){
+  let ptsT=0, cr=0; const rows=[];
+  for(let i=1;i<=4;i++){ const c=num("gpaCr"+i); const g=document.getElementById("gpaGr"+i).value;
+    if(c>0 && GRADE_TENTHS[g]!=null){ ptsT+=c*GRADE_TENTHS[g]; cr+=c; rows.push(c+" cr × "+g+" ("+(GRADE_TENTHS[g]/10).toFixed(1)+")"); } }
+  const out=document.getElementById("gpaOut");
+  if(!cr){ out.innerHTML=`<div class="calc-out"><span class="warn">Enter at least one course with credits and a grade.</span></div>`; return; }
+  const gpa=Math.round(ptsT*10/cr)/100;
+  out.innerHTML=`<div class="calc-out"><div class="big">${gpa.toFixed(2)}</div>
+  <div>${rows.join(" · ")}</div>
+  <div>${(ptsT/10).toFixed(1)} grade points over ${cr} credits.</div>
+  <div class="hint">Weighted GPA. Only graded, evidenced courses count — see Reports.</div></div>`;
+}
+function calcStudy(){
+  const avail=num("shAvail"), cls=num("shClass"), work=num("shWork"), other=num("shOther");
+  const budget=avail-cls-work-other;
+  document.getElementById("shOut").innerHTML=`<div class="calc-out"><div class="big">${budget} study hours per week</div>
+  <div>${avail} available − ${cls} class − ${work} work − ${other} other</div>
+  <div class="hint">${budget<0? "Negative — the week is over-committed. Something has to give." : budget<5? "Tight. Protect these hours first." : "A workable budget — schedule it before the week fills up."}</div></div>`;
+}
+function calcCountdown(){
+  const a=document.getElementById("dcFrom").value, b=document.getElementById("dcTo").value;
+  const out=document.getElementById("dcOut");
+  if(!a || !b){ out.innerHTML=`<div class="calc-out"><span class="warn">Enter both dates.</span></div>`; return; }
+  const days=Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+  out.innerHTML = days<0
+    ? `<div class="calc-out"><span class="warn">The deadline is before the start date — check the dates.</span></div>`
+    : `<div class="calc-out"><div class="big">${days} day${days===1?"":"s"}</div>
+    <div>${fmtD(a)} → ${fmtD(b)}</div>
+    <div class="hint">${days===0? "Due today." : days<=7? "Inside a week — the work should already be drafted." : "Time to plan, not to panic."}</div></div>`;
+}
+function calcNeeded(){
+  const cur=num("gnCurrent"), done=num("gnDone"), target=num("gnTarget");
+  const out=document.getElementById("gnOut");
+  if(done>=100){ out.innerHTML=`<div class="calc-out"><span class="warn">The weight already done is 100% — there is no remaining work to score on.</span></div>`; return; }
+  const needed=(target - cur*(done/100)) / (1 - done/100);
+  out.innerHTML=`<div class="calc-out"><div class="big">${needed.toFixed(1)}%</div>
+  <div>Needed on the remaining ${100-done}% of the grade to reach ${target}% from ${cur}% on ${done}% done.</div>
+  <div class="hint">${needed>100? "Above 100% — the target is out of reach on the remaining work." : needed<0? "Already above target — the remaining work only has to not lose it." : "Achievable — plan the remaining work around this number."}</div></div>`;
+}
+
+/* ---------- audit & unknowns ---------- */
+function renderAudit(){
+  document.getElementById("view-audit").innerHTML = `
+    <h2>Audit &amp; Unknowns</h2>
+    <p class="sub">The audit is append-only: moves, edits, gates, retractions, runs — attributed and timestamped. Unknowns are first-class: a named unknown is work; an unnamed one is a surprise.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Unknown Register · ${S.unknowns.filter(u=>u.status==="Open").length} open</h3>
+        <div class="evrow"><input id="unkNew" placeholder="Add an unknown — e.g. Lab marks for Lab Report 3 not yet posted"><button class="btn primary" onclick="addUnknown()">Add</button></div>
+        ${S.unknowns.map(u=>`<div class="checkitem"><span style="flex:1">${esc(u.text)}<br><span class="hint">${esc(u.status)} · ${fmtDT(u.createdAt)}</span></span>
+        ${u.status==="Open"?`<button class="btn small" onclick="resolveUnknown('${u.id}')">Resolve</button>`:""}</div>`).join("") || `<p class="empty">No unknowns recorded.</p>`}</div>
+      <div class="panel"><h3>Audit ledger</h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px"><input id="auditFilter" placeholder="Filter…" style="flex:1;padding:8.5px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)" oninput="renderAuditList()">
+        <button class="btn" onclick="copyAudit()">Copy</button><button class="btn" onclick="addAuditNote()">Add note</button></div>
+        <div class="log" id="auditList"></div></div>
+    </div>`;
+  renderAuditList();
+}
+function renderAuditList(){ const el=document.getElementById("auditList"); if(!el) return;
+  const f=((document.getElementById("auditFilter")||{}).value||"").toLowerCase();
+  const rows=S.audit.filter(a=>!f || a.msg.toLowerCase().includes(f));
+  el.innerHTML= rows.length? rows.slice(0,400).map(a=>`<div class="row"><span class="when">${fmtDT(a.t)}</span><span>${esc(a.msg)}</span></div>`).join("") : `<p class="empty">No entries match.</p>`; }
+function addUnknown(){ const v=document.getElementById("unkNew").value.trim(); if(!v) return;
+  S.unknowns.unshift({id:uid("unk"), text:v, linked:"", status:"Open", createdAt:nowISO()}); audit("Unknown registered: "+v); save(); renderAll(); }
+function resolveUnknown(id){ const u=S.unknowns.find(x=>x.id===id); if(!u) return; u.status="Resolved"; audit("Unknown resolved: "+u.text); save(); renderAll(); }
+function copyAudit(){ const txt=S.audit.map(a=>`${fmtDT(a.t)} — ${a.msg}`).join("\n");
+  const showText=()=> openModal(`<h3>Audit ledger</h3><p class="hint">Select all and copy:</p><div class="field"><textarea readonly style="min-height:220px">${esc(txt)}</textarea></div><div style="margin-top:12px;text-align:right"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Audit copied")).catch(showText);
+  else showText(); }
+function addAuditNote(){ dlgPrompt("Add a note to the audit", "Timestamped and never editable", "", "Add note", (v)=>{ if(v && v.trim()){ audit("Note: "+v.trim()); save(); renderAll(); } }); }
+
+/* ---------- checkpoints ---------- */
+function statsOf(data){ return { cards:data.cards.length, canon:data.cards.filter(c=>c.degree==="C").length,
+  gates:data.cards.filter(c=>c.degree==="P"&&c.tier==="High"&&!c.gateDecision).length }; }
+function makeCheckpoint(){
+  dlgPrompt("Save checkpoint", "Name this snapshot of the whole student year", "Checkpoint — "+new Date().toLocaleDateString(), "Save checkpoint", (name)=>{
+    name=(name||"").trim(); if(!name) return;
+    const data=JSON.parse(JSON.stringify({cards:S.cards, contacts:S.contacts, exams:S.exams, tasks:S.tasks, unknowns:S.unknowns, audit:S.audit}));
+    S.checkpoints.unshift({id:uid("cp"), name, t:nowISO(), data, stats:statsOf(data)});
+    audit("Checkpoint saved: "+name); save(); renderAll(); toast("Checkpoint saved");
+  }); }
+function renderVersions(){
+  document.getElementById("view-versions").innerHTML = `
+    <h2>Checkpoints</h2>
+    <p class="sub">Named, lossless snapshots of the whole student year — “the year as submitted”, “before the exam-week change”. Restoring asks first; checkpoint the present before restoring the past.</p>
+    <div class="panel"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;margin:0">Snapshots · ${S.checkpoints.length}</h3>
+      <button class="btn primary" onclick="makeCheckpoint()">Save checkpoint</button></div>
+      ${S.checkpoints.map(cp=>`<div class="checkitem"><span style="flex:1"><strong>${esc(cp.name)}</strong><br><span class="hint">${fmtDT(cp.t)} · ${cp.stats.cards} items · ${cp.stats.canon} at Canon · ${cp.stats.gates} gates pending</span></span>
+      <button class="btn small" onclick="compareCheckpoint('${cp.id}')">Compare</button>
+      <button class="btn small" onclick="restoreCheckpoint('${cp.id}')">Restore</button>
+      <button class="btn small ghost" onclick="deleteCheckpoint('${cp.id}')">✕</button></div>`).join("") || `<p class="empty">No checkpoints yet.</p>`}
+      <div id="compareOut"></div></div>`;
+}
+function compareCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  const then=cp.stats, nowS=statsOf(S);
+  const thenIds=new Set(cp.data.cards.map(c=>c.id)), nowIds=new Set(S.cards.map(c=>c.id));
+  const added=S.cards.filter(c=>!thenIds.has(c.id)).length, removed=cp.data.cards.filter(c=>!nowIds.has(c.id)).length;
+  const promoted=S.cards.filter(c=>{ const o=cp.data.cards.find(x=>x.id===c.id); return o && o.degree!=="C" && c.degree==="C"; }).length;
+  document.getElementById("compareOut").innerHTML=`<div class="calc-out"><strong>${esc(cp.name)}</strong> → now · items ${then.cards} → ${nowS.cards} (${added} added, ${removed} removed) · Canon ${then.canon} → ${nowS.canon} (${promoted} promoted since) · gates ${then.gates} → ${nowS.gates}</div>`; }
+function restoreCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Restore this checkpoint?", `“${esc(cp.name)}” will replace the current student year. (Checkpoint the present first if unsure.)`, "Restore", ()=>{
+    const d=JSON.parse(JSON.stringify(cp.data));
+    S.cards=d.cards; S.contacts=d.contacts||[]; S.exams=d.exams||[]; S.tasks=d.tasks||[]; S.unknowns=d.unknowns;
+    audit("Restored checkpoint: "+cp.name); save(); renderAll(); toast("Restored");
+  }); }
+function deleteCheckpoint(id){ const cp=S.checkpoints.find(x=>x.id===id); if(!cp) return;
+  dlgConfirm("Delete this checkpoint?", `“${esc(cp.name)}” will be removed.`, "Delete", ()=>{
+    S.checkpoints=S.checkpoints.filter(x=>x.id!==id); save(); renderAll(); toast("Deleted");
+  }, true); }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML = `
+    <h2>Settings &amp; Data</h2>
+    <p class="sub">Your profile is recorded at gates. Your data lives only in this browser — export is your durable backup.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Profile</h3><div class="kv">
+        <div class="field"><label>Your name</label><input id="setAgent" value="${esc(S.settings.agent)}"></div>
+        <div class="field"><label>School / university</label><input id="setInst" value="${esc(S.settings.institution)}"></div></div>
+        <h4>Appearance</h4><div class="seg" style="display:inline-flex"><button class="${S.settings.theme==="silver"?"on":""}" onclick="setTheme('silver')">Silver</button>
+        <button class="${S.settings.theme==="black"?"on":""}" onclick="setTheme('black')">Black</button></div>
+        <span class="hint" style="margin-left:9px">Grey, silver and black — nothing else shouts.</span>
+        <div style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+      <div class="panel"><h3>Data</h3>
+        <p class="hint">Export downloads the entire student year as one JSON file. Import restores it on any computer. Auto-save is continuous, in this browser only.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="btn" onclick="exportJSON()">Export backup</button>
+          <button class="btn" onclick="document.getElementById('fileImport').click()">Import backup</button>
+          <input type="file" id="fileImport" accept="application/json" hidden>
+          <button class="btn" onclick="makeCheckpoint()">Save checkpoint</button></div>
+        <h4>Danger zone</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="startFresh()">Clear samples &amp; start fresh</button>
+          <button class="btn danger" onclick="resetAll()">Erase everything</button></div>
+        <p class="hint">“Start fresh” empties courses, assignments, exams, people, tasks and unknowns (checkpoints and profile kept). “Erase everything” removes all local data — checkpoints and profile included — and returns the student year to a blank first-run state.</p></div>
+    </div>`;
+  document.getElementById("fileImport").addEventListener("change", importJSON);
+}
+function saveProfile(){ S.settings.agent=document.getElementById("setAgent").value.trim();
+  S.settings.institution=document.getElementById("setInst").value.trim(); save(); renderAll(); toast("Profile saved"); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="keystone-year-os-backup-"+todayStr()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800); audit("Exported Year OS backup"); save(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(!s || s.version!==1 || !Array.isArray(s.cards)) throw new Error("format");
+    dlgConfirm("Import this backup?", "It replaces the current student year.", "Import", ()=>{
+      S=s; S.contacts=S.contacts||[]; S.exams=S.exams||[]; S.tasks=S.tasks||[]; S.unknowns=S.unknowns||[];
+      S.audit=S.audit||[]; S.checkpoints=S.checkpoints||[]; S.settings=Object.assign({agent:"",institution:"",theme:"silver",welcomed:true}, S.settings||{});
+      S.cards=S.cards.map(c=> Object.assign(blankCard(), c));
+      setTheme(S.settings.theme||"silver"); audit("Imported Year OS backup"); save(); renderAll(); toast("Backup imported");
+    });
+  }catch(err){ dlgAlert("Not a Keystone Year OS backup", "That file is not a Keystone Year OS v1 backup JSON."); } };
+  r.readAsText(f); e.target.value=""; }
+function startFresh(){ dlgConfirm("Start fresh?", "All courses, assignments, exams, people, tasks and unknowns are removed. Checkpoints are kept. This cannot be undone.", "Start fresh", ()=>{
+  S.cards=[]; S.contacts=[]; S.exams=[]; S.tasks=[]; S.unknowns=[]; S.audit=[{t:nowISO(), msg:"Student year cleared — fresh start."}]; save(); renderAll(); toast("Fresh student year");
+}, true); }
+function emptyState(){ return { version:1, cards:[], contacts:[], exams:[], tasks:[], unknowns:[],
+  audit:[{t:nowISO(), msg:"Student year erased — everything removed. Blank first-run state."}], checkpoints:[],
+  settings:{ agent:"", institution:"", theme:"silver", welcomed:false } }; }
+function resetAll(){ dlgConfirm("Erase everything?", "Every course, assignment, exam, person, task, unknown, checkpoint and your profile will be permanently removed. The student year returns to a blank first-run state — no samples, nothing. This cannot be undone.", "Erase everything", ()=>{
+  localStorage.removeItem(LS_KEY); S=emptyState(); setTheme("silver"); save(); switchView("dashboard"); showWelcome(); toast("Everything erased");
+}, true); }
+/* ---------- help ---------- */
+function renderHelp(){
+  document.getElementById("view-help").innerHTML = `
+    <h2>How it works</h2>
+    <p class="sub">The method on one page. The companion PDF is the full manual.</p>
+    <div class="panel"><h3>The one idea</h3>
+    <p>Every course and assignment is a <strong>claim packet</strong> — the claim, its <strong>scope</strong>, its <strong>origin</strong>, its <strong>evidence</strong> (the warrant), and a <strong>degree</strong>:</p>
+    <table><tr><th>Degree</th><th>Meaning</th><th>Governs grades / submissions?</th></tr>
+    <tr><td><span class="pill H">H · Hypothesis</span></td><td>An idea or unverified claim.</td><td>No</td></tr>
+    <tr><td><span class="pill P">P · Provisional</span></td><td>Evidence arriving; fine for drafts and preparation.</td><td>No</td></tr>
+    <tr><td><span class="pill C">C · Canon</span></td><td>Admitted at a human gate, warrant verified.</td><td><strong>Yes — only Canon may.</strong></td></tr>
+    <tr><td><span class="pill R">R · Retracted</span></td><td>Withdrawn with the reason on record. Repair, re-verify.</td><td>No</td></tr></table>
+    <h4>The Confirmation-Stage Gate</h4><p>An assignment becomes Canon only when it sits in the <strong>“Confirmed”</strong> stage — receipt confirmed by the institution, a stage you cannot claim alone — plus scope stated, evidence attached, the Assignment checklist complete, and a named human deciding at the Gate Queue. A course becomes Canon only at <strong>“Graded”</strong>, with the Course Setup checklist complete. The editor cannot grant Canon.</p>
+    <h4>The Guards</h4><p>The <strong>Unconfirmed-Submission Guard</strong> flags any assignment in “Submitted” past its due date with no confirmed receipt — a submission without a receipt is not a submission yet. The <strong>Overdue Guard</strong> flags anything past due. Both show on the Dashboard and in Checklists &amp; Guard, with the exact items named.</p>
+    <h4>Exam readiness</h4><p>An exam week is ready only when the <strong>Exam Prep (notes) checklist</strong> is complete. Tick it in Checklists &amp; Guard; Advance Files reports every exam week that is not ready.</p>
+    <h4>The term loop</h4><p>Enrol as Hypothesis → Set up the course → Draft the assignment → Submit → Confirm the receipt → Gate (your recorded decision) → Graded. <strong>Advance</strong> runs Verify across the whole year at once and reports gate-ready / blocked / held / refused, plus exam readiness.</p>
+    <h4>Rules that never weaken</h4><p>Provenance · Contestability · Correction supremacy (corrections are new versions; history is never edited) · Non-deception (a grade is a grade with its evidence, not a number you assert).</p>
+    <h4>Shortcuts</h4><p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> — command palette: jump anywhere, run Advance, add courses and assignments, search everything. <kbd>Esc</kbd> — close dialogs. Search (top) filters the board, courses, assignments and people.</p></div>`;
+}
+
+
+/* ---------- in-app dialogs (native alert/confirm/prompt are never used) ---------- */
+let _dlgOk = null;
+function dlgConfirm(title, body, okLabel, onOk, danger){
+  _dlgOk = onOk;
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn ${danger?"danger":"primary"}" onclick="dlgRun()"> ${esc(okLabel)}</button></div>`);
+}
+function dlgRun(){ const f=_dlgOk; _dlgOk=null; closeModal(); if(f) f(); }
+function dlgPrompt(title, label, def, okLabel, onOk){
+  _dlgOk = ()=> onOk(document.getElementById("dlgInput").value);
+  openModal(`<h3>${esc(title)}</h3><div class="field" style="margin-top:8px"><label>${esc(label)}</label>
+    <input id="dlgInput" value="${esc(def||"")}"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="dlgRun()">${esc(okLabel)}</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById("dlgInput"); if(i){ i.focus(); i.select();
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); dlgRun(); } }); } }, 40);
+}
+function dlgAlert(title, body){
+  openModal(`<h3>${esc(title)}</h3><p style="margin:6px 0 2px">${body}</p>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+
+/* ---------- About Keystone by Ghost ---------- */
+function openAbout(){ document.getElementById("aboutOv").classList.add("open");
+  var x=document.getElementById("aboutX"); if(x) x.focus(); }
+function closeAbout(){ document.getElementById("aboutOv").classList.remove("open");
+  var b=document.getElementById("aboutBtn"); if(b) b.focus(); }
+
+/* ---------- modal / welcome ---------- */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); _dlgOk=null; }
+function showWelcome(){
+  openModal(`<div class="welcome-hero"><div class="mark">Y</div>
+    <h3 style="font-size:25px;margin:14px 0 4px">Welcome to Keystone Year OS</h3>
+    <p class="hint" style="max-width:52ch;margin:0 auto">The free student-year canvas for planning one academic year. Every course and assignment — enrolled, in progress, submitted, confirmed, graded — organized as claims with evidence and a trust degree, so nothing counts until it is proved.</p></div>
+    <div class="grid3" style="margin:18px 0">
+      <div><strong>A year that proves itself</strong><br><span class="hint">Two pipelines — Courses and Assignments — with a gate only Canon may pass.</span></div>
+      <div><strong>Guards that watch the submissions</strong><br><span class="hint">The Unconfirmed-Submission Guard flags any submitted assignment past due with no receipt, before the deadline passes for good.</span></div>
+      <div><strong>Yours, entirely</strong><br><span class="hint">One file. No account, no server, no fee. Your data never leaves your computer.</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="loadSamples()">Start with the sample year</button>
+      <button class="btn" onclick="startEmpty()">Start empty</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">Press ⌘K anytime — the whole year is one keystroke away.</p>`);
+}
+function dismissWelcome(){ S.settings.welcomed=true; save(); closeModal(); }
+function loadSamples(){ const theme=S.settings.theme||"silver"; S=seedState(); S.settings.welcomed=true; S.settings.theme=theme;
+  S.audit.unshift({t:nowISO(), msg:"Sample year loaded from the welcome screen."});
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Sample year loaded"); }
+function startEmpty(){ const theme=S.settings.theme||"silver"; S=emptyState(); S.settings.welcomed=true; S.settings.theme=theme;
+  setTheme(theme); save(); closeModal(); renderAll(); toast("Blank student year — add your first course from the Board"); }
+/* ---------- command palette ---------- */
+let palIdx=0, palItems=[];
+function paletteActions(){
+  const acts=[
+    {label:"Go to Dashboard", run:()=>switchView("dashboard")}, {label:"Go to Board", run:()=>switchView("board")},
+    {label:"Go to Courses", run:()=>switchView("courses")}, {label:"Go to Assignments", run:()=>switchView("assignments")},
+    {label:"Go to Calendar", run:()=>switchView("calendar")},
+    {label:"Go to Tasks", run:()=>switchView("tasks")}, {label:"Go to Gate Queue", run:()=>switchView("gates")},
+    {label:"Go to People", run:()=>switchView("contacts")},
+    {label:"Go to Reports", run:()=>switchView("reports")}, {label:"Go to Checklists & Guard", run:()=>switchView("checklists")},
+    {label:"Go to Calculators", run:()=>switchView("calculators")}, {label:"Go to Audit & Unknowns", run:()=>switchView("audit")},
+    {label:"Go to Checkpoints", run:()=>switchView("versions")}, {label:"Go to Settings & Data", run:()=>switchView("settings")},
+    {label:"Advance Files — run verification", run:()=>advanceFiles()},
+    {label:"+ New course", run:()=>addCard("courses","Enrolled")},
+    {label:"+ New assignment", run:()=>addCard("assignments","Assigned")},
+    {label:"+ New person", run:()=>{ switchView("contacts"); editContact(""); }},
+    {label:"Save checkpoint", run:()=>makeCheckpoint()},
+    {label:"Export backup (JSON)", run:()=>exportJSON()},
+    {label:"Theme: Silver", run:()=>setTheme("silver")}, {label:"Theme: Black", run:()=>setTheme("black")}
+  ];
+  return acts;
+}
+function openPalette(){ document.getElementById("palette").classList.add("open");
+  const inp=document.getElementById("paletteInput"); inp.value=""; renderPalette(""); setTimeout(()=>inp.focus(),30); }
+function closePalette(){ document.getElementById("palette").classList.remove("open"); }
+function renderPalette(q, keepIdx){ if(!keepIdx) palIdx=0;
+  q=q.trim().toLowerCase();
+  const acts=paletteActions().filter(a=>!q || a.label.toLowerCase().includes(q)).map(a=>({label:a.label, kind:"Action", run:a.run}));
+  const cards=S.cards.filter(c=>!q || c.title.toLowerCase().includes(q)).slice(0,6).map(c=>({label:c.title, kind:(c.pipeline==="courses"?"Course":"Assignment")+" · "+c.stage, run:()=>openDrawer(c.id)}));
+  const people=S.contacts.filter(x=>!q || x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.name, kind:"Person · "+x.kind, run:()=>{ switchView("contacts"); editContact(x.id); }}));
+  const exams=S.exams.filter(x=>!q || x.title.toLowerCase().includes(q)).slice(0,4).map(x=>({label:x.title, kind:"Exam · "+(x.date||"no date"), run:()=>{ switchView("courses"); }}));
+  palItems=[...acts, ...cards, ...people, ...exams].slice(0,14); if(palIdx>=palItems.length) palIdx=0;
+  document.getElementById("paletteRes").innerHTML = palItems.length
+    ? palItems.map((it,i)=>`<button class="${i===palIdx?"sel":""}" onclick="runPalette(${i})"><span style="flex:1">${esc(it.label)}</span><span class="pill soft">${esc(it.kind)}</span></button>`).join("")
+    : `<p class="empty" style="padding:12px">Nothing matches.</p>`;
+}
+function runPalette(i){ const it=palItems[i]; if(!it) return; closePalette(); it.run(); }
+
+/* ---------- shell ---------- */
+function switchView(v){ currentView=v;
+  document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  renderAll(); window.scrollTo({top:0}); }
+function renderAll(){
+  const gc=document.getElementById("gateCount"); const g=pendingGates().length; gc.hidden=g===0; gc.textContent=g;
+  const tc=document.getElementById("taskCount"); const tn=openTasks().length; tc.hidden=tn===0; tc.textContent=tn;
+  ({dashboard:renderDashboard, board:renderBoard, courses:renderCourses, assignments:renderAssignments, calendar:renderCalendar, tasks:renderTasks,
+    gates:renderGates, contacts:renderContacts, reports:renderReports,
+    checklists:renderChecklists, calculators:renderCalculators, audit:renderAudit, versions:renderVersions,
+    settings:renderSettings, help:renderHelp})[currentView]();
+}
+document.querySelectorAll("nav.side button").forEach(b=> b.addEventListener("click", ()=>switchView(b.getAttribute("data-view"))));
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.getElementById("palette").addEventListener("click", e=>{ if(e.target.id==="palette") closePalette(); });
+document.getElementById("aboutOv").addEventListener("click", e=>{ if(e.target.id==="aboutOv") closeAbout(); });
+document.getElementById("paletteInput").addEventListener("input", e=>renderPalette(e.target.value));
+document.getElementById("paletteInput").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); palIdx=Math.min(palIdx+1, palItems.length-1); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); palIdx=Math.max(palIdx-1, 0); renderPalette(document.getElementById("paletteInput").value, true); }
+  if(e.key==="Enter"){ runPalette(palIdx); }
+});
+document.getElementById("searchBox").addEventListener("input", e=>{ searchTerm=e.target.value;
+  if(!["board","courses","assignments","contacts"].includes(currentView)) switchView("board"); else renderAll(); });
+document.getElementById("searchBox").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); openPalette(); } });
+document.addEventListener("keydown", e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); }
+  if(e.key==="Escape"){ closeDrawer(); closeModal(); closePalette(); closeAbout(); }
+});
+setTheme(S.settings.theme||"silver");
+save(); renderAll();
+if(!S.settings.welcomed) showWelcome();
+</script>
+</body>
+</html>
