@@ -13,6 +13,9 @@ export default function Home() {
   const { lang } = useLang();
   const m = copy[lang].home.min || {};
   const arrow = lang === 'fa' ? '←' : '→';
+  const principles = lang === 'fa'
+    ? ['ضرورت نظری', 'عملگرایی معماری', 'واقعیت مهندسی']
+    : ['Theoretical Necessity', 'Architectural Pragmatism', 'Engineering Reality'];
   const [canvasJsonDownload, setCanvasJsonDownload] = useState('idle');
 
   const downloadCanvasJson = async (event) => {
@@ -47,6 +50,14 @@ export default function Home() {
     <main id="main-content" className="hm">
       <section className="hm-hero">
         <p className="hm-eyebrow">{m.eyebrow}</p>
+        <ul className="hm-principles" aria-label={lang === 'fa' ? 'اصول طراحی' : 'Design principles'}>
+          {principles.map((principle) => (
+            <li key={principle}>
+              <span className="hm-principles__check" aria-hidden="true">✓</span>
+              <span>{principle}</span>
+            </li>
+          ))}
+        </ul>
         <h1 className="hm-h1">{m.h1}</h1>
         <p className="hm-sub">{m.sub}</p>
         <p className="hm-links">
