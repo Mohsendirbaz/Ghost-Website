@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Unified Grid-Relational Contact, Surface, and Transport Theory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #05070c;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: crosshair;
+        }
+        html.simulation-background,
+        html.simulation-background body {
+            background: transparent !important;
+        }
+        html.simulation-background #autorunControl {
+            display: none;
+        }
+        /* Subtle pulsing indicator dot inside the minimal Autorun pill */
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.35); opacity: 0.55; }
+        }
+        .autorun-dot-active {
+            animation: pulse-dot 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#05070c] relative w-screen h-screen overflow-hidden">
+
+    <!-- Fullscreen High-DPI Simulation Canvas -->
+    <canvas id="simCanvas"></canvas>
+
+    <!-- Single Minimal Floating Autorun Button (Bottom-Center) -->
+    <div id="autorunControl" class="fixed bottom-7 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+        <button
+            id="autorunBtn"
+            type="button"
+            aria-label="Toggle Autorun Simulation"
+            class="group flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-slate-950/65 hover:bg-slate-900/80 active:scale-95 backdrop-blur-xl border border-white/15 hover:border-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.75)] transition-all duration-300 text-xs font-medium tracking-wider uppercase text-slate-200 cursor-pointer"
+        >
+            <span id="autorunDot" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] autorun-dot-active transition-colors duration-300"></span>
+            <span id="autorunLabel">Autorun</span>
+        </button>
+    </div>
+
+    <script>
+        /**
+         * UNIFIED GRID-RELATIONAL CONTACT, SURFACE, AND TRANSPORT THEORY
+         * Continuous Single-Environment Simulation Engine
+         *
+         * Architectural Layers:
+         * 1. Coupled State Tuple x = (n, phi, T, U, H) over Grid Substrate G_h
+         * 2. Heegaard Splitting M = M_1 U_H M_2 with topological merge/split (genus transitions)
+         * 3. Signorini-Coulomb Complementarity (0 <= lambda_n _|_ phi >= 0), Friction Cone & Stick-Slip
+         * 4. Non-Compensatory Closure Gate (C1-C4) & Cycle Holonomy Residuals (W_hyst)
+         * 5. Directional Information-Energy Flux (J_E = -kappa grad(T) + Pi J_I) & Spontaneous Symmetry Breaking
+         */
+        (() => {
+            const backgroundMode = new URLSearchParams(window.location.search).get('background') === '1';
+            document.documentElement.classList.toggle('simulation-background', backgroundMode);
+            const canvas = document.getElementById('simCanvas');
+            const ctx = canvas.getContext('2d', { alpha: backgroundMode });
+
+            // UI Button Reference (Strict constraint: single Autorun button only)
+            const autorunBtn = document.getElementById('autorunBtn');
+            const autorunDot = document.getElementById('autorunDot');
+            const autorunLabel = document.getElementById('autorunLabel');
+
+            // Simulation Execution State
+            let isAutorunning = true;
+            let simTime = 0;
+            let lastTimestamp = performance.now();
+
+            // Interactive Pointer Perturbation (Optional tactile touch/mouse interaction on canvas)
+            const pointer = {
+                x: -9999,
+                y: -9999,
+                vx: 0,
+                vy: 0,
+                active: false,
+                strength: 0
+            };
+
+            // Viewport & Grid Resolution
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // Structured Grid Substrate G_h parameters
+            const CELL_SIZE = 28; // Base grid scale h
+            let cols = 0;
+            let rows = 0;
+            let gridPhi = null;       // Signed gap field phi(q)
+            let gridTemp = null;      // Thermal / excitation field T
+            let gridDensity = null;   // Relational density / occupancy n
+            let gridNc = null;        // Quantized integer micro-contact count N_c in N_0
+            let gridGateValid = null; // Non-compensatory closure gate validity mask (C1-C4)
+            let gridFluxX = null;     // Directional flux J_E x-component
+            let gridFluxY = null;     // Directional flux J_E y-component
+
+            // Heegaard Domain Loci (M_1 active warm agents vs M_2 cool environment attractors)
+            const M1_COUNT = 5;
+            const M2_COUNT = 4;
+            let m1Nodes = [];
+            let m2Nodes = [];
+
+            // Active Micro-Contact Nodes along H(q) (phi -> 0)
+            const MAX_CONTACTS = 160;
+            let microContacts = [];
+
+            // Directional Information-Energy Transport Packets (J_E = -kappa grad T + Pi J_I)
+            const PACKET_COUNT = 260;
+            let transportPackets = [];
+
+            // Cycle Holonomy & Hysteresis Wake Trails (W_hyst)
+            const MAX_HOLONOMY_TRACES = 90;
+            let holonomyTraces = [];
+
+            /**
+             * Initialize or resize the high-DPI canvas and allocate grid substrate arrays
+             */
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                cols = Math.ceil(width / CELL_SIZE) + 1;
+                rows = Math.ceil(height / CELL_SIZE) + 1;
+                const totalCells = cols * rows;
+
+                gridPhi = new Float32Array(totalCells);
+                gridTemp = new Float32Array(totalCells);
+                gridDensity = new Float32Array(totalCells);
+                gridNc = new Uint8Array(totalCells);
+                gridGateValid = new Uint8Array(totalCells);
+                gridFluxX = new Float32Array(totalCells);
+                gridFluxY = new Float32Array(totalCells);
+            }
+
+            /**
+             * Initialize Heegaard Domain M_1 (Active/Agent) and M_2 (Environment/Substrate)
+             * topological generators, micro-contact sites, and directional transport packets.
+             */
+            function initSimulationEntities() {
+                m1Nodes = [];
+                for (let i = 0; i < M1_COUNT; i++) {
+                    const angle = (i / M1_COUNT) * Math.PI * 2;
+                    m1Nodes.push({
+                        id: i,
+                        baseAngle: angle,
+                        orbitRadiusX: 0.22 + (i % 3) * 0.06,
+                        orbitRadiusY: 0.20 + ((i + 1) % 3) * 0.06,
+                        freqX: 0.23 + i * 0.047,
+                        freqY: 0.19 + i * 0.053,
+                        phase: i * 1.37,
+                        radius: 85 + (i % 3) * 28,
+                        x: width * 0.5,
+                        y: height * 0.5,
+                        vx: 0,
+                        vy: 0,
+                        weight: 1.0
+                    });
+                }
+
+                m2Nodes = [];
+                for (let j = 0; j < M2_COUNT; j++) {
+                    const angle = (j / M2_COUNT) * Math.PI * 2 + 0.5;
+                    m2Nodes.push({
+                        id: j,
+                        baseAngle: angle,
+                        orbitRadiusX: 0.28 + (j % 2) * 0.08,
+                        orbitRadiusY: 0.26 + ((j + 1) % 2) * 0.07,
+                        freqX: -0.18 - j * 0.039,
+                        freqY: 0.21 + j * 0.043,
+                        phase: j * 2.11,
+                        radius: 95 + (j % 2) * 32,
+                        x: width * 0.5,
+                        y: height * 0.5,
+                        vx: 0,
+                        vy: 0
+                    });
+                }
+
+                microContacts = [];
+                for (let i = 0; i < MAX_CONTACTS; i++) {
+                    microContacts.push({
+                        active: false,
+                        x: 0,
+                        y: 0,
+                        nx: 0,
+                        ny: 1,
+                        tx: 1,
+                        ty: 0,
+                        lambdaN: 0,
+                        lambdaT: 0,
+                        slipping: false,
+                        gatePass: true,
+                        ncLevel: 1,
+                        age: 0,
+                        maxAge: 1.5,
+                        holonomyPhase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                transportPackets = [];
+                for (let i = 0; i < PACKET_COUNT; i++) {
+                    transportPackets.push(createPacket(true));
+                }
+            }
+
+            function toggleAutorun() {
+                setAutorun(!isAutorunning);
+            }
+
+            /**
+             * Spawn a directional information-energy transport packet (J_E)
+             */
+            function createPacket(randomPos = false) {
+                const isAgentCarrier = Math.random() < 0.52;
+                return {
+                    x: randomPos ? Math.random() * width : (Math.random() < 0.5 ? 0 : width),
+                    y: Math.random() * height,
+                    vx: 0,
+                    vy: 0,
+                    life: Math.random() * 6 + 3,
+                    maxLife: 9,
+                    size: Math.random() * 1.8 + 1.1,
+                    isAgentCarrier,
+                    trail: []
+                };
+            }
+
+            /**
+             * Evaluate the continuous signed gap scalar field phi(x, y, t)
+             * Partitioning domain Omega into M_1 (phi < 0, warm active domain)
+             * and M_2 (phi > 0, cool complementary substrate), with Heegaard surface H(q) at phi = 0.
+             * Includes spontaneous symmetry breaking modulation (Eq. 9) and harmonic topological pinching.
+             */
+            function evaluateHeegaardPhi(x, y, t, symmetryOrderParam) {
+                const cx = width * 0.5;
+                const cy = height * 0.5;
+                const minDim = Math.min(width, height);
+
+                // Smooth harmonic topological breather for genus g(H) transitions (merge/split)
+                const breather = Math.sin(t * 0.34) * 0.22 + Math.cos(t * 0.19) * 0.14;
+
+                // Soft-min / metaball potential from M_1 active domain generators
+                let m1Potential = 0;
+                for (let i = 0; i < M1_COUNT; i++) {
+                    const node = m1Nodes[i];
+                    const dx = x - node.x;
+                    const dy = y - node.y;
+                    const d2 = dx * dx + dy * dy + 180;
+                    // Spontaneous symmetry breaking concentrates density into dominant attractors
+                    const amp = node.radius * node.radius * (1.0 + breather) * node.weight;
+                    m1Potential += amp / d2;
+                }
+
+                // Counter-potential from M_2 complementary environment pockets (creates holes / genus > 0)
+                let m2Potential = 0;
+                for (let j = 0; j < M2_COUNT; j++) {
+                    const node = m2Nodes[j];
+                    const dx = x - node.x;
+                    const dy = y - node.y;
+                    const d2 = dx * dx + dy * dy + 260;
+                    const amp = node.radius * node.radius * 0.68;
+                    m2Potential += amp / d2;
+                }
+
+                // Multi-scale harmonic undulation along H(q) (relational contrast gradient)
+                const nx = (x - cx) / minDim;
+                const ny = (y - cy) / minDim;
+                const harmonicRipple =
+                    0.11 * Math.sin(nx * 7.5 + t * 0.85) * Math.cos(ny * 6.5 - t * 0.65) +
+                    0.055 * Math.cos((nx + ny) * 12.0 - t * 1.25);
+
+                // Pointer interactive field coupling
+                let pointerTerm = 0;
+                if (pointer.strength > 0.01) {
+                    const pdx = x - pointer.x;
+                    const pdy = y - pointer.y;
+                    const pd2 = pdx * pdx + pdy * pdy + 900;
+                    pointerTerm = (pointer.strength * 3400) / pd2;
+                }
+
+                // Signed gap field phi: phi = 0 defines the Heegaard interface H(q)
+                // phi < 0 inside M_1 (active domain), phi > 0 inside M_2 (complementary environment)
+                const threshold = 1.08 - 0.16 * symmetryOrderParam;
+                const phi = threshold - m1Potential + 0.58 * m2Potential + harmonicRipple - pointerTerm;
+                return phi;
+            }
+
+            /**
+             * Advance the coupled physics simulation by dt seconds
+             */
+            function updateSimulation(dt) {
+                simTime += dt;
+
+                // Decay interactive pointer influence smoothly
+                pointer.strength *= Math.pow(0.08, dt);
+
+                const cx = width * 0.5;
+                const cy = height * 0.5;
+                const minDim = Math.min(width, height);
+
+                // Global inverse temperature beta = 1/T oscillating across the Proposition 0.1
+                // Spontaneous Symmetry Breaking threshold N_c = sqrt(2 P_static / beta)
+                const excitationWave = 0.5 + 0.5 * Math.sin(simTime * 0.27); // 0 = low T (broken symmetry), 1 = high T (symmetric)
+                const symmetryBreakingFactor = 1.0 - excitationWave; // High when excitation drops below critical threshold
+
+                // 1. Evolve M_1 (Active Domain) and M_2 (Complementary Environment) Topological Loci
+                for (let i = 0; i < M1_COUNT; i++) {
+                    const node = m1Nodes[i];
+                    const tPhase = simTime * node.freqX + node.phase;
+                    const tPhaseY = simTime * node.freqY + node.phase * 0.7;
+
+                    // When symmetry breaks (excitation drops), M_1 attractors coalesce asymmetrically
+                    const coalescePull = 1.0 - 0.36 * symmetryBreakingFactor * Math.sin(i * 1.9 + simTime * 0.2);
+                    const targetX = cx + Math.cos(tPhase) * width * node.orbitRadiusX * coalescePull
+                                       + Math.sin(simTime * 0.41 + i) * minDim * 0.05;
+                    const targetY = cy + Math.sin(tPhaseY) * height * node.orbitRadiusY * coalescePull
+                                       + Math.cos(simTime * 0.37 - i) * minDim * 0.05;
+
+                    node.vx = (targetX - node.x) / Math.max(dt, 0.008);
+                    node.vy = (targetY - node.y) / Math.max(dt, 0.008);
+                    node.x = targetX;
+                    node.y = targetY;
+
+                    // Asymmetric load concentration under spontaneous symmetry breaking (Eq. 9)
+                    const asymBias = 1.0 + symmetryBreakingFactor * 0.55 * Math.cos(i * 2.1 - simTime * 0.35);
+                    node.weight = Math.max(0.45, asymBias);
+                }
+
+                for (let j = 0; j < M2_COUNT; j++) {
+                    const node = m2Nodes[j];
+                    const tPhase = simTime * node.freqX + node.phase;
+                    const tPhaseY = simTime * node.freqY + node.phase * 1.2;
+
+                    node.x = cx + Math.cos(tPhase) * width * node.orbitRadiusX;
+                    node.y = cy + Math.sin(tPhaseY) * height * node.orbitRadiusY;
+                }
+
+                // 2. Evaluate Coupled State Tuple x = (n, phi, T, U, H) across Grid Substrate G_h
+                const muFriction = 0.42; // Coulomb friction coefficient mu > 0
+                let contactPoolIdx = 0;
+
+                // Reset active micro-contact markers for this frame while preserving phase memory
+                for (let i = 0; i < MAX_CONTACTS; i++) {
+                    microContacts[i].active = false;
+                }
+
+                for (let r = 0; r < rows; r++) {
+                    const y = r * CELL_SIZE;
+                    for (let c = 0; c < cols; c++) {
+                        const x = c * CELL_SIZE;
+                        const idx = r * cols + c;
+
+                        const phi = evaluateHeegaardPhi(x, y, simTime, symmetryBreakingFactor);
+                        gridPhi[idx] = phi;
+
+                        // Relational density contrast xi_12 = ln(rho_1 / rho_2) mapped smoothly across H(q)
+                        const contrast = Math.max(-4, Math.min(4, -phi * 3.8));
+                        const density = 1.0 / (1.0 + Math.exp(-contrast)); // Sigmoid occupancy n in (0, 1)
+                        gridDensity[idx] = density;
+
+                        // Excitation / thermal state T with directional Peltier wake
+                        const thermalBase = 0.25 + 0.75 * excitationWave * (1.0 - Math.abs(Math.tanh(phi * 1.6)) * 0.55);
+                        gridTemp[idx] = thermalBase;
+
+                        // Quantized integer micro-contact count N_c in N_0 near interface (|phi| < threshold)
+                        const absPhi = Math.abs(phi);
+                        let nc = 0;
+                        if (absPhi < 0.34) {
+                            // Step quantization: discrete integer steps N_c = 1, 2, 3, 4
+                            nc = Math.min(4, Math.max(1, Math.floor((1.0 - absPhi / 0.34) * 4.5)));
+                        }
+                        gridNc[idx] = nc;
+
+                        // Non-Compensatory Closure Gate (C1-C4 & Friction Cone membership)
+                        // C1: density weight 1, C2: contrast weight 0, C3: Signorini complementarity, C4: integer period
+                        const periodPhase = Math.sin((x / CELL_SIZE) * Math.PI) * Math.sin((y / CELL_SIZE) * Math.PI);
+                        const c4IntegerOk = Math.abs(periodPhase) < 0.92;
+                        const gateValid = (nc > 0 && c4IntegerOk && phi >= -0.22) ? 1 : 0;
+                        gridGateValid[idx] = gateValid;
+
+                        // Spawn / update Signorini-Coulomb micro-contacts along active H(q) patches (phi -> 0)
+                        if (absPhi < 0.085 && contactPoolIdx < MAX_CONTACTS && ((r + c) % 2 === 0)) {
+                            const mc = microContacts[contactPoolIdx++];
+                            mc.active = true;
+                            mc.x = x;
+                            mc.y = y;
+                            mc.ncLevel = nc;
+                            mc.gatePass = gateValid === 1;
+
+                            // Compute dual opposing normals n_1 = -n_2 via finite-difference gradient of phi
+                            const eps = 4.0;
+                            const dPhidx = (evaluateHeegaardPhi(x + eps, y, simTime, symmetryBreakingFactor) -
+                                            evaluateHeegaardPhi(x - eps, y, simTime, symmetryBreakingFactor)) / (2 * eps);
+                            const dPhidy = (evaluateHeegaardPhi(x, y + eps, simTime, symmetryBreakingFactor) -
+                                            evaluateHeegaardPhi(x, y - eps, simTime, symmetryBreakingFactor)) / (2 * eps);
+                            const gradMag = Math.hypot(dPhidx, dPhidy) || 1e-5;
+
+                            // n_1 points from M_1 (phi < 0) into M_2 (phi > 0); n_2 = -n_1
+                            mc.nx = dPhidx / gradMag;
+                            mc.ny = dPhidy / gradMag;
+                            mc.tx = -mc.ny;
+                            mc.ty = mc.nx;
+
+                            // Signorini-Coulomb normal force lambda_n >= 0 and tangential shear lambda_t
+                            const penetrationProxy = Math.max(0, 0.085 - absPhi) / 0.085;
+                            mc.lambdaN = penetrationProxy * (0.6 + 0.4 * nc / 4);
+
+                            // Tangential relative velocity wave driving stick-slip transitions
+                            const tangentialShear = Math.sin(simTime * 2.4 + (x * 0.018) - (y * 0.015)) * 0.65
+                                                  + Math.cos(simTime * 1.1 + mc.holonomyPhase) * 0.35;
+                            mc.lambdaT = tangentialShear * mc.lambdaN;
+
+                            // Stick-slip regime: slipping when |lambda_t| >= mu * lambda_n
+                            mc.slipping = Math.abs(mc.lambdaT) >= muFriction * mc.lambdaN * 0.85;
+
+                            // Emit cycle holonomy / hysteresis residual trail when slipping across H(q)
+                            if (mc.slipping && Math.random() < 0.045 && holonomyTraces.length < MAX_HOLONOMY_TRACES) {
+                                holonomyTraces.push({
+                                    x: x + mc.tx * (Math.random() - 0.5) * 10,
+                                    y: y + mc.ty * (Math.random() - 0.5) * 10,
+                                    tx: mc.tx,
+                                    ty: mc.ty,
+                                    nx: mc.nx,
+                                    ny: mc.ny,
+                                    alpha: 0.72,
+                                    length: 14 + Math.random() * 18,
+                                    isWarm: phi <= 0
+                                });
+                            }
+                        }
+                    }
+                }
+
+                // 3. Compute Directional Information-Energy Flux Field J_E = -kappa grad(T) + Pi J_I
+                // Exhibits broken spatial reflection symmetry (Asymmetry functional A[J_I, rho_E] != 0)
+                const kappa = 48.0;
+                const peltierPi = 54.0 * (0.65 + 0.35 * Math.cos(simTime * 0.31));
+
+                for (let r = 1; r < rows - 1; r++) {
+                    const y = r * CELL_SIZE;
+                    for (let c = 1; c < cols - 1; c++) {
+                        const x = c * CELL_SIZE;
+                        const idx = r * cols + c;
+
+                        // Diffusive thermal gradient -kappa * grad(T)
+                        const dTdx = (gridTemp[idx + 1] - gridTemp[idx - 1]) / (2 * CELL_SIZE);
+                        const dTdy = (gridTemp[idx + cols] - gridTemp[idx - cols]) / (2 * CELL_SIZE);
+
+                        // Chiral / directional information flux J_I circulating along & across H(q)
+                        const dPhidx = (gridPhi[idx + 1] - gridPhi[idx - 1]) / (2 * CELL_SIZE);
+                        const dPhidy = (gridPhi[idx + cols] - gridPhi[idx - cols]) / (2 * CELL_SIZE);
+
+                        // Combine tangential circulation along interface with asymmetric drift bias
+                        const curlX = -dPhidy * 165.0;
+                        const curlY = dPhidx * 165.0;
+                        const driftBiasX = Math.cos(simTime * 0.22 + (y / height) * 2.5) * 0.42;
+                        const driftBiasY = Math.sin(simTime * 0.18 + (x / width) * 2.5) * 0.32;
+
+                        // Total coupled energy-information flux J_E
+                        gridFluxX[idx] = -kappa * dTdx + peltierPi * (curlX + driftBiasX);
+                        gridFluxY[idx] = -kappa * dTdy + peltierPi * (curlY + driftBiasY);
+                    }
+                }
+
+                // 4. Advect Luminous Information-Energy Packets along J_E
+                for (let i = 0; i < PACKET_COUNT; i++) {
+                    const p = transportPackets[i];
+                    p.life -= dt;
+
+                    if (p.life <= 0 || p.x < -20 || p.x > width + 20 || p.y < -20 || p.y > height + 20) {
+                        transportPackets[i] = createPacket(true);
+                        continue;
+                    }
+
+                    // Bilinear sample of J_E from structured grid stencil
+                    const gx = Math.max(1, Math.min(cols - 2, p.x / CELL_SIZE));
+                    const gy = Math.max(1, Math.min(rows - 2, p.y / CELL_SIZE));
+                    const c0 = Math.floor(gx);
+                    const r0 = Math.floor(gy);
+                    const idx = r0 * cols + c0;
+
+                    const fx = gridFluxX[idx];
+                    const fy = gridFluxY[idx];
+                    const phiLocal = gridPhi[idx];
+
+                    // Packets refract when crossing the Heegaard interface phi = 0
+                    const refractionScale = Math.abs(phiLocal) < 0.09 ? 1.45 : 1.0;
+                    p.vx = p.vx * 0.86 + fx * refractionScale * 0.14;
+                    p.vy = p.vy * 0.86 + fy * refractionScale * 0.14;
+
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 7) p.trail.shift();
+
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                }
+
+                // 5. Decay Cycle Holonomy & Hysteresis Residual Traces (W_hyst)
+                for (let i = holonomyTraces.length - 1; i >= 0; i--) {
+                    holonomyTraces[i].alpha -= dt * 0.38;
+                    if (holonomyTraces[i].alpha <= 0) {
+                        holonomyTraces.splice(i, 1);
+                    }
+                }
+            }
+
+            /**
+             * Render all multi-layered theoretical structures at 60fps
+             */
+            function render() {
+                if (backgroundMode) {
+                    ctx.clearRect(0, 0, width, height);
+                } else {
+                    ctx.fillStyle = '#05070c';
+                    ctx.fillRect(0, 0, width, height);
+                }
+
+                // Layer 1: Dual-Domain Ambient Glow (M_1 Warm Amber/Coral vs M_2 Cool Cyan/Indigo)
+                renderDomainFields();
+
+                // Layer 2: Structured Grid Substrate G_h & Quantized Polyomino / Integer Lattice Cells (N_c)
+                renderGridSubstrate();
+
+                // Layer 3: Directional Information-Energy Flux Streamlines (J_E)
+                renderFluxStreamlines();
+
+                // Layer 4: Cycle Holonomy & Hysteresis Dissipation Wakes (W_hyst)
+                renderHolonomyWakes();
+
+                // Layer 5: Two-Sided Heegaard Interface H(q) (phi = 0) & Opposing Dual Normals (n_1 = -n_2)
+                renderHeegaardInterface();
+
+                // Layer 6: Signorini-Coulomb Micro-Contacts & Non-Compensatory Closure Gate Sparks
+                renderMicroContacts();
+
+                // Layer 7: Advecting Information-Energy Packets
+                renderTransportPackets();
+            }
+
+            /**
+             * Layer 1: Soft radial domain fields distinguishing M_1 (active agent) and M_2 (substrate)
+             */
+            function renderDomainFields() {
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+
+                // M_2 Cool Cyan/Indigo Environment Pockets
+                for (let j = 0; j < M2_COUNT; j++) {
+                    const node = m2Nodes[j];
+                    const r = node.radius * 2.5;
+                    const grad = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, r);
+                    grad.addColorStop(0, 'rgba(14, 116, 144, 0.14)');
+                    grad.addColorStop(0.5, 'rgba(30, 58, 138, 0.06)');
+                    grad.addColorStop(1, 'rgba(5, 7, 12, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // M_1 Warm Amber/Coral Active Agent Regions
+                for (let i = 0; i < M1_COUNT; i++) {
+                    const node = m1Nodes[i];
+                    const r = node.radius * (2.1 + 0.4 * node.weight);
+                    const grad = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, r);
+                    grad.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+                    grad.addColorStop(0.45, 'rgba(225, 29, 72, 0.07)');
+                    grad.addColorStop(1, 'rgba(5, 7, 12, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            /**
+             * Layer 2: Discrete-Continuous Grid Substrate G_h
+             * Displays structured mesh lines, quantized integer micro-contact cells (N_c in N_0),
+             * and polyomino patch footprints near H(q).
+             */
+            function renderGridSubstrate() {
+                ctx.save();
+
+                // Subtle structured mesh lines across Omega
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.055)';
+                ctx.lineWidth = 0.75;
+                ctx.beginPath();
+                for (let c = 0; c < cols; c++) {
+                    const x = c * CELL_SIZE;
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                }
+                for (let r = 0; r < rows; r++) {
+                    const y = r * CELL_SIZE;
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                }
+                ctx.stroke();
+
+                // Quantized cell occupancy & discrete micro-contact polyomino tiles
+                for (let r = 0; r < rows - 1; r++) {
+                    const y = r * CELL_SIZE;
+                    for (let c = 0; c < cols - 1; c++) {
+                        const x = c * CELL_SIZE;
+                        const idx = r * cols + c;
+                        const phi = gridPhi[idx];
+                        const nc = gridNc[idx];
+                        const gateValid = gridGateValid[idx];
+
+                        if (nc > 0) {
+                            // Quantized discrete contact patch tile (polyomino footprint)
+                            const inset = 3 + (4 - nc) * 1.6;
+                            const size = CELL_SIZE - inset * 2;
+                            const alpha = 0.06 + nc * 0.032;
+
+                            if (gateValid) {
+                                // Valid closure gate C1-C4: luminous emerald-gold / cyan-amber harmonic tint
+                                ctx.fillStyle = phi < 0
+                                    ? `rgba(251, 191, 36, ${alpha})`
+                                    : `rgba(34, 211, 238, ${alpha})`;
+                                ctx.strokeStyle = phi < 0
+                                    ? `rgba(251, 191, 36, ${alpha * 2.2})`
+                                    : `rgba(34, 211, 238, ${alpha * 2.2})`;
+                            } else {
+                                // Non-compensatory closure gate hold/refuse state (subtle rose-violet outline)
+                                ctx.fillStyle = `rgba(244, 63, 94, ${alpha * 0.65})`;
+                                ctx.strokeStyle = `rgba(244, 63, 94, ${alpha * 1.4})`;
+                            }
+
+                            ctx.lineWidth = 0.9;
+                            ctx.beginPath();
+                            ctx.roundRect(x + inset, y + inset, size, size, 4);
+                            ctx.fill();
+                            ctx.stroke();
+
+                            // Discrete lattice integer dots (N_c count inside cell)
+                            if (nc >= 2) {
+                                ctx.fillStyle = gateValid ? 'rgba(255, 255, 255, 0.35)' : 'rgba(251, 113, 133, 0.3)';
+                                const dotOffset = CELL_SIZE * 0.32;
+                                const cxCell = x + CELL_SIZE * 0.5;
+                                const cyCell = y + CELL_SIZE * 0.5;
+                                ctx.fillRect(cxCell - dotOffset, cyCell - dotOffset, 1.5, 1.5);
+                                ctx.fillRect(cxCell + dotOffset - 1.5, cyCell + dotOffset - 1.5, 1.5, 1.5);
+                                if (nc >= 3) {
+                                    ctx.fillRect(cxCell + dotOffset - 1.5, cyCell - dotOffset, 1.5, 1.5);
+                                }
+                                if (nc >= 4) {
+                                    ctx.fillRect(cxCell - dotOffset, cyCell + dotOffset - 1.5, 1.5, 1.5);
+                                }
+                            }
+                        } else if ((r + c) % 3 === 0) {
+                            // Subtle lattice vertices in bulk M_1 and M_2
+                            ctx.fillStyle = phi < 0
+                                ? 'rgba(245, 158, 11, 0.14)'
+                                : 'rgba(56, 189, 248, 0.13)';
+                            ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+                        }
+                    }
+                }
+
+                ctx.restore();
+            }
+
+            /**
+             * Layer 3: Directional Information-Energy Flux Vector Field (J_E = -kappa grad T + Pi J_I)
+             */
+            function renderFluxStreamlines() {
+                ctx.save();
+                ctx.lineWidth = 1.0;
+
+                const step = 2; // Sample every 2nd grid cell for clean directional vectors
+                for (let r = 1; r < rows - 1; r += step) {
+                    const y = r * CELL_SIZE;
+                    for (let c = 1; c < cols - 1; c += step) {
+                        const x = c * CELL_SIZE;
+                        const idx = r * cols + c;
+                        const fx = gridFluxX[idx];
+                        const fy = gridFluxY[idx];
+                        const mag = Math.hypot(fx, fy);
+
+                        if (mag > 4) {
+                            const normX = fx / mag;
+                            const normY = fy / mag;
+                            const len = Math.min(18, mag * 0.24);
+                            const phi = gridPhi[idx];
+
+                            const alpha = Math.min(0.28, 0.06 + mag * 0.0028);
+                            ctx.strokeStyle = phi < 0
+                                ? `rgba(251, 146, 60, ${alpha})`
+                                : `rgba(56, 189, 248, ${alpha})`;
+
+                            ctx.beginPath();
+                            ctx.moveTo(x - normX * len * 0.4, y - normY * len * 0.4);
+                            ctx.lineTo(x + normX * len * 0.6, y + normY * len * 0.6);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                ctx.restore();
+            }
+
+            /**
+             * Layer 4: Cycle Holonomy & Hysteresis Residuals (W_hyst = oint lambda_n dphi + oint lambda_t dv_t)
+             */
+            function renderHolonomyWakes() {
+                if (holonomyTraces.length === 0) return;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+
+                for (let i = 0; i < holonomyTraces.length; i++) {
+                    const tr = holonomyTraces[i];
+                    const x1 = tr.x - tr.tx * tr.length * 0.5;
+                    const y1 = tr.y - tr.ty * tr.length * 0.5;
+                    const x2 = tr.x + tr.tx * tr.length * 0.5;
+                    const y2 = tr.y + tr.ty * tr.length * 0.5;
+
+                    // Curved holonomy loop arc illustrating non-zero cycle residual
+                    const ctrlX = tr.x + tr.nx * 7.5;
+                    const ctrlY = tr.y + tr.ny * 7.5;
+
+                    ctx.strokeStyle = tr.isWarm
+                        ? `rgba(251, 113, 133, ${tr.alpha * 0.45})`
+                        : `rgba(45, 212, 191, ${tr.alpha * 0.45})`;
+                    ctx.lineWidth = 1.25;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.quadraticCurveTo(ctrlX, ctrlY, x2, y2);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            /**
+             * Layer 5: Two-Sided Heegaard Interface H(q) (phi = 0 contour via Marching Squares)
+             * Renders the M_1 warm edge, M_2 cool edge, central topological seam,
+             * and opposing dual normal vectors (n_1 = -n_2).
+             */
+            function renderHeegaardInterface() {
+                ctx.save();
+
+                // Collect zero-crossing contour segments of phi = 0 across all grid cells
+                const segments = [];
+
+                for (let r = 0; r < rows - 1; r++) {
+                    const y0 = r * CELL_SIZE;
+                    const y1 = y0 + CELL_SIZE;
+                    for (let c = 0; c < cols - 1; c++) {
+                        const x0 = c * CELL_SIZE;
+                        const x1 = x0 + CELL_SIZE;
+
+                        const v00 = gridPhi[r * cols + c];
+                        const v10 = gridPhi[r * cols + (c + 1)];
+                        const v11 = gridPhi[(r + 1) * cols + (c + 1)];
+                        const v01 = gridPhi[(r + 1) * cols + c];
+
+                        let mask = 0;
+                        if (v00 > 0) mask |= 1;
+                        if (v10 > 0) mask |= 2;
+                        if (v11 > 0) mask |= 4;
+                        if (v01 > 0) mask |= 8;
+
+                        if (mask === 0 || mask === 15) continue;
+
+                        const interp = (a, b, va, vb) => {
+                            const denom = va - vb;
+                            if (Math.abs(denom) < 1e-6) return (a + b) * 0.5;
+                            return a + (va / denom) * (b - a);
+                        };
+
+                        const top = { x: interp(x0, x1, v00, v10), y: y0 };
+                        const right = { x: x1, y: interp(y0, y1, v10, v11) };
+                        const bottom = { x: interp(x0, x1, v01, v11), y: y1 };
+                        const left = { x: x0, y: interp(y0, y1, v00, v01) };
+
+                        // Average local normal pointing from M_1 (phi < 0) to M_2 (phi > 0)
+                        const nxRaw = (v10 - v00 + v11 - v01) * 0.5;
+                        const nyRaw = (v01 - v00 + v11 - v10) * 0.5;
+                        const nLen = Math.hypot(nxRaw, nyRaw) || 1;
+                        const nx = nxRaw / nLen;
+                        const ny = nyRaw / nLen;
+
+                        const addSeg = (pA, pB) => {
+                            segments.push({ x1: pA.x, y1: pA.y, x2: pB.x, y2: pB.y, nx, ny });
+                        };
+
+                        switch (mask) {
+                            case 1: case 14: addSeg(top, left); break;
+                            case 2: case 13: addSeg(top, right); break;
+                            case 3: case 12: addSeg(left, right); break;
+                            case 4: case 11: addSeg(right, bottom); break;
+                            case 5: addSeg(top, right); addSeg(left, bottom); break;
+                            case 6: case 9: addSeg(top, bottom); break;
+                            case 7: case 8: addSeg(left, bottom); break;
+                            case 10: addSeg(top, left); addSeg(right, bottom); break;
+                        }
+                    }
+                }
+
+                // Pass A: Two-sided boundary offset glow (M_1 Warm Amber side vs M_2 Cool Cyan side)
+                ctx.lineCap = 'round';
+
+                // M_1 Inner Side (-n_1 offset: Warm Amber/Coral)
+                ctx.strokeStyle = 'rgba(251, 146, 60, 0.34)';
+                ctx.lineWidth = 4.0;
+                ctx.beginPath();
+                for (let i = 0; i < segments.length; i++) {
+                    const s = segments[i];
+                    const off = 2.6;
+                    ctx.moveTo(s.x1 - s.nx * off, s.y1 - s.ny * off);
+                    ctx.lineTo(s.x2 - s.nx * off, s.y2 - s.ny * off);
+                }
+                ctx.stroke();
+
+                // M_2 Outer Side (+n_1 offset: Cool Cyan/Teal)
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.34)';
+                ctx.lineWidth = 4.0;
+                ctx.beginPath();
+                for (let i = 0; i < segments.length; i++) {
+                    const s = segments[i];
+                    const off = 2.6;
+                    ctx.moveTo(s.x1 + s.nx * off, s.y1 + s.ny * off);
+                    ctx.lineTo(s.x2 + s.nx * off, s.y2 + s.ny * off);
+                }
+                ctx.stroke();
+
+                // Pass B: Razor-sharp central Heegaard splitting manifold H(q) (phi = 0)
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.82)';
+                ctx.lineWidth = 1.45;
+                ctx.beginPath();
+                for (let i = 0; i < segments.length; i++) {
+                    const s = segments[i];
+                    ctx.moveTo(s.x1, s.y1);
+                    ctx.lineTo(s.x2, s.y2);
+                }
+                ctx.stroke();
+
+                // Pass C: Opposing Dual Normal Vectors (n_1 = -n_2) sampled along active interface
+                for (let i = 0; i < segments.length; i += 7) {
+                    const s = segments[i];
+                    const mx = (s.x1 + s.x2) * 0.5;
+                    const my = (s.y1 + s.y2) * 0.5;
+                    const vecLen = 11.5;
+
+                    // n_1 pointing into M_2 (Cyan)
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(mx, my);
+                    ctx.lineTo(mx + s.nx * vecLen, my + s.ny * vecLen);
+                    ctx.stroke();
+
+                    // n_2 = -n_1 pointing into M_1 (Amber)
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                    ctx.beginPath();
+                    ctx.moveTo(mx, my);
+                    ctx.lineTo(mx - s.nx * vecLen, my - s.ny * vecLen);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            /**
+             * Layer 6: Signorini-Coulomb Micro-Contact Filaments & Non-Compensatory Closure Gate Sparks
+             */
+            function renderMicroContacts() {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+
+                for (let i = 0; i < MAX_CONTACTS; i++) {
+                    const mc = microContacts[i];
+                    if (!mc.active) continue;
+
+                    const radius = 1.8 + mc.lambdaN * 2.4;
+
+                    // Tangential stick-slip shear filament
+                    const shearLen = 6 + Math.abs(mc.lambdaT) * 18;
+                    ctx.strokeStyle = mc.slipping
+                        ? 'rgba(244, 63, 94, 0.58)'   // Slipping regime (|lambda_t| = mu * lambda_n)
+                        : 'rgba(253, 224, 71, 0.52)'; // Sticking regime (v_t = 0)
+                    ctx.lineWidth = mc.slipping ? 1.5 : 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(mc.x - mc.tx * shearLen * 0.5, mc.y - mc.ty * shearLen * 0.5);
+                    ctx.lineTo(mc.x + mc.tx * shearLen * 0.5, mc.y + mc.ty * shearLen * 0.5);
+                    ctx.stroke();
+
+                    // Luminous micro-contact node (Closure Gate C1-C4 permitted vs held)
+                    if (mc.gatePass) {
+                        const glow = ctx.createRadialGradient(mc.x, mc.y, 0, mc.x, mc.y, radius * 3.2);
+                        glow.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+                        glow.addColorStop(0.4, 'rgba(251, 191, 36, 0.45)');
+                        glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                        ctx.fillStyle = glow;
+                        ctx.beginPath();
+                        ctx.arc(mc.x, mc.y, radius * 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Non-compensatory closure gate hold/refuse indicator
+                        ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+                        ctx.lineWidth = 1.1;
+                        ctx.beginPath();
+                        ctx.arc(mc.x, mc.y, radius * 1.4, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.restore();
+            }
+
+            /**
+             * Layer 7: Advecting Information-Energy Packets (J_E)
+             */
+            function renderTransportPackets() {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+
+                for (let i = 0; i < PACKET_COUNT; i++) {
+                    const p = transportPackets[i];
+                    if (p.trail.length < 2) continue;
+
+                    const lifeAlpha = Math.sin(Math.min(1, p.life / p.maxLife) * Math.PI) * 0.72;
+                    if (lifeAlpha <= 0.02) continue;
+
+                    ctx.strokeStyle = p.isAgentCarrier
+                        ? `rgba(252, 211, 77, ${lifeAlpha * 0.55})`
+                        : `rgba(103, 232, 249, ${lifeAlpha * 0.55})`;
+                    ctx.lineWidth = p.size * 0.85;
+                    ctx.beginPath();
+                    ctx.moveTo(p.trail[0].x, p.trail[0].y);
+                    for (let t = 1; t < p.trail.length; t++) {
+                        ctx.lineTo(p.trail[t].x, p.trail[t].y);
+                    }
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+
+                    // Leading luminous carrier head
+                    ctx.fillStyle = p.isAgentCarrier
+                        ? `rgba(254, 243, 199, ${lifeAlpha})`
+                        : `rgba(207, 250, 254, ${lifeAlpha})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            /**
+             * Main 60fps Animation Loop
+             */
+            function animate(now) {
+                const rawDt = (now - lastTimestamp) / 1000;
+                lastTimestamp = now;
+                const dt = Math.min(rawDt, 0.05); // Clamp dt for tab-switch stability
+
+                if (isAutorunning) {
+                    updateSimulation(dt);
+                }
+
+                render();
+                requestAnimationFrame(animate);
+            }
+
+            /**
+             * Toggle Autorun Continuous Evolution
+             */
+            function setAutorun(enabled) {
+                isAutorunning = enabled;
+                if (isAutorunning) {
+                    autorunDot.classList.remove('bg-slate-500', 'shadow-none');
+                    autorunDot.classList.add('bg-amber-400', 'shadow-[0_0_10px_#fbbf24]', 'autorun-dot-active');
+                    autorunLabel.textContent = 'Autorun';
+                    autorunLabel.classList.remove('text-slate-400');
+                    autorunLabel.classList.add('text-slate-200');
+                } else {
+                    autorunDot.classList.remove('bg-amber-400', 'shadow-[0_0_10px_#fbbf24]', 'autorun-dot-active');
+                    autorunDot.classList.add('bg-slate-500', 'shadow-none');
+                    autorunLabel.textContent = 'Paused';
+                    autorunLabel.classList.remove('text-slate-200');
+                    autorunLabel.classList.add('text-slate-400');
+                }
+            }
+
+            // Event Listeners
+            autorunBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleAutorun();
+            });
+
+            window.addEventListener('resize', () => {
+                resize();
+            });
+
+            // Subtle interactive field coupling on mouse/touch move across the canvas
+            function handlePointerMove(clientX, clientY) {
+                pointer.vx = clientX - pointer.x;
+                pointer.vy = clientY - pointer.y;
+                pointer.x = clientX;
+                pointer.y = clientY;
+                pointer.strength = 1.0;
+            }
+
+            canvas.addEventListener('mousemove', (e) => {
+                handlePointerMove(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('mousedown', (e) => {
+                handlePointerMove(e.clientX, e.clientY);
+                pointer.strength = 1.8;
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                    pointer.strength = 1.8;
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            if (backgroundMode) {
+                window.addEventListener('message', (event) => {
+                    if (event.source !== window.parent || event.origin !== window.location.origin) return;
+                    const message = event.data;
+                    if (!message || typeof message !== 'object') return;
+
+                    if (message.type === 'autorun' && typeof message.enabled === 'boolean') {
+                        setAutorun(message.enabled);
+                        return;
+                    }
+                    if (message.type !== 'pointer' && message.type !== 'pointerdown') return;
+                    if (!Number.isFinite(message.x) || !Number.isFinite(message.y)) return;
+
+                    handlePointerMove(message.x, message.y);
+                    if (message.type === 'pointerdown') pointer.strength = 1.8;
+                });
+            }
+
+            // Bootstrap on window load
+            window.onload = function () {
+                resize();
+                initSimulationEntities();
+                // Pre-warm initial grid state so frame 0 is immediately populated
+                updateSimulation(0.016);
+                lastTimestamp = performance.now();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>

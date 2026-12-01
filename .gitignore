@@ -10,6 +10,7 @@
 
 # production
 /build
+/public/unified_grid_relational_contact_surface_transport_simulation.html
 
 # exhibition sub-app residue (never commit from inside src/)
 /src/signal-multiplexer-viz/node_modules/

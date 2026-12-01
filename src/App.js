@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -154,6 +154,121 @@ function PageTransition({ children }) {
   );
 }
 
+function DynamicBackground() {
+  const frameRef = useRef(null);
+  const { lang } = useLang();
+  const [isAutorunning, setIsAutorunning] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [enabled, setEnabled] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotionPreference = (event) => {
+      setEnabled(!event.matches);
+      setIsAutorunning(!event.matches);
+    };
+    motionPreference.addEventListener('change', syncMotionPreference);
+    return () => motionPreference.removeEventListener('change', syncMotionPreference);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    let pointerFrame = null;
+    let pointerX = 0;
+    let pointerY = 0;
+    let pointerDown = false;
+
+    const sendPointer = () => {
+      if (pointerFrame !== null) return;
+      pointerFrame = window.requestAnimationFrame(() => {
+        pointerFrame = null;
+        frameRef.current?.contentWindow?.postMessage(
+          { type: pointerDown ? 'pointerdown' : 'pointer', x: pointerX, y: pointerY },
+          window.location.origin
+        );
+        pointerDown = false;
+      });
+    };
+    const handlePointerMove = (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      sendPointer();
+    };
+    const handlePointerDown = (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      pointerDown = true;
+      sendPointer();
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      if (pointerFrame !== null) window.cancelAnimationFrame(pointerFrame);
+    };
+  }, [enabled]);
+
+  const toggleAutorun = () => {
+    if (!enabled) {
+      setEnabled(true);
+      setIsAutorunning(true);
+      return;
+    }
+
+    const nextAutorunState = !isAutorunning;
+    setIsAutorunning(nextAutorunState);
+    frameRef.current?.contentWindow?.postMessage(
+      { type: 'autorun', enabled: nextAutorunState },
+      window.location.origin
+    );
+  };
+  const controlLabel = lang === 'fa'
+    ? !enabled
+      ? 'فعال‌سازی پس‌زمینه متحرک'
+      : isAutorunning
+        ? 'توقف انیمیشن'
+        : 'ادامه انیمیشن'
+    : !enabled
+      ? 'Enable animation'
+      : isAutorunning
+        ? 'Pause animation'
+        : 'Resume animation';
+
+  return (
+    <>
+      {enabled && (
+        <iframe
+          ref={frameRef}
+          className="dynamic-background"
+          src="/unified_grid_relational_contact_surface_transport_simulation.html?background=1"
+          title="Animated relational grid background"
+          aria-hidden="true"
+          tabIndex={-1}
+          onLoad={() => frameRef.current?.contentWindow?.postMessage(
+            { type: 'autorun', enabled: isAutorunning },
+            window.location.origin
+          )}
+        />
+      )}
+      <button
+        className="dynamic-background-control"
+        type="button"
+        onClick={toggleAutorun}
+        aria-label={controlLabel}
+        aria-pressed={enabled && !isAutorunning}
+      >
+        {controlLabel}
+      </button>
+    </>
+  );
+}
+
 function AppShell() {
   const location = useLocation();
   const [savedFactsOpen, setSavedFactsOpen] = useState(false);
@@ -168,6 +283,7 @@ function AppShell() {
 
   return (
     <>
+      <DynamicBackground />
       <LangSync />
       <ScrollToTop />
       <TopNavBar />

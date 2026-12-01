@@ -28,6 +28,7 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "prestart": "node scripts/prepareBackgroundSimulation.js",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
@@ -35,7 +36,7 @@
     "organize-library": "node scripts/organizeLibrary.js",
     "build:exhibition": "cd src/signal-multiplexer-viz && npm ci && VITE_EXHIBITION=1 npx vite build --base=/exhibition/ && rm -rf ../../public/exhibition && cp -r dist ../../public/exhibition && cd ../.. && node scripts/assertExhibitionClean.js",
     "assert:exhibition": "node scripts/assertExhibitionClean.js",
-    "prebuild": "node scripts/generateSitemap.js"
+    "prebuild": "node scripts/generateSitemap.js && node scripts/prepareBackgroundSimulation.js"
   },
   "eslintConfig": {
     "extends": [
