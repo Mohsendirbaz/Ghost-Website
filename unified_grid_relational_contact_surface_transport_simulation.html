@@ -78,10 +78,9 @@
          */
         (() => {
             const backgroundMode = new URLSearchParams(window.location.search).get('background') === '1';
-            const darkTheme = new URLSearchParams(window.location.search).get('theme') === 'dark';
             document.documentElement.classList.toggle('simulation-background', backgroundMode);
             const canvas = document.getElementById('simCanvas');
-            const ctx = canvas.getContext('2d', { alpha: backgroundMode && !darkTheme });
+            const ctx = canvas.getContext('2d', { alpha: false });
 
             // UI Button Reference (Strict constraint: single Autorun button only)
             const autorunBtn = document.getElementById('autorunBtn');
@@ -539,12 +538,8 @@
              * Render all multi-layered theoretical structures at 60fps
              */
             function render() {
-                if (backgroundMode && !darkTheme) {
-                    ctx.clearRect(0, 0, width, height);
-                } else {
-                    ctx.fillStyle = '#05070c';
-                    ctx.fillRect(0, 0, width, height);
-                }
+                ctx.fillStyle = '#05070c';
+                ctx.fillRect(0, 0, width, height);
 
                 // Layer 1: Dual-Domain Ambient Glow (M_1 Warm Amber/Coral vs M_2 Cool Cyan/Indigo)
                 renderDomainFields();

@@ -8,8 +8,9 @@
   pointer-events: none;
 }
 
-.dark-theme .dynamic-background {
-  mix-blend-mode: screen;
+.site-content {
+  position: relative;
+  z-index: 1;
 }
 
 .dynamic-background-control {

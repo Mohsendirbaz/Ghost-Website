@@ -5,7 +5,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { LanguageProvider, useLang } from './context/LanguageContext';
 import { CartProvider } from './context/CartContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/Toast';
 import Header from './components/Header';
 import TopNavBar from './components/TopNavBar';
@@ -176,7 +176,7 @@ function DynamicBackground() {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled || !isDark) return undefined;
 
     let pointerFrame = null;
     let pointerX = 0;
@@ -213,7 +213,7 @@ function DynamicBackground() {
       window.removeEventListener('pointerdown', handlePointerDown);
       if (pointerFrame !== null) window.cancelAnimationFrame(pointerFrame);
     };
-  }, [enabled]);
+  }, [enabled, isDark]);
 
   const toggleAutorun = () => {
     if (!enabled) {
@@ -241,14 +241,15 @@ function DynamicBackground() {
         ? 'Pause animation'
         : 'Resume animation';
 
+  if (!isDark) return null;
+
   return (
     <>
       {enabled && (
         <iframe
           ref={frameRef}
           className="dynamic-background"
-          src={`/unified_grid_relational_contact_surface_transport_simulation.html?background=1&theme=${isDark ? 'dark' : 'light'}`}
-          key={isDark ? 'dark' : 'light'}
+          src="/unified_grid_relational_contact_surface_transport_simulation.html?background=1"
           title="Animated relational grid background"
           aria-hidden="true"
           tabIndex={-1}
@@ -286,24 +287,25 @@ function AppShell() {
   return (
     <>
       <DynamicBackground />
-      <LangSync />
-      <ScrollToTop />
-      <TopNavBar />
-      <ScrollProgress />
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-      <Header />
-      <CartWidget />
-      <BackToTop />
-      <CommandBar />
-      <FactPanel onOpenSaved={() => setSavedFactsOpen(true)} />
-      <SavedFactsBoard open={savedFactsOpen} onClose={() => setSavedFactsOpen(false)} />
-      <CookieBanner
-        onAccept={() => setAnalyticsEnabled(true)}
-        onReject={() => setAnalyticsEnabled(false)}
-      />
-      <div className="page-wrapper">
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
+      <div className="site-content">
+        <LangSync />
+        <ScrollToTop />
+        <TopNavBar />
+        <ScrollProgress />
+        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <Header />
+        <CartWidget />
+        <BackToTop />
+        <CommandBar />
+        <FactPanel onOpenSaved={() => setSavedFactsOpen(true)} />
+        <SavedFactsBoard open={savedFactsOpen} onClose={() => setSavedFactsOpen(false)} />
+        <CookieBanner
+          onAccept={() => setAnalyticsEnabled(true)}
+          onReject={() => setAnalyticsEnabled(false)}
+        />
+        <div className="page-wrapper">
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Navigate to="/en" replace />} />
           <Route path="/en" element={<PageTransition><Home /></PageTransition>} />
           <Route path="/en/technology" element={<PageTransition><Technology /></PageTransition>} />
@@ -377,16 +379,17 @@ function AppShell() {
           <Route path="/en/terms" element={<PageTransition><Terms /></PageTransition>} />
           <Route path="/fa/terms" element={<PageTransition><Terms /></PageTransition>} />
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
-          </Routes>
-        </AnimatePresence>
+            </Routes>
+          </AnimatePresence>
+        </div>
+        <Footer />
+        {analyticsEnabled && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </div>
-      <Footer />
-      {analyticsEnabled && (
-        <>
-          <Analytics />
-          <SpeedInsights />
-        </>
-      )}
     </>
   );
 }
