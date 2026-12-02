@@ -157,6 +157,7 @@ function PageTransition({ children }) {
 function DynamicBackground() {
   const frameRef = useRef(null);
   const { lang } = useLang();
+  const { isDark } = useTheme();
   const [isAutorunning, setIsAutorunning] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -246,7 +247,8 @@ function DynamicBackground() {
         <iframe
           ref={frameRef}
           className="dynamic-background"
-          src="/unified_grid_relational_contact_surface_transport_simulation.html?background=1"
+          src={`/unified_grid_relational_contact_surface_transport_simulation.html?background=1&theme=${isDark ? 'dark' : 'light'}`}
+          key={isDark ? 'dark' : 'light'}
           title="Animated relational grid background"
           aria-hidden="true"
           tabIndex={-1}
