@@ -15,6 +15,7 @@ import ScrollProgress from './components/ScrollProgress';
 import ScrollToTop from './components/ScrollToTop';
 import BackToTop from './components/BackToTop';
 import { FactPanel, SavedFactsBoard } from './components/FactEngine';
+import Publications from './components/Publications';
 import CookieBanner from './components/CookieBanner';
 import CommandBar from './components/CommandBar';
 import Home from './pages/Home';
@@ -256,6 +257,16 @@ function AppShell() {
           width: 100vw;
           height: 100vh;
         }
+        .site-content,
+        .site-content .funsim__row,
+        .site-content .funsim__panel,
+        .site-content .neu-raised {
+          background: transparent !important;
+          background-image: none !important;
+        }
+        .site-content .neu-raised {
+          box-shadow: none !important;
+        }
         .app-actions {
           position: fixed;
           top: max(0.75rem, env(safe-area-inset-top, 0px));
@@ -291,9 +302,6 @@ function AppShell() {
           border-color: rgba(255, 255, 255, 0.45);
           background: rgba(5, 7, 12, 0.78);
           color: #e2e8f0;
-        }
-        .publications-only-bio main > section .flex.gap-2.overflow-x-auto.pb-2 {
-          display: none !important;
         }
         @media (max-width: 520px) {
           .app-actions {
@@ -477,7 +485,7 @@ function AppShell() {
             <Route path="/en/bio" element={<Navigate to="/en/bio/publications" replace />} />
             <Route
               path="/en/bio/publications"
-              element={<PageTransition><div className="publications-only-bio"><Bio /></div></PageTransition>}
+              element={<PageTransition><Publications /></PageTransition>}
             />
             <Route path="/en/bio/:section" element={<Navigate to="/en/bio/publications" replace />} />
             <Route path="/en/*" element={null} />
