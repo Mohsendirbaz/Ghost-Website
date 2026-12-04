@@ -440,13 +440,18 @@ function AppShell() {
           </>
         )}
       </div>}
-      {(location.pathname === '/en/simulations' || location.pathname === '/fa/simulations') && (
-        <div className="site-content">
-          <div className="page-wrapper">
-            <PageTransition><FunSimulations /></PageTransition>
-          </div>
+      <div className="site-content">
+        <div className="page-wrapper">
+          <Routes>
+            <Route path="/en/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
+            <Route path="/fa/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
+            <Route path="/en/bio" element={<PageTransition><Bio /></PageTransition>} />
+            <Route path="/en/bio/:section" element={<PageTransition><Bio /></PageTransition>} />
+            <Route path="/fa/bio" element={<PageTransition><Bio /></PageTransition>} />
+            <Route path="/fa/bio/:section" element={<PageTransition><Bio /></PageTransition>} />
+          </Routes>
         </div>
-      )}
+      </div>
       <TopNavBar />
       <Header />
       <Footer />
