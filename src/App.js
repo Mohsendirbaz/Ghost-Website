@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Analytics } from '@vercel/analytics/react';
@@ -156,19 +156,13 @@ function PageTransition({ children }) {
 
 function DynamicBackground() {
   const frameRef = useRef(null);
-  const { lang } = useLang();
-  const { isDark } = useTheme();
   const [isAutorunning, setIsAutorunning] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-  const [enabled, setEnabled] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 
   useEffect(() => {
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncMotionPreference = (event) => {
-      setEnabled(!event.matches);
       setIsAutorunning(!event.matches);
     };
     motionPreference.addEventListener('change', syncMotionPreference);
@@ -176,8 +170,6 @@ function DynamicBackground() {
   }, []);
 
   useEffect(() => {
-    if (!enabled || !isDark) return undefined;
-
     let pointerFrame = null;
     let pointerX = 0;
     let pointerY = 0;
@@ -213,69 +205,35 @@ function DynamicBackground() {
       window.removeEventListener('pointerdown', handlePointerDown);
       if (pointerFrame !== null) window.cancelAnimationFrame(pointerFrame);
     };
-  }, [enabled, isDark]);
-
-  const toggleAutorun = () => {
-    if (!enabled) {
-      setEnabled(true);
-      setIsAutorunning(true);
-      return;
-    }
-
-    const nextAutorunState = !isAutorunning;
-    setIsAutorunning(nextAutorunState);
-    frameRef.current?.contentWindow?.postMessage(
-      { type: 'autorun', enabled: nextAutorunState },
-      window.location.origin
-    );
-  };
-  const controlLabel = lang === 'fa'
-    ? !enabled
-      ? 'فعال‌سازی پس‌زمینه متحرک'
-      : isAutorunning
-        ? 'توقف انیمیشن'
-        : 'ادامه انیمیشن'
-    : !enabled
-      ? 'Enable animation'
-      : isAutorunning
-        ? 'Pause animation'
-        : 'Resume animation';
-
-  if (!isDark) return null;
+  }, []);
 
   return (
-    <>
-      {enabled && (
-        <iframe
-          ref={frameRef}
-          className="dynamic-background"
-          src="/unified_grid_relational_contact_surface_transport_simulation.html?background=1"
-          title="Animated relational grid background"
-          aria-hidden="true"
-          tabIndex={-1}
-          onLoad={() => frameRef.current?.contentWindow?.postMessage(
-            { type: 'autorun', enabled: isAutorunning },
-            window.location.origin
-          )}
-        />
+    <iframe
+      ref={frameRef}
+      className="dynamic-background"
+      src="/unified_grid_relational_contact_surface_transport_simulation.html?background=1"
+      title="Animated relational grid background"
+      aria-hidden="true"
+      tabIndex={-1}
+      onLoad={() => frameRef.current?.contentWindow?.postMessage(
+        { type: 'autorun', enabled: isAutorunning },
+        window.location.origin
       )}
-      <button
-        className="dynamic-background-control"
-        type="button"
-        onClick={toggleAutorun}
-        aria-label={controlLabel}
-        aria-pressed={enabled && !isAutorunning}
-      >
-        {controlLabel}
-      </button>
-    </>
+    />
   );
 }
 
 function AppShell() {
   const location = useLocation();
+  const { setLang } = useLang();
+  const { setTheme } = useTheme();
   const [savedFactsOpen, setSavedFactsOpen] = useState(false);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
+
+  useEffect(() => {
+    setLang('en');
+    setTheme('dark-theme');
+  }, [setLang, setTheme]);
 
   useEffect(() => {
     const consent = localStorage.getItem('ghost-cookie-consent');
@@ -291,9 +249,62 @@ function AppShell() {
         body {
           background: transparent !important;
         }
+        html {
+          color-scheme: dark;
+        }
         .dynamic-background {
           width: 100vw;
           height: 100vh;
+        }
+        .app-actions {
+          position: fixed;
+          top: max(0.75rem, env(safe-area-inset-top, 0px));
+          inset-inline-end: 1rem;
+          z-index: 10002;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+          gap: 0.5rem;
+        }
+        .app-action {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 40px;
+          padding: 0.55rem 0.9rem;
+          border: 1px solid #1a1d23;
+          border-radius: 9999px;
+          background: #ff6b35;
+          color: #1a1d23;
+          font: inherit;
+          font-size: 0.875rem;
+          font-weight: 700;
+          text-decoration: none;
+          white-space: nowrap;
+        }
+        .app-action--simulations {
+          border-color: #0f766e;
+          background: #0f766e;
+          color: #fff;
+        }
+        .app-action--publications {
+          border-color: rgba(255, 255, 255, 0.45);
+          background: rgba(5, 7, 12, 0.78);
+          color: #e2e8f0;
+        }
+        .publications-only-bio main > section .flex.gap-2.overflow-x-auto.pb-2 {
+          display: none !important;
+        }
+        @media (max-width: 520px) {
+          .app-actions {
+            inset-inline: 0.5rem;
+            justify-content: center;
+          }
+          .app-action {
+            min-height: 36px;
+            padding: 0.45rem 0.65rem;
+            font-size: 0.75rem;
+          }
         }
         .topnav,
         .header,
@@ -440,21 +451,41 @@ function AppShell() {
           </>
         )}
       </div>}
+      {/* #// TEMPORARY EXCLUSION: restore navigation, pages, and buttons only when requested. */}
+      {/* #// Gifts and all other non-requested routes remain excluded. */}
+      <div className="app-actions" aria-label="Site actions">
+        <a
+          className="app-action"
+          href="/Mohsen_Dirbaz_CV.pdf"
+          download="Mohsen_Dirbaz_CV.pdf"
+          aria-label="Download My CV"
+        >
+          Download My CV
+        </a>
+        <Link className="app-action app-action--simulations" to="/en/simulations">
+          Enjoy Some FunTastic Simulations!
+        </Link>
+        <Link className="app-action app-action--publications" to="/en/bio/publications">
+          Publications
+        </Link>
+      </div>
       <div className="site-content">
         <div className="page-wrapper">
           <Routes>
+            <Route path="/" element={<Navigate to="/en" replace />} />
             <Route path="/en/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
-            <Route path="/fa/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
-            <Route path="/en/bio" element={<PageTransition><Bio /></PageTransition>} />
-            <Route path="/en/bio/:section" element={<PageTransition><Bio /></PageTransition>} />
-            <Route path="/fa/bio" element={<PageTransition><Bio /></PageTransition>} />
-            <Route path="/fa/bio/:section" element={<PageTransition><Bio /></PageTransition>} />
+            <Route path="/en/bio" element={<Navigate to="/en/bio/publications" replace />} />
+            <Route
+              path="/en/bio/publications"
+              element={<PageTransition><div className="publications-only-bio"><Bio /></div></PageTransition>}
+            />
+            <Route path="/en/bio/:section" element={<Navigate to="/en/bio/publications" replace />} />
+            <Route path="/en/*" element={null} />
+            <Route path="*" element={<Navigate to="/en" replace />} />
           </Routes>
         </div>
       </div>
-      <TopNavBar />
-      <Header />
-      <Footer />
+      {/* #// TEMPORARY EXCLUSION: bottom footer and its buttons are disabled. */}
     </>
   );
 }
