@@ -287,7 +287,57 @@ function AppShell() {
   return (
     <>
       <DynamicBackground />
-      <div className="site-content">
+      <style>{`
+        body {
+          background: transparent !important;
+        }
+        .dynamic-background {
+          width: 100vw;
+          height: 100vh;
+        }
+        .topnav,
+        .header,
+        .header--scrolled,
+        .header--menu-open,
+        .footer,
+        .footer__bottom {
+          background: transparent !important;
+          box-shadow: none !important;
+        }
+        .header__logo,
+        .footer__logo,
+        .footer__tagline,
+        .footer__col-title,
+        .footer__links,
+        .footer__contact,
+        .footer__copy {
+          display: none !important;
+        }
+        .footer {
+          position: fixed;
+          inset-inline: 0;
+          bottom: 0;
+          z-index: 1000;
+          padding: 0 !important;
+        }
+        .footer__inner {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 1rem;
+          padding: 0.5rem !important;
+        }
+        .footer__bottom {
+          padding-block: 0 !important;
+          border: 0 !important;
+        }
+        .footer__bottom .container {
+          justify-content: center !important;
+        }
+      `}</style>
+      {/* #// TEMPORARY EXCLUSION: restore this block to bring back the full website.
+          Kept inactive so the original site structure and route definitions remain intact. */}
+      {false && <div className="site-content">
         <LangSync />
         <ScrollToTop />
         <TopNavBar />
@@ -389,7 +439,10 @@ function AppShell() {
             <SpeedInsights />
           </>
         )}
-      </div>
+      </div>}
+      <TopNavBar />
+      <Header />
+      <Footer />
     </>
   );
 }
