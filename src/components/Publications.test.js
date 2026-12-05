@@ -1,16 +1,25 @@
 import { existsSync } from "fs";
 import path from "path";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "../context/LanguageContext";
 import Publications from "./Publications";
 
 test("shows expandable abstracts and PDF actions for all publications", () => {
   document.cookie = "preferred_lang=en; path=/";
   const { container } = render(
-    <LanguageProvider>
-      <Publications />
-    </LanguageProvider>
+    <MemoryRouter initialEntries={["/en/bio/publications"]}>
+      <LanguageProvider>
+        <Publications />
+      </LanguageProvider>
+    </MemoryRouter>
   );
+
+  const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
+  expect(breadcrumb.querySelector('[aria-current="page"]')).toHaveTextContent(
+    "Publications"
+  );
+  expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/en");
 
   const abstracts = container.querySelectorAll("details.publication-card__abstract");
   expect(abstracts).toHaveLength(42);
@@ -37,10 +46,23 @@ test("shows expandable abstracts and PDF actions for all publications", () => {
   fireEvent.click(abstracts[0].querySelector("summary"));
   expect(abstracts[0].open).toBe(true);
   expect(abstracts[0].querySelector("summary")).toHaveTextContent("Collapse");
+  fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+  expect(Array.from(abstracts).every((abstract) => !abstract.open)).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+  expect(Array.from(abstracts).every((abstract) => abstract.open)).toBe(true);
 
   const entries = screen.getAllByRole("heading", { level: 3 });
   expect(entries).toHaveLength(42);
   expect(new Set(entries.map((entry) => entry.textContent)).size).toBe(42);
+  const cards = container.querySelectorAll(".publication-card");
+  expect(cards).toHaveLength(42);
+  cards.forEach((card) => {
+    expect(card.querySelector(".grid")).toHaveClass(
+      "md:grid-cols-[minmax(0,1fr)_15rem]"
+    );
+    expect(card.querySelectorAll("a[download]")).toHaveLength(1);
+    expect(card.querySelectorAll('a[target="_blank"]')).toHaveLength(1);
+  });
   expect(entries[2]).toHaveTextContent("Constitutional Geometry of Adaptive Systems");
   expect(entries[21]).toHaveTextContent("Adaptive Systems: A Complete Theory");
   expect(entries[37]).toHaveTextContent("Multi-Agent Adaptive Systems");
@@ -77,9 +99,16 @@ test("shows expandable abstracts and PDF actions for all publications", () => {
 test("renders Persian titles and subtitles for every publication in Farsi mode", () => {
   document.cookie = "preferred_lang=fa; path=/";
   const { container } = render(
-    <LanguageProvider>
-      <Publications />
-    </LanguageProvider>
+    <MemoryRouter initialEntries={["/fa/bio/publications"]}>
+      <LanguageProvider>
+        <Publications />
+      </LanguageProvider>
+    </MemoryRouter>
+  );
+
+  const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
+  expect(breadcrumb.querySelector('[aria-current="page"]')).toHaveTextContent(
+    "منتشرات"
   );
 
   const containsPersian = (text) => /[\u0600-\u06FF]/.test(text);
@@ -92,6 +121,8 @@ test("renders Persian titles and subtitles for every publication in Farsi mode",
   expect(
     Array.from(subtitles).every((subtitle) => containsPersian(subtitle.textContent))
   ).toBe(true);
+  expect(screen.getByRole("button", { name: "گسترش همه" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "بستن همه" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /Contact us/i })).not.toBeInTheDocument();
   expect(screen.getAllByRole("link", { name: "دانلود PDF" })).toHaveLength(42);
   expect(screen.getAllByRole("link", { name: "مشاهده" })).toHaveLength(42);

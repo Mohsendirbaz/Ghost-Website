@@ -2,6 +2,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Download, ExternalLink } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import Breadcrumb from "./Breadcrumb";
+import { copy } from "../data/copy";
 import publicationAbstracts from "../data/publicationAbstracts.json";
 
 const publications = [
@@ -536,21 +538,20 @@ const getPublicationPdf = (id) => {
   return { filename, href };
 };
 
-const PublicationAbstract = ({ abstract, lang }) => {
-  const [isOpen, setIsOpen] = useState(true);
+const PublicationAbstract = ({ abstract, lang, isOpen, onOpenChange }) => {
   const collapseLabel = lang === "en" ? "Collapse" : "بستن";
   const expandLabel = lang === "en" ? "Expand" : "گسترش";
 
   return (
     <details
       open={isOpen}
-      className="publication-card__abstract mt-4 border-t border-white/15 pt-3 text-sm text-foreground"
+      className="publication-card__abstract mt-4 border-t border-white/15 pt-3 text-base text-foreground"
     >
       <summary
         className="cursor-pointer font-medium text-primary"
         onClick={(event) => {
           event.preventDefault();
-          setIsOpen((open) => !open);
+          onOpenChange(!isOpen);
         }}
       >
         {isOpen ? collapseLabel : expandLabel}
@@ -562,13 +563,56 @@ const PublicationAbstract = ({ abstract, lang }) => {
 
 const Publications = () => {
   const { lang } = useLanguage();
+  const [expandedAbstracts, setExpandedAbstracts] = useState(
+    () => new Set(publications.map((publication) => publication.id))
+  );
+
+  const setAbstractOpen = (id, isOpen) => {
+    setExpandedAbstracts((current) => {
+      const next = new Set(current);
+      if (isOpen) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="publication-list mx-auto w-[90%] max-w-none space-y-8 py-6">
+      <Breadcrumb
+        crumbs={[
+          { label: copy[lang].breadcrumb.home, to: `/${lang}` },
+          { label: lang === "en" ? "Publications" : "منتشرات" },
+        ]}
+      />
       <div>
-        <h2 className="text-3xl font-display font-bold mb-6 text-foreground">
-          {lang === "en" ? "Publications" : "منتشرات"}
-        </h2>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-3xl font-display font-bold text-foreground">
+            {lang === "en" ? "Publications" : "منتشرات"}
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                setExpandedAbstracts(
+                  new Set(publications.map((publication) => publication.id))
+                )
+              }
+              className="rounded-lg border border-white/25 px-3 py-2 text-sm font-medium text-foreground"
+            >
+              {lang === "en" ? "Expand all" : "گسترش همه"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setExpandedAbstracts(new Set())}
+              className="rounded-lg border border-white/25 px-3 py-2 text-sm font-medium text-foreground"
+            >
+              {lang === "en" ? "Collapse all" : "بستن همه"}
+            </button>
+          </div>
+        </div>
         <p className="text-muted-foreground mb-8">
           {lang === "en"
             ? "Research papers and publications on physics, mathematics, and policy analysis."
@@ -587,49 +631,52 @@ const Publications = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className="publication-card rounded-xl border border-white/15 py-5 sm:py-6"
+              className="publication-card rounded-xl border border-white/15 p-4 sm:p-6"
             >
-              <div className="mb-4">
-                <h3 className="text-xl font-display font-semibold text-foreground mb-2">
-                  {localizedText(pub.title, lang)}
-                </h3>
-                {(pub.subtitle || pub.description) && (
-                  <p className="publication-card__subtitle text-sm text-foreground mb-3">
-                    {localizedText(pub.subtitle || pub.description, lang)}
-                  </p>
-                )}
-                <PublicationAbstract
-                  abstract={publicationAbstracts[pub.id]}
-                  lang={lang}
-                />
-              </div>
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_15rem]">
+                <div className="min-w-0">
+                  <h3 className="mb-2 break-words text-xl font-display font-semibold text-foreground">
+                    {localizedText(pub.title, lang)}
+                  </h3>
+                  {(pub.subtitle || pub.description) && (
+                    <p className="publication-card__subtitle mb-3 break-words text-base text-foreground">
+                      {localizedText(pub.subtitle || pub.description, lang)}
+                    </p>
+                  )}
+                  <PublicationAbstract
+                    abstract={publicationAbstracts[pub.id]}
+                    lang={lang}
+                    isOpen={expandedAbstracts.has(pub.id)}
+                    onOpenChange={(isOpen) => setAbstractOpen(pub.id, isOpen)}
+                  />
+                </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border/50">
-                {(pub.year || pub.size) && (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    {pub.year && <span className="font-mono">{pub.year}</span>}
-                    {pub.year && pub.size && <span>•</span>}
-                    {pub.size && <span>{pub.size}</span>}
-                  </div>
-                )}
-                <div className="flex-1" />
-                <a
-                  href={pdf.href}
-                  download={pdf.filename}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-                >
-                  <Download className="w-4 h-4" />
-                  {lang === "en" ? "Download PDF" : "دانلود PDF"}
-                </a>
-                <a
-                  href={pdf.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg neu-interactive text-sm font-medium hover:shadow-md transition-all"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  {lang === "en" ? "View" : "مشاهده"}
-                </a>
+                <div className="flex flex-col gap-3">
+                  {(pub.year || pub.size) && (
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      {pub.year && <span className="font-mono">{pub.year}</span>}
+                      {pub.year && pub.size && <span>•</span>}
+                      {pub.size && <span>{pub.size}</span>}
+                    </div>
+                  )}
+                  <a
+                    href={pdf.href}
+                    download={pdf.filename}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    <Download className="w-4 h-4" />
+                    {lang === "en" ? "Download PDF" : "دانلود PDF"}
+                  </a>
+                  <a
+                    href={pdf.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg neu-interactive px-4 py-2 text-sm font-medium transition-all hover:shadow-md"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    {lang === "en" ? "View" : "مشاهده"}
+                  </a>
+                </div>
               </div>
             </motion.div>
           );
