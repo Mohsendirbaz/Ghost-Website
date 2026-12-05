@@ -1,82 +1,104 @@
-import { useLang } from '../context/LanguageContext';
-import { copy } from '../data/copy';
-import Breadcrumb from '../components/Breadcrumb';
+import { useSearchParams } from 'react-router-dom';
+import {
+  Atom,
+  Camera,
+  Car,
+  Compass,
+  Gauge,
+  GitBranch,
+  Globe,
+  Radar,
+  ShieldCheck,
+  Telescope,
+  Thermometer,
+  Waves,
+} from 'lucide-react';
 import { FUN_SIMULATIONS } from '../data/funSimulations';
 import './FunSimulations.css';
 
-/**
- * FunTastic Simulations — a dedicated page for the twelve fully vetted,
- * self-contained HTML simulations in public/simulations/.
- *
- * Layout (per the founder's spec): a vertical column of simulations. Each
- * row spans the full viewport width — a caption panel on the left taking
- * one quarter of the width (title, key concepts, description, View and
- * Download actions) and the live simulation filling the remaining three
- * quarters, one full viewport tall so exactly one simulation fills the
- * screen at a time. Iframes carry no sandbox: every feature of each
- * simulation is available, exactly as in the standalone file.
- */
+const SIMULATION_ICONS = [
+  Globe,
+  Telescope,
+  Waves,
+  Thermometer,
+  ShieldCheck,
+  Radar,
+  GitBranch,
+  Compass,
+  Car,
+  Camera,
+  Gauge,
+  Atom,
+];
+
 export default function FunSimulations() {
-  const { lang } = useLang();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedSlug = searchParams.get('sim');
+  const selectedIndex = FUN_SIMULATIONS.findIndex((simulation) => simulation.slug === selectedSlug);
+  const activeIndex = selectedIndex < 0 ? 0 : selectedIndex;
+  const activeSimulation = FUN_SIMULATIONS[activeIndex];
+  const activeSrc = `/simulations/${activeSimulation.file}`;
+
+  const selectSimulation = (slug) => {
+    setSearchParams({ sim: slug });
+  };
 
   return (
     <main id="main-content" className="funsim">
-      <Breadcrumb
-        crumbs={[
-          { label: copy[lang].breadcrumb.home, to: `/${lang}` },
-          { label: 'FunTastic Simulations' },
-        ]}
-      />
+      <header className="funsim__header">
+        <div className="funsim__heading">
+          <p className="funsim__eyebrow">12 interactive worlds</p>
+          <h1 className="funsim__h1">FunTastic Simulations</h1>
+        </div>
 
-      <header className="funsim__intro">
-        <h1 className="funsim__h1">Enjoy Some FunTastic Simulations!</h1>
-        <p className="funsim__lede">
-          Twelve interactive simulations, each one a complete world that runs
-          entirely in your browser — nothing is sent to a server. Scroll
-          through them, press the buttons, drag the sliders: every control
-          works. Open any simulation full-screen, or download it and run it
-          offline whenever you like.
-        </p>
+        <nav className="funsim__ribbon" aria-label="Choose a simulation">
+          {FUN_SIMULATIONS.map((simulation, index) => {
+            const Icon = SIMULATION_ICONS[index];
+            const isActive = index === activeIndex;
+
+            return (
+              <button
+                key={simulation.slug}
+                type="button"
+                className={`funsim__ribbon-item${isActive ? ' is-active' : ''}`}
+                aria-label={`${index + 1}. ${simulation.title}`}
+                aria-current={isActive ? 'true' : undefined}
+                aria-pressed={isActive}
+                title={simulation.title}
+                onClick={() => selectSimulation(simulation.slug)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{String(index + 1).padStart(2, '0')}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="funsim__details" aria-live="polite">
+          <div className="funsim__description">
+            <h2 className="funsim__title">{activeSimulation.title}</h2>
+            <p className="funsim__concepts">{activeSimulation.concepts}</p>
+          </div>
+          <div className="funsim__actions">
+            <a href={activeSrc} target="_blank" rel="noopener noreferrer">
+              Open full screen ↗
+            </a>
+            <a href={activeSrc} download={activeSimulation.file}>
+              Download
+            </a>
+          </div>
+        </div>
       </header>
 
-      <div className="funsim__column">
-        {FUN_SIMULATIONS.map((sim, i) => {
-          const src = `/simulations/${sim.file}`;
-          return (
-            <section className="funsim__row" key={sim.slug} aria-label={sim.title}>
-              <aside className="funsim__panel">
-                <p className="funsim__num">
-                  {String(i + 1).padStart(2, '0')} / {FUN_SIMULATIONS.length}
-                </p>
-                <h2 className="funsim__title">{sim.title}</h2>
-                <h3 className="funsim__concepts">{sim.concepts}</h3>
-                <p className="funsim__desc">{sim.description}</p>
-                <div className="funsim__actions">
-                  <a
-                    className="btn btn-primary"
-                    href={src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View full screen ↗
-                  </a>
-                  <a className="btn" href={src} download={sim.file}>
-                    Download
-                  </a>
-                </div>
-              </aside>
-              <div className="funsim__stage">
-                <iframe
-                  src={src}
-                  title={sim.title}
-                  loading="lazy"
-                  allowFullScreen
-                />
-              </div>
-            </section>
-          );
-        })}
-      </div>
+      <section className="funsim__stage" aria-label={activeSimulation.title}>
+        <iframe
+          key={activeSimulation.slug}
+          src={activeSrc}
+          title={activeSimulation.title}
+          loading="eager"
+          allowFullScreen
+        />
+      </section>
     </main>
   );
 }

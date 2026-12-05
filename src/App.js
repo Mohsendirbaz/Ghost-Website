@@ -267,6 +267,9 @@ function AppShell() {
         .site-content .neu-raised {
           box-shadow: none !important;
         }
+        .page-wrapper:has(.funsim) {
+          min-height: 0;
+        }
         .app-actions {
           position: fixed;
           top: max(0.75rem, env(safe-area-inset-top, 0px));
