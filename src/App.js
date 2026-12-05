@@ -473,9 +473,10 @@ function AppShell() {
         >
           Download My CV
         </a>
+        {/* #// TEMPORARILY SUPPRESSED: simulation navigation button.
         <Link className="app-action app-action--simulations" to="/en/simulations">
           Enjoy Some FunTastic Simulations!
-        </Link>
+        </Link> */}
         <Link className="app-action app-action--publications" to="/en/bio/publications">
           Publications
         </Link>
@@ -484,7 +485,8 @@ function AppShell() {
         <div className="page-wrapper">
           <Routes>
             <Route path="/" element={<Navigate to="/en" replace />} />
-            <Route path="/en/simulations" element={<PageTransition><FunSimulations /></PageTransition>} />
+            {/* #// TEMPORARILY SUPPRESSED: FunTastic simulation page route.
+            <Route path="/en/simulations" element={<PageTransition><FunSimulations /></PageTransition>} /> */}
             <Route path="/en/bio" element={<Navigate to="/en/bio/publications" replace />} />
             <Route
               path="/en/bio/publications"
