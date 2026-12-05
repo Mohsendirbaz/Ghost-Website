@@ -1,14 +1,33 @@
-import { render, screen } from "@testing-library/react";
+import { existsSync } from "fs";
+import path from "path";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { LanguageProvider } from "../context/LanguageContext";
 import Publications from "./Publications";
 
-test("shows view and download actions for the first two papers and five English collection papers", () => {
+test("shows expandable abstracts and PDF actions for all publications", () => {
   document.cookie = "preferred_lang=en; path=/";
-  render(
+  const { container } = render(
     <LanguageProvider>
       <Publications />
     </LanguageProvider>
   );
+
+  const abstracts = container.querySelectorAll("details.publication-card__abstract");
+  expect(abstracts).toHaveLength(42);
+  expect(Array.from(abstracts).every((abstract) => abstract.open)).toBe(true);
+  expect(abstracts[0].querySelector("p")).toHaveTextContent(
+    "We present an exploratory, special-function-parameterized reduced-order modeling pipeline"
+  );
+  expect(abstracts[2].querySelector("p")).toHaveTextContent(
+    "We introduce a proof-first formalism for adaptive systems"
+  );
+  expect(abstracts[0].querySelector("summary")).toHaveTextContent("Collapse");
+  fireEvent.click(abstracts[0].querySelector("summary"));
+  expect(abstracts[0].open).toBe(false);
+  expect(abstracts[0].querySelector("summary")).toHaveTextContent("Expand");
+  fireEvent.click(abstracts[0].querySelector("summary"));
+  expect(abstracts[0].open).toBe(true);
+  expect(abstracts[0].querySelector("summary")).toHaveTextContent("Collapse");
 
   const entries = screen.getAllByRole("heading", { level: 3 });
   expect(entries).toHaveLength(42);
@@ -16,51 +35,21 @@ test("shows view and download actions for the first two papers and five English 
   expect(screen.getByText(
     "A Formal Theory of Admissibility, State, Evidence, and Governed Transformation"
   )).toHaveClass("text-foreground");
-  const contacts = screen.getAllByRole("link", { name: /Contact us/i });
-  expect(contacts).toHaveLength(35);
-  expect(
-    contacts.every((link) => link.getAttribute("href") === "mailto:dirbaz.sharif@gmail.com")
-  ).toBe(true);
+  expect(screen.queryByRole("link", { name: /Contact us/i })).not.toBeInTheDocument();
   expect(screen.queryByText("PDF coming soon")).not.toBeInTheDocument();
   const downloads = screen.getAllByRole("link", { name: "Download PDF" });
   const views = screen.getAllByRole("link", { name: "View" });
-  expect(downloads).toHaveLength(7);
-  expect(views).toHaveLength(7);
-  expect(downloads[0]).toHaveAttribute(
-    "href",
-    "/docs/pdf/Physics_Informed_Special_Function_Framework.pdf"
-  );
-  expect(downloads[0]).toHaveAttribute(
-    "download",
-    "Physics_Informed_Special_Function_Framework.pdf"
-  );
-  expect(views[0]).toHaveAttribute(
-    "href",
-    "/docs/pdf/Physics_Informed_Special_Function_Framework.pdf"
-  );
-  expect(views[0]).toHaveAttribute("target", "_blank");
-  expect(downloads[1]).toHaveAttribute(
-    "href",
-    "/docs/pdf/Climate_Policy_Benefit_Distribution.pdf"
-  );
-  expect(downloads[1]).toHaveAttribute("download", "Climate_Policy_Benefit_Distribution.pdf");
-  expect(views[1]).toHaveAttribute(
-    "href",
-    "/docs/pdf/Climate_Policy_Benefit_Distribution.pdf"
-  );
-
-  const newlyAvailablePapers = [
-    "2-From State Space to Decision Space.pdf",
-    "6-Jacobian–Metric–Energy Geometry.pdf",
-    "20-Toward a General Theory of Adaptive Systems.pdf",
-    "31-Robust Fault-Tolerant Policies in Reinforcement Learning.pdf",
-    "36-The Dynamical Flow and Spectral Theory of the Interface Hypersurface.pdf",
-  ];
-  newlyAvailablePapers.forEach((filename, index) => {
-    const pdfPath = `/docs/pdf/${filename}`;
-    expect(downloads[index + 2]).toHaveAttribute("href", pdfPath);
-    expect(downloads[index + 2]).toHaveAttribute("download", filename);
-    expect(views[index + 2]).toHaveAttribute("href", pdfPath);
+  expect(downloads).toHaveLength(42);
+  expect(views).toHaveLength(42);
+  expect(new Set(downloads.map((link) => link.getAttribute("href"))).size).toBe(42);
+  downloads.forEach((download, index) => {
+    const href = download.getAttribute("href");
+    const decodedPath = decodeURIComponent(href).replace(/^\/docs\//, "docs/");
+    const localPath = path.join(process.cwd(), "public", decodedPath);
+    expect(existsSync(localPath)).toBe(true);
+    expect(download).toHaveAttribute("download", path.basename(localPath));
+    expect(views[index]).toHaveAttribute("href", href);
+    expect(views[index]).toHaveAttribute("target", "_blank");
   });
 });
 
@@ -74,7 +63,7 @@ test("renders Persian titles and subtitles for every publication in Farsi mode",
 
   const containsPersian = (text) => /[\u0600-\u06FF]/.test(text);
   const titles = screen.getAllByRole("heading", { level: 3 });
-  const subtitles = container.querySelectorAll(".neu-raised p");
+  const subtitles = container.querySelectorAll(".publication-card__subtitle");
 
   expect(titles).toHaveLength(42);
   expect(titles.every((title) => containsPersian(title.textContent))).toBe(true);
@@ -82,8 +71,8 @@ test("renders Persian titles and subtitles for every publication in Farsi mode",
   expect(
     Array.from(subtitles).every((subtitle) => containsPersian(subtitle.textContent))
   ).toBe(true);
-  expect(screen.getAllByRole("link", { name: /Contact us/i })).toHaveLength(40);
-  expect(screen.getAllByRole("link", { name: "Download PDF" })).toHaveLength(2);
-  expect(screen.getAllByRole("link", { name: "View" })).toHaveLength(2);
+  expect(screen.queryByRole("link", { name: /Contact us/i })).not.toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: "دانلود PDF" })).toHaveLength(42);
+  expect(screen.getAllByRole("link", { name: "مشاهده" })).toHaveLength(42);
   expect(document.documentElement).toHaveAttribute("dir", "rtl");
 });

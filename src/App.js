@@ -247,7 +247,9 @@ function AppShell() {
     <>
       <DynamicBackground />
       <style>{`
-        body {
+        html,
+        body,
+        #root {
           background: transparent !important;
         }
         html {
@@ -258,12 +260,17 @@ function AppShell() {
           height: 100vh;
         }
         .site-content,
+        .site-content .page-wrapper,
+        .site-content main,
+        .site-content .publication-list,
+        .site-content .publication-card,
         .site-content .funsim__row,
         .site-content .funsim__panel,
         .site-content .neu-raised {
           background: transparent !important;
           background-image: none !important;
         }
+        .site-content .publication-card,
         .site-content .neu-raised {
           box-shadow: none !important;
         }

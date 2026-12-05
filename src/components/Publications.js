@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Download, ExternalLink, FileText, Mail } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import publicationAbstracts from "../data/publicationAbstracts.json";
 
 const publications = [
   {
@@ -13,9 +15,6 @@ const publications = [
       en: "An exploratory framework validated empirically on biomass gasification: AGM-computed elliptic integrals as deterministic parameterizations of a learned reduced model, with an explicit what-is-and-is-not-claimed scope statement. Revised edition, 2026.",
       fa: "چارچوبی اکتشافی با اعتبارسنجی تجربی بر گازی‌سازی زیست‌توده: انتگرال‌های بیضوی محاسبه‌شده با AGM به‌مثابه پارامتری‌سازی قطعی یک مدل کاستهٔ آموخته، همراه با بیانیهٔ صریح دامنهٔ ادعا. ویراست بازنگری‌شده، ۲۰۲۶."
     },
-    pdfUrl: "/docs/pdf/Physics_Informed_Special_Function_Framework.pdf",
-    downloadUrl: "/docs/pdf/Physics_Informed_Special_Function_Framework.pdf",
-    filename: "Physics_Informed_Special_Function_Framework.pdf",
     size: "481 KB · 53 pp",
     year: 2026
   },
@@ -29,9 +28,6 @@ const publications = [
       en: "Institutional economics, policy architecture, and techno-economic modeling integrated: how the design of climate investment structures shapes the distribution of their benefits — with a comparative assessment of modular gasification clusters and explicit epistemic labeling of the evidence. Revised edition, July 2026.",
       fa: "تلفیق اقتصاد نهادی، معماری سیاست و مدل‌سازی فنی-اقتصادی: چگونه طراحی ساختارهای سرمایه‌گذاری اقلیمی توزیع منافع آن‌ها را شکل می‌دهد — همراه با ارزیابی مقایسه‌ای خوشه‌های گازی‌سازی ماژولار و برچسب‌گذاری صریح معرفتی شواهد. ویراست بازنگری‌شده، ژوئیهٔ ۲۰۲۶."
     },
-    pdfUrl: "/docs/pdf/Climate_Policy_Benefit_Distribution.pdf",
-    downloadUrl: "/docs/pdf/Climate_Policy_Benefit_Distribution.pdf",
-    filename: "Climate_Policy_Benefit_Distribution.pdf",
     size: "1.9 MB · 53 pp",
     year: 2026
   },
@@ -56,10 +52,6 @@ const publications = [
       en: "A General Formal Theory of Geometry-Native Computation Under Constraints and Finite Resources",
       fa: "نظریه‌ای صوری و عام برای محاسباتِ هندسه‌محور با وجود قیود و منابع محدود"
     },
-    pdfUrl: "/docs/pdf/2-From State Space to Decision Space.pdf",
-    downloadUrl: "/docs/pdf/2-From State Space to Decision Space.pdf",
-    filename: "2-From State Space to Decision Space.pdf",
-    englishOnly: true
   },
   {
     id: 5,
@@ -104,10 +96,6 @@ const publications = [
       en: "A Differential Theory of Sensitivity, Transformation Cost, Invariants, and Constrained Evolution",
       fa: "نظریه‌ای دیفرانسیلی دربارهٔ حساسیت، هزینهٔ دگرگونی، ناورداها و تحولِ مقید"
     },
-    pdfUrl: "/docs/pdf/6-Jacobian–Metric–Energy Geometry.pdf",
-    downloadUrl: "/docs/pdf/6-Jacobian–Metric–Energy Geometry.pdf",
-    filename: "6-Jacobian–Metric–Energy Geometry.pdf",
-    englishOnly: true
   },
   {
     id: 9,
@@ -262,10 +250,6 @@ const publications = [
       en: "Formal Foundations of Geometry, Identity, Temporal Closure, Evidence, Optimization, and Constitutional Computation",
       fa: "بنیان‌های صوریِ هندسه، هویت، بستار زمانی، شواهد، بهینه‌سازی و محاسباتِ قانون‌مند"
     },
-    pdfUrl: "/docs/pdf/20-Toward a General Theory of Adaptive Systems.pdf",
-    downloadUrl: "/docs/pdf/20-Toward a General Theory of Adaptive Systems.pdf",
-    filename: "20-Toward a General Theory of Adaptive Systems.pdf",
-    englishOnly: true
   },
   {
     id: 23,
@@ -376,10 +360,6 @@ const publications = [
       en: "A Formal Theory of Policy Redundancy, Adversarial Fault Tolerance, and the Hand-in-Hand Nature of Adaptivity and Robustness",
       fa: "نظریه‌ای صوری دربارهٔ افزونگی سیاست، تحمل خطای خصمانه و پیوند ناگسستنیِ تطبیق‌پذیری و استواری"
     },
-    pdfUrl: "/docs/pdf/31-Robust Fault-Tolerant Policies in Reinforcement Learning.pdf",
-    downloadUrl: "/docs/pdf/31-Robust Fault-Tolerant Policies in Reinforcement Learning.pdf",
-    filename: "31-Robust Fault-Tolerant Policies in Reinforcement Learning.pdf",
-    englishOnly: true
   },
   {
     id: 33,
@@ -446,10 +426,6 @@ const publications = [
       en: "Installment V: Transport, Conservation, Heat Kernel, Index, and the Semiclassical Bridge",
       fa: "بخش پنجم: انتقال، پایستگی، هستهٔ گرما، اندیس و پل نیمه‌کلاسیک"
     },
-    pdfUrl: "/docs/pdf/36-The Dynamical Flow and Spectral Theory of the Interface Hypersurface.pdf",
-    downloadUrl: "/docs/pdf/36-The Dynamical Flow and Spectral Theory of the Interface Hypersurface.pdf",
-    filename: "36-The Dynamical Flow and Spectral Theory of the Interface Hypersurface.pdf",
-    englishOnly: true
   },
   {
     id: 39,
@@ -502,11 +478,93 @@ const localizedText = (value, lang) => {
   return value?.[lang] || value?.en;
 };
 
+const publicationPdfFiles = {
+  1: "42 manuscripts/Physics_Informed_Special_Function_Framework.pdf",
+  2: "42 manuscripts/Climate_Policy_Benefit_Distribution.pdf",
+  3: "42 manuscripts/Constitutional Geometry of Adaptive Systems.pdf",
+  4: "42 manuscripts/From State Space to Decision Space.pdf",
+  5: "42 manuscripts/The Calculus of Sufficient Distinction.pdf",
+  6: "42 manuscripts/Proof-Carrying Optimization.pdf",
+  7: "42 manuscripts/Decomposition Without Loss.pdf",
+  8: "42 manuscripts/Jacobian–Metric–Energy Geometry.pdf",
+  9: "42 manuscripts/Thermodynamic Length as Transformational Geometry.pdf",
+  10: "42 manuscripts/Temporal Closure as a Coordination Invariant.pdf",
+  11: "42 manuscripts/The Geometry of Receptors.pdf",
+  12: "42 manuscripts/Identity Before Inference.pdf",
+  13: "42 manuscripts/Admissibility Before Probability.pdf",
+  14: "42 manuscripts/The Choreography of Computational Change.pdf",
+  15: "42 manuscripts/Invariant-Driven Computational Dynamics.pdf",
+  16: "42 manuscripts/Nullification as a Primitive of System Evolution.pdf",
+  17: "42 manuscripts/A General Theory of Adaptive Repair.pdf",
+  18: "42 manuscripts/The Geometry of Evidence.pdf",
+  19: "42 manuscripts/Finite-Budget Intelligence.pdf",
+  20: "42 manuscripts/From Observation to Constitutional Action.pdf",
+  21: "42 manuscripts/The Calculus of Governed Transformation.pdf",
+  22: "42 manuscripts/Toward a General Theory of Adaptive Systems.pdf",
+  23: "42 manuscripts/The Learning Dynamics of Adaptive Systems.pdf",
+  24: "42 manuscripts/Causal Inference in Adaptive Systems.pdf",
+  25: "42 manuscripts/Information-Theoretic Limits of Adaptive Computation.pdf",
+  26: "42 manuscripts/Consensus and Coordination in Distributed Adaptive Systems.pdf",
+  27: "42 manuscripts/Scaling Laws and Finite-Size Effects in Adaptive Systems.pdf",
+  28: "42 manuscripts/Symmetry, Invariance, and Symmetry Breaking in Adaptive Systems.pdf",
+  29: "42 manuscripts/Renormalization and Multi-Scale Adaptive Systems.pdf",
+  30: "42 manuscripts/Stochastic Adaptive Systems.pdf",
+  31: "42 manuscripts/Fault-Tolerant Adaptive Systems.pdf",
+  32: "42 manuscripts/Robust Fault-Tolerant Policies in Reinforcement Learning.pdf",
+  33: "42 manuscripts/Adversarial Robustness and Security in Adaptive Systems.pdf",
+  34: "42 manuscripts/The Thermodynamics of Adaptive Computation.pdf",
+  35: "42 manuscripts/Generalization and Sample Complexity in Adaptive Systems.pdf",
+  36: "42 manuscripts/Meta-Adaptation and Learning to Learn.pdf",
+  37: "42 manuscripts/Open-Ended Evolution and Novelty Generation.pdf",
+  38: "36-The Dynamical Flow and Spectral Theory of the Interface Hypersurface.pdf",
+  39: "42 manuscripts/Criticality and Phase Transitions in Adaptive Systems.pdf",
+  40: "42 manuscripts/Network Topology and Adaptive Capacity.pdf",
+  41: "42 manuscripts/The Belief Complex.pdf",
+  42: "42 manuscripts/Temporal Logics for Adaptive Systems.pdf",
+};
+
+const getPublicationPdf = (id) => {
+  const relativePath = publicationPdfFiles[id];
+  if (!relativePath) {
+    throw new Error(`Missing PDF mapping for publication ${id}`);
+  }
+  const filename = relativePath.split("/").pop();
+  const href = `/docs/pdf/${relativePath
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/")}`;
+  return { filename, href };
+};
+
+const PublicationAbstract = ({ abstract, lang }) => {
+  const [isOpen, setIsOpen] = useState(true);
+  const collapseLabel = lang === "en" ? "Collapse" : "بستن";
+  const expandLabel = lang === "en" ? "Expand" : "گسترش";
+
+  return (
+    <details
+      open={isOpen}
+      className="publication-card__abstract mt-4 border-t border-white/15 pt-3 text-sm text-foreground"
+    >
+      <summary
+        className="cursor-pointer font-medium text-primary"
+        onClick={(event) => {
+          event.preventDefault();
+          setIsOpen((open) => !open);
+        }}
+      >
+        {isOpen ? collapseLabel : expandLabel}
+      </summary>
+      <p className="mt-3 leading-relaxed">{abstract}</p>
+    </details>
+  );
+};
+
 const Publications = () => {
   const { lang } = useLanguage();
 
   return (
-    <div className="space-y-8">
+    <div className="publication-list mx-auto w-[90%] max-w-none space-y-8 py-6">
       <div>
         <h2 className="text-3xl font-display font-bold mb-6 text-foreground">
           {lang === "en" ? "Publications" : "منتشرات"}
@@ -520,74 +578,62 @@ const Publications = () => {
       </div>
 
       <div className="space-y-4">
-        {publications.map((pub, index) => (
-          <motion.div
-            key={pub.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            className="neu-raised p-6 hover:shadow-lg transition-shadow"
-          >
-            <div className="flex items-start gap-4 mb-4">
-              <div className="flex-shrink-0 mt-1">
-                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center">
-                  <FileText className="w-6 h-6 text-primary-foreground" />
-                </div>
-              </div>
+        {publications.map((pub, index) => {
+          const pdf = getPublicationPdf(pub.id);
 
-              <div className="flex-1">
+          return (
+            <motion.div
+              key={pub.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="publication-card rounded-xl border border-white/15 py-5 sm:py-6"
+            >
+              <div className="mb-4">
                 <h3 className="text-xl font-display font-semibold text-foreground mb-2">
                   {localizedText(pub.title, lang)}
                 </h3>
                 {(pub.subtitle || pub.description) && (
-                  <p className="text-sm text-foreground mb-3">
+                  <p className="publication-card__subtitle text-sm text-foreground mb-3">
                     {localizedText(pub.subtitle || pub.description, lang)}
                   </p>
                 )}
+                <PublicationAbstract
+                  abstract={publicationAbstracts[pub.id]}
+                  lang={lang}
+                />
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border/50">
-              {pub.pdfUrl && (!pub.englishOnly || lang === "en") ? (
-                <>
-                  {(pub.year || pub.size) && (
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {pub.year && <span className="font-mono">{pub.year}</span>}
-                      {pub.year && pub.size && <span>•</span>}
-                      {pub.size && <span>{pub.size}</span>}
-                    </div>
-                  )}
-                  <div className="flex-1" />
-                  <a
-                    href={pub.downloadUrl}
-                    download={pub.filename}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-                  >
-                    <Download className="w-4 h-4" />
-                    {lang === "en" ? "Download PDF" : "دانلود PDF"}
-                  </a>
-                  <a
-                    href={pub.pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg neu-interactive text-sm font-medium hover:shadow-md transition-all"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    {lang === "en" ? "View" : "مشاهده"}
-                  </a>
-                </>
-              ) : (
+              <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border/50">
+                {(pub.year || pub.size) && (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    {pub.year && <span className="font-mono">{pub.year}</span>}
+                    {pub.year && pub.size && <span>•</span>}
+                    {pub.size && <span>{pub.size}</span>}
+                  </div>
+                )}
+                <div className="flex-1" />
                 <a
-                  href="mailto:dirbaz.sharif@gmail.com"
+                  href={pdf.href}
+                  download={pdf.filename}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
+                >
+                  <Download className="w-4 h-4" />
+                  {lang === "en" ? "Download PDF" : "دانلود PDF"}
+                </a>
+                <a
+                  href={pdf.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg neu-interactive text-sm font-medium hover:shadow-md transition-all"
                 >
-                  <Mail className="w-4 h-4" />
-                  {lang === "en" ? "Contact us" : "تماس با ما"}
+                  <ExternalLink className="w-4 h-4" />
+                  {lang === "en" ? "View" : "مشاهده"}
                 </a>
-              )}
-            </div>
-          </motion.div>
-        ))}
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );
