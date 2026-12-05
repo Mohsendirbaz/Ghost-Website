@@ -21,6 +21,15 @@ test("shows expandable abstracts and PDF actions for all publications", () => {
   expect(abstracts[2].querySelector("p")).toHaveTextContent(
     "We introduce a proof-first formalism for adaptive systems"
   );
+  expect(abstracts[21].querySelector("p")).toHaveTextContent(
+    "We develop a complete mathematical theory of adaptive systems"
+  );
+  expect(abstracts[28].querySelector("p")).toHaveTextContent(
+    "We develop a formal theory of multi-scale adaptive systems using renormalization"
+  );
+  expect(abstracts[37].querySelector("p")).toHaveTextContent(
+    "We extend the theory of adaptive systems to multiple interacting agents"
+  );
   expect(abstracts[0].querySelector("summary")).toHaveTextContent("Collapse");
   fireEvent.click(abstracts[0].querySelector("summary"));
   expect(abstracts[0].open).toBe(false);
@@ -31,7 +40,10 @@ test("shows expandable abstracts and PDF actions for all publications", () => {
 
   const entries = screen.getAllByRole("heading", { level: 3 });
   expect(entries).toHaveLength(42);
+  expect(new Set(entries.map((entry) => entry.textContent)).size).toBe(42);
   expect(entries[2]).toHaveTextContent("Constitutional Geometry of Adaptive Systems");
+  expect(entries[21]).toHaveTextContent("Adaptive Systems: A Complete Theory");
+  expect(entries[37]).toHaveTextContent("Multi-Agent Adaptive Systems");
   expect(screen.getByText(
     "A Formal Theory of Admissibility, State, Evidence, and Governed Transformation"
   )).toHaveClass("text-foreground");
@@ -42,8 +54,17 @@ test("shows expandable abstracts and PDF actions for all publications", () => {
   expect(downloads).toHaveLength(42);
   expect(views).toHaveLength(42);
   expect(new Set(downloads.map((link) => link.getAttribute("href"))).size).toBe(42);
+  expect(downloads[21]).toHaveAttribute(
+    "href",
+    "/docs/pdf/42%20manuscripts/Toward%20a%20General%20Theory%20of%20Adaptive%20Systems.pdf"
+  );
+  expect(downloads[37]).toHaveAttribute(
+    "href",
+    "/docs/pdf/42%20manuscripts/multi%20agent%20adaptive%20systems.pdf"
+  );
   downloads.forEach((download, index) => {
     const href = download.getAttribute("href");
+    expect(href).toMatch(/^\/docs\/pdf\/42%20manuscripts\//);
     const decodedPath = decodeURIComponent(href).replace(/^\/docs\//, "docs/");
     const localPath = path.join(process.cwd(), "public", decodedPath);
     expect(existsSync(localPath)).toBe(true);

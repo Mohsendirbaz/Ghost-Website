@@ -243,12 +243,12 @@ const publications = [
   {
     id: 22,
     title: {
-      en: "Toward a General Theory of Adaptive Systems",
-      fa: "به‌سوی نظریه‌ای عام دربارهٔ سامانه‌های تطبیقی"
+      en: "Adaptive Systems: A Complete Theory",
+      fa: "سامانه‌های تطبیقی: نظریه‌ای کامل"
     },
     subtitle: {
-      en: "Formal Foundations of Geometry, Identity, Temporal Closure, Evidence, Optimization, and Constitutional Computation",
-      fa: "بنیان‌های صوریِ هندسه، هویت، بستار زمانی، شواهد، بهینه‌سازی و محاسباتِ قانون‌مند"
+      en: "Governed State-Transition, Interface Closure, and the Non-Equivalence of Constitutional Computation",
+      fa: "گذار حالتِ تحت حاکمیت، بستار رابط و ناهم‌ارزیِ محاسبات قانون‌مند"
     },
   },
   {
@@ -419,12 +419,12 @@ const publications = [
   {
     id: 38,
     title: {
-      en: "The Dynamical Flow and Spectral Theory of the Interface Hypersurface",
-      fa: "جریان دینامیکی و نظریهٔ طیفیِ ابرسطحِ رابط"
+      en: "Multi-Agent Adaptive Systems",
+      fa: "سامانه‌های تطبیقی چندعاملی"
     },
     subtitle: {
-      en: "Installment V: Transport, Conservation, Heat Kernel, Index, and the Semiclassical Bridge",
-      fa: "بخش پنجم: انتقال، پایستگی، هستهٔ گرما، اندیس و پل نیمه‌کلاسیک"
+      en: "A Formal Theory of Interaction, Equilibrium, and Constitutional Coordination",
+      fa: "نظریه‌ای صوری دربارهٔ تعامل، تعادل و هماهنگیِ قانون‌مند"
     },
   },
   {
@@ -516,7 +516,7 @@ const publicationPdfFiles = {
   35: "42 manuscripts/Generalization and Sample Complexity in Adaptive Systems.pdf",
   36: "42 manuscripts/Meta-Adaptation and Learning to Learn.pdf",
   37: "42 manuscripts/Open-Ended Evolution and Novelty Generation.pdf",
-  38: "36-The Dynamical Flow and Spectral Theory of the Interface Hypersurface.pdf",
+  38: "42 manuscripts/multi agent adaptive systems.pdf",
   39: "42 manuscripts/Criticality and Phase Transitions in Adaptive Systems.pdf",
   40: "42 manuscripts/Network Topology and Adaptive Capacity.pdf",
   41: "42 manuscripts/The Belief Complex.pdf",
