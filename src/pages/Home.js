@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../context/LanguageContext';
 import { copy } from '../data/copy';
+import FablessIntro from './FablessIntro';
 import NarrowingHero from '../components/visuals/NarrowingHero';
 import WorksCarousel from '../components/visuals/WorksCarousel';
 import Figure from '../components/Figure';
@@ -49,13 +50,7 @@ export default function Home() {
   return (
     <main id="main-content" className="hm">
       {lang === 'en' && (
-        <section className="hm-fabless" aria-labelledby="hm-fabless-title">
-          <h2 className="hm-fabless__title" id="hm-fabless-title">{m.fablessTitle}</h2>
-          <p className="hm-fabless__statement">{m.fablessStatement}</p>
-          <p className="hm-fabless__definition">
-            <strong>{m.fablessDefinitionLead}</strong>{m.fablessDefinition}
-          </p>
-        </section>
+        <FablessIntro />
       )}
 
       <section className="hm-hero">

@@ -19,6 +19,7 @@ import Publications from './components/Publications';
 import CookieBanner from './components/CookieBanner';
 import CommandBar from './components/CommandBar';
 import Home from './pages/Home';
+import FablessIntro from './pages/FablessIntro';
 import Technology from './pages/Technology';
 import Safety from './pages/Safety';
 import Contact from './pages/Contact';
@@ -492,6 +493,10 @@ function AppShell() {
         <div className="page-wrapper">
           <Routes>
             <Route path="/" element={<Navigate to="/en" replace />} />
+            <Route
+              path="/en"
+              element={<main id="main-content" className="hm"><FablessIntro /></main>}
+            />
             {/* #// TEMPORARILY SUPPRESSED: FunTastic simulation page route.
             <Route path="/en/simulations" element={<PageTransition><FunSimulations /></PageTransition>} /> */}
             <Route path="/en/bio" element={<Navigate to="/en/bio/publications" replace />} />
