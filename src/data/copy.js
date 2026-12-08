@@ -75,10 +75,8 @@ export const copy = {
       exhibitionCta: "Enter the Exhibition",
       platePillars: { src: "/docs/svg/plates/P6_pillars_triptych.svg", caption: "Fig. H-01 — Formulate · Enforce · Remember" },
       min: {
-        fablessTitle: "What “Fabless” means",
         fablessStatement: "Ghost is a Fabless* firm, owned and managed by Dr. Mohsen Dirbaz.",
-        fablessDefinitionLead: "Fabless firms",
-        fablessDefinition: " are semiconductor companies that design and sell microchips while outsourcing physical wafer manufacturing to third-party foundries. Skipping fabrication plants (“fabs”) cuts capital costs and lets these companies focus on chip architecture, R&D, and software.",
+        fablessDefinition: "are semiconductor companies that design and sell microchips while outsourcing physical wafer manufacturing to third-party foundries. Skipping fabrication plants (“fabs”) cuts capital costs and lets these companies focus on chip architecture, R&D, and software.",
         eyebrow: "A processor designed by process engineers",
         h1: "EPU — probably the most efficient processor ever designed for automotive applications.",
         sub: "A driving stack built from physics and proof: five refusal stages in front of one actuation gate, two invariants proven on paper, one latency measured in hardware.",

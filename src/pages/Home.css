@@ -24,26 +24,16 @@
   margin-left: max(0px, calc((100vw - 1060px) / 2));
   margin-right: auto;
   padding-block: 1.1rem;
-  border: 1px solid #334155;
-  border-left: 3px solid #1baf7a;
-  border-radius: 0.6rem;
-  background: #0b2239;
-}
-.hm-fabless__title {
-  margin: 0 0 0.65rem;
-  color: #f8fafc;
-  font-size: 1rem;
-  font-weight: 600;
 }
 .hm-fabless__statement,
 .hm-fabless__definition {
   margin: 0;
-  color: #cbd5e1;
+  color: #f8fafc;
   font-size: 0.85rem;
   line-height: 1.55;
 }
 .hm-fabless__statement { margin-bottom: 0.6rem; }
-.hm-fabless__definition strong { color: #f8fafc; }
+.hm-fabless__definition strong { font-weight: 700; }
 
 /* Hero */
 .hm-hero { padding-block: clamp(3rem, 6vh, 4.5rem) 1rem; }
