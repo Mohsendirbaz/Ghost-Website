@@ -48,6 +48,16 @@ export default function Home() {
 
   return (
     <main id="main-content" className="hm">
+      {lang === 'en' && (
+        <section className="hm-fabless" aria-labelledby="hm-fabless-title">
+          <h2 className="hm-fabless__title" id="hm-fabless-title">{m.fablessTitle}</h2>
+          <p className="hm-fabless__statement">{m.fablessStatement}</p>
+          <p className="hm-fabless__definition">
+            <strong>{m.fablessDefinitionLead}</strong>{m.fablessDefinition}
+          </p>
+        </section>
+      )}
+
       <section className="hm-hero">
         <p className="hm-eyebrow">{m.eyebrow}</p>
         <ul className="hm-principles" aria-label={lang === 'fa' ? 'اصول طراحی' : 'Design principles'}>
