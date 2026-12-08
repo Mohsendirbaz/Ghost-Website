@@ -3,12 +3,15 @@ import './Home.css';
 
 export default function FablessIntro() {
   const { fablessStatement, fablessDefinition } = copy.en.home.min;
+  const [statementLead, statementTail] = fablessStatement.split('Fabless firm');
 
   return (
     <section className="hm-fabless">
-      <p className="hm-fabless__statement">{fablessStatement}</p>
+      <p className="hm-fabless__statement">
+        {statementLead}Fabless<sup>*</sup> firm{statementTail}
+      </p>
       <p className="hm-fabless__definition">
-        <strong>Fabless firms</strong> {fablessDefinition}
+        <sup>*</sup><strong>Fabless firms</strong> {fablessDefinition}
       </p>
     </section>
   );

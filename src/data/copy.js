@@ -75,7 +75,7 @@ export const copy = {
       exhibitionCta: "Enter the Exhibition",
       platePillars: { src: "/docs/svg/plates/P6_pillars_triptych.svg", caption: "Fig. H-01 — Formulate · Enforce · Remember" },
       min: {
-        fablessStatement: "Ghost is a Fabless* firm, owned and managed by Dr. Mohsen Dirbaz.",
+        fablessStatement: "Ghost is a Fabless firm, owned and managed by Dr. Mohsen Dirbaz.",
         fablessDefinition: "are semiconductor companies that design and sell microchips while outsourcing physical wafer manufacturing to third-party foundries. Skipping fabrication plants (“fabs”) cuts capital costs and lets these companies focus on chip architecture, R&D, and software.",
         eyebrow: "A processor designed by process engineers",
         h1: "EPU — probably the most efficient processor ever designed for automotive applications.",
