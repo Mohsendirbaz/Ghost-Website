@@ -17,5 +17,6 @@ test('renders only the requested Fabless explanation', () => {
     'Ghost aims to unlock significant commercial potential in next-generation spintronics, ultra-low-power magnonic circuits, voltage-controlled skyrmion memory, and nanoscale electric-field sensors.'
   );
   expect(container.querySelectorAll('.hm-fabless > p')).toHaveLength(4);
+  expect(container.querySelectorAll('.hm-fabless__body')).toHaveLength(2);
   expect(screen.queryByRole('heading')).not.toBeInTheDocument();
 });

@@ -26,13 +26,21 @@
   padding-block: 1.1rem;
 }
 .hm-fabless__statement,
+.hm-fabless__body {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.hm-fabless__statement,
+.hm-fabless__body { margin-bottom: 0.6rem; }
 .hm-fabless__definition {
   margin: 0;
   color: #f8fafc;
-  font-size: 0.85rem;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
 }
-.hm-fabless__statement { margin-bottom: 0.6rem; }
+.hm-fabless sup { font-size: 10px; line-height: 0; }
 .hm-fabless__definition strong { font-weight: 700; }
 
 /* Hero */
