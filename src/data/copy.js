@@ -76,6 +76,8 @@ export const copy = {
       platePillars: { src: "/docs/svg/plates/P6_pillars_triptych.svg", caption: "Fig. H-01 — Formulate · Enforce · Remember" },
       min: {
         fablessStatement: "Ghost is a Fabless firm, owned and managed by Dr. Mohsen Dirbaz.",
+        theoreticalFrameworkStatement: "His theoretical framework demonstrates a pathway for voltage-controlled magnetism via spin-charge coupling, enabling low-power, electric-field-driven control of magnetic excitations without the energy losses and Joule heating associated with conventional electric currents.",
+        commercialPotentialStatement: "Ghost aims to unlock significant commercial potential in next-generation spintronics, ultra-low-power magnonic circuits, voltage-controlled skyrmion memory, and nanoscale electric-field sensors.",
         fablessDefinition: "are semiconductor companies that design and sell microchips while outsourcing physical wafer manufacturing to third-party foundries. Skipping fabrication plants (“fabs”) cuts capital costs and lets these companies focus on chip architecture, R&D, and software.",
         eyebrow: "A processor designed by process engineers",
         h1: "EPU — probably the most efficient processor ever designed for automotive applications.",
